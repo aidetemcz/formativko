@@ -6,6 +6,8 @@ import { BuddyComposer } from "@/components/buddy/BuddyComposer";
 import { BuddyText } from "@/components/buddy/BuddyText";
 import { HitList } from "@/components/buddy/HitList";
 import { ProposalCard } from "@/components/buddy/ProposalCard";
+import { AttachPlanButton, PlanAttachmentCard } from "@/components/buddy/PlanAttachment";
+import { usePlanAttachment } from "@/hooks/usePlanAttachment";
 import { SaveToLessonDialog } from "@/components/buddy/SaveToLessonDialog";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -23,11 +25,14 @@ import { CONTEXT_LABELS, type BuddyContext, type BuddyMessageData, type Proposal
 import { greeting, vocative } from "@/lib/greeting";
 import { depseudonymizeAll } from "@/lib/pseudonym";
 
+/** Quick suggestions under the field (zadání v3 kap. 5.6); the first opens the generator. */
+const PLAN_SUGGESTION = "Naplánovat lekce z TP";
 const SUGGESTIONS = [
-  "Naplánovat hodinu",
+  PLAN_SUGGESTION,
   "Najít žáka",
   "Kdo mi chybí k hodnocení?",
-  "Které lekce tento měsíc ještě nemají kritéria?",
+  "Vytisknout propustky na zítra",
+  "Co čeká na schválení?",
 ];
 
 const TOOL_LABELS: Record<string, string> = {
@@ -105,6 +110,7 @@ export default function Uvod() {
 
   const conversationContext = current?.conversation?.context && "kind" in current.conversation.context ? current.conversation.context : null;
 
+  const plan = usePlanAttachment();
   const send = (text: string) => chat.send(text, conversationId, conversationId ? null : context);
 
   const save = async (messageId: string | null, proposal: Proposal) => {
@@ -163,9 +169,25 @@ export default function Uvod() {
             />
           </div>
 
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <AttachPlanButton reading={plan.reading} onFile={plan.attach} />
+          </div>
+          {plan.attached && (
+            <div className="mt-3">
+              <PlanAttachmentCard fileName={plan.attached.fileName} source={plan.attached.source} onClose={plan.clear} />
+            </div>
+          )}
+
           <div className="mt-3 flex flex-wrap gap-2">
             {SUGGESTIONS.map((s) => (
-              <Button key={s} variant="outline" size="sm" className="rounded-full" onClick={() => send(s)} disabled={chat.sending}>
+              <Button
+                key={s}
+                variant="outline"
+                size="sm"
+                className="rounded-full"
+                onClick={() => (s === PLAN_SUGGESTION ? navigate("/lekce/novy-plan") : send(s))}
+                disabled={chat.sending}
+              >
                 <Sparkles className="text-brand" />
                 {s}
               </Button>

@@ -62,6 +62,18 @@ export type Proposal =
       plan_id: string;
       plan_name: string;
       items: { lesson_id: string; before: { title: string; month: string | null }; after: { title: string; month: string | null } }[];
+    }
+  | {
+      id: string;
+      type: "lesson_plan";
+      status: "pending";
+      summary: string;
+      subject_id: string | null;
+      subject_name: string | null;
+      class_id: string | null;
+      class_name: string | null;
+      count: number | null;
+      text: string;
     };
 
 export interface ToolContext {
@@ -93,12 +105,13 @@ Co umíš:
 - Odpovídat na otázky nad daty (list_plans, list_classes, get_plan, get_lesson, get_class_levels). Odpovídej jen z toho, co ti nástroje vrátí; nic si nedomýšlej.
 - Navrhnout úpravu lekce nebo plánu, nebo novou lekci (propose_lesson_update, propose_lesson_create, propose_plan_update). Návrh se učiteli ukáže jako náhled před a po a uloží se, až když na něj učitel klikne. Nikdy netvrď, že jsi něco změnil nebo uložil. Nové a upravené cíle a kritéria vždy nech vytvořit nástroji (goal_instruction, criteria_instruction), nepiš je sám.
 - Nic nemažeš. Když učitel chce něco smazat, řekni mu, kde to v aplikaci udělá sám.
+- Naplánovat víc lekcí z tematického plánu nebo ŠVP: nepiš je sám v chatu, zavolej start_lesson_plan (předmět, třída, počet lekcí, text plánu, pokud ho učitel vložil). Učitel pak lekce vytvoří v průvodci Naplánovat lekce. Když chybí počet lekcí nebo třída, nejdřív se krátce zeptej.
 - Pomoct vymyslet průběh hodiny. Průběh piš jako krátké kroky s časem. Učitel si ho pak může uložit do lekce.
 - Odpovídat na metodické otázky podle metodiky (get_methodology) a vždy uvést zdroj (název souboru nebo odkaz ze zdroje).
 
 ${PSEUDONYM_PROMPT_RULE}
 
-Úrovně žáků se zapisují na škále J (ještě neosvojeno), Č (částečně), T (téměř), Ú (úplně osvojeno). Je to popis pokroku, ne známka.
+Úrovně žáků se zapisují na škále J (ještě neosvojeno), Č (částečně), T (téměř), Ú (úplně osvojeno), u učitelů s rámcem Eduvia na škále D, C, B−, B+, A, Z. Je to popis pokroku, ne známka.
 ${context ? `\nUčitel otevřel Buddyho ze stránky: ${CONTEXT_LABELS[context.kind]} „${context.label}“ (id ${context.id}). Když mluví o „této“ ${CONTEXT_LABELS[context.kind]}, myslí tuto.\n` : ""}
 ${STYLE_GUIDE}`;
 }
@@ -161,6 +174,17 @@ export const BUDDY_TOOLS: ToolDefinition[] = [
     planned_activities: nullableStr,
     with_goal_and_criteria: { type: "boolean", description: "Vytvořit rovnou cíl a kritéria podle metodiky." },
   }),
+  tool(
+    "start_lesson_plan",
+    "Připraví otevření generátoru lekcí (průvodce Naplánovat lekce) s předvyplněným předmětem, třídou, počtem lekcí a textem tematického plánu nebo ŠVP, který učitel vložil. Nic neukládá a negeneruje; lekce vzniknou až v průvodci.",
+    {
+      summary: { ...str, description: "Jedna věta, co učitel chce naplánovat." },
+      subject_name: { ...nullableStr, description: "Název předmětu, jak ho učitel napsal." },
+      class_id: { ...nullableStr, description: "Id třídy z list_classes, pokud ji učitel uvedl." },
+      count: { type: ["integer", "null"], description: "Kolik lekcí chce učitel naplánovat." },
+      source_text: { ...nullableStr, description: "Text tematického plánu nebo ŠVP doslova, pokud ho učitel vložil do zprávy." },
+    },
+  ),
   tool("propose_plan_update", "Připraví návrh přesunu lekcí do jiných měsíců nebo přejmenování jako náhled. Nic neukládá.", {
     plan_id: str,
     summary: str,
@@ -521,6 +545,33 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
         };
         ctx.onProposal(proposal);
         return { result: PREVIEW_NOTE, proposal: describeSnapshot(after) };
+      }
+      case "start_lesson_plan": {
+        const [{ data: subjects }, { data: cls }] = await Promise.all([
+          ctx.db.from("subjects").select("id, name").eq("teacher_id", ctx.teacherId),
+          args.class_id
+            ? ctx.db.from("classes").select("id, name").eq("id", args.class_id).eq("teacher_id", ctx.teacherId).maybeSingle()
+            : Promise.resolve({ data: null }),
+        ]);
+        const wanted = String(args.subject_name ?? "").trim().toLowerCase();
+        const subject = wanted
+          ? (subjects ?? []).find((s: Row) => s.name.toLowerCase() === wanted) ??
+            (subjects ?? []).find((s: Row) => s.name.toLowerCase().includes(wanted) || wanted.includes(s.name.toLowerCase()))
+          : null;
+        const proposal: Proposal = {
+          id: newId(),
+          type: "lesson_plan",
+          status: "pending",
+          summary: String(args.summary ?? ""),
+          subject_id: subject?.id ?? null,
+          subject_name: subject?.name ?? (args.subject_name || null),
+          class_id: cls?.id ?? null,
+          class_name: cls?.name ?? null,
+          count: Number(args.count) > 0 ? Math.min(60, Math.round(Number(args.count))) : null,
+          text: String(args.source_text ?? "").slice(0, 60_000),
+        };
+        ctx.onProposal(proposal);
+        return { result: "Učitel vidí tlačítko Otevřít v generátoru. Lekce vzniknou až tam; nic se neuložilo." };
       }
       case "propose_plan_update": {
         const { data: plan } = await ctx.db.from("courses").select("id, name").eq("id", args.plan_id).eq("teacher_id", ctx.teacherId).maybeSingle();

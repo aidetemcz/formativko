@@ -170,6 +170,39 @@ npm run test:watch   # Vitest watch mode
   class's levels, tickets, proofs and QR sessions with it). Levels stay on
   pupil × criterion; the class follows from the pupil. The old three-step
   goal scale (`student_goal_levels`) is gone.
+- **Lesson generator** (v3 phase 4): `/lekce/novy-plan`
+  (`src/pages/LessonPlanWizard.tsx`), opened from the library, from the
+  welcome page (attached file → `PlanAttachment`, or Buddy's
+  `start_lesson_plan`, a proposal of type `lesson_plan` that only opens the
+  wizard prefilled) and the quick suggestion. Steps: 1 source — `plan-rows`
+  `mode: "source"` reads a thematic plan or ŠVP into rows (xlsx via `exceljs`,
+  docx via `mammoth`, csv/text as text, PDF/photo to the model;
+  `api/_lib/plan-source.ts`); 2 range (months, number of lessons in total or
+  per week, 45/90 min); 3 structure — `mode: "structure"` splits the rows
+  into that many lessons (cheap, editable); 4 content — lessons are stored as
+  `draft` in no class (`createDraftLessons`) and `generateLessonContent`
+  fills, one lesson at a time: concepts from the map (Matematika,
+  Informatika), the goal (with `progressionHint` so a plan climbs the
+  taxonomy), criteria with the teacher's scale and the course of the lesson;
+  5 save — `ready`, optionally placed in the class. `lessons` has
+  `concept_ids`, `week`, `textbook`, `svp_outcome`, `island_text`;
+  `educational_goals.class_id` is optional.
+- **Course of the lesson** (prompt 06, `metodologie/asistenti/06-prubeh-hodiny.md`,
+  approved 4. 12. 2026): `api/lesson-flow` (`lessonFlowPrompt`,
+  `LESSON_FLOW_SCHEMA`) picks E-U-R, 5E or Merrill and returns phases with
+  minutes, method, teacher/pupils, taxonomy level and evidence per criterion,
+  materials, misconceptions, the exit ticket and the Merrill check. Stored in
+  `lessons.materials.lesson_flow` (`saveLessonFlow`), shown and edited in
+  `LessonFlowCard`.
+- **Concept map** (phase 4): `api/_lib/mapa.ts` reads the map app's public
+  YAML/JSON (`MAPA_BASE_URL`) plus its editors' overlay from the map's
+  Supabase (`MAPA_SUPABASE_URL`, `MAPA_SUPABASE_KEY`, publishable), merged
+  like the map's `loadOverlay`, cached 15 minutes, with a snapshot in
+  `api/_data/mapa/snapshot.generated.ts` (`npm run sync:mapa`, optionally
+  from a local clone path) when the map does not answer. `api/concepts`
+  picks 1–3 concepts for a lesson (RVP code, else text, by stage) or returns
+  concepts by id; the lesson shows them as chips (`LessonConcepts`). The map
+  is a support, not verified truth.
 - **Path alias**: `@/` maps to `src/`
 - **Server state**: TanStack React Query via hooks in `src/hooks/`
 - **Forms**: React Hook Form + Zod validation
@@ -192,6 +225,7 @@ npm run test:watch   # Vitest watch mode
   "Vygenerovat lekce" fills goals and criteria one lesson at a time on the
   client (`src/lib/lessonGeneration.ts`, reusing `formulate-goal` and
   `generate-criteria`), so no request runs into the function time limit.
+  The v3 generator (below) reuses the same queue.
 - **Readiness semafor**: `src/lib/readiness.ts` is the one place with the
   thresholds — ready when every criterion of lessons marked "probráno" in the
   period has a teacher's level, "pár důkazů chybí" from `PARTIAL_MIN_SHARE`,

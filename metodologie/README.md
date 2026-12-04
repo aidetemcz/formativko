@@ -9,12 +9,13 @@ Starší podklady z verze 2 (prompty, metodika a původní datové soubory) jsou
 ```
 .
 ├── README.md
-├── asistenti/                    ← systémové prompty rolí 01–05 (verze z 15. 11. 2026)
+├── asistenti/                    ← systémové prompty rolí 01–05 (01–05 ve verzi z 15. 11. 2026, 06 z 4. 12. 2026)
 │   ├── 01-formulace-vzdelavacich-cilu.md
 │   ├── 02-formulace-kriterii-hodnoceni.md
 │   ├── 03-gradace-kriterii-jctu.md
 │   ├── 04-generovani-slovniho-hodnoceni.md
-│   └── 05-radce-pro-formulace-slovniho-hodnoceni.md
+│   ├── 05-radce-pro-formulace-slovniho-hodnoceni.md
+│   └── 06-prubeh-hodiny.md                 ← průběh hodiny (schváleno 4. 12. 2026)
 ├── data/                         ← znalostní soubory
 │   ├── Klic_cile_Nova_taxonomie.md          ← Nová taxonomie (Marzano a Kendall), úrovně 1–6
 │   ├── Klicove_kompetence.md
@@ -37,6 +38,7 @@ Starší podklady z verze 2 (prompty, metodika a původní datové soubory) jsou
 | 2+3 · Kritéria a škála JČTÚ | `asistenti/02-…`, `03-…` | Klíč, VJ 6.3, VJ 5.2, Klíčové kompetence, Průřezová témata; Klasifikace SVP na konci |
 | 4 · Slovní hodnocení | `asistenti/04-…` | Kratochvílová, VJ 02–07, Eduvia 2, 7, 8 |
 | 5 · Rádce | `asistenti/05-…` | VJ 02–07, Kratochvílová |
+| 6 · Průběh hodiny | `asistenti/06-…` | Metakognice kap. 3 (`data/prubeh-hodiny/03-prubeh-lekce.md`); koncepty a miskoncepce z mapy konceptů |
 
 Pořadí znalostí je pevné (`KNOWLEDGE_FILES` v `scripts/build-knowledge.mjs`), aby se dal využít cache promptu. Každý systémový prompt končí jazykovými zásadami (`api/_lib/style-guide.ts`); kde se liší od instrukcí metodiky, mají přednost instrukce metodiky.
 
