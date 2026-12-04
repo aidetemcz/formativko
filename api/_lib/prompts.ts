@@ -1034,3 +1034,41 @@ ${STYLE_GUIDE}`;
   ]);
   return { system, user };
 }
+
+// ─── Cesta učení: kde se posunout ─────────────────────────────────────────────
+
+export interface JourneySummaryInput {
+  nickname: string;
+  grade: string;
+  /** Lines "lekce: kritérium → úroveň (od učitele), sebehodnocení …". */
+  levels: string[];
+}
+
+export const JOURNEY_SUMMARY_SCHEMA: JsonSchema = {
+  name: "cesta_uceni",
+  schema: objectSchema({ text: stringSchema }),
+};
+
+/**
+ * "Kde se posunout" on the learning journey (zadání v3 kap. 5.7): a short
+ * note for the teacher from the criteria the pupil has not mastered yet. A
+ * proposal the teacher edits and approves; the pupil never reads it.
+ */
+export function journeySummaryPrompt(input: JourneySummaryInput): { system: string; user: string } {
+  const system = `Jsi zkušený pedagog se zkušeností s formativním hodnocením. Učitel ti dá úrovně žáka u kritérií probraných lekcí. Napiš pro učitele krátké shrnutí (dvě až čtyři věty), kde se žák může posunout dál.
+
+Pravidla:
+- Opírej se jen o dodané úrovně. Začni tím, na čem se dá stavět, a pak jmenuj nejvýš dvě oblasti, kde se žák může posunout, s jedním konkrétním dalším krokem pro učitele (jaká opora, jaká úloha).
+- Popisuj činnosti a výkony, ne osobnost. Nepiš o emocích, motivaci ani o tom, jaký žák je.
+- U cílů na úrovni 5 a 6 Nové taxonomie (metakognice, já-systém) mluv jen o kvalitě reflexe (jak konkrétní je, čím ji žák dokládá), nikdy o obsahu žákových pocitů.
+- Rozdíl mezi úrovní od učitele a sebehodnocením můžeš zmínit jako námět na rozhovor, ne jako chybu.
+- Žáka uváděj přezdívkou. Text je pracovní poznámka pro učitele, není určený žákovi ani rodičům.
+
+${STYLE_GUIDE}`;
+  const user = lines([
+    ["Žák (přezdívka)", input.nickname],
+    ["Ročník", input.grade],
+    ["Úrovně u kritérií", input.levels.join("\n")],
+  ]);
+  return { system, user };
+}

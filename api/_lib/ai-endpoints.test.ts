@@ -187,7 +187,7 @@ describe("generate-evaluation", () => {
   beforeEach(() => {
     tables = {
       students: [
-        { id: "s1", first_name: "Adam", last_name: "Novák", nickname: "Modrá vydra", svp: true, svp_details: "Adam má dyslexii", notes: "Adam pracuje s Evou Černou.", interests: "", communication_preferences: "", learning_styles: "" },
+        { id: "s1", first_name: "Adam", last_name: "Novák", nickname: "Modrá vydra", support_groups: ["spuch"], support_level: 2, gifted: false, task_approach: "nizka_sebeduvera", notes: "Adam pracuje s Evou Černou.", interests: "", communication_preferences: "", learning_styles: "" },
         { first_name: "Eva", last_name: "Černá", nickname: "Šedá sova" },
       ],
       proof_students: [
@@ -210,7 +210,7 @@ describe("generate-evaluation", () => {
   });
 
   it("never sends a real name to the model", async () => {
-    const { status } = await call("generate-evaluation", { studentId: "s1", evalType: "prubezna", className: "3.A" });
+    const { status } = await call("generate-evaluation", { studentId: "s1", evalType: "prubezna", className: "3.A", includeNotes: true });
     expect(status).toBe(200);
     // Pupil data travels in the user message; the system prompt is the fixed
     // methodology (which quotes its own authors, "Eva Nečasová" among them).
@@ -218,8 +218,15 @@ describe("generate-evaluation", () => {
     expect(everything).not.toMatch(/Adam|Novák|Eva|Černou/);
     expect(everything).toContain("Modrá vydra");
     expect(everything).toContain("Šedá sova");
-    // SVP details only when ticked.
-    expect(everything).not.toContain("dyslexii");
+    // Needs only when ticked.
+    expect(everything).not.toContain("spuch");
+  });
+
+  it("sends needs as codes and notes only when ticked", async () => {
+    await call("generate-evaluation", { studentId: "s1", evalType: "prubezna", includeSvp: true });
+    const user = sent.map((s) => s.user).join("\n");
+    expect(user).toContain("Potřeby ve výuce: skupina PO: spuch; stupeň podpory: 2; přístup k úkolům: Nízká sebedůvěra");
+    expect(user).not.toContain("Poznámky učitele");
   });
 
   it("returns the text with the first name, its sources and the Rádce's comments", async () => {
@@ -245,11 +252,6 @@ describe("generate-evaluation", () => {
     expect(body.mode).toBe("certificate");
     expect(body.recommendationsOutside).toEqual(["Procvičovat pojmenování květu."]);
     expect(sent[0].system).toContain("Režim: text na vysvědčení");
-  });
-
-  it("includes SVP details when the teacher ticked them", async () => {
-    await call("generate-evaluation", { studentId: "s1", includeSvp: true });
-    expect(sent[0].user).toContain("Speciální vzdělávací potřeby: Modrá vydra má dyslexii");
   });
 
   it("with a subject chosen, writes only from that subject's proofs and levels", async () => {
@@ -546,5 +548,39 @@ describe("lesson-flow", () => {
   it("needs a goal and criteria", async () => {
     expect((await call("lesson-flow", { goal: "", criteria: ["K1"] })).status).toBe(400);
     expect((await call("lesson-flow", { goal: "Cíl", criteria: [] })).status).toBe(400);
+  });
+});
+
+describe("journey-summary", () => {
+  beforeEach(() => {
+    tables = {
+      students: [{ id: "s1", first_name: "Adam", last_name: "Novák", nickname: "Modrá vydra" }],
+      class_students: [{ class_id: "k1", classes: { name: "3.A" } }],
+      current_criterion_levels: [
+        { criterion_id: "c1", source: "teacher", level: "C", level_scale: "jctu" },
+        { criterion_id: "c1", source: "self_qr", level: "U", level_scale: "jctu" },
+        { criterion_id: "c2", source: "teacher", level: "U", level_scale: "jctu" },
+      ],
+      lesson_classes: [
+        {
+          lessons: {
+            title: "Adam a rostliny",
+            lesson_goals: [{ educational_goals: { mk_level: 5, evaluation_criteria: [{ id: "c1", teacher_text: "Pojmenuje květ." }, { id: "c2", teacher_text: "Ukáže kořen." }] } }],
+          },
+        },
+      ],
+    };
+    answers.cesta_uceni = { text: "Modrá vydra už ukáže kořen. Dál pojmenovat květ s obrázkem." };
+  });
+
+  it("writes from the levels under the nickname and gives the name back", async () => {
+    const { status, body } = await call("journey-summary", { studentId: "s1" });
+    expect(status).toBe(200);
+    expect(body.text).toBe("Adam už ukáže kořen. Dál pojmenovat květ s obrázkem.");
+    const user = sent.at(-1).user;
+    expect(user).not.toMatch(/Adam|Novák/);
+    expect(user).toContain("Pojmenuje květ. → Č (částečně osvojeno), sebehodnocení Ú (úplně osvojeno)");
+    expect(user).toContain("(cíl na úrovni 5)");
+    expect(sent.at(-1).system).toContain("nikdy o obsahu žákových pocitů");
   });
 });

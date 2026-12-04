@@ -64,7 +64,7 @@ export default function HodnoceniNove() {
   useEffect(() => {
     if (!profile || appliedProfile.current) return;
     appliedProfile.current = true;
-    setSettings((s) => ({ ...settingsFor(mode, profile), preferences: s.preferences, includeSvp: s.includeSvp }));
+    setSettings((s) => ({ ...settingsFor(mode, profile), preferences: s.preferences, includeSvp: s.includeSvp, includeNotes: s.includeNotes }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile]);
   const [classId, setClassId] = useState(params.get("trida") ?? "");
@@ -87,7 +87,7 @@ export default function HodnoceniNove() {
 
   const chooseMode = (m: EvaluationMode) => {
     setMode(m);
-    setSettings((s) => ({ ...settingsFor(m, profile), preferences: s.preferences, includeSvp: s.includeSvp }));
+    setSettings((s) => ({ ...settingsFor(m, profile), preferences: s.preferences, includeSvp: s.includeSvp, includeNotes: s.includeNotes }));
   };
 
   const toggle = (id: string) =>
@@ -343,8 +343,21 @@ export default function HodnoceniNove() {
                 className="mt-0.5"
               />
               <span>
-                Poslat AI i podrobnosti o speciálních vzdělávacích potřebách
-                <span className="block text-xs text-muted-foreground">Jen u žáků se SVP a jen pod přezdívkou.</span>
+                Zohlednit potřeby ve výuce
+                <span className="block text-xs text-muted-foreground">
+                  AI dostane jen skupinu podpůrných opatření, stupeň podpory a přístup k úkolům, pod přezdívkou.
+                </span>
+              </span>
+            </label>
+            <label className="flex items-start gap-2 text-sm">
+              <Checkbox
+                checked={settings.includeNotes ?? false}
+                onCheckedChange={(v) => setSettings((prev) => ({ ...prev, includeNotes: v === true }))}
+                className="mt-0.5"
+              />
+              <span>
+                Poslat AI i moje poznámky k žákům
+                <span className="block text-xs text-muted-foreground">Jména v poznámkách se nahradí přezdívkami.</span>
               </span>
             </label>
             <p className="flex items-start gap-2 text-xs text-muted-foreground">
