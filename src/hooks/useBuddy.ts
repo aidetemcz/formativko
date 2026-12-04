@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import type { Json } from "@/integrations/supabase/types";
-import { fetchLessonDetail, saveLessonCriteria, saveLessonGoal } from "@/hooks/usePlanLessons";
+import { fetchLessonDetail, lessonScale, saveLessonCriteria, saveLessonGoal } from "@/hooks/usePlanLessons";
 import {
   snapshotChanges,
   snapshotOf,
@@ -14,7 +14,6 @@ import {
   type ProposalStatus,
   type SearchHit,
 } from "@/lib/buddy";
-import type { JctuScale } from "@/constants/jctu";
 
 export interface BuddyConversation {
   id: string;
@@ -120,10 +119,11 @@ export async function applyLessonSnapshot(
     await saveLessonCriteria({
       goalId,
       existingIds: lesson.criteria.map((c) => c.id),
+      levelScale: lessonScale(lesson.criteria, target.level_scale ?? "jctu"),
       criteria: changes.criteria.map((c, i) => ({
         teacher: c.teacher,
         pupil: c.pupil,
-        scale: (c.scale as JctuScale) ?? null,
+        scale: c.scale ?? null,
         svp_variants: lesson.criteria[i]?.svp_variants ?? [],
       })),
     });
@@ -169,7 +169,8 @@ async function createLessonFromSnapshot(teacherId: string, planId: string, targe
       await saveLessonCriteria({
         goalId,
         existingIds: [],
-        criteria: target.criteria.map((c) => ({ teacher: c.teacher, pupil: c.pupil, scale: (c.scale as JctuScale) ?? null, svp_variants: [] })),
+        levelScale: target.level_scale ?? "jctu",
+        criteria: target.criteria.map((c) => ({ teacher: c.teacher, pupil: c.pupil, scale: c.scale ?? null, svp_variants: [] })),
       });
     }
   }

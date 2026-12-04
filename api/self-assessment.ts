@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { webHandler } from "./_lib/handler.js";
 import { BadRequest, errorResponse, field, json } from "./_lib/http.js";
+import { isLevelCode } from "../src/constants/scales.js";
 
 /**
  * The online exit ticket pupils open from a QR code (/s/:token, zadání
@@ -14,7 +15,6 @@ import { BadRequest, errorResponse, field, json } from "./_lib/http.js";
  */
 export const config = { maxDuration: 30 };
 
-const LEVELS = ["J", "C", "T", "U"];
 
 function admin() {
   return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
@@ -35,7 +35,7 @@ async function openSession(token: string) {
 
   const { data: lesson } = await db
     .from("lessons")
-    .select("id, title, class_id, teacher_id, lesson_goals(educational_goals(title, pupil_text, evaluation_criteria(id, pupil_text, teacher_text, description, scale, position, sort_order)))")
+    .select("id, title, class_id, teacher_id, lesson_goals(educational_goals(title, pupil_text, evaluation_criteria(id, pupil_text, teacher_text, description, scale, level_scale, position, sort_order)))")
     .eq("id", session.lesson_id)
     .eq("teacher_id", session.teacher_id)
     .single();
@@ -73,6 +73,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
           id: c.id,
           text: c.pupil_text || c.teacher_text || c.description,
           scale: c.scale ?? null,
+          level_scale: c.level_scale ?? "jctu",
         })),
         pupils: pupils.map((p) => ({ id: p.id, label: p.last_name ? `${p.first_name} ${p.last_name.charAt(0)}.` : p.first_name })),
       });
@@ -83,7 +84,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
     if (!pupil) throw new BadRequest("Vyber prosím své jméno ze seznamu.");
     const levels = (body.levels ?? {}) as Record<string, string>;
     const rows = criteria
-      .filter((c) => LEVELS.includes(levels[c.id]))
+      .filter((c) => isLevelCode(c.level_scale, levels[c.id]))
       .map((c) => ({ criterion_id: c.id, level: levels[c.id] }));
     if (rows.length === 0) throw new BadRequest("Vyber prosím u kritérií, jak se ti daří.");
 

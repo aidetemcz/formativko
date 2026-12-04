@@ -20,6 +20,9 @@ V Supabase otevřete projekt → **Project Settings → General**. U položky
   (Irsko, Londýn, Paříž, Stockholm, Curych): nic dalšího není potřeba.
 - Region mimo EU (např. *East US*): pokračujte krokem 3.
 
+**Stav (4. 12. 2026):** projekt Formativka běží v `eu-west-1` (West EU,
+Irsko). Data jsou v EU, krok 3 není potřeba.
+
 ## 3. Přesun do nového projektu ve Frankfurtu
 
 Přesun je potřeba udělat **před pilotem**, dokud v aplikaci nejsou skutečná

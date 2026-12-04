@@ -12,6 +12,7 @@ import {
 } from "./_lib/prompts.js";
 import { runReview } from "./_lib/review.js";
 import { depseudonymize, pseudonymize, type PseudonymPerson } from "../src/lib/pseudonym.js";
+import { getLevel, scaleForModel } from "../src/constants/scales.js";
 
 /**
  * Step 4 of the methodology: the written evaluation (metodologie/prompty/04),
@@ -28,12 +29,11 @@ import { depseudonymize, pseudonymize, type PseudonymPerson } from "../src/lib/p
  */
 export const config = { maxDuration: 60 };
 
-const LEVEL_LABELS: Record<string, string> = {
-  J: "J (ještě neosvojeno)",
-  C: "Č (částečně osvojeno)",
-  T: "T (téměř osvojeno)",
-  U: "Ú (úplně osvojeno)",
-};
+/** "B+ (téměř splňuje očekávání)": a level is never read without its scale. */
+function levelLabel(scale: string | null | undefined, code: string): string {
+  const l = getLevel(scale, code);
+  return l ? `${l.letter} (${l.label.toLowerCase()})` : code;
+}
 
 const SOURCE_LABELS: Record<string, string> = {
   teacher: "hodnocení učitele",
@@ -70,6 +70,8 @@ export default webHandler(async (req: Request): Promise<Response> => {
     const mode = modeFor(evalType, body.mode);
 
     const supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
+    // The pedagogical model picks the knowledge and the scale the text speaks of.
+    const { data: teacherProfile } = await supabase.from("profiles").select("pedagogical_model").eq("id", user.id).maybeSingle();
 
     // The service-role client bypasses RLS, so every query below that can
     // reach another teacher's rows is filtered by teacher_id explicitly.
@@ -145,7 +147,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
     // --- Current levels per criterion (teacher and self-assessment) ---
     const { data: levelRows } = await supabase
       .from("current_criterion_levels")
-      .select("id, criterion_id, source, level, assessed_at")
+      .select("id, criterion_id, source, level, level_scale, assessed_at")
       .eq("student_id", studentId)
       .eq("teacher_id", user.id);
     const levelsInPeriod = (levelRows ?? []).filter((l) => inPeriod(l.assessed_at));
@@ -189,7 +191,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
       const c = criterionById.get(l.criterion_id);
       return {
         ref,
-        line: `${anon(c.teacher_text || c.description)} (cíl: ${anon(c.educational_goals?.title)}) → ${LEVEL_LABELS[l.level] ?? l.level}, ${SOURCE_LABELS[l.source] ?? l.source}, ${String(l.assessed_at).slice(0, 10)}`,
+        line: `${anon(c.teacher_text || c.description)} (cíl: ${anon(c.educational_goals?.title)}) → ${levelLabel(l.level_scale, l.level)}, ${SOURCE_LABELS[l.source] ?? l.source}, ${String(l.assessed_at).slice(0, 10)}`,
       };
     });
 
@@ -221,6 +223,8 @@ export default webHandler(async (req: Request): Promise<Response> => {
       teacherInstructions: anon(field(body.preferences)),
       tone: TONES[body.tone] ?? TONES.pratelsky,
       length: LENGTHS[body.length] ?? LENGTHS.stredni,
+      scale: scaleForModel(teacherProfile?.pedagogical_model),
+      audience: (body.audience === "rodice" ? "rodice" : "zak") as "zak" | "rodice",
     };
 
     const { system, user: userPrompt } = evaluationPrompt(input);

@@ -4,8 +4,8 @@ import { X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useClassStudents } from "@/hooks/useClasses";
 import { useCourse, useCourses, useCourseSeating, useSaveCourseSeating } from "@/hooks/useCourses";
-import { useCriterionLevels, useLessonDetail, usePlanLessons } from "@/hooks/usePlanLessons";
-import type { JctuCode } from "@/constants/jctu";
+import { lessonScale, useCriterionLevels, useLessonDetail, usePlanLessons } from "@/hooks/usePlanLessons";
+import type { LevelCode } from "@/constants/scales";
 import { useStudentGroups } from "@/hooks/useStudentGroups";
 import { useCustomProofTypes } from "@/hooks/useProofTypes";
 import { PROOF_TYPE_COLORS, ICON_MAP, BUILTIN_PROOF_TYPES, type ProofTypeColor } from "@/constants/proofTypes";
@@ -98,7 +98,7 @@ export default function E02CaptureToolAddProofs() {
   const criterionIds = useMemo(() => captureLesson?.criteria.map((c) => c.id) ?? [], [captureLesson]);
   const { data: levelRows = [] } = useCriterionLevels(criterionIds);
   const currentLevels = useMemo(() => {
-    const map = new Map<string, JctuCode>();
+    const map = new Map<string, LevelCode>();
     for (const l of levelRows) if (l.source === "teacher") map.set(`${l.student_id}:${l.criterion_id}`, l.level);
     return map;
   }, [levelRows]);
@@ -322,6 +322,7 @@ export default function E02CaptureToolAddProofs() {
           proofTypeMap={proofTypeMap}
           seatingData={seatingData}
           levelCriteria={criterionIds}
+          levelScale={lessonScale(captureLesson?.criteria ?? [], "jctu")}
           currentLevels={currentLevels}
           onToggleStudent={toggleStudent}
         />

@@ -5,11 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { cn } from "@/lib/utils";
-import { JCTU_LEVELS, pupilSentence, type JctuCode, type JctuScale } from "@/constants/jctu";
+import { getScale, pupilSentence, type LevelCode } from "@/constants/scales";
 
 interface Loaded {
   lesson: { title: string; goal: string };
-  criteria: { id: string; text: string; scale: Partial<JctuScale> | null }[];
+  criteria: { id: string; text: string; scale: Partial<Record<string, string>> | null; level_scale?: string }[];
   pupils: { id: string; label: string }[];
 }
 
@@ -50,7 +50,7 @@ export default function SebehodnoceniVerejne() {
   const [data, setData] = useState<Loaded | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [studentId, setStudentId] = useState<string | null>(null);
-  const [levels, setLevels] = useState<Record<string, JctuCode>>({});
+  const [levels, setLevels] = useState<Record<string, LevelCode>>({});
   const [comment, setComment] = useState("");
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
@@ -147,7 +147,7 @@ export default function SebehodnoceniVerejne() {
               {i + 1}. {c.text}
             </p>
             <div className="mt-3 space-y-2" role="radiogroup" aria-label={c.text}>
-              {JCTU_LEVELS.map((l) => {
+              {getScale(c.level_scale).levels.map((l) => {
                 const on = levels[c.id] === l.code;
                 return (
                   <button
@@ -169,7 +169,7 @@ export default function SebehodnoceniVerejne() {
                     >
                       {l.letter}
                     </span>
-                    <span className="pt-1 text-sm">{pupilSentence(l.code, c.scale)}</span>
+                    <span className="pt-1 text-sm">{pupilSentence(c.level_scale, l.code, c.scale)}</span>
                   </button>
                 );
               })}

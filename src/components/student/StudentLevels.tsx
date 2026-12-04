@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { LevelChip } from "@/components/shared/LevelChip";
-import { compareJctu } from "@/constants/jctu";
+import { compareLevels } from "@/constants/scales";
 import { useStudentLevels, type StudentCriterionLevel } from "@/hooks/useStudentProgress";
 
 function groupByGoal(rows: StudentCriterionLevel[]) {
@@ -45,7 +45,7 @@ export function StudentLevels({ studentId }: { studentId: string }) {
           </p>
           <ul className="space-y-1.5">
             {items.map((r) => {
-              const differs = r.teacher && r.self && compareJctu(r.teacher.level, r.self.level) !== 0;
+              const differs = r.teacher && r.self && compareLevels(r.scale, r.teacher.level, r.self.level) !== 0;
               return (
                 <li key={r.criterionId} className="grid grid-cols-[1fr_auto_auto] items-center gap-x-4 text-sm">
                   <span className="min-w-0">
@@ -55,10 +55,10 @@ export function StudentLevels({ studentId }: { studentId: string }) {
                     )}
                   </span>
                   <span className="flex w-10 justify-center">
-                    <LevelChip level={r.teacher?.level} />
+                    <LevelChip level={r.teacher?.level} scale={r.scale} />
                   </span>
                   <span className="flex w-10 justify-center">
-                    <LevelChip level={r.self?.level} />
+                    <LevelChip level={r.self?.level} scale={r.scale} />
                   </span>
                 </li>
               );

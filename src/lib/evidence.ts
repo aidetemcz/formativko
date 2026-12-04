@@ -1,4 +1,5 @@
-import type { AssessmentSource, JctuCode } from "@/constants/jctu";
+import type { AssessmentSource } from "@/constants/jctu";
+import type { LevelCode, ScaleCode } from "@/constants/scales";
 
 /** What a feed item is: a stored proof by its type, or a level on a criterion. */
 export type EvidenceKind = "text" | "camera" | "voice" | "file" | "level";
@@ -37,7 +38,7 @@ export interface EvidenceItem {
   title: string;
   note: string;
   file: { url: string; name: string | null } | null;
-  level: { code: JctuCode; criterion: string; source: AssessmentSource } | null;
+  level: { code: LevelCode; scale: ScaleCode; criterion: string; source: AssessmentSource } | null;
 }
 
 export interface EvidenceFilters {

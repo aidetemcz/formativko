@@ -13,7 +13,7 @@ const stream = vi.fn();
 
 vi.mock("@/components/layout/AppLayout", () => ({ AppLayout: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock("@/hooks/usePageTitle", () => ({ usePageTitle: () => {} }));
-vi.mock("@/hooks/useProfile", () => ({ useProfile: () => ({ displayName: "Jana" }) }));
+vi.mock("@/hooks/useProfile", () => ({ useProfile: () => ({ displayName: "Jana" }), useAvatarUrl: () => ({ data: undefined }) }));
 vi.mock("@/hooks/useStudents", () => ({
   useStudents: () => ({ data: [{ id: "s1", first_name: "Adam", last_name: "Bílý", nickname: "Modrá vydra" }] }),
 }));

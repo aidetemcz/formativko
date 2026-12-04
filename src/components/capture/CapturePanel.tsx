@@ -7,7 +7,7 @@ import { useCreateProof } from "@/hooks/useProofs";
 import { AudioRecorder } from "@/components/shared/AudioRecorder";
 import { CriterionLevelPanel } from "@/components/capture/CriterionLevelPanel";
 import type { LessonCriterion } from "@/hooks/usePlanLessons";
-import type { JctuCode } from "@/constants/jctu";
+import type { LevelCode } from "@/constants/scales";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { buildUploadPath } from "@/lib/storage";
@@ -25,7 +25,7 @@ interface CapturePanelProps {
   selectedStudents: string[];
   lesson: CaptureLesson | null;
   /** Teacher's current level per `${studentId}:${criterionId}`. */
-  currentLevels: Map<string, JctuCode>;
+  currentLevels: Map<string, LevelCode>;
   onCaptured: (studentIds: string[], proofTypeId: string) => void;
 }
 

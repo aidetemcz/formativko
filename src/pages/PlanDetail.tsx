@@ -1,3 +1,4 @@
+import { useProfile } from "@/hooks/useProfile";
 import { useCallback, useEffect, useState } from "react";
 import { groupByMonth } from "@/lib/lessons";
 import { SCHOOL_MONTHS, gradeFromClassName, schoolMonthOf } from "@/constants/schoolYear";
@@ -88,6 +89,7 @@ export default function PlanDetail() {
   const [importOpen, setImportOpen] = useState(false);
   const [generateOpen, setGenerateOpen] = useState(false);
   const { user } = useAuth();
+  const { scale: teacherScale } = useProfile();
   const queryClient = useQueryClient();
   /** Generation status per lesson; lessons not in the map are idle. */
   const [status, setStatus] = useState<Record<string, { state: GenerationStatus; error?: string }>>({});
@@ -104,7 +106,7 @@ export default function PlanDetail() {
   const generate = useCallback(
     async (ids: string[]) => {
       if (!course || !user) return;
-      const ctx = { subject: course.subjects?.name ?? "", grade: gradeFromClassName(course.classes?.name) };
+      const ctx = { subject: course.subjects?.name ?? "", grade: gradeFromClassName(course.classes?.name), scale: teacherScale };
       const byId = new Map(lessons.map((l) => [l.id, l]));
       await runQueue(
         ids.map((id) => byId.get(id)!).filter(Boolean),
@@ -119,12 +121,12 @@ export default function PlanDetail() {
                 pupil: goal.pupil,
                 details: detailsFromVariant(goal),
               }),
-            saveCriteria: (goalId, criteria) => saveLessonCriteria({ goalId, existingIds: [], criteria }),
+            saveCriteria: (goalId, criteria) => saveLessonCriteria({ goalId, existingIds: [], criteria, levelScale: teacherScale }),
           }).then(() => queryClient.invalidateQueries({ queryKey: ["plan_lessons", course.id] })),
         (id, state, error) => setStatus((prev) => ({ ...prev, [id]: { state, error } })),
       );
     },
-    [course, user, lessons, queryClient],
+    [course, user, lessons, queryClient, teacherScale],
   );
 
   const create = async () => {

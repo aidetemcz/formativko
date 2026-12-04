@@ -13,7 +13,7 @@ import type { LessonCriterion } from "@/hooks/usePlanLessons";
 import { supabase } from "@/integrations/supabase/client";
 import { invokeAi } from "@/lib/ai";
 import { buildUploadPath, createSignedUrl, EDGE_FUNCTION_URL_TTL_SECONDS } from "@/lib/storage";
-import { JCTU_LEVELS, isJctuCode, type JctuCode } from "@/constants/jctu";
+import { getScale, isLevelCode, type LevelCode } from "@/constants/scales";
 
 const NONE = "none";
 
@@ -26,7 +26,7 @@ interface Row {
   readName: string;
   unclear: string;
   studentId: string;
-  levels: Record<string, JctuCode | null>;
+  levels: Record<string, LevelCode | null>;
   pupilComment: string;
   teacherComment: string;
 }
@@ -83,10 +83,10 @@ export function PaperExitTicketsDialog({ open, onOpenChange, lesson, goalId, cri
       if (!fileUrl) throw new Error("Fotku se nepodařilo připravit ke čtení.");
       const { data, error } = await invokeAi<ReadResult>("read-exit-tickets", { body: { lessonId: lesson.id, fileUrl } });
       if (error) throw error;
-      const levels: Record<string, JctuCode | null> = {};
+      const levels: Record<string, LevelCode | null> = {};
       for (const c of criteria) {
         const v = data?.levels?.[c.id];
-        levels[c.id] = isJctuCode(v) ? v : null;
+        levels[c.id] = isLevelCode(c.level_scale, v) ? v : null;
       }
       patch(key, {
         status: "ready",
@@ -139,7 +139,7 @@ export function PaperExitTicketsDialog({ open, onOpenChange, lesson, goalId, cri
         tickets: complete.map((r) => ({
           studentId: r.studentId,
           file: r.file!,
-          levels: Object.fromEntries(Object.entries(r.levels).filter(([, v]) => v)) as Record<string, JctuCode>,
+          levels: Object.fromEntries(Object.entries(r.levels).filter(([, v]) => v)) as Record<string, LevelCode>,
           pupilComment: r.pupilComment.trim(),
           teacherComment: r.teacherComment.trim(),
         })),
@@ -225,7 +225,7 @@ export function PaperExitTicketsDialog({ open, onOpenChange, lesson, goalId, cri
                               {i + 1}. {c.pupil_text || c.teacher_text || c.description}
                             </span>
                             <div className="flex gap-1" role="radiogroup" aria-label={`Kritérium ${i + 1}`}>
-                              {JCTU_LEVELS.map((l) => {
+                              {getScale(c.level_scale).levels.map((l) => {
                                 const on = r.levels[c.id] === l.code;
                                 return (
                                   <Button

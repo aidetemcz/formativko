@@ -3,8 +3,9 @@ import { webHandler } from "./_lib/handler.js";
 import { BadRequest, errorResponse, field, json, requireUser } from "./_lib/http.js";
 import { matchPupil, type NamedPupil } from "./_lib/name-match.js";
 import { structuredCompletion } from "./_lib/llm.js";
-import { READ_EXIT_TICKET_SCHEMA, readExitTicketPrompt, type ReadExitTicketOutput } from "./_lib/prompts.js";
+import { readExitTicketSchema, readExitTicketPrompt, type ReadExitTicketOutput } from "./_lib/prompts.js";
 import { isOwnSignedStorageUrl } from "./_lib/storage-url.js";
+import { isLevelCode } from "../src/constants/scales.js";
 
 /**
  * One photo of a filled-in paper exit ticket → the pupil, the ticked steps and
@@ -31,7 +32,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
     const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
     const { data: lesson } = await db
       .from("lessons")
-      .select("id, class_id, lesson_goals(educational_goals(evaluation_criteria(id, pupil_text, teacher_text, description, position, sort_order)))")
+      .select("id, class_id, lesson_goals(educational_goals(evaluation_criteria(id, pupil_text, teacher_text, description, level_scale, position, sort_order)))")
       .eq("id", lessonId)
       .eq("teacher_id", user.id)
       .maybeSingle();
@@ -41,14 +42,15 @@ export default webHandler(async (req: Request): Promise<Response> => {
       (a, b) => (a.position ?? a.sort_order + 1) - (b.position ?? b.sort_order + 1),
     );
     if (criteria.length === 0) throw new BadRequest("Lekce nemá kritéria.");
+    const scale = criteria[0].level_scale === "eduvia" ? "eduvia" : "jctu";
 
     const result = await structuredCompletion<ReadExitTicketOutput>({
-      system: readExitTicketPrompt(criteria.map((c) => c.pupil_text || c.teacher_text || c.description)),
+      system: readExitTicketPrompt(criteria.map((c) => c.pupil_text || c.teacher_text || c.description), scale),
       user: [
         { type: "text", text: "Přečti tuto exitku." },
         { type: "image_url", image_url: { url: fileUrl } },
       ],
-      schema: READ_EXIT_TICKET_SCHEMA,
+      schema: readExitTicketSchema(scale),
       temperature: 0,
     });
 
@@ -62,7 +64,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
     const levels: Record<string, string | null> = {};
     criteria.forEach((c, i) => {
       const read = result.criteria?.find((r) => r.number === i + 1)?.level;
-      levels[c.id] = read ? read : null;
+      levels[c.id] = isLevelCode(c.level_scale, read) ? read : null;
     });
 
     return json({

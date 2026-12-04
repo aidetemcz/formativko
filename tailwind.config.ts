@@ -73,6 +73,14 @@ export default {
           t: { DEFAULT: "hsl(var(--jctu-t))", foreground: "hsl(var(--jctu-t-foreground))" },
           u: { DEFAULT: "hsl(var(--jctu-u))", foreground: "hsl(var(--jctu-u-foreground))" },
         },
+        eduvia: {
+          d: { DEFAULT: "hsl(var(--eduvia-d))", foreground: "hsl(var(--eduvia-d-foreground))" },
+          c: { DEFAULT: "hsl(var(--eduvia-c))", foreground: "hsl(var(--eduvia-c-foreground))" },
+          bm: { DEFAULT: "hsl(var(--eduvia-bm))", foreground: "hsl(var(--eduvia-bm-foreground))" },
+          bp: { DEFAULT: "hsl(var(--eduvia-bp))", foreground: "hsl(var(--eduvia-bp-foreground))" },
+          a: { DEFAULT: "hsl(var(--eduvia-a))", foreground: "hsl(var(--eduvia-a-foreground))" },
+          z: { DEFAULT: "hsl(var(--eduvia-z))", foreground: "hsl(var(--eduvia-z-foreground))" },
+        },
         subject: Object.fromEntries(
           [
             "cestina", "matematika", "prvouka", "anglictina",

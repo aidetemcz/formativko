@@ -1,4 +1,4 @@
-import type { JctuScale } from "@/constants/jctu";
+import type { ScaleCode } from "@/constants/scales";
 import type { LessonDetail } from "@/hooks/usePlanLessons";
 
 /**
@@ -29,7 +29,9 @@ export interface LessonSnapshot {
   hours: number | null;
   planned_activities: string;
   goal: { teacher: string; pupil: string } | null;
-  criteria: { id: string | null; teacher: string; pupil: string; scale: Partial<JctuScale> | null }[];
+  criteria: { id: string | null; teacher: string; pupil: string; scale: Partial<Record<string, string>> | null }[];
+  /** Scale of the criteria (`jctu` or `eduvia`); missing means J–Č–T–Ú. */
+  level_scale?: ScaleCode;
 }
 
 export type ProposalStatus = "pending" | "saved" | "discarded";

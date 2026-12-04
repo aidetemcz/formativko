@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   CRITERIA_SCHEMA,
+  CRITERIA_SCHEMA_EDUVIA,
   EVALUATION_SCHEMA,
+  readExitTicketPrompt,
+  readExitTicketSchema,
   GOAL_CHECK_SCHEMA,
   GOAL_SCHEMA,
   PLAN_ROWS_SCHEMA,
@@ -106,7 +109,55 @@ describe("02 + 03 · criteria with JČTÚ", () => {
   });
 });
 
+/** Walk a JSON schema by property names. */
+function prop(schema: unknown, ...path: string[]): Record<string, unknown> {
+  let node = schema as Record<string, unknown>;
+  for (const key of path) {
+    const props = (node.properties ?? (node.items as Record<string, unknown>)?.properties) as Record<string, unknown>;
+    node = props[key] as Record<string, unknown>;
+  }
+  return node;
+}
+
+describe("02 + 03 · criteria with Eduvia", () => {
+  const eduvia = criteriaPrompt({ ...SAMPLE_CRITERIA_INPUT, scale: "eduvia" });
+
+  it("grades on D–Z with the Eduvia documents instead of Vysvědčení JINAK", () => {
+    expect(eduvia.system).toContain("## Škála D–C–B−–B+–A–Z (rámec Eduvia)");
+    expect(eduvia.system).toContain("Podklad: Metodika tvorby kriteriálních tabulek (Eduvia, dokument 5)");
+    expect(eduvia.system).toContain("Podklad: Sebehodnocení žáků (Eduvia, dokument 7)");
+    expect(eduvia.system).not.toContain("## 6.3 Stupnice hodnocení");
+    expect(eduvia.system).not.toContain("J — Ještě neosvojeno");
+    expect(eduvia.system).toContain("A je očekávaný standard");
+    expect(eduvia.user).toContain("Škála: D–C–B−–B+–A–Z");
+  });
+
+  it("asks for the six Eduvia codes", () => {
+    expect(Object.keys(prop(CRITERIA_SCHEMA_EDUVIA.schema, "criteria", "scale").properties)).toEqual(["D", "C", "BM", "BP", "A", "Z"]);
+    expect(Object.keys(prop(CRITERIA_SCHEMA.schema, "criteria", "scale").properties)).toEqual(["J", "C", "T", "U"]);
+  });
+
+  it("reads an Eduvia paper ticket with its own boxes", () => {
+    expect(readExitTicketPrompt(["a"], "eduvia")).toContain('B+ (napiš "BP")');
+    expect(prop(readExitTicketSchema("eduvia").schema, "criteria", "level").enum).toEqual(["D", "C", "BM", "BP", "A", "Z", ""]);
+  });
+});
+
 describe("04 · evaluation", () => {
+  it("speaks of the Eduvia scale and knowledge for an Eduvia teacher", () => {
+    const { system } = evaluationPrompt({ ...EVALUATION_INPUT, scale: "eduvia" });
+    expect(system).toContain("Podklad: Souhrnná slovní zpětná vazba (Eduvia, dokument 8)");
+    expect(system).toContain("D–C–B−–B+–A–Z");
+    expect(system).not.toContain("Podklad: Hodnocení v teoretických předmětech (Vysvědčení JINAK, kap. 6)");
+  });
+
+  it("writes to the parents when the teacher asks", () => {
+    expect(ALL_PROMPTS.evaluation.system).toContain("přímo žákovi ve 2. osobě");
+    const parents = evaluationPrompt({ ...EVALUATION_INPUT, audience: "rodice" });
+    expect(parents.system).toContain("Text je určený rodičům");
+    expect(parents.system).toContain("V tomto období Modrá vydra");
+  });
+
   it("names the pupil only by nickname and cites sources", () => {
     const { user } = ALL_PROMPTS.evaluation;
     expect(user).toContain("přezdívkou Modrá vydra");

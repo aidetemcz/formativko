@@ -1,4 +1,4 @@
-import { pupilSentence, type JctuCode, type JctuScale } from "@/constants/jctu";
+import { levelCodes, pupilSentence, type LevelCode, type ScaleCode } from "@/constants/scales";
 import { monthOrder } from "@/constants/schoolYear";
 import type { CurrentLevel, LessonDetail } from "@/hooks/usePlanLessons";
 
@@ -17,7 +17,7 @@ export function groupByMonth<T extends { month: string | null }>(lessons: T[]): 
 /** What an exit ticket says, editable before printing (zadání kap. 4.3). */
 export interface ExitTicketTemplate {
   goal: string;
-  criteria: { pupil: string; scale: JctuScale }[];
+  criteria: { pupil: string; scale: Record<string, string>; level_scale: ScaleCode }[];
 }
 
 export function templateFrom(lesson: LessonDetail): ExitTicketTemplate {
@@ -25,19 +25,17 @@ export function templateFrom(lesson: LessonDetail): ExitTicketTemplate {
     goal: lesson.goal?.pupil_text || lesson.goal?.title || "",
     criteria: lesson.criteria.map((c) => ({
       pupil: c.pupil_text || c.teacher_text || c.description,
-      scale: {
-        J: pupilSentence("J", c.scale),
-        C: pupilSentence("C", c.scale),
-        T: pupilSentence("T", c.scale),
-        U: pupilSentence("U", c.scale),
-      },
+      level_scale: c.level_scale ?? "jctu",
+      scale: Object.fromEntries(
+        levelCodes(c.level_scale).map((code) => [code, pupilSentence(c.level_scale, code, c.scale)]),
+      ),
     })),
   };
 }
 
 /** Latest teacher level and latest self-assessment per pupil × criterion. */
 export function levelMap(levels: CurrentLevel[]) {
-  const map = new Map<string, { teacher?: JctuCode; self?: JctuCode; selfAt?: string }>();
+  const map = new Map<string, { teacher?: LevelCode; self?: LevelCode; selfAt?: string }>();
   for (const l of levels) {
     const key = `${l.student_id}:${l.criterion_id}`;
     const entry = map.get(key) ?? {};

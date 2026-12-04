@@ -77,7 +77,7 @@ export function EvidenceCard({
         {item.level ? (
           <p className="mt-0.5 flex flex-wrap items-center gap-2 text-sm">
             <span>{item.level.criterion}</span>
-            <LevelChip level={item.level.code} withLabel />
+            <LevelChip level={item.level.code} scale={item.level.scale} withLabel />
             {item.level.source !== "teacher" && (
               <span className="text-xs text-muted-foreground">{ASSESSMENT_SOURCE_LABELS[item.level.source]}</span>
             )}

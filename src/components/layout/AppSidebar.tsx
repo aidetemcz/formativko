@@ -1,6 +1,7 @@
 import { Book, Camera, FileText, GraduationCap, HelpCircle, Lightbulb, Settings } from "lucide-react";
 import { Link } from "react-router-dom";
 import { NavLink } from "@/components/NavLink";
+import { TeacherAvatar } from "@/components/shared/TeacherAvatar";
 import { useProfile } from "@/hooks/useProfile";
 import {
   Sidebar,
@@ -51,14 +52,11 @@ const linkClasses =
   "flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground";
 const activeClasses = "bg-sidebar-accent font-medium text-sidebar-accent-foreground";
 
-function initials(name: string): string {
-  return name.trim().slice(0, 1).toUpperCase() || "?";
-}
 
 export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
-  const { displayName } = useProfile();
+  const { profile, displayName, fullName } = useProfile();
   const openHowTo = useOpenHowTo();
 
   return (
@@ -107,12 +105,13 @@ export function AppSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton asChild tooltip="Profil a nastavení" className="h-auto">
               <NavLink to="/nastaveni" className={`${linkClasses} py-2`} activeClassName={activeClasses}>
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-medium text-brand-strong">
-                  {initials(displayName)}
-                </span>
+                <TeacherAvatar name={fullName || displayName} path={profile?.avatar_path} />
                 {!collapsed && (
                   <>
-                    <span className="min-w-0 flex-1 truncate font-medium text-foreground">{displayName || "Profil"}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium text-foreground">{fullName || displayName || "Profil"}</span>
+                      {profile?.school && <span className="block truncate text-xs text-subtle">{profile.school}</span>}
+                    </span>
                     <Settings className="h-4 w-4 shrink-0 text-subtle" />
                   </>
                 )}

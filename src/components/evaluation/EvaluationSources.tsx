@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { LevelChip } from "@/components/shared/LevelChip";
 import { useEvaluationSources } from "@/hooks/useEvaluations";
-import type { JctuCode } from "@/constants/jctu";
 import type { EvaluationSentence } from "@/lib/evaluations";
 
 const PROOF_TYPE_LABELS: Record<string, string> = {
@@ -52,7 +51,7 @@ export function EvaluationSources({ sentences }: { sentences: EvaluationSentence
                     const c = l.evaluation_criteria;
                     return (
                       <li key={id} className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                        <LevelChip level={l.level as JctuCode} />
+                        <LevelChip level={l.level} scale={l.level_scale} />
                         {c?.teacher_text || c?.pupil_text || c?.description}
                         <span>· {new Date(l.assessed_at).toLocaleDateString("cs-CZ")}</span>
                       </li>

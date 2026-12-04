@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import type { JctuCode } from "@/constants/jctu";
+import type { LevelCode } from "@/constants/scales";
 
 export interface LessonExitTicket {
   id: string;
@@ -12,7 +12,7 @@ export interface LessonExitTicket {
   confirmed_by_teacher: boolean;
   proof_id: string | null;
   students: { id: string; first_name: string; last_name: string } | null;
-  criterion_assessments: { criterion_id: string; level: JctuCode }[];
+  criterion_assessments: { criterion_id: string; level: LevelCode }[];
 }
 
 /** Exit tickets pupils handed in for a lesson, newest first. */
@@ -92,7 +92,7 @@ export function useCloseSelfAssessment() {
 export interface ConfirmedPaperTicket {
   studentId: string;
   file: { path: string; name: string };
-  levels: Record<string, JctuCode>;
+  levels: Record<string, LevelCode>;
   pupilComment: string;
   teacherComment: string;
 }

@@ -13,6 +13,7 @@
 import { knowledge, knowledgeBlock, knowledgeSection } from "./knowledge.js";
 import { objectSchema, stringArraySchema, stringSchema, type JsonSchema } from "./llm.js";
 import { STYLE_GUIDE } from "./style-guide.js";
+import { levelCodes, type ScaleCode } from "../../src/constants/scales.js";
 
 function lines(pairs: [string, string | null | undefined][]): string {
   return pairs
@@ -80,33 +81,42 @@ ${STYLE_GUIDE}`;
 
 export interface ReadExitTicketOutput {
   name: string;
-  criteria: { number: number; level: "J" | "C" | "T" | "U" | "" }[];
+  /** A code of the lesson's scale, or "" when unreadable. */
+  criteria: { number: number; level: string }[];
   pupil_comment: string;
   unclear: string;
 }
 
-export const READ_EXIT_TICKET_SCHEMA: JsonSchema = {
-  name: "papirova_exitka",
-  schema: objectSchema({
-    name: stringSchema,
-    criteria: {
-      type: "array",
-      items: objectSchema({ number: { type: "number" }, level: { type: "string", enum: ["J", "C", "T", "U", ""] } }),
-    },
-    pupil_comment: stringSchema,
-    unclear: stringSchema,
-  }),
-};
+export function readExitTicketSchema(scale: ScaleCode | null | undefined = "jctu"): JsonSchema {
+  return {
+    name: "papirova_exitka",
+    schema: objectSchema({
+      name: stringSchema,
+      criteria: {
+        type: "array",
+        items: objectSchema({ number: { type: "number" }, level: { type: "string", enum: [...levelCodes(scale), ""] } }),
+      },
+      pupil_comment: stringSchema,
+      unclear: stringSchema,
+    }),
+  };
+}
+
+export const READ_EXIT_TICKET_SCHEMA: JsonSchema = readExitTicketSchema("jctu");
 
 /**
  * Reads one photographed paper exit ticket (zadání kap. 3, bod 5). Children's
  * handwriting is read unreliably, so the teacher confirms everything before
  * it is saved; the prompt asks the model to leave out what it cannot see.
  */
-export function readExitTicketPrompt(criteria: string[]): string {
+export function readExitTicketPrompt(criteria: string[], scale: ScaleCode | null | undefined = "jctu"): string {
+  const boxes =
+    scale === "eduvia"
+      ? 'D, C, B− (napiš "BM"), B+ (napiš "BP"), A nebo Z'
+      : 'J, Č (napiš "C"), T nebo Ú (napiš "U")';
   return `Na fotografii je vyplněná papírová exitka jednoho žáka. Přečti z ní:
 - name: jméno žáka tak, jak je na exitce (předtištěné nebo napsané rukou). Když nejde přečíst, nech prázdné.
-- criteria: u každého kritéria (číslované od 1) písmeno políčka, které žák zaškrtl: J, Č (napiš "C"), T nebo Ú (napiš "U"). Když není zaškrtnuté nic, nebo jsou zaškrtnutá dvě a nejde poznat které, dej "".
+- criteria: u každého kritéria (číslované od 1) písmeno políčka, které žák zaškrtl: ${boxes}. Když není zaškrtnuté nic, nebo jsou zaškrtnutá dvě a nejde poznat které, dej "".
 - pupil_comment: text, který žák napsal do části „Můj komentář“, přesně jak je napsaný. Když tam nic není, nech prázdné.
 - unclear: krátce, co se nedalo přečíst jistě (např. „kritérium 2 – dvě zaškrtnutá políčka“). Jinak prázdné.
 
@@ -309,7 +319,7 @@ ${STYLE_GUIDE}`;
   return { system, user };
 }
 
-// ─── 02 + 03 · Kritéria a gradace J–Č–T–Ú ────────────────────────────────────
+// ─── 02 + 03 · Kritéria a gradace (J–Č–T–Ú nebo Eduvia D–Z) ───────────────────
 
 export interface CriteriaInput {
   goal: string;
@@ -323,12 +333,15 @@ export interface CriteriaInput {
   process?: string | null;
   dimension?: string | null;
   successCriterion?: string | null;
+  /** The teacher's pedagogical model picks the scale (v3 kap. 5.2). */
+  scale?: ScaleCode;
 }
 
 export interface CriterionOutput {
   teacher: string;
   pupil: string;
-  scale: { J: string; C: string; T: string; U: string };
+  /** Pupil sentence per step: J, C, T, U — or D, C, BM, BP, A, Z with Eduvia. */
+  scale: Record<string, string>;
   /** The criterion describes behaviour, which Vysvědčení JINAK assesses apart. */
   behaviour: boolean;
   svp_variants: { need: string; text: string; reason: string }[];
@@ -340,7 +353,8 @@ export interface CriteriaOutput {
   criteria: CriterionOutput[];
 }
 
-export const CRITERIA_SCHEMA: JsonSchema = {
+function criteriaSchemaFor(codes: string[]): JsonSchema {
+  return {
   name: "kriteria_hodnoceni",
   schema: objectSchema({
     analysis: objectSchema({ level: levelSchema, process: processSchema, dimension: dimensionSchema }),
@@ -350,20 +364,83 @@ export const CRITERIA_SCHEMA: JsonSchema = {
       items: objectSchema({
         teacher: stringSchema,
         pupil: stringSchema,
-        scale: objectSchema({ J: stringSchema, C: stringSchema, T: stringSchema, U: stringSchema }),
+        scale: objectSchema(Object.fromEntries(codes.map((c) => [c, stringSchema]))),
         behaviour: { type: "boolean" },
         svp_variants: { type: "array", items: objectSchema({ need: stringSchema, text: stringSchema, reason: stringSchema }) },
       }),
     },
   }),
 };
+}
+
+export const CRITERIA_SCHEMA: JsonSchema = criteriaSchemaFor(levelCodes("jctu"));
+export const CRITERIA_SCHEMA_EDUVIA: JsonSchema = criteriaSchemaFor(levelCodes("eduvia"));
+
+export function criteriaSchema(scale: ScaleCode | null | undefined): JsonSchema {
+  return scale === "eduvia" ? CRITERIA_SCHEMA_EDUVIA : CRITERIA_SCHEMA;
+}
+
+const BEHAVIOUR_JCTU =
+  "Pokud kritérium popisuje chování žáka (například spolupráci nebo dodržování pravidel), nastav behaviour na true a do warnings napiš, že metodika Vysvědčení JINAK hodnotí chování zvlášť, na frekvenční stupnici Velmi zřídka – Občas – Často – Téměř vždy (kapitola 5.2), a navrhni přeformulování kritéria na výkon v předmětu.";
+
+const BEHAVIOUR_EDUVIA =
+  "Pokud kritérium popisuje chování žáka (například spolupráci nebo dodržování pravidel), nastav behaviour na true a do warnings napiš, že rámec Eduvia hodnotí projevy chování a kompetence zvlášť (dokument 4), a navrhni přeformulování kritéria na výkon v předmětu.";
+
+const JCTU_SCALE_TEXT = `## Škála J–Č–T–Ú
+Škála vychází z metodiky Vysvědčení JINAK (PdF MU). Úrovně jdou vždy v pořadí J → Č → T → Ú, od nejnižší po nejvyšší. Pořadí nikdy neobracej. Nejde o známky, ale o popis pokroku – co už žák zvládne sám a co se ještě učí.
+J — Ještě neosvojeno — Ještě mi to nejde a stále se učím.
+Č — Částečně osvojeno — Trochu mi to jde, ale dělám chyby.
+T — Téměř osvojeno — Skoro už to zvládnu sám/sama, jen s drobnou pomocí.
+Ú — Úplně osvojeno — Úplně to umím sám/sama.
+
+V teoretických předmětech by neměla být hodnocena pouze faktografie (naučené pojmy, poučky apod.) bez porozumění a schopnosti přenést ji a uplatňovat v jiných kontextech a situacích. V hodnocení výkonu se zároveň nemají odrážet vlastnosti, projevy a chování žáků, protože se hodnotí v jiné části vysvědčení.`;
+
+const EDUVIA_SCALE_TEXT = `## Škála D–C–B−–B+–A–Z (rámec Eduvia)
+Škála vychází z rámce Eduvia (dokumenty 2 Prostředky hodnocení a 5 Metodika tvorby kriteriálních tabulek). Úrovně jdou vždy v pořadí D → C → B− → B+ → A → Z, od nejnižší po nejvyšší. Pořadí nikdy neobracej. A je očekávaný standard. Jde o průběžné hodnocení pokroku, ne o známky: převod na známku 1–5 neuváděj.
+D — Zatím nesplňuje očekávání — zatím nedosahuje výstupů ani s výraznou podporou. Pro žáka: Zatím nezvládám.
+C — Dosahuje základní úrovně — výstupy plní částečně, s chybami a s výraznější podporou. Pro žáka: Zvládám základy s výraznou pomocí.
+B− — Dosahuje rozvíjející se úrovně — podstatná část výstupů, zatím ne jistě a samostatně, oporu využívá opakovaně. Pro žáka: Rozvíjím se.
+B+ — Téměř splňuje očekávání — většina výstupů, převážně samostatně, občasná opora. Pro žáka: Téměř zvládám samostatně.
+A — Splňuje očekávání — plně, samostatně, správně a s jistotou v běžných situacích. Pro žáka: Zvládám samostatně.
+Z — Překonává očekávání — přesahuje výstupy, propojuje a používá v nových situacích. Pro žáka: Zvládám víc, než se očekává.
+
+Žákovské znění (dokument 7 Sebehodnocení žáků, kap. 7.2): 1. osoba, zachovaná gradace opora → samostatnost → přenos se zjednodušeným slovníkem, úroveň D vždy se slovem „zatím“, formulace tak konkrétní, aby si žák vybavil situaci, kdy dovednost použil. Místo „dokážu“ a „umím“ piš konkrétní činnost.`;
+
+const JCTU_GRADATION_EXAMPLES = `Gradace – kritérium: Poznám, kdy ve slově slyším měkkou hlásku Ď, Ť nebo Ň.
+J — Hlásky Ď, Ť, Ň ve slovech zatím často nerozeznám ani s pomocí.
+Č — S pomocí učitele nebo spolužáka najdu slova s měkkou hláskou.
+T — Poznám většinu slov, ve kterých je Ď, Ť nebo Ň, a správně je zařadím.
+Ú — Bezpečně poznám Ď, Ť, Ň v jakémkoli slově, i ve slově, které slyším poprvé.
+
+Gradace – kritérium: Najdu a přečtu slovo s měkkou hláskou ve větě nebo krátkém textu.
+J — Slovo v textu zatím nepoznám nebo ho ještě nepřečtu.
+Č — Najdu slovo, když mě někdo nasměruje, a přečtu ho s pomocí.
+T — Většinou najdu a přečtu slovo s Ď, Ť, Ň v textu samostatně.
+Ú — Bez problémů najdu a přečtu slova s měkkými hláskami v jakémkoli textu.`;
+
+const EDUVIA_GRADATION_EXAMPLE = `Gradace – kritérium: Porovnám obě oblasti podle počasí, vody a rostlin a řeknu, v čem se podobají a v čem se liší.
+D — Zatím obě oblasti neporovnám ani s pomocí tabulky.
+C — S výraznou pomocí vyučujícího vyplním do tabulky aspoň jednu podobnost a jeden rozdíl.
+B− — Podle připravené tabulky porovnám oblasti ve dvou znacích, ve třetím ještě potřebuji radu.
+B+ — Porovnám oblasti ve všech třech znacích převážně sám, občas si ověřím údaj s vyučujícím.
+A — Samostatně a přesně porovnám obě oblasti ve všech třech znacích.
+Z — Porovnám oblasti samostatně a podobnosti i rozdíly propojím s jinou oblastí, kterou jsme neprobírali.`;
 
 export function criteriaPrompt(input: CriteriaInput): { system: string; user: string } {
   const withSvp = input.svpNeeds.length > 0;
+  const eduvia = input.scale === "eduvia";
+  const scaleName = eduvia ? "D–C–B−–B+–A–Z" : "J–Č–T–Ú";
   const system = `${knowledgeBlock([
   { title: "Klíč pro tvorbu vzdělávacích cílů podle Nové taxonomie", text: knowledge("data/Klic_cile_Nova_taxonomie.md") },
-  { title: "Stupnice hodnocení v teoretických předmětech (Vysvědčení JINAK, kap. 6.3)", text: knowledgeSection("vysvedceni-jinak/06-hodnoceni-v-teoretickych-predmetech.md", "6.3") },
-  { title: "Stupnice hodnocení chování (Vysvědčení JINAK, kap. 5.2)", text: knowledgeSection("vysvedceni-jinak/05-hodnoceni-oblasti-chovani-zaka.md", "5.2") },
+  ...(eduvia
+    ? [
+        { title: "Metodika tvorby kriteriálních tabulek (Eduvia, dokument 5)", text: knowledge("eduvia/5-metodika-tvorby-kriterialnich-tabulek.md") },
+        { title: "Sebehodnocení žáků (Eduvia, dokument 7)", text: knowledge("eduvia/7-sebehodnoceni-zaku.md") },
+      ]
+    : [
+        { title: "Stupnice hodnocení v teoretických předmětech (Vysvědčení JINAK, kap. 6.3)", text: knowledgeSection("vysvedceni-jinak/06-hodnoceni-v-teoretickych-predmetech.md", "6.3") },
+        { title: "Stupnice hodnocení chování (Vysvědčení JINAK, kap. 5.2)", text: knowledgeSection("vysvedceni-jinak/05-hodnoceni-oblasti-chovani-zaka.md", "5.2") },
+      ]),
   { title: "Klíčové kompetence", text: knowledge("data/Klicove_kompetence.md") },
   { title: "Průřezová témata", text: knowledge("data/Pruzerova_temata.md") },
   // Optional files go last, so the part every call shares stays one cached prefix.
@@ -372,7 +449,7 @@ export function criteriaPrompt(input: CriteriaInput): { system: string; user: st
 
 # Úkol
 
-Vystupuj jako pedagog s praxí ve formativním hodnocení a v poradenství učitelům. Pomáháš učiteli vytvořit přehledná a konkrétní kritéria hodnocení, která odpovídají zadanému vzdělávacímu cíli, a ke každému kritériu gradaci pro sebehodnocení žáků na škále J–Č–T–Ú. Cíle formulujeme podle Nové taxonomie vzdělávacích cílů (Marzano a Kendall): cíl říká, co žák se znalostí udělá, a laťku kvality neobsahuje. Tu nesou až kritéria. Kritéria pomáhají žákům porozumět tomu, co se od nich očekává, a samostatně posoudit svou úroveň porozumění a výkonu.
+Vystupuj jako pedagog s praxí ve formativním hodnocení a v poradenství učitelům. Pomáháš učiteli vytvořit přehledná a konkrétní kritéria hodnocení, která odpovídají zadanému vzdělávacímu cíli, a ke každému kritériu gradaci pro sebehodnocení žáků na škále ${scaleName}. Cíle formulujeme podle Nové taxonomie vzdělávacích cílů (Marzano a Kendall): cíl říká, co žák se znalostí udělá, a laťku kvality neobsahuje. Tu nesou až kritéria. Kritéria pomáhají žákům porozumět tomu, co se od nich očekává, a samostatně posoudit svou úroveň porozumění a výkonu.
 
 ## Postup
 1. Pokud cíl nemá uvedenou úroveň a proces, urči je podle Klíče (kapitoly 4, 6 a 14.3). Vycházej z nejnižší úrovně, kterou formulace připouští. Výsledek uveď v poli analysis; když úroveň a proces dodal učitel, převezmi je.
@@ -380,8 +457,8 @@ Vystupuj jako pedagog s praxí ve formativním hodnocení a v poradenství učit
 3. Vytvoř přesně tři kritéria hodnocení podle části Jak kritéria odvodit z cíle.
 4. Každé kritérium napiš ve dvou variantách. Pro učitele (teacher): ve 3. osobě („Žák porovná…“) a se stejnými pojmy, jaké jsou ve vzdělávacím cíli. Pro žáky (pupil): stejné kritérium v 1. osobě („Porovnám…“, „Najdu…“), srozumitelným, popisným a přátelským jazykem přiměřeným věku a ročníku.
 5. ${withSvp ? "Učitel uvedl speciální vzdělávací potřeby. Ke každému kritériu vytvoř pro každou potřebu zvlášť upravenou verzi pro žáky (svp_variants) podle části Úprava pro žáky se SVP." : "Učitel neuvedl speciální vzdělávací potřeby, svp_variants nech prázdné."}
-6. Ke každému kritériu vytvoř gradaci J, Č, T, Ú (scale) podle části Jak tvořit gradaci.
-7. Pokud kritérium popisuje chování žáka (například spolupráci nebo dodržování pravidel), nastav behaviour na true a do warnings napiš, že metodika Vysvědčení JINAK hodnotí chování zvlášť, na frekvenční stupnici Velmi zřídka – Občas – Často – Téměř vždy (kapitola 5.2), a navrhni přeformulování kritéria na výkon v předmětu.
+6. Ke každému kritériu vytvoř gradaci ${eduvia ? "D, C, B−, B+, A, Z" : "J, Č, T, Ú"} (scale) podle části Jak tvořit gradaci.
+7. ${eduvia ? BEHAVIOUR_EDUVIA : BEHAVIOUR_JCTU}
 8. Před odpovědí kritéria i gradaci zkontroluj podle zásad níže.
 
 ## Jak kritéria odvodit z cíle
@@ -406,22 +483,15 @@ Vystupuj jako pedagog s praxí ve formativním hodnocení a v poradenství učit
 - Zaměřené na výkon, ne na osobnost – pokud cíl obsahuje spolupráci nebo postoj, popiš pozorovatelný projev („Při práci ve skupině vyslechnu spolužáka a navážu na jeho nápad.“), ne vlastnost.
 - Dosažitelné vzhledem k věku žáků. Tón je neutrální a podpůrný, bez odborného žargonu a příliš obecných formulací. Piš spisovnou češtinou a používej „žák“ a „žáci“.
 
-## Škála J–Č–T–Ú
-Škála vychází z metodiky Vysvědčení JINAK (PdF MU). Úrovně jdou vždy v pořadí J → Č → T → Ú, od nejnižší po nejvyšší. Pořadí nikdy neobracej. Nejde o známky, ale o popis pokroku – co už žák zvládne sám a co se ještě učí.
-J — Ještě neosvojeno — Ještě mi to nejde a stále se učím.
-Č — Částečně osvojeno — Trochu mi to jde, ale dělám chyby.
-T — Téměř osvojeno — Skoro už to zvládnu sám/sama, jen s drobnou pomocí.
-Ú — Úplně osvojeno — Úplně to umím sám/sama.
-
-V teoretických předmětech by neměla být hodnocena pouze faktografie (naučené pojmy, poučky apod.) bez porozumění a schopnosti přenést ji a uplatňovat v jiných kontextech a situacích. V hodnocení výkonu se zároveň nemají odrážet vlastnosti, projevy a chování žáků, protože se hodnotí v jiné části vysvědčení.
+${eduvia ? EDUVIA_SCALE_TEXT : JCTU_SCALE_TEXT}
 
 ## Jak tvořit gradaci
 - Každá úroveň popisuje konkrétní výkon k danému kritériu, ne obecný stupeň.
 - Gradace zůstává u stejného výkonu a procesu, na který kritérium míří. Vyšší úroveň neznamená jiný, náročnější úkol (například vysvětlování u kritéria na rozpoznání), ale méně opory, větší přesnost a jistotu a přenos do nové situace.
 - Úrovně se posouvají v míře opory (s dopomocí → s připomenutím nebo drobnou pomocí → samostatně), v přesnosti a rozsahu (ojediněle a s chybami → většinou → spolehlivě) a v situacích (jen ve známé situaci → i v nové situaci).
-- Úroveň Ú zahrnuje samostatné použití i v nové situaci.
+- ${eduvia ? "Úroveň A je samostatný a jistý výkon v běžné situaci, úroveň Z přenos do nové situace a propojování." : "Úroveň Ú zahrnuje samostatné použití i v nové situaci."}
 - U kritérií na metakognici nebo já-systém (úrovně 5 a 6) popisuj kvalitu sebereflexe: jak je konkrétní, čím ji žák dokládá a jak samostatně ji provede. Nikdy nestupňuj, jak velkou motivaci nebo jakou emoci žák má.
-- Úroveň J formuluj tak, aby cesta zůstala otevřená („zatím“, „ještě“).
+- ${eduvia ? "Úroveň D formuluj vždy se slovem „zatím“, aby cesta zůstala otevřená." : "Úroveň J formuluj tak, aby cesta zůstala otevřená („zatím“, „ještě“)."}
 - Piš v 1. osobě, jasně a konkrétně, jazykem srozumitelným pro žáky daného věku. Vyhni se odbornému žargonu, cizím slovům a samotnému „umím to“. Tón je neutrální, podpůrný a pozitivní.
 
 ## Příklady
@@ -430,20 +500,10 @@ Kritérium 1 – pro učitele: Žák u obou oblastí správně určí hlavní p�
 Kritérium 2 – pro učitele: Žák porovná obě oblasti podle podnebí, vodstva a vegetace a přesně popíše jejich podobnosti i rozdíly. Pro žáky: Porovnám obě oblasti podle počasí, vody a rostlin a řeknu, v čem se podobají a v čem se liší.
 Kritérium 3 – pro učitele: Žák na konkrétním příkladu zdůvodní, jak rozdíl v přírodních podmínkách ovlivňuje bydlení, obživu nebo cestování obyvatel. Pro žáky: Na příkladu vysvětlím, jak rozdíl v přírodě mění to, jak lidé v obou oblastech bydlí, co jedí nebo čím se živí. Pro žáka s obtížemi s psaním: Na příkladu ústně vysvětlím, jak rozdíl v přírodě mění to, jak lidé v obou oblastech bydlí, co jedí nebo čím se živí. (proč: obsah zůstává, odpadá písemný projev, který by výkon zkreslil)
 
-Gradace – kritérium: Poznám, kdy ve slově slyším měkkou hlásku Ď, Ť nebo Ň.
-J — Hlásky Ď, Ť, Ň ve slovech zatím často nerozeznám ani s pomocí.
-Č — S pomocí učitele nebo spolužáka najdu slova s měkkou hláskou.
-T — Poznám většinu slov, ve kterých je Ď, Ť nebo Ň, a správně je zařadím.
-Ú — Bezpečně poznám Ď, Ť, Ň v jakémkoli slově, i ve slově, které slyším poprvé.
-
-Gradace – kritérium: Najdu a přečtu slovo s měkkou hláskou ve větě nebo krátkém textu.
-J — Slovo v textu zatím nepoznám nebo ho ještě nepřečtu.
-Č — Najdu slovo, když mě někdo nasměruje, a přečtu ho s pomocí.
-T — Většinou najdu a přečtu slovo s Ď, Ť, Ň v textu samostatně.
-Ú — Bez problémů najdu a přečtu slova s měkkými hláskami v jakémkoli textu.
+${eduvia ? EDUVIA_GRADATION_EXAMPLE : JCTU_GRADATION_EXAMPLES}
 
 ## Výstup
-analysis (úroveň 1–6, proces a dimenze cíle podle kapitoly „Názvy pro YAML“), warnings (upozornění, jinak prázdné), criteria: přesně tři, u každého teacher, pupil, scale (věty J, C = Č, T, U = Ú pro žáky), behaviour, svp_variants (need, text, reason).
+analysis (úroveň 1–6, proces a dimenze cíle podle kapitoly „Názvy pro YAML“), warnings (upozornění, jinak prázdné), criteria: přesně tři, u každého teacher, pupil, scale (${eduvia ? "věty D, C, BM = B−, BP = B+, A, Z pro žáky" : "věty J, C = Č, T, U = Ú pro žáky"}), behaviour, svp_variants (need, text, reason).
 
 ${STYLE_GUIDE}`;
 
@@ -458,6 +518,7 @@ ${STYLE_GUIDE}`;
     ["Předmět", input.subject],
     ["Poznámky nebo doplnění", input.notes],
     ["Speciální vzdělávací potřeby", withSvp ? input.svpNeeds.join("; ") : "ne"],
+    ["Škála", scaleName],
   ]);
   return { system, user };
 }
@@ -490,6 +551,10 @@ export interface EvaluationInput {
   teacherInstructions: string;
   tone: string;
   length: string;
+  /** The teacher's pedagogical model: knowledge and scale (v3 kap. 5.2). */
+  scale?: ScaleCode;
+  /** Who the text is written for. */
+  audience?: "zak" | "rodice";
 }
 
 export interface EvaluationOutput {
@@ -519,20 +584,29 @@ Text shrnuje celé období: co žák zvládá a na jaké úrovni (informativní 
       : `# Režim: průběžná zpětná vazba
 Text je průběžná zpětná vazba, obvykle jeden odstavec přímo žákovi: co se daří (s konkrétním dokladem), co zlepšit (nejvýše dvě věci) a jeden konkrétní další krok (motivační a konativní funkce). Pole recommendations_outside nech prázdné.`;
 
+  const eduvia = input.scale === "eduvia";
+  const parents = input.audience === "rodice";
   const system = `${knowledgeBlock([
   { title: "Jak psát slovní hodnocení na vysvědčení (Jana Kratochvílová)", text: knowledge("data/Jak_psat_slovni_hodnoceni_Kratochvilova.md") },
-  { title: "Prostředky hodnocení (Vysvědčení JINAK, kap. 3)", text: knowledge("vysvedceni-jinak/03-prostredky-hodnoceni.md") },
-  { title: "Hodnocení v teoretických předmětech (Vysvědčení JINAK, kap. 6)", text: knowledge("vysvedceni-jinak/06-hodnoceni-v-teoretickych-predmetech.md") },
-  { title: "Hodnocení ve výchovných předmětech (Vysvědčení JINAK, kap. 7)", text: knowledge("vysvedceni-jinak/07-hodnoceni-ve-vychovnych-predmetech.md") },
-  { title: "Hodnocení oblasti chování žáka (Vysvědčení JINAK, kap. 5)", text: knowledge("vysvedceni-jinak/05-hodnoceni-oblasti-chovani-zaka.md") },
+  ...(eduvia
+    ? [
+        { title: "Prostředky hodnocení (Eduvia, dokument 2)", text: knowledge("eduvia/2-prostredky-hodnoceni.md") },
+        { title: "Souhrnná slovní zpětná vazba (Eduvia, dokument 8)", text: knowledge("eduvia/8-souhrnna-slovni-zpetna-vazba.md") },
+      ]
+    : [
+        { title: "Prostředky hodnocení (Vysvědčení JINAK, kap. 3)", text: knowledge("vysvedceni-jinak/03-prostredky-hodnoceni.md") },
+        { title: "Hodnocení v teoretických předmětech (Vysvědčení JINAK, kap. 6)", text: knowledge("vysvedceni-jinak/06-hodnoceni-v-teoretickych-predmetech.md") },
+        { title: "Hodnocení ve výchovných předmětech (Vysvědčení JINAK, kap. 7)", text: knowledge("vysvedceni-jinak/07-hodnoceni-ve-vychovnych-predmetech.md") },
+        { title: "Hodnocení oblasti chování žáka (Vysvědčení JINAK, kap. 5)", text: knowledge("vysvedceni-jinak/05-hodnoceni-oblasti-chovani-zaka.md") },
+      ]),
 ])}
 
 # Úkol
 
-Jsi asistent, který zastupuje roli zkušeného pedagoga se specializací na hodnocení a s dlouholetou praxí v tvorbě slovního hodnocení. Tvým úkolem je vytvořit srozumitelné, strukturované a motivující slovní hodnocení žáka na základě podkladů, které ti pedagog předá. Nenahrazuješ pedagoga: text je návrh, který pedagog zkontroluje, upraví a převezme za něj odpovědnost. Slovní hodnocení je profesionální, povzbudivé, věcné a srozumitelné a odpovídá doporučením pedagogické praxe. Text je formulovaný přímo žákovi ve 2. osobě (například „V tomto období jsi…“).
+Jsi asistent, který zastupuje roli zkušeného pedagoga se specializací na hodnocení a s dlouholetou praxí v tvorbě slovního hodnocení. Tvým úkolem je vytvořit srozumitelné, strukturované a motivující slovní hodnocení žáka na základě podkladů, které ti pedagog předá. Nenahrazuješ pedagoga: text je návrh, který pedagog zkontroluje, upraví a převezme za něj odpovědnost. Slovní hodnocení je profesionální, povzbudivé, věcné a srozumitelné a odpovídá doporučením pedagogické praxe. ${parents ? `Text je určený rodičům: o žákovi piš ve 3. osobě a uváděj ho přezdívkou (například „V tomto období ${input.nickname}…“).` : "Text je formulovaný přímo žákovi ve 2. osobě (například „V tomto období jsi…“)."}
 
 ## Postup
-1. Řiď se metodikou Vysvědčení JINAK pro danou oblast. U teoretických předmětů vycházej z cílů, kritérií a jejich sloves a text slaď s úrovní na stupnici J–Č–T–Ú (kapitola 6.3). U chování popisuj pozorované projevy podle kritérií a indikátorů (5.3) v souladu s frekvenční stupnicí (5.2) a nesměšuj je s výsledky v předmětech. Výchovné předměty se hodnotí jen slovně (kapitola 7).
+1. ${eduvia ? "Řiď se rámcem Eduvia. Vycházej z cílů, kritérií a jejich sloves a text slaď s úrovní na škále D–C–B−–B+–A–Z (dokument 2), kde A je očekávaný standard. Souhrnnou zpětnou vazbu stav podle dokumentu 8. Převod na známku neuváděj. Projevy chování a kompetence nesměšuj s výsledky ve výstupech." : "Řiď se metodikou Vysvědčení JINAK pro danou oblast. U teoretických předmětů vycházej z cílů, kritérií a jejich sloves a text slaď s úrovní na stupnici J–Č–T–Ú (kapitola 6.3). U chování popisuj pozorované projevy podle kritérií a indikátorů (5.3) v souladu s frekvenční stupnicí (5.2) a nesměšuj je s výsledky v předmětech. Výchovné předměty se hodnotí jen slovně (kapitola 7)."}
 2. Jen to, co je v podkladech. Chybí-li informace k některé složce, nevymýšlej ji: nech v textu místo „[doplnit: …]“ a uveď to v poli to_verify. Do to_verify patří i nejisté údaje a rozpory mezi podklady, které neřešíš sám.
 
 ## Zásady
@@ -548,7 +622,7 @@ Při formulaci dodržuj tyto zásady:
 - Bez emotivních vyjádření a pocitů učitele („mám radost“, „líbí se mi“, „mrzí mě“) – nahraď je oceněním konkrétního projevu žáka.
 - Žádné prázdné soudy („skvělé“, „výborně“, „mohlo by to být lepší“) ani domněnky o vnitřním stavu žáka („snažíš se“, „nebaví tě to“) bez doloženého projevu.
 - Neporovnávej žáka se spolužáky a nepiš ironicky. Výsledky v předmětu nesměšuj s chováním; přístup k učení popiš zvlášť.
-- Soulad se stupnicí – text odpovídá úrovním J–Č–T–Ú u kritérií.
+- Soulad se stupnicí – text odpovídá úrovním ${eduvia ? "D–C–B−–B+–A–Z" : "J–Č–T–Ú"} u kritérií.
 - Cíle a kritéria – používej jejich slovesa a pojmy. U cílů na metakognici nebo já-systém (úrovně 5 a 6 Nové taxonomie) popisuj, jak žák plánuje, sleduje a promýšlí své učení, ne jak velkou má motivaci nebo jaké prožívá emoce.
 - Konkrétní doporučení vycházejí z popsaných výsledků; ne prázdná ujištění („věřím, že to příště zvládneš“).
 - Žáci se SVP – hodnoť vzhledem k jejich individuálním vzdělávacím cílům.
@@ -564,7 +638,7 @@ Příklady:
 ${modeRules}
 
 # Podklady o žákovi
-Opírej se jen o dodané úrovně u kritérií (škála J < Č < T < Ú; J = ještě neosvojeno, Č = částečně, T = téměř, Ú = úplně osvojeno) a o důkazy o učení. Úroveň od učitele má přednost před sebehodnocením žáka; rozdíl mezi nimi můžeš citlivě zmínit jako námět. Diagnózy ani rodinné okolnosti do textu nepiš.
+Opírej se jen o dodané úrovně u kritérií (${eduvia ? "škála D < C < B− < B+ < A < Z; D = zatím nesplňuje očekávání, C = základní úroveň, B− = rozvíjející se úroveň, B+ = téměř splňuje, A = splňuje očekávání, Z = překonává očekávání" : "škála J < Č < T < Ú; J = ještě neosvojeno, Č = částečně, T = téměř, Ú = úplně osvojeno"}) a o důkazy o učení. Úroveň od učitele má přednost před sebehodnocením žáka; rozdíl mezi nimi můžeš citlivě zmínit jako námět. Diagnózy ani rodinné okolnosti do textu nepiš.
 
 # Výstup
 Text rozděl na věty (sentences). U každé věty uveď v sources zkratky podkladů, ze kterých vychází (například "D3", "U2"). Věta bez opory v podkladech má prázdné sources a smí být jen úvodní nebo závěrečná. to_verify: krátký seznam chybějících nebo nejistých údajů, jinak prázdné.

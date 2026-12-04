@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-vi.mock("@/hooks/useProfile", () => ({ useProfile: () => ({ displayName: "Jana" }) }));
+vi.mock("@/hooks/useProfile", () => ({ useProfile: () => ({ displayName: "Jana" }), useAvatarUrl: () => ({ data: undefined }) }));
 
 const { AppSidebar } = await import("./AppSidebar");
 const { SidebarProvider } = await import("@/components/ui/sidebar");

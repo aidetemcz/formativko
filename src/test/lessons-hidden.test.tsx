@@ -31,7 +31,7 @@ vi.mock("@/hooks/useGoals", () => ({ useGoals: () => ({ data: GOALS }) }));
  */
 let lessons: { id: string; title: string }[] = [];
 vi.mock("@/hooks/useLessons", () => ({ useLessons: () => ({ data: lessons }) }));
-vi.mock("@/hooks/useProfile", () => ({ useProfile: () => ({ displayName: "Veronika" }) }));
+vi.mock("@/hooks/useProfile", () => ({ useProfile: () => ({ displayName: "Veronika" }), useAvatarUrl: () => ({ data: undefined }) }));
 vi.mock("@/hooks/useStudents", () => ({ useStudents: () => ({ data: [] }) }));
 vi.mock("@/hooks/useDashboard", () => ({
   useTodaysLessons: () => ({ data: [] }),

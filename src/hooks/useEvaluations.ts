@@ -208,7 +208,7 @@ export function useEvaluationSources(proofIds: string[], assessmentIds: string[]
         assessmentIds.length
           ? supabase
               .from("criterion_assessments")
-              .select("id, level, source, assessed_at, evaluation_criteria(teacher_text, pupil_text, description)")
+              .select("id, level, level_scale, source, assessed_at, evaluation_criteria(teacher_text, pupil_text, description)")
               .in("id", assessmentIds)
           : Promise.resolve({ data: [], error: null }),
       ]);

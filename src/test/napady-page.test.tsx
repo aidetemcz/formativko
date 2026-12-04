@@ -11,7 +11,7 @@ const question = (key: string, first: string, criterion: string): NapadyQuestion
   key,
   pupil: { id: key.split("|")[0], first_name: first, last_name: "Bílý" },
   lesson: { id: "l1", title: "Části rostliny", className: "3.A", subject: "Prvouka", goal: "Cíl" },
-  criterion: { id: key.split("|")[1], text: criterion },
+  criterion: { id: key.split("|")[1], text: criterion, scale: "jctu" },
   selfLevel: "T",
   lastProof: null,
 });
