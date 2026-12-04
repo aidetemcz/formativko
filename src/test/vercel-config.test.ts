@@ -28,6 +28,10 @@ describe("vercel.json", () => {
     expect(valid).toBe(true);
   });
 
+  it("runs the functions in Frankfurt, so pupils' data is processed in the EU", () => {
+    expect(config.regions).toEqual(["fra1"]);
+  });
+
   it("builds the app the repository actually produces", () => {
     expect(config.buildCommand).toBe("npm run build");
     expect(config.outputDirectory).toBe("dist");

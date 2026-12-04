@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { PSEUDONYM_PROMPT_RULE, pseudonymize, type PseudonymPerson } from "../../src/lib/pseudonym.js";
 import { SCHOOL_MONTHS, monthsInPeriod, schoolPeriods } from "../../src/constants/schoolYear.js";
 import { KNOWLEDGE, type KnowledgeFile } from "./knowledge.generated.js";
-import { structuredCompletion, type ToolDefinition } from "./openai.js";
+import { structuredCompletion, type ToolDefinition } from "./llm.js";
 import {
   CRITERIA_SCHEMA,
   GOAL_SCHEMA,

@@ -2,10 +2,12 @@
  * The methodology prompts against the real model, on the samples from
  * metodologie/. Skipped unless both are set:
  *   OPENAI_API_KEY=… RUN_LIVE_AI=1 npx vitest run api/_lib/methodology.live.test.ts
+ * and for Gemini (Vertex AI in the EU), with its variables set:
+ *   LLM_PROVIDER=gemini RUN_LIVE_AI=1 npx vitest run api/_lib/methodology.live.test.ts
  * It costs a few cents; run it after changing a prompt.
  */
 import { describe, expect, it } from "vitest";
-import { structuredCompletion } from "./openai.js";
+import { structuredCompletion } from "./llm.js";
 import {
   CRITERIA_SCHEMA,
   GOAL_SCHEMA,
@@ -18,7 +20,11 @@ import { runReview } from "./review.js";
 import { findStyleIssues } from "./style-guide.js";
 import { SAMPLE_CRITERIA_INPUT, SAMPLE_FLAWED_EVALUATION, SAMPLE_GOAL_INPUT, SAMPLE_GOOD_EVALUATION } from "./methodology-samples.js";
 
-const live = process.env.RUN_LIVE_AI === "1" && !!process.env.OPENAI_API_KEY;
+const configured =
+  process.env.LLM_PROVIDER === "gemini"
+    ? !!(process.env.GEMINI_MODEL && process.env.GOOGLE_CLOUD_PROJECT && process.env.GOOGLE_SERVICE_ACCOUNT_KEY)
+    : !!process.env.OPENAI_API_KEY;
+const live = process.env.RUN_LIVE_AI === "1" && configured;
 
 describe.skipIf(!live)("methodology prompts on the live model", () => {
   it("01 · formulates three goals, each with a pupil version", async () => {

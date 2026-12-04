@@ -1,4 +1,4 @@
-import { structuredCompletion } from "./openai.js";
+import { structuredCompletion } from "./llm.js";
 import { REVIEW_SCHEMA, reviewPrompt, type ReviewInput, type ReviewOutput } from "./prompts.js";
 import { findStyleIssues, type StyleIssue } from "./style-guide.js";
 

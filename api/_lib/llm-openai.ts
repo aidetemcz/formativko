@@ -1,25 +1,10 @@
+import { AiError, type ChatMessage, type ContentPart, type JsonSchema, type ToolCall, type ToolDefinition } from "./llm-common.js";
+
 /**
  * One structured call to OpenAI: a system prompt, a user message and a JSON
  * schema the answer must follow (zadání kap. 2.1: never free text to parse).
  */
 export const AI_MODEL = process.env.OPENAI_MODEL || "gpt-4.1-mini";
-
-export class AiError extends Error {
-  constructor(message: string, public status: number) {
-    super(message);
-  }
-}
-
-export interface JsonSchema {
-  name: string;
-  schema: Record<string, unknown>;
-}
-
-/** A part of a user message: text, an image, or a PDF (as a data URL). */
-export type ContentPart =
-  | { type: "text"; text: string }
-  | { type: "image_url"; image_url: { url: string } }
-  | { type: "file"; file: { filename: string; file_data: string } };
 
 export async function structuredCompletion<T>({
   system,
@@ -68,35 +53,12 @@ export async function structuredCompletion<T>({
   }
 }
 
-/** Shorthand for an object schema in strict mode: every property required. */
-export function objectSchema(properties: Record<string, unknown>): Record<string, unknown> {
-  return {
-    type: "object",
-    properties,
-    required: Object.keys(properties),
-    additionalProperties: false,
-  };
-}
-
-export const stringSchema = { type: "string" } as const;
-export const stringArraySchema = { type: "array", items: { type: "string" } } as const;
-
 // ─── Chat with tools (TinyBuddy) ─────────────────────────────────────────────
 
-export interface ToolCall {
-  id: string;
-  name: string;
-  arguments: string;
-}
-
-export type ChatMessage =
-  | { role: "system" | "user"; content: string }
-  | { role: "assistant"; content: string | null; tool_calls?: { id: string; type: "function"; function: { name: string; arguments: string } }[] }
-  | { role: "tool"; tool_call_id: string; content: string };
-
-export interface ToolDefinition {
-  type: "function";
-  function: { name: string; description: string; parameters: Record<string, unknown>; strict?: boolean };
+/** OpenAI rejects keys it does not know, such as Gemini's signatures. */
+function forOpenAi(m: ChatMessage): ChatMessage {
+  if (m.role !== "assistant" || !m.tool_calls) return m;
+  return { ...m, tool_calls: m.tool_calls.map(({ id, type, function: fn }) => ({ id, type, function: fn })) };
 }
 
 /**
@@ -122,7 +84,7 @@ export async function chatRound({
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model, temperature, messages, tools, stream: true, parallel_tool_calls: true }),
+    body: JSON.stringify({ model, temperature, messages: messages.map(forOpenAi), tools, stream: true, parallel_tool_calls: true }),
   });
   if (!response.ok || !response.body) {
     if (response.status === 429) throw new AiError("Příliš mnoho požadavků, zkuste to znovu za chvíli.", 429);

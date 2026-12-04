@@ -1,5 +1,5 @@
 import { createClient, type User } from "@supabase/supabase-js";
-import { AiError } from "./openai.js";
+import { AiError } from "./llm.js";
 
 export const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
