@@ -215,7 +215,7 @@ export default function Lekce() {
             onChange={(v) => set("mesic", v)}
             allLabel="Všechny měsíce"
             options={SCHOOL_MONTHS.map((m) => ({ value: m, label: m }))}
-            className="sm:w-36"
+            className="sm:w-44"
           />
           <FilterSelect
             label="Stav"
@@ -223,6 +223,7 @@ export default function Lekce() {
             onChange={(v) => set("stav", v)}
             allLabel="Naplánováno i probráno"
             options={(Object.keys(STATUS_LABELS) as LessonClassStatus[]).map((s) => ({ value: s, label: STATUS_LABELS[s] }))}
+            className="sm:w-56"
           />
         </div>
 

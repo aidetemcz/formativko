@@ -101,3 +101,14 @@ export function useCopyLesson() {
     onSuccess: () => invalidateAll(queryClient),
   });
 }
+
+/**
+ * The class a lesson page works with: `?trida=` when the lesson is in that
+ * class, otherwise its first class. Pupils, "probráno", QR, prints and the
+ * levels overview all follow it.
+ */
+export function useActiveLessonClass(lessonId: string | undefined, requestedClassId: string | null) {
+  const { data: placements = [], isLoading } = useLessonPlacements(lessonId);
+  const active = placements.find((p) => p.class_id === requestedClassId) ?? placements[0] ?? null;
+  return { placements, active, isLoading };
+}

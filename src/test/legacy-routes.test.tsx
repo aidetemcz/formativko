@@ -14,6 +14,7 @@ vi.mock("@/contexts/AuthContext", () => ({
 vi.mock("@/pages/H01Subjects", () => ({ default: () => <p>Stránka předmětů</p> }));
 vi.mock("@/pages/PlanDetail", () => ({ default: () => <p>Stránka plánu</p> }));
 vi.mock("@/pages/LessonDetail", () => ({ default: () => <p>Stránka lekce</p> }));
+vi.mock("@/pages/Lekce", () => ({ default: () => <p>Knihovna lekcí</p> }));
 
 const { default: App } = await import("@/App");
 
@@ -24,8 +25,8 @@ async function open(path: string) {
 
 describe("old addresses lead to the new screens", () => {
   it.each([
-    ["/lessons", "/predmety", "Stránka předmětů"],
-    ["/lessons/create", "/predmety", "Stránka předmětů"],
+    ["/lessons", "/lekce", "Knihovna lekcí"],
+    ["/lessons/create", "/lekce", "Knihovna lekcí"],
     ["/lessons/l1", "/lekce/l1", "Stránka lekce"],
     ["/lessons/l1/edit", "/lekce/l1", "Stránka lekce"],
     ["/goals", "/predmety", "Stránka předmětů"],

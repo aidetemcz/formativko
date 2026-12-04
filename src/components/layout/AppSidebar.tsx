@@ -34,7 +34,8 @@ const NAV_SECTIONS: { label: string; items: NavItem[] }[] = [
   {
     label: "Vaše výuka",
     items: [
-      { title: "Předměty", url: "/predmety", icon: Book },
+      // v3 kap. 5.3: the lesson library replaces Předměty; plans stay reachable from it.
+      { title: "Lekce", url: "/lekce", icon: Book },
       { title: "Třídy", url: "/tridy", icon: GraduationCap },
     ],
   },

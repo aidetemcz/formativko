@@ -1,6 +1,16 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { CheckCircle2, ClipboardList, FileText, QrCode, Trash2, Upload, Users } from "lucide-react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { CheckCircle2, ClipboardList, Copy, FileText, Plus, QrCode, Trash2, Upload, Users, X } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { AssignClassDialog } from "@/components/library/AssignClassDialog";
+import {
+  useActiveLessonClass,
+  useCopyLesson,
+  useRemoveLessonFromClass,
+  useSetLessonClassStatus,
+} from "@/hooks/useLessonLibrary";
+import { sharedClassesSentence } from "@/lib/library";
+import { cn } from "@/lib/utils";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ListSkeleton } from "@/components/shared/ListSkeleton";
@@ -15,7 +25,7 @@ import { LessonHistory } from "@/components/lesson/LessonHistory";
 import { PaperExitTicketsDialog } from "@/components/lesson/PaperExitTicketsDialog";
 import { QrDialog } from "@/components/lesson/QrDialog";
 import { useToast } from "@/hooks/use-toast";
-import { useDeleteLesson, useLessonDetail, useUpdateLessonInfo } from "@/hooks/usePlanLessons";
+import { useDeleteLesson, useLessonDetail } from "@/hooks/usePlanLessons";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 /**
@@ -27,11 +37,16 @@ export default function LessonDetail() {
   const { lessonId } = useParams<{ lessonId: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [params, setParams] = useSearchParams();
   const { data: lesson, isLoading } = useLessonDetail(lessonId);
-  const update = useUpdateLessonInfo();
+  const { placements, active } = useActiveLessonClass(lessonId, params.get("trida"));
+  const setStatus = useSetLessonClassStatus();
+  const copy = useCopyLesson();
+  const removeFromClass = useRemoveLessonFromClass();
   const remove = useDeleteLesson();
   const [qrOpen, setQrOpen] = useState(false);
   const [paperOpen, setPaperOpen] = useState(false);
+  const [assignOpen, setAssignOpen] = useState(false);
   usePageTitle(lesson?.title ?? "Lekce");
 
   if (isLoading || !lesson) {
@@ -44,20 +59,66 @@ export default function LessonDetail() {
     );
   }
 
-  const course = lesson.courses;
-  const done = lesson.status === "past";
+  const subject = lesson.courses?.subjects ?? null;
+  // The plan of the class we are looking at (each class has its own).
+  const plan = active?.courses ?? null;
+  const classId = active?.class_id ?? null;
+  const classQuery = classId ? `?trida=${classId}` : "";
+  const done = active?.status === "taught";
   const ready = !!lesson.goal && lesson.criteria.length > 0;
+  const shared = sharedClassesSentence(placements.map((p) => p.classes?.name ?? ""));
+  const fail = (title: string) => (e: Error) => toast({ title, description: e.message, variant: "destructive" });
 
-  const toggleDone = () =>
-    update.mutate(
-      { id: lesson.id, status: done ? "prepared" : "past" },
-      { onError: (e) => toast({ title: "Nepodařilo se uložit", description: e.message, variant: "destructive" }) },
+  const pickClass = (id: string) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("trida", id);
+        return next;
+      },
+      { replace: true },
     );
 
+  const toggleDone = () =>
+    active &&
+    setStatus.mutate(
+      { lessonId: lesson.id, classId: active.class_id, status: done ? "planned" : "taught" },
+      { onError: fail("Nepodařilo se uložit") },
+    );
+
+  const separateCopy = async () => {
+    if (!active) return;
+    if (
+      !window.confirm(
+        `Vytvořit pro ${active.classes?.name} samostatnou kopii lekce? Úrovně, exitky a důkazy žáků této třídy přejdou do kopie a další úpravy se už ostatních tříd nedotknou.`,
+      )
+    )
+      return;
+    copy.mutate(
+      { lessonId: lesson.id, classId: active.class_id },
+      {
+        onSuccess: (id) => {
+          toast({ title: `${active.classes?.name} má teď vlastní kopii lekce` });
+          navigate(`/lekce/${id}?trida=${active.class_id}`);
+        },
+        onError: fail("Kopii se nepodařilo vytvořit"),
+      },
+    );
+  };
+
+  const takeOutOfClass = () => {
+    if (!active || !window.confirm(`Odebrat lekci z třídy ${active.classes?.name}? V knihovně i v ostatních třídách zůstane.`)) return;
+    removeFromClass.mutate(
+      { lessonId: lesson.id, classId: active.class_id },
+      { onSuccess: () => setParams({}, { replace: true }), onError: fail("Nepodařilo se odebrat") },
+    );
+  };
+
   const deleteLesson = async () => {
-    if (!window.confirm("Smazat lekci? Cíl a kritéria zůstanou mezi cíli kurzu.")) return;
+    const where = placements.length > 1 ? ` Zmizí ze všech tříd (${placements.map((p) => p.classes?.name).join(", ")}).` : "";
+    if (!window.confirm(`Smazat lekci i s jejím cílem a kritérii?${where}`)) return;
     await remove.mutateAsync(lesson.id);
-    navigate(course ? `/plany/${course.id}` : "/predmety");
+    navigate(plan ? `/plany/${plan.id}` : "/lekce");
   };
 
   return (
@@ -65,25 +126,81 @@ export default function LessonDetail() {
       <div className="mx-auto max-w-4xl">
         <PageHeader
           breadcrumbs={[
-            { label: "Předměty", href: "/predmety" },
-            ...(course?.subjects ? [{ label: course.subjects.name, href: `/predmety/${course.subjects.id}` }] : []),
-            ...(course ? [{ label: course.name, href: `/plany/${course.id}` }] : []),
+            { label: "Lekce", href: "/lekce" },
+            ...(subject ? [{ label: subject.name, href: `/predmety/${subject.id}` }] : []),
+            ...(plan ? [{ label: plan.name, href: `/plany/${plan.id}` }] : []),
             { label: lesson.title },
           ]}
           title={lesson.title}
           help="Jedna lekce: cíl, tři kritéria pro učitele i pro žáky se škálou J, Č, T, Ú, a z nich hodnoticí arch a exitky do hodiny."
           actions={
-            <Button variant={done ? "secondary" : "outline"} onClick={toggleDone} disabled={update.isPending}>
-              <CheckCircle2 />
-              {done ? "Probráno" : "Označit jako probrané"}
-            </Button>
+            active ? (
+              <Button variant={done ? "secondary" : "outline"} onClick={toggleDone} disabled={setStatus.isPending}>
+                <CheckCircle2 />
+                {done ? `Probráno v ${active.classes?.name}` : `Označit jako probrané v ${active.classes?.name}`}
+              </Button>
+            ) : undefined
           }
-          description={[lesson.month, lesson.hours != null ? `${lesson.hours} h` : null, course?.classes?.name]
+          description={[lesson.month, lesson.hours != null ? `${lesson.hours} h` : null, active?.classes?.name]
             .filter(Boolean)
             .join(" · ")}
         />
 
         <div className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Třídy</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {placements.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Lekce je zatím jen v knihovně. Přiřaďte ji třídě, ve které ji budete učit.</p>
+              ) : (
+                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Třída">
+                  {placements.map((p) => (
+                    <Button
+                      key={p.class_id}
+                      size="sm"
+                      role="radio"
+                      aria-checked={p.class_id === classId}
+                      variant={p.class_id === classId ? "default" : "outline"}
+                      onClick={() => pickClass(p.class_id)}
+                    >
+                      {p.classes?.name}
+                      {p.status === "taught" && (
+                        <Badge variant="secondary" className={cn("ml-1 px-1.5", "bg-ready text-ready-foreground")}>
+                          probráno
+                        </Badge>
+                      )}
+                    </Button>
+                  ))}
+                </div>
+              )}
+              {shared && (
+                <p className="text-sm text-muted-foreground">
+                  {shared}. Úpravy cíle a kritérií se projeví ve všech; „probráno“, QR a úrovně žáků má každá třída své.
+                </p>
+              )}
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant="outline" onClick={() => setAssignOpen(true)}>
+                  <Plus />
+                  Přiřadit třídě
+                </Button>
+                {placements.length > 1 && active && (
+                  <Button size="sm" variant="outline" onClick={separateCopy} disabled={copy.isPending}>
+                    <Copy />
+                    Udělat samostatnou kopii pro tuto třídu
+                  </Button>
+                )}
+                {placements.length > 1 && active && (
+                  <Button size="sm" variant="ghost" onClick={takeOutOfClass} disabled={removeFromClass.isPending}>
+                    <X />
+                    Odebrat z {active.classes?.name}
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
           <Card>
             <CardHeader>
               <CardTitle>O lekci</CardTitle>
@@ -121,23 +238,23 @@ export default function LessonDetail() {
               )}
               <div className="flex flex-wrap gap-2">
                 <Button asChild variant="outline" disabled={!ready}>
-                  <Link to={ready ? `/lekce/${lesson.id}/tisk/arch` : "#"} target="_blank" aria-disabled={!ready} className={!ready ? "pointer-events-none opacity-50" : undefined}>
+                  <Link to={ready ? `/lekce/${lesson.id}/tisk/arch${classQuery}` : "#"} target="_blank" aria-disabled={!ready} className={!ready ? "pointer-events-none opacity-50" : undefined}>
                     <ClipboardList />
                     Hodnoticí arch
                   </Link>
                 </Button>
                 <Button asChild variant="outline" disabled={!ready}>
-                  <Link to={ready ? `/lekce/${lesson.id}/tisk/exitky` : "#"} target="_blank" aria-disabled={!ready} className={!ready ? "pointer-events-none opacity-50" : undefined}>
+                  <Link to={ready ? `/lekce/${lesson.id}/tisk/exitky${classQuery}` : "#"} target="_blank" aria-disabled={!ready} className={!ready ? "pointer-events-none opacity-50" : undefined}>
                     <FileText />
                     Exitky
                   </Link>
                 </Button>
-                <Button variant="outline" disabled={!ready} onClick={() => setQrOpen(true)}>
+                <Button variant="outline" disabled={!ready || !classId} onClick={() => setQrOpen(true)}>
                   <QrCode />
                   QR pro žáky
                 </Button>
                 <Button asChild>
-                  <Link to={`/lekce/${lesson.id}/zaznam`}>
+                  <Link to={`/lekce/${lesson.id}/zaznam${classQuery}`}>
                     <Users />
                     Zaznamenat důkazy v hodině
                   </Link>
@@ -164,7 +281,7 @@ export default function LessonDetail() {
               <CardTitle>Kdo je kde</CardTitle>
             </CardHeader>
             <CardContent>
-              <LessonLevelsOverview lesson={lesson} />
+              <LessonLevelsOverview lesson={lesson} classId={classId} />
             </CardContent>
           </Card>
 
@@ -185,16 +302,26 @@ export default function LessonDetail() {
           </div>
         </div>
       </div>
-      {qrOpen && <QrDialog lessonId={lesson.id} title={lesson.goal?.pupil_text || lesson.title} onClose={() => setQrOpen(false)} />}
+      {qrOpen && (
+        <QrDialog lessonId={lesson.id} classId={classId} title={lesson.goal?.pupil_text || lesson.title} onClose={() => setQrOpen(false)} />
+      )}
       {ready && (
         <PaperExitTicketsDialog
           open={paperOpen}
           onOpenChange={setPaperOpen}
           lesson={lesson}
+          classId={classId}
           goalId={lesson.goal?.id ?? null}
           criteria={lesson.criteria}
         />
       )}
+      <AssignClassDialog
+        lessonId={lesson.id}
+        lessonTitle={lesson.title}
+        usedIn={placements.map((p) => p.class_id)}
+        open={assignOpen}
+        onOpenChange={setAssignOpen}
+      />
     </AppLayout>
   );
 }

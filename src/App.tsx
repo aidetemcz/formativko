@@ -16,6 +16,7 @@ const PredmetPlany = lazy(() => import("./pages/PredmetPlany"));
 const PlanDetail = lazy(() => import("./pages/PlanDetail"));
 const ClassDetail = lazy(() => import("./pages/ClassDetail"));
 const LessonDetail = lazy(() => import("./pages/LessonDetail"));
+const Lekce = lazy(() => import("./pages/Lekce"));
 const LessonPrint = lazy(() => import("./pages/LessonPrint"));
 const Dukazy = lazy(() => import("./pages/Dukazy"));
 const Napady = lazy(() => import("./pages/Napady"));
@@ -70,6 +71,7 @@ const App = () => (
               <Route path="/predmety" element={<ProtectedRoute><H01Subjects /></ProtectedRoute>} />
               <Route path="/predmety/:subjectId" element={<ProtectedRoute><PredmetPlany /></ProtectedRoute>} />
               <Route path="/plany/:courseId" element={<ProtectedRoute><PlanDetail /></ProtectedRoute>} />
+              <Route path="/lekce" element={<ProtectedRoute><Lekce /></ProtectedRoute>} />
               <Route path="/lekce/:lessonId" element={<ProtectedRoute><LessonDetail /></ProtectedRoute>} />
               {/* Recording in the lesson (zadání kap. 3), opened from the lesson. */}
               <Route path="/lekce/:lessonId/zaznam" element={<ProtectedRoute><E02CaptureToolAddProofs /></ProtectedRoute>} />
@@ -99,8 +101,8 @@ const App = () => (
               <Route path="/courses" element={<LegacyRedirect to="/predmety" />} />
               <Route path="/courses/:courseId" element={<LegacyRedirect to="/plany/:courseId" />} />
               <Route path="/plany/:courseId/prehled" element={<LegacyRedirect to="/plany/:courseId" />} />
-              <Route path="/lessons" element={<LegacyRedirect to="/predmety" />} />
-              <Route path="/lessons/create" element={<LegacyRedirect to="/predmety" />} />
+              <Route path="/lessons" element={<LegacyRedirect to="/lekce" />} />
+              <Route path="/lessons/create" element={<LegacyRedirect to="/lekce" />} />
               <Route path="/lessons/:lessonId" element={<LegacyRedirect to="/lekce/:lessonId" />} />
               <Route path="/lessons/:lessonId/edit" element={<LegacyRedirect to="/lekce/:lessonId" />} />
               <Route path="/goals/*" element={<LegacyRedirect to="/predmety" />} />

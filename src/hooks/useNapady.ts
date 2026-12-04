@@ -21,17 +21,25 @@ export function useNapadyQuestions(filters: { classId?: string; subjectId?: stri
   return useQuery({
     queryKey: ["napady", classId ?? "", subjectId ?? "", period.from, period.to],
     queryFn: async () => {
+      // Lessons taught in a class (lesson_classes): one entry per lesson × class.
       let query = supabase
-        .from("lessons")
+        .from("lesson_classes")
         .select(
-          "id, title, month, date, status, class_id, classes(name), subjects(name), lesson_goals(educational_goals(title, evaluation_criteria(id, teacher_text, pupil_text, description, scale, level_scale, position, sort_order)))",
+          "class_id, taught_on, classes(name), lessons!inner(id, title, month, subject_id, subjects(name), lesson_goals(educational_goals(title, evaluation_criteria(id, teacher_text, pupil_text, description, scale, level_scale, position, sort_order))))",
         )
-        .eq("status", "past");
+        .eq("status", "taught");
       if (classId) query = query.eq("class_id", classId);
-      if (subjectId) query = query.eq("subject_id", subjectId);
-      const { data: lessons, error } = await query;
+      if (subjectId) query = query.eq("lessons.subject_id", subjectId);
+      const { data: placements, error } = await query;
       if (error) throw error;
-      const list = (lessons ?? []) as unknown as NapadyLesson[];
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const list: NapadyLesson[] = ((placements ?? []) as any[]).map((p) => ({
+        ...p.lessons,
+        class_id: p.class_id,
+        classes: p.classes,
+        taught: true,
+        taught_on: p.taught_on,
+      }));
 
       const classIds = [...new Set(list.map((l) => l.class_id).filter(Boolean))] as string[];
       const lessonIds = list.map((l) => l.id);

@@ -47,11 +47,11 @@ describe("lessons taught in a period", () => {
   it("counts only lessons marked as taught, by date or else by month", () => {
     const { lessons, criterionIds } = taughtInPeriod(
       [
-        { month: "říjen", date: null, status: "past", lesson_goals: goal("a", "b") },
-        { month: "říjen", date: null, status: "prepared", lesson_goals: goal("c") },
-        { month: "březen", date: null, status: "past", lesson_goals: goal("d") },
-        { month: "březen", date: "2026-11-02", status: "past", lesson_goals: goal("e", "a") },
-        { month: null, date: null, status: "past", lesson_goals: goal("f") },
+        { month: "říjen", taught_on: null, taught: true, lesson_goals: goal("a", "b") },
+        { month: "říjen", taught_on: null, taught: false, lesson_goals: goal("c") },
+        { month: "březen", taught_on: null, taught: true, lesson_goals: goal("d") },
+        { month: "březen", taught_on: "2026-11-02", taught: true, lesson_goals: goal("e", "a") },
+        { month: null, taught_on: null, taught: true, lesson_goals: goal("f") },
       ],
       term,
     );

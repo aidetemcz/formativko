@@ -14,8 +14,8 @@ const crit = (id: string, position: number) => ({
 const lesson = (id: string, status: string, date: string | null, month: string | null = null): NapadyLesson => ({
   id,
   title: `Lekce ${id}`,
-  status,
-  date,
+  taught: status === "past",
+  taught_on: date,
   month,
   class_id: "k1",
   classes: { name: "3.A" },

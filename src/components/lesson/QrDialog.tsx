@@ -11,14 +11,24 @@ import { useCloseSelfAssessment, useStartSelfAssessment, type SelfAssessmentSess
  * class (zadání kap. 4.3, "Zobrazit QR pro žáky"). Closing it ends the session,
  * so the link stops working.
  */
-export function QrDialog({ lessonId, title, onClose }: { lessonId: string; title: string; onClose: () => void }) {
+export function QrDialog({
+  lessonId,
+  classId,
+  title,
+  onClose,
+}: {
+  lessonId: string;
+  classId: string | null;
+  title: string;
+  onClose: () => void;
+}) {
   const { toast } = useToast();
   const start = useStartSelfAssessment();
   const close = useCloseSelfAssessment();
   const [session, setSession] = useState<SelfAssessmentSession | null>(null);
 
   useEffect(() => {
-    start.mutate(lessonId, {
+    start.mutate({ lessonId, classId }, {
       onSuccess: setSession,
       onError: (e) => {
         toast({ title: "Exitku se nepodařilo spustit", description: e.message, variant: "destructive" });

@@ -17,7 +17,7 @@ describe("the menu of the new version", () => {
       </MemoryRouter>,
     );
     const links = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
-    expect(links).toEqual(["/", "/predmety", "/tridy", "/dukazy", "/napady", "/hodnoceni", "/nastaveni"]);
+    expect(links).toEqual(["/", "/lekce", "/tridy", "/dukazy", "/napady", "/hodnoceni", "/nastaveni"]);
     expect(screen.getByText("Vaše výuka")).toBeInTheDocument();
     expect(screen.getByText("Jak na to")).toBeInTheDocument();
     expect(screen.getByText("Jana")).toBeInTheDocument();

@@ -11,8 +11,7 @@ import { shortPupilName } from "@/constants/schoolYear";
  * bottom of the lesson detail): the teacher's level and, beside it, the
  * pupil's own. A difference is something to talk about, not an error.
  */
-export function LessonLevelsOverview({ lesson }: { lesson: LessonDetail }) {
-  const classId = lesson.class_id ?? lesson.courses?.classes?.id;
+export function LessonLevelsOverview({ lesson, classId }: { lesson: LessonDetail; classId: string | null }) {
   const { data: students = [] } = useClassStudents(classId ?? undefined);
   const criterionIds = useMemo(() => lesson.criteria.map((c) => c.id), [lesson.criteria]);
   const { data: levels = [] } = useCriterionLevels(criterionIds);
@@ -22,7 +21,7 @@ export function LessonLevelsOverview({ lesson }: { lesson: LessonDetail }) {
     return <p className="text-sm text-muted-foreground">Přehled se ukáže, až bude mít lekce kritéria.</p>;
   }
   if (students.length === 0) {
-    return <p className="text-sm text-muted-foreground">Třída tohoto plánu zatím nemá žáky.</p>;
+    return <p className="text-sm text-muted-foreground">Třída zatím nemá žáky.</p>;
   }
 
   const sorted = [...students].sort((a, b) => a.last_name.localeCompare(b.last_name, "cs"));

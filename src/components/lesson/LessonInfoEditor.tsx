@@ -15,6 +15,7 @@ export function LessonInfoEditor({ lesson }: { lesson: LessonDetail }) {
   const update = useUpdateLessonInfo();
   const initial = {
     title: lesson.title,
+    topic: lesson.topic ?? "",
     description: lesson.description ?? "",
     month: lesson.month ?? "",
     hours: lesson.hours != null ? String(lesson.hours) : "",
@@ -42,6 +43,7 @@ export function LessonInfoEditor({ lesson }: { lesson: LessonDetail }) {
       await update.mutateAsync({
         id: lesson.id,
         title: form.title.trim(),
+        topic: form.topic.trim(),
         description: form.description.trim(),
         month: form.month || null,
         hours,
@@ -59,6 +61,16 @@ export function LessonInfoEditor({ lesson }: { lesson: LessonDetail }) {
       <div>
         <Label htmlFor="lesson-title">Název lekce</Label>
         <Input id="lesson-title" className="mt-1.5" value={form.title} onChange={(e) => set("title")(e.target.value)} />
+      </div>
+      <div>
+        <Label htmlFor="lesson-topic">Téma</Label>
+        <Input
+          id="lesson-topic"
+          className="mt-1.5"
+          placeholder="Např. Rostliny — podle něj se lekce v knihovně seskupí"
+          value={form.topic}
+          onChange={(e) => set("topic")(e.target.value)}
+        />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div>

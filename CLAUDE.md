@@ -152,6 +152,24 @@ npm run test:watch   # Vitest watch mode
   variants with a reason. `generate-evaluation` returns `toVerify` (stored in
   `evaluations.to_verify`, shown as "K ověření"); the Rádce lists
   `language_errors` apart from its comments.
+- **Lesson library** (v3 phase 3): a lesson lives in the teacher's library
+  (`/lekce`, `src/pages/Lekce.tsx`, grouping and filters in
+  `src/lib/library.ts`, hooks in `src/hooks/useLessonLibrary.ts`) and can be
+  used in several classes. `lesson_classes` holds one row per lesson × class:
+  the class's course (plan), `status` planned | taught ("probráno"),
+  `taught_on` and `position`. Everything that needs a class or "probráno" reads
+  it from there: plans (`usePlanLessons` lists a course's rows), the semafor
+  (`useClassOverview`, `TaughtLesson.taught/taught_on`), Nápady, Buddy's tools,
+  the lesson page (`?trida=` picks the class, `useActiveLessonClass`), capture,
+  prints, the QR (`self_assessment_sessions.class_id`) and paper tickets.
+  `lessons.class_id`/`course_id` only mark the lesson's home; a trigger
+  places a newly inserted lesson in its home class. `lessons.status` is
+  `draft` | `ready`; `lessons.topic` groups the library. SQL functions
+  `assign_lesson_to_class` (finds or creates the class's course) and
+  `copy_lesson` (plain copy, or a separate copy for one class that takes that
+  class's levels, tickets, proofs and QR sessions with it). Levels stay on
+  pupil × criterion; the class follows from the pupil. The old three-step
+  goal scale (`student_goal_levels`) is gone.
 - **Path alias**: `@/` maps to `src/`
 - **Server state**: TanStack React Query via hooks in `src/hooks/`
 - **Forms**: React Hook Form + Zod validation
@@ -165,7 +183,8 @@ npm run test:watch   # Vitest watch mode
 - **Lessons (new)**: live inside thematic plans — `/plany/:id` lists them by
   month, `/lekce/:id` edits one (goal for teacher and pupil, three criteria
   with JČTÚ scales, levels overview), `/lekce/:id/tisk/arch|exitky` prints the
-  sheet and exit tickets through the browser's print dialog. Hooks in
+  sheet and exit tickets through the browser's print dialog (`?trida=` picks
+  the class). Hooks in
   `src/hooks/usePlanLessons.ts`. Criteria are edited in place
   (`src/lib/criteriaDiff.ts`) — deleting a criterion deletes its pupils'
   levels. "Načíst plán"

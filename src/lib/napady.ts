@@ -77,7 +77,7 @@ export function buildNapadyQuestions(
   for (const l of levels) if (l.source !== "teacher") self.set(`${l.student_id}|${l.criterion_id}`, l.level);
 
   const ordered = [...taught].sort(
-    (a, b) => (a.date ?? "").localeCompare(b.date ?? "") || monthOrder(a.month) - monthOrder(b.month),
+    (a, b) => (a.taught_on ?? "").localeCompare(b.taught_on ?? "") || monthOrder(a.month) - monthOrder(b.month),
   );
   const questions: NapadyQuestion[] = [];
   for (const lesson of ordered) {
