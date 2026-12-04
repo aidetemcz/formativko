@@ -324,6 +324,41 @@ describe("plan-rows", () => {
     const { status } = await call("plan-rows", {});
     expect(status).toBe(400);
   });
+
+  it("reads a thematic plan into weekly rows for the generator", async () => {
+    answers.podklad_planu = {
+      kind: "tp",
+      subject: "Matematika",
+      grade: "1.",
+      summary: "Tematický plán matematiky pro 1. ročník.",
+      rows: [
+        { month: "září", week: "1", topic: " Vyjádření počtu ", svp_end: "Čísla 1–20", textbook: "Hravá matematika 1" },
+        { month: "září", week: "2", topic: "", svp_end: "", textbook: "" },
+      ],
+      outcomes: [],
+    };
+    const { status, body } = await call("plan-rows", { mode: "source", text: "září | 1 | Vyjádření počtu" });
+    expect(status).toBe(200);
+    expect(body.kind).toBe("tp");
+    expect(body.rows).toEqual([{ month: "září", week: "1", topic: "Vyjádření počtu", svp_end: "Čísla 1–20", textbook: "Hravá matematika 1" }]);
+  });
+
+  it("splits chosen rows into the number of lessons asked for", async () => {
+    answers.struktura_lekci = {
+      lessons: [
+        { title: "Počítáme do tří", topic: "Čísla", month: "září", week: "1", description: "", svp_outcome: "", rvp_outcome: "", textbook: "" },
+        { title: "Číslice 1 a 2", topic: "Čísla", month: "září", week: "2", description: "", svp_outcome: "", rvp_outcome: "", textbook: "" },
+        { title: "Navíc", topic: "", month: "", week: "", description: "", svp_outcome: "", rvp_outcome: "", textbook: "" },
+      ],
+    };
+    const { body } = await call("plan-rows", {
+      mode: "structure",
+      count: 2,
+      rows: [{ month: "září", week: "1", topic: "Vyjádření počtu" }],
+    });
+    expect(body.lessons.map((l: { title: string }) => l.title)).toEqual(["Počítáme do tří", "Číslice 1 a 2"]);
+    expect(sent.at(-1).system).toContain("přesně 2 lekce");
+  });
 });
 
 describe("extract-names", () => {

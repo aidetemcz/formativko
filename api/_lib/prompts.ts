@@ -77,6 +77,127 @@ Pravidla:
 ${STYLE_GUIDE}`;
 }
 
+// ─── Generátor lekcí: podklad (TP nebo ŠVP) ──────────────────────────────────
+
+export interface PlanSourceRow {
+  month: string;
+  week: string;
+  topic: string;
+  /** "Ukončení učiva dle ŠVP" in a thematic plan, or the ŠVP's outcome. */
+  svp_end: string;
+  /** Textbook or workbook from the notes column. */
+  textbook: string;
+}
+
+export interface PlanSourceOutput {
+  kind: "tp" | "svp" | "jine";
+  subject: string;
+  grade: string;
+  summary: string;
+  rows: PlanSourceRow[];
+  outcomes: { text: string; rvp_code: string }[];
+}
+
+export const PLAN_SOURCE_SCHEMA: JsonSchema = {
+  name: "podklad_planu",
+  schema: objectSchema({
+    kind: { type: "string", enum: ["tp", "svp", "jine"] },
+    subject: stringSchema,
+    grade: stringSchema,
+    summary: stringSchema,
+    rows: {
+      type: "array",
+      items: objectSchema({
+        month: { type: "string", enum: [...PLAN_MONTHS, ""] },
+        week: stringSchema,
+        topic: stringSchema,
+        svp_end: stringSchema,
+        textbook: stringSchema,
+      }),
+    },
+    outcomes: { type: "array", items: objectSchema({ text: stringSchema, rvp_code: stringSchema }) },
+  }),
+};
+
+/**
+ * Step 1 of the lesson generator (zadání v3 kap. 5.5): read a thematic plan or
+ * the teacher's part of the ŠVP into rows. Nothing is invented: a thematic
+ * plan's rows are copied, a ŠVP gives its outcomes and subject matter for the
+ * subject and grade.
+ */
+export function planSourcePrompt(input: { subject: string; grade: string }): string {
+  return `Jsi zkušený český pedagog. Učitel ti dá podklad k plánování výuky: tematický plán (TP) nebo svou část školního vzdělávacího programu (ŠVP). Přečti ho a vrať strukturovaná data. Nic si nedomýšlej.
+
+kind: "tp" pro tematický plán, "svp" pro ŠVP, "jine" pro cokoli jiného.
+subject, grade: předmět a ročník, jak je podklad uvádí (jinak prázdné).
+summary: jedna věta pro učitele, co podklad obsahuje (například „Tematický plán matematiky pro 1. ročník, 40 týdnů od září do června.“).
+
+U tematického plánu (rows):
+- Jeden řádek tabulky je obvykle jeden týden. Sloupce bývají Měsíc, Týden, Téma, Ukončení učiva dle ŠVP, Poznámky. Měsíc bývá sloučená buňka přes několik řádků: doplň ho ke každému řádku.
+- month: měsíc školního roku (${PLAN_MONTHS.join(", ")}), week: číslo týdne nebo rozsah, jak je v plánu ("4", "4–5"), topic: téma doslova (včetně zkratek složek jako JV, LV, PS, SL), svp_end: text sloupce Ukončení učiva dle ŠVP doslova, textbook: učebnice nebo pracovní sešit z poznámek (jinak prázdné).
+- Vynech řádky bez výuky (prázdniny, svátky bez tématu). Zachovej pořadí.
+
+U ŠVP (outcomes a rows):
+- Najdi část pro předmět a ročník (${input.subject || "předmět neuveden"}, ${input.grade || "ročník neuveden"}). Do outcomes dej očekávané výstupy nebo výsledky učení doslova. rvp_code vyplň jen tehdy, když ŠVP kód výstupu RVP přímo uvádí; jinak prázdné.
+- Do rows dej učivo (topic) v pořadí, jak ho ŠVP uvádí; month a week nech prázdné, pokud je ŠVP neuvádí; svp_end je výstup, ke kterému učivo patří.
+
+${STYLE_GUIDE}`;
+}
+
+// ─── Generátor lekcí: struktura ──────────────────────────────────────────────
+
+export interface PlanStructureLesson {
+  title: string;
+  topic: string;
+  month: string;
+  week: string;
+  description: string;
+  svp_outcome: string;
+  rvp_outcome: string;
+  textbook: string;
+}
+
+export const PLAN_STRUCTURE_SCHEMA: JsonSchema = {
+  name: "struktura_lekci",
+  schema: objectSchema({
+    lessons: {
+      type: "array",
+      items: objectSchema({
+        title: stringSchema,
+        topic: stringSchema,
+        month: { type: "string", enum: [...PLAN_MONTHS, ""] },
+        week: stringSchema,
+        description: stringSchema,
+        svp_outcome: stringSchema,
+        rvp_outcome: stringSchema,
+        textbook: stringSchema,
+      }),
+    },
+  }),
+};
+
+/**
+ * Step 3: split the chosen rows into the number of lessons the teacher asked
+ * for. Cheap on purpose: no goals or criteria yet.
+ */
+export function planStructurePrompt(input: { subject: string; grade: string; count: number; minutes: number }): string {
+  return `Jsi zkušený český pedagog. Učitel vybral řádky tematického plánu nebo ŠVP a chce z nich naplánovat přesně ${input.count} ${input.count === 1 ? "lekci" : input.count < 5 ? "lekce" : "lekcí"} po ${input.minutes} minutách. Rozděl učivo do lekcí.
+
+Pravidla:
+- Vrať přesně ${input.count} lekcí v pořadí výuky.
+- Učivo řádků rozděl rovnoměrně: téma s víc učivem dostane víc lekcí s navazujícími názvy, drobná témata spoj. Nic nevynechávej a nic nepřidávej navíc.
+- title: krátký název lekce (nejvýše 8 slov), jak by ho napsal učitel.
+- topic: téma z plánu, ke kterému lekce patří (u češtiny se zkratkou složky, pokud ji plán má). Lekce téhož tématu mají stejný topic.
+- month, week: z řádku, ze kterého lekce vychází.
+- description: jedna až dvě věty, co se žáci v lekci učí a co dělají. Drž se podkladu.
+- svp_outcome: Ukončení učiva dle ŠVP nebo výstup ŠVP z řádku, doslova.
+- rvp_outcome: kód nebo znění výstupu RVP jen tehdy, když ho podklad u řádku uvádí. Nic nedomýšlej.
+- textbook: učebnice z řádku, jinak prázdné.
+- Předmět: ${input.subject || "neuveden"}. Ročník: ${input.grade || "neuveden"}.
+
+${STYLE_GUIDE}`;
+}
+
 // ─── Papírová exitka z fotky ─────────────────────────────────────────────────
 
 export interface ReadExitTicketOutput {
