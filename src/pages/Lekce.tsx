@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { BookOpen, Check, Copy, MoreHorizontal, Plus, Undo2 } from "lucide-react";
+import { BookOpen, Check, Copy, MoreHorizontal, Plus, Sparkles, Undo2 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -166,12 +166,20 @@ export default function Lekce() {
           title="Lekce"
           help="Všechny vaše lekce na jednom místě. Jednu lekci můžete učit ve více třídách: úpravy se projeví všude, „probráno“, QR a úrovně žáků má každá třída své."
           actions={
-            <Button asChild variant="outline">
-              <Link to="/predmety">
-                <BookOpen />
-                Tematické plány
-              </Link>
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild variant="outline">
+                <Link to="/predmety">
+                  <BookOpen />
+                  Tematické plány
+                </Link>
+              </Button>
+              <Button asChild>
+                <Link to="/lekce/novy-plan">
+                  <Sparkles />
+                  Naplánovat lekce
+                </Link>
+              </Button>
+            </div>
           }
         />
 
@@ -235,11 +243,11 @@ export default function Lekce() {
             title="Zatím žádné lekce"
             action={
               <Button asChild>
-                <Link to="/predmety">Otevřít tematické plány</Link>
+                <Link to="/lekce/novy-plan">Naplánovat lekce z plánu</Link>
               </Button>
             }
           >
-            Lekce vzniknou z tematického plánu předmětu. Pak je tu uvidíte všechny pohromadě.
+            Nahrajte tematický plán nebo svou část ŠVP a Buddy navrhne lekce s cíli, kritérii a průběhem hodiny.
           </EmptyState>
         ) : groups.length === 0 ? (
           <p className="text-sm text-muted-foreground">Filtru neodpovídá žádná lekce.</p>

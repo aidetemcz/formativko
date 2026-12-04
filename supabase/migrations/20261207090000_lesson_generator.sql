@@ -22,3 +22,7 @@ alter table public.lessons
   add column if not exists island_text text not null default '';
 
 create index if not exists lessons_concept_ids_idx on public.lessons using gin (concept_ids);
+
+-- A lesson from the generator can live in the library before it has a class,
+-- and its goal with it (the goal's class was only ever the lesson's home).
+alter table public.educational_goals alter column class_id drop not null;

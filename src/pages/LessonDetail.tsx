@@ -19,6 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GoalEditor } from "@/components/lesson/GoalEditor";
 import { CriteriaEditor } from "@/components/lesson/CriteriaEditor";
 import { LessonFlowCard } from "@/components/lesson/LessonFlowCard";
+import { LessonConcepts, MAP_SUBJECT } from "@/components/lesson/LessonConcepts";
 import { LessonInfoEditor } from "@/components/lesson/LessonInfoEditor";
 import { LessonLevelsOverview } from "@/components/lesson/LessonLevelsOverview";
 import { LessonExitTickets } from "@/components/lesson/LessonExitTickets";
@@ -219,6 +220,17 @@ export default function LessonDetail() {
               <GoalEditor lesson={lesson} />
             </CardContent>
           </Card>
+
+          {(MAP_SUBJECT.test(lesson.courses?.subjects?.name ?? "") || (lesson.concept_ids?.length ?? 0) > 0) && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Koncepty z mapy</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <LessonConcepts lesson={lesson} />
+              </CardContent>
+            </Card>
+          )}
 
           <Card>
             <CardHeader>

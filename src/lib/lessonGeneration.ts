@@ -1,6 +1,8 @@
 import type { AiResult } from "@/lib/ai";
 import type { ScaleCode } from "@/constants/scales";
 import type { CriterionDraft } from "@/hooks/usePlanLessons";
+import type { LessonFlow } from "@/lib/lessonFlow";
+import { MK_LEVEL_LABELS } from "@/lib/taxonomy";
 
 /** Where one lesson is in the generation queue. */
 export type GenerationStatus = "waiting" | "running" | "done" | "error";
@@ -10,6 +12,10 @@ export interface LessonToGenerate {
   title: string;
   description: string;
   rvp_outcome: string | null;
+  /** From the generator (v3): theme, ŠVP outcome and textbook of the plan row. */
+  topic?: string;
+  svp_outcome?: string;
+  textbook?: string | null;
 }
 
 export interface GenerationContext {
@@ -17,6 +23,10 @@ export interface GenerationContext {
   grade: string;
   /** Scale of the new criteria: the teacher's pedagogical model. */
   scale?: ScaleCode;
+  /** Length of a lesson for prompt 06 (45 or 90). */
+  minutes?: 45 | 90;
+  /** Levels of the goals already generated in this plan, in order. */
+  levelsSoFar?: number[];
 }
 
 export interface GoalVariant {
@@ -39,9 +49,35 @@ interface GeneratedCriterion {
 
 export interface GenerationDeps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  invoke: (name: "formulate-goal" | "generate-criteria", options: { body: Record<string, unknown> }) => Promise<AiResult<any>>;
+  invoke: (
+    name: "formulate-goal" | "generate-criteria" | "lesson-flow" | "concepts",
+    options: { body: Record<string, unknown> },
+  ) => Promise<AiResult<any>>;
   saveGoal: (lessonId: string, goal: GoalVariant) => Promise<string>;
   saveCriteria: (goalId: string, criteria: CriterionDraft[]) => Promise<void>;
+  /** Concepts from the concept map (Matematika, Informatika); skipped when absent. */
+  saveConcepts?: (lessonId: string, conceptIds: string[]) => Promise<void>;
+  /** The course of the lesson (prompt 06); skipped when absent. */
+  saveFlow?: (lessonId: string, flow: LessonFlow) => Promise<void>;
+}
+
+/** Concept chosen for a lesson, with the text the prompts get. */
+export interface PickedConcept {
+  id: string;
+  nazev: string;
+  promptText: string;
+}
+
+/**
+ * A hint so a whole plan's goals climb the New Taxonomy instead of staying
+ * on levels 1 and 2 (zadání v3 kap. 5.5). Difficulty comes from the knowledge
+ * and its context, not from the level.
+ */
+export function progressionHint(levelsSoFar: number[]): string {
+  if (levelsSoFar.length === 0) return "";
+  const recent = levelsSoFar.slice(-4);
+  const names = recent.map((l) => `${l} ${MK_LEVEL_LABELS[l] ?? ""}`.trim()).join(", ");
+  return `Předchozí lekce tohoto plánu mají cíle na úrovních: ${names}. Sada cílů má napříč plánem postupovat po úrovních Nové taxonomie, ne zůstat jen na 1 a 2. Zvol úroveň, která žáky v plánu posune, pokud to téma a znalost dovolí; i mladší žáci mohou mít cíl na úrovni 5 nebo 6.`;
 }
 
 /**
@@ -54,10 +90,36 @@ export async function generateLessonContent(
   lesson: LessonToGenerate,
   ctx: GenerationContext,
   deps: GenerationDeps,
-): Promise<void> {
+): Promise<{ level: number | null }> {
+  // 1. Concepts from the map (only where the map has the subject).
+  let concepts: PickedConcept[] = [];
+  if (deps.saveConcepts) {
+    const res = await deps.invoke("concepts", {
+      body: {
+        subject: ctx.subject,
+        grade: ctx.grade,
+        rvpCodes: lesson.rvp_outcome ? [lesson.rvp_outcome] : [],
+        text: [lesson.title, lesson.topic, lesson.description, lesson.svp_outcome].filter(Boolean).join(" "),
+      },
+    });
+    // The map is a support, not a requirement: a lesson goes on without it.
+    concepts = res.error ? [] : ((res.data?.concepts ?? []) as PickedConcept[]);
+    if (concepts.length) await deps.saveConcepts(lesson.id, concepts.map((c) => c.id));
+  }
+  const conceptText = concepts.map((c) => c.promptText || c.nazev).join("\n\n");
+
+  // 2. Goal (assistant 01).
   const goalRes = await deps.invoke("formulate-goal", {
     body: {
-      context: [lesson.title, lesson.description].filter(Boolean).join(" — "),
+      context: [
+        [lesson.title, lesson.description].filter(Boolean).join(" — "),
+        lesson.topic ? `Téma plánu: ${lesson.topic}` : "",
+        lesson.svp_outcome ? `Ukončení učiva / výstup ŠVP: ${lesson.svp_outcome}` : "",
+        conceptText ? `Koncepty z mapy konceptů (opora, ne hotová pravda):\n${conceptText}` : "",
+        progressionHint(ctx.levelsSoFar ?? []),
+      ]
+        .filter(Boolean)
+        .join("\n"),
       rvpOutcome: lesson.rvp_outcome ?? "",
       subject: ctx.subject,
       grade: ctx.grade,
@@ -87,6 +149,28 @@ export async function generateLessonContent(
     goalId,
     criteria.map((c) => ({ teacher: c.teacher, pupil: c.pupil, scale: c.scale, svp_variants: c.svp_variants ?? [] })),
   );
+
+  // 3. Course of the lesson (prompt 06).
+  if (deps.saveFlow) {
+    const flowRes = await deps.invoke("lesson-flow", {
+      body: {
+        goal: goal.teacher,
+        level: goal.level ?? null,
+        process: goal.process ?? null,
+        dimension: goal.dimension ?? null,
+        contexts: goal.contexts ?? [],
+        criteria: criteria.map((c) => c.teacher),
+        subject: ctx.subject,
+        grade: ctx.grade,
+        minutes: ctx.minutes ?? 45,
+        concepts: conceptText,
+        textbook: lesson.textbook ?? "",
+      },
+    });
+    if (flowRes.error) throw flowRes.error;
+    if (flowRes.data?.flow) await deps.saveFlow(lesson.id, flowRes.data.flow as LessonFlow);
+  }
+  return { level: goal.level ?? null };
 }
 
 /**

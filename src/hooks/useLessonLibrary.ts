@@ -112,3 +112,68 @@ export function useActiveLessonClass(lessonId: string | undefined, requestedClas
   const active = placements.find((p) => p.class_id === requestedClassId) ?? placements[0] ?? null;
   return { placements, active, isLoading };
 }
+
+/** A lesson from step 3 of the generator, before it is stored. */
+export interface DraftLessonInput {
+  title: string;
+  topic: string;
+  month: string | null;
+  week: string | null;
+  description: string;
+  svp_outcome: string;
+  rvp_outcome: string;
+  textbook: string;
+}
+
+/**
+ * Store the generator's lessons in the library as drafts (`status: draft`),
+ * in no class yet; "Uložit do knihovny" makes them `ready` and "Přiřadit
+ * třídě" places them.
+ */
+export async function createDraftLessons(teacherId: string, subjectId: string | null, lessons: DraftLessonInput[]) {
+  const { data, error } = await supabase
+    .from("lessons")
+    .insert(
+      lessons.map((l, i) => ({
+        teacher_id: teacherId,
+        subject_id: subjectId,
+        title: l.title,
+        topic: l.topic,
+        month: l.month || null,
+        week: l.week || null,
+        description: l.description,
+        svp_outcome: l.svp_outcome,
+        rvp_outcome: l.rvp_outcome || null,
+        textbook: l.textbook,
+        position: i + 1,
+        status: "draft",
+      })),
+    )
+    .select("id, title, description, rvp_outcome, topic, svp_outcome, textbook, position");
+  if (error) throw error;
+  return (data ?? []).sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+}
+
+export async function setLessonConcepts(lessonId: string, conceptIds: string[]) {
+  const { error } = await supabase.from("lessons").update({ concept_ids: conceptIds }).eq("id", lessonId);
+  if (error) throw error;
+}
+
+/** "Uložit do knihovny": drafts become ready; optionally each is placed in a class. */
+export function useFinishGeneratedLessons() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ lessonIds, classId }: { lessonIds: string[]; classId: string | null }) => {
+      const { error } = await supabase.from("lessons").update({ status: "ready" }).in("id", lessonIds);
+      if (error) throw error;
+      if (classId) {
+        // In order, so the class's plan keeps the generator's order.
+        for (const id of lessonIds) {
+          const { error: e } = await supabase.rpc("assign_lesson_to_class", { p_lesson: id, p_class: classId });
+          if (e) throw e;
+        }
+      }
+    },
+    onSuccess: () => invalidateAll(queryClient),
+  });
+}

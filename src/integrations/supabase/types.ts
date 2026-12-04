@@ -339,7 +339,7 @@ export type Database = {
       }
       educational_goals: {
         Row: {
-          class_id: string
+          class_id: string | null
           competences: NonNullable<Json>
           course_id: string | null
           created_at: string
@@ -357,7 +357,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          class_id: string
+          class_id?: string | null
           competences?: NonNullable<Json>
           course_id?: string | null
           created_at?: string
@@ -375,7 +375,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          class_id?: string
+          class_id?: string | null
           competences?: NonNullable<Json>
           course_id?: string | null
           created_at?: string

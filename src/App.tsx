@@ -17,6 +17,7 @@ const PlanDetail = lazy(() => import("./pages/PlanDetail"));
 const ClassDetail = lazy(() => import("./pages/ClassDetail"));
 const LessonDetail = lazy(() => import("./pages/LessonDetail"));
 const Lekce = lazy(() => import("./pages/Lekce"));
+const LessonPlanWizard = lazy(() => import("./pages/LessonPlanWizard"));
 const LessonPrint = lazy(() => import("./pages/LessonPrint"));
 const Dukazy = lazy(() => import("./pages/Dukazy"));
 const Napady = lazy(() => import("./pages/Napady"));
@@ -72,6 +73,7 @@ const App = () => (
               <Route path="/predmety/:subjectId" element={<ProtectedRoute><PredmetPlany /></ProtectedRoute>} />
               <Route path="/plany/:courseId" element={<ProtectedRoute><PlanDetail /></ProtectedRoute>} />
               <Route path="/lekce" element={<ProtectedRoute><Lekce /></ProtectedRoute>} />
+              <Route path="/lekce/novy-plan" element={<ProtectedRoute><LessonPlanWizard /></ProtectedRoute>} />
               <Route path="/lekce/:lessonId" element={<ProtectedRoute><LessonDetail /></ProtectedRoute>} />
               {/* Recording in the lesson (zadání kap. 3), opened from the lesson. */}
               <Route path="/lekce/:lessonId/zaznam" element={<ProtectedRoute><E02CaptureToolAddProofs /></ProtectedRoute>} />

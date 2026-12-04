@@ -158,7 +158,7 @@ export async function fetchLessonDetail(lessonId: string): Promise<LessonDetail>
   const { data, error } = await supabase
     .from("lessons")
     .select(
-      "id, title, topic, description, month, hours, position, rvp_outcome, status, planned_activities, materials, concept_ids, week, textbook, svp_outcome, course_id, class_id, subject_id, courses(id, name, classes(id, name), subjects(id, name)), lesson_goals(educational_goals(id, title, pupil_text, mk_level, mk_process, mk_dimension, learning_contexts, success_criterion, competences, evaluation_criteria(id, teacher_text, description, pupil_text, scale, level_scale, svp_variants, position, sort_order)))",
+      "id, title, topic, description, month, hours, position, rvp_outcome, status, planned_activities, materials, concept_ids, week, textbook, svp_outcome, course_id, class_id, subject_id, subjects(id, name), courses(id, name, classes(id, name), subjects(id, name)), lesson_goals(educational_goals(id, title, pupil_text, mk_level, mk_process, mk_dimension, learning_contexts, success_criterion, competences, evaluation_criteria(id, teacher_text, description, pupil_text, scale, level_scale, svp_variants, position, sort_order)))",
     )
     .eq("id", lessonId)
     .single();
@@ -172,6 +172,9 @@ export async function fetchLessonDetail(lessonId: string): Promise<LessonDetail>
   );
   return {
     ...row,
+    // A library lesson (from the generator) may have no home plan yet; its
+    // subject still comes through, so prompts and the concept map know it.
+    courses: row.courses ?? (row.subjects ? { id: null, name: "", classes: null, subjects: row.subjects } : null),
     goal: goal
       ? {
           id: goal.id,
