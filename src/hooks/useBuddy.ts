@@ -216,7 +216,7 @@ export function useSaveProposal() {
         lessonId = proposal.lesson_id;
       } else if (proposal.type === "lesson_create") {
         lessonId = await createLessonFromSnapshot(user!.id, proposal.plan_id, proposal.after, proposal.summary);
-      } else {
+      } else if (proposal.type === "plan_update") {
         for (const item of proposal.items) {
           const current = snapshotOf(await fetchLessonDetail(item.lesson_id));
           await applyLessonSnapshot(user!.id, item.lesson_id, withTitleAndMonth(current, item.after), "buddy", proposal.summary);

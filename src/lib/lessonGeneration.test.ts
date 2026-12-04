@@ -64,3 +64,44 @@ describe("runQueue", () => {
     expect(log).toEqual(["a:waiting", "b:waiting", "c:waiting", "a:running", "a:done", "b:running", "b:error", "c:running", "c:done"]);
   });
 });
+
+describe("generator steps (v3)", () => {
+  const flow = { model: "eur", why: "", minutes: 45, phases: [], materials: [], watch_out: [], exit_ticket: "", merrill_check: [] };
+
+  it("picks concepts first, gives them to the goal and the course of the lesson, and saves all", async () => {
+    const invoke = vi.fn(async (name: string) => {
+      if (name === "concepts") return { data: { concepts: [{ id: "M-1", nazev: "Procento", promptText: "Procento: setina celku." }] }, error: null };
+      if (name === "formulate-goal") return { data: { goals: [{ teacher: "Cíl", pupil: "Učím se", level: 3, contexts: ["obchod"] }] }, error: null };
+      if (name === "lesson-flow") return { data: { flow }, error: null };
+      return { data: { criteria: [{ teacher: "K1", pupil: "P1", scale: { J: "j", C: "c", T: "t", U: "u" } }] }, error: null };
+    });
+    const saveConcepts = vi.fn(async () => {});
+    const saveFlow = vi.fn(async () => {});
+    const result = await generateLessonContent(
+      { ...lesson, topic: "Procenta", textbook: "Matematika 7" },
+      { subject: "Matematika", grade: "7. ročník", minutes: 90, levelsSoFar: [1, 2] },
+      deps({ invoke, saveConcepts, saveFlow }),
+    );
+    expect(result.level).toBe(3);
+    expect(saveConcepts).toHaveBeenCalledWith("l1", ["M-1"]);
+    const goalBody = invoke.mock.calls.find((c) => c[0] === "formulate-goal")![1].body;
+    expect(goalBody.context).toContain("Procento: setina celku.");
+    expect(goalBody.context).toContain("Předchozí lekce tohoto plánu mají cíle na úrovních: 1 Vybavování, 2 Porozumění");
+    const flowBody = invoke.mock.calls.find((c) => c[0] === "lesson-flow")![1].body;
+    expect(flowBody).toMatchObject({ goal: "Cíl", criteria: ["K1"], minutes: 90, textbook: "Matematika 7", contexts: ["obchod"] });
+    expect(saveFlow).toHaveBeenCalledWith("l1", flow);
+  });
+
+  it("goes on without concepts when the map does not answer", async () => {
+    const invoke = vi.fn(async (name: string) =>
+      name === "concepts"
+        ? { data: null, error: new Error("mapa nedostupná") }
+        : name === "formulate-goal"
+          ? { data: { goals: [{ teacher: "Cíl", pupil: "P", level: 2 }] }, error: null }
+          : { data: { criteria: [{ teacher: "K1", pupil: "P1", scale: {} }] }, error: null },
+    );
+    const saveConcepts = vi.fn(async () => {});
+    await generateLessonContent(lesson, ctx, deps({ invoke, saveConcepts }));
+    expect(saveConcepts).not.toHaveBeenCalled();
+  });
+});

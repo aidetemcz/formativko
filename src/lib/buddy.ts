@@ -56,6 +56,18 @@ export type Proposal =
       plan_id: string;
       plan_name: string;
       items: { lesson_id: string; before: { title: string; month: string | null }; after: { title: string; month: string | null } }[];
+    }
+  | {
+      id: string;
+      type: "lesson_plan";
+      status: ProposalStatus;
+      summary: string;
+      subject_id: string | null;
+      subject_name: string | null;
+      class_id: string | null;
+      class_name: string | null;
+      count: number | null;
+      text: string;
     };
 
 export interface BuddyMessageData {

@@ -213,6 +213,35 @@ describe("buddy-chat", () => {
     expect(Object.keys(updated)).toEqual(["buddy_conversations"]);
   });
 
+  it("offers the lesson generator prefilled instead of writing lessons in the chat", async () => {
+    tables.subjects = [{ id: "sub1", name: "Matematika" }];
+    tables.classes = [{ id: "k1", name: "1.A" }];
+    rounds = [
+      {
+        tools: [
+          {
+            name: "start_lesson_plan",
+            args: { summary: "10 lekcí matematiky na září a říjen", subject_name: "matematika", class_id: "k1", count: 10, source_text: "září | 1 | Čísla 1–3" },
+          },
+        ],
+      },
+      { text: "Otevřete generátor." },
+    ];
+    tables.buddy_conversations = [{ id: "conv1", context: {} }];
+    const { events } = await chat({ message: "Naplánuj mi 10 lekcí matematiky pro 1.A", conversationId: "conv1" });
+    const proposal = events.find((e) => e.type === "proposal").proposal;
+    expect(proposal).toMatchObject({
+      type: "lesson_plan",
+      subject_id: "sub1",
+      subject_name: "Matematika",
+      class_id: "k1",
+      class_name: "1.A",
+      count: 10,
+      text: "září | 1 | Čísla 1–3",
+    });
+    expect(Object.keys(inserted)).toEqual(["buddy_messages"]);
+  });
+
   it("asks for a message", async () => {
     const { res } = await chat({ message: "  " });
     expect(res.statusCode).toBe(400);

@@ -11,7 +11,7 @@
 --                empty means the pupil goal is used
 -- The course of the lesson (prompt 06) goes into materials.lesson_flow.
 --
--- search_everything also finds lessons by their concepts.
+-- educational_goals.class_id becomes optional (see the end).
 -- Safe to run more than once.
 
 alter table public.lessons

@@ -49,8 +49,12 @@ interface SourceResult {
   outcomes: { text: string; rvp_code: string }[];
 }
 
+/** A source already read (e.g. a file attached on the welcome page). */
+export type WizardSource = Omit<SourceResult, "rows"> & { rows: Omit<SourceRow, "keep">[]; subject?: string; grade?: string };
+
 /** What Buddy (or another page) hands to the wizard. */
 export interface WizardPrefill {
+  source?: WizardSource;
   text?: string;
   fileUrl?: string;
   fileName?: string;
@@ -79,6 +83,12 @@ function Steps({ step }: { step: number }) {
       ))}
     </ol>
   );
+}
+
+/** Start with the first two months that have rows (e.g. září a říjen). */
+function firstMonths(rows: { month: string }[]): Set<string> {
+  const found = new Set(rows.map((r) => r.month).filter(Boolean));
+  return new Set(SCHOOL_MONTHS.filter((m) => found.has(m)).slice(0, 2));
 }
 
 function lessonsWord(n: number) {
@@ -112,9 +122,11 @@ export default function LessonPlanWizard() {
   const [file, setFile] = useState<File | null>(null);
   const [fileUrl, setFileUrl] = useState(prefill.fileUrl ?? "");
   const [reading, setReading] = useState(false);
-  const [source, setSource] = useState<SourceResult | null>(null);
+  const [source, setSource] = useState<SourceResult | null>(() =>
+    prefill.source ? { ...prefill.source, rows: prefill.source.rows.map((r) => ({ ...r, keep: true })) } : null,
+  );
   // Step 2
-  const [months, setMonths] = useState<Set<string>>(new Set());
+  const [months, setMonths] = useState<Set<string>>(() => firstMonths(prefill.source?.rows ?? []));
   const [countMode, setCountMode] = useState<"total" | "week">("total");
   const [count, setCount] = useState(String(prefill.count ?? 10));
   const [minutes, setMinutes] = useState<45 | 90>(45);
@@ -134,6 +146,20 @@ export default function LessonPlanWizard() {
     if (classId === ALL && !prefill.classId && profile.taught_class_ids.length === 1) setClassId(profile.taught_class_ids[0]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile]);
+
+  // A source read on the welcome page names its subject and grade; match them.
+  useEffect(() => {
+    const named = prefill.source?.subject?.toLowerCase();
+    if (subjectId || !named || subjects.length === 0) return;
+    const hit = subjects.find((s) => s.name.toLowerCase() === named) ?? subjects.find((s) => named.includes(s.name.toLowerCase()));
+    if (hit) setSubjectId(hit.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subjects]);
+  useEffect(() => {
+    const g = prefill.source?.grade;
+    if (g && !grade) setGrade(/\d/.test(g) && !/ročník/.test(g) ? `${g.replace(/\D+$/, "").replace(/\.$/, "")}. ročník` : g);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const cls = classes.find((c) => c.id === classId);
   const subject = subjects.find((s) => s.id === subjectId);
@@ -172,9 +198,7 @@ export default function LessonPlanWizard() {
       const rows = (data?.rows ?? []).map((r) => ({ ...r, keep: true }));
       if (rows.length === 0) throw new Error("V podkladu se nepodařilo najít žádná témata ani učivo.");
       setSource({ kind: data!.kind, summary: data!.summary, rows, outcomes: data!.outcomes ?? [] });
-      const found = new Set(rows.map((r) => r.month).filter(Boolean));
-      // Start with the first two months that have rows (e.g. září a říjen).
-      setMonths(new Set(SCHOOL_MONTHS.filter((m) => found.has(m)).slice(0, 2)));
+      setMonths(firstMonths(rows));
     } catch (e) {
       toast({ title: "Podklad se nepodařilo přečíst", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
     } finally {

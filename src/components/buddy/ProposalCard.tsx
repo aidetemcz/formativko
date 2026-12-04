@@ -1,5 +1,6 @@
-import { Link } from "react-router-dom";
-import { ArrowRight, Check, Loader2, X } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import type { WizardPrefill } from "@/pages/LessonPlanWizard";
+import { ArrowRight, Check, Loader2, Sparkles, X } from "lucide-react";
 import { LevelChip } from "@/components/shared/LevelChip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -136,6 +137,54 @@ function NewLesson({ lesson }: { lesson: LessonSnapshot }) {
  * A change Buddy proposes, as a preview (zadání kap. 5.2, bod 3). Nothing is
  * saved until the teacher clicks "Uložit".
  */
+/** start_lesson_plan: the wizard opens prefilled; nothing is saved here. */
+function LessonPlanCard({
+  proposal,
+  onDiscard,
+}: {
+  proposal: Extract<Proposal, { type: "lesson_plan" }>;
+  onDiscard: () => void;
+}) {
+  const navigate = useNavigate();
+  const prefill: WizardPrefill = {
+    text: proposal.text || undefined,
+    subjectId: proposal.subject_id ?? undefined,
+    classId: proposal.class_id ?? undefined,
+    count: proposal.count ?? undefined,
+  };
+  const facts = [
+    proposal.subject_name,
+    proposal.class_name && `třída ${proposal.class_name}`,
+    proposal.count && `${proposal.count} lekcí`,
+    proposal.text && "s vloženým plánem",
+  ].filter(Boolean);
+  return (
+    <div className="rounded-xl border border-brand/30 bg-brand-soft/40 p-3 sm:p-4">
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <Badge variant="plain" className="bg-brand-soft text-brand-strong">
+          Generátor lekcí
+        </Badge>
+        {facts.length > 0 && <span className="text-sm text-muted-foreground">{facts.join(" · ")}</span>}
+      </div>
+      {proposal.summary && <p className="mb-3 text-sm">{proposal.summary}</p>}
+      {proposal.status === "pending" ? (
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" onClick={() => navigate("/lekce/novy-plan", { state: prefill })}>
+            <Sparkles />
+            Otevřít v generátoru
+          </Button>
+          <Button size="sm" variant="outline" onClick={onDiscard}>
+            <X />
+            Zahodit
+          </Button>
+        </div>
+      ) : (
+        <span className="text-sm text-muted-foreground">Zahozeno</span>
+      )}
+    </div>
+  );
+}
+
 export function ProposalCard({
   proposal,
   onSave,
@@ -147,6 +196,8 @@ export function ProposalCard({
   onDiscard: () => void;
   saving?: boolean;
 }) {
+  if (proposal.type === "lesson_plan") return <LessonPlanCard proposal={proposal} onDiscard={onDiscard} />;
+
   const heading =
     proposal.type === "lesson_update"
       ? { label: "Úprava lekce", name: proposal.lesson_title, href: `/lekce/${proposal.lesson_id}` }

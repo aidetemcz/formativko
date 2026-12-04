@@ -519,3 +519,32 @@ describe("read-exit-tickets", () => {
     expect(sent).toHaveLength(0);
   });
 });
+
+describe("lesson-flow", () => {
+  it("returns the course of the lesson and drops evidence for criteria that do not exist", async () => {
+    answers.prubeh_hodiny = {
+      model: "5e",
+      why: "Přírodní jev.",
+      phases: [
+        { name: "Zaujmout", minutes: 7, method: "fotka lesa", teacher: "ukáže", pupils: "píší nápady", level: 1, evidence: [{ criterion: 9, technique: "x" }] },
+        { name: "Propustka", minutes: 5, method: "propustka", teacher: "rozdá", pupils: "vyplní", level: 5, evidence: [{ criterion: 1, technique: "propustka" }] },
+      ],
+      materials: ["fotka"],
+      watch_out: [{ misconception: "Všechna zvířata spí.", return_in: "Vysvětlit" }],
+      exit_ticket: "Ke všem kritériím.",
+      merrill_check: [{ principle: "Problém", met: true, how: "proč les vypadá jinak" }],
+    };
+    const { status, body } = await call("lesson-flow", { goal: "Žák porovná…", criteria: ["K1"], subject: "Prvouka", grade: "3. ročník", minutes: 45 });
+    expect(status).toBe(200);
+    expect(body.flow.model).toBe("5e");
+    expect(body.flow.phases[0].evidence).toEqual([]);
+    expect(body.flow.phases[1].evidence).toEqual([{ criterion: 1, technique: "propustka" }]);
+    expect(sent.at(-1).system).toContain("Ve fázích Zaujmout a Zkoumat učitel nevysvětluje");
+    expect(sent.at(-1).user).toContain("Délka hodiny: 45 minut");
+  });
+
+  it("needs a goal and criteria", async () => {
+    expect((await call("lesson-flow", { goal: "", criteria: ["K1"] })).status).toBe(400);
+    expect((await call("lesson-flow", { goal: "Cíl", criteria: [] })).status).toBe(400);
+  });
+});
