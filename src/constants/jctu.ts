@@ -1,12 +1,12 @@
 /**
  * The JČTÚ scale: four steps of progress on one criterion, J < Č < T < Ú.
  *
- * It describes progress, not performance. Its colours come from the design
- * tokens and are never the traffic-light red and green of a grade.
- *
- * The database stores ASCII codes (`J`, `C`, `T`, `U`); `label` is what the
- * teacher and pupil see.
+ * Since v3 phase 2 the scales live in `src/constants/scales.ts` (JČTÚ and
+ * Eduvia); this file keeps the JČTÚ names for code that only knows JČTÚ and
+ * the assessment sources.
  */
+import { JCTU_SCALE, compareLevels, getLevel, pupilSentence as scalePupilSentence } from "./scales";
+
 export type JctuCode = "J" | "C" | "T" | "U";
 
 export interface JctuLevel {
@@ -20,12 +20,7 @@ export interface JctuLevel {
 }
 
 /** Lowest to highest. */
-export const JCTU_LEVELS: readonly JctuLevel[] = [
-  { code: "J", letter: "J", label: "Ještě neosvojeno", pupil: "Ještě mi to nejde a stále se učím." },
-  { code: "C", letter: "Č", label: "Částečně osvojeno", pupil: "Trochu mi to jde, ale dělám chyby." },
-  { code: "T", letter: "T", label: "Téměř osvojeno", pupil: "Skoro už to zvládnu sám/sama s drobnou pomocí." },
-  { code: "U", letter: "Ú", label: "Úplně osvojeno", pupil: "Úplně to umím sám/sama." },
-];
+export const JCTU_LEVELS = JCTU_SCALE.levels as readonly JctuLevel[];
 
 export const JCTU_CODES: readonly JctuCode[] = JCTU_LEVELS.map((l) => l.code);
 
@@ -37,18 +32,17 @@ export function isJctuCode(value: unknown): value is JctuCode {
 }
 
 export function getJctuLevel(code: JctuCode): JctuLevel {
-  return JCTU_LEVELS.find((l) => l.code === code)!;
+  return getLevel("jctu", code) as JctuLevel;
 }
 
 /** Negative when `a` is a lower step than `b`. */
 export function compareJctu(a: JctuCode, b: JctuCode): number {
-  return JCTU_CODES.indexOf(a) - JCTU_CODES.indexOf(b);
+  return compareLevels("jctu", a, b);
 }
 
 /** The sentence a pupil reads for one step of one criterion, falling back to the general one. */
 export function pupilSentence(code: JctuCode, scale: Partial<JctuScale> | null | undefined): string {
-  const specific = scale?.[code]?.trim();
-  return specific || getJctuLevel(code).pupil;
+  return scalePupilSentence("jctu", code, scale);
 }
 
 /** Where a level came from. */

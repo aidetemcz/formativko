@@ -8,14 +8,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { invokeAi } from "@/lib/ai";
 import { LevelChip } from "@/components/shared/LevelChip";
-import { JCTU_LEVELS, type JctuScale } from "@/constants/jctu";
+import { getScale } from "@/constants/scales";
+import { useProfile } from "@/hooks/useProfile";
 import { gradeFromClassName } from "@/constants/schoolYear";
-import { useSaveLessonCriteria, type CriterionDraft, type LessonDetail } from "@/hooks/usePlanLessons";
+import { lessonScale, useSaveLessonCriteria, type CriterionDraft, type LessonDetail } from "@/hooks/usePlanLessons";
 
 /** The brief asks for three criteria per lesson. */
 export const MAX_CRITERIA = 3;
-
-const EMPTY_SCALE: JctuScale = { J: "", C: "", T: "", U: "" };
 
 function draftsFrom(lesson: LessonDetail): CriterionDraft[] {
   return lesson.criteria.map((c) => ({
@@ -29,18 +28,23 @@ function draftsFrom(lesson: LessonDetail): CriterionDraft[] {
 interface GeneratedCriterion {
   teacher: string;
   pupil: string;
-  scale: JctuScale;
+  scale: Record<string, string>;
   svp_variants: { need: string; text: string; reason?: string }[];
 }
 
 /**
  * The goal's criteria in two versions — for the teacher and for the pupil with
- * its J/Č/T/Ú sentences (zadání kap. 4.3). Proposed by prompts 02 + 03, edited
+ * its sentence for every step of the scale (J/Č/T/Ú, or D…Z with Eduvia;
+ * zadání kap. 4.3, v3 kap. 5.2). Proposed by prompts 02 + 03, edited
  * and saved by the teacher.
  */
 export function CriteriaEditor({ lesson }: { lesson: LessonDetail }) {
   const { toast } = useToast();
   const save = useSaveLessonCriteria();
+  const { scale: teacherScale } = useProfile();
+  // A lesson keeps the scale of its existing criteria; new ones follow the teacher's model.
+  const levelScale = lessonScale(lesson.criteria, teacherScale);
+  const scale = getScale(levelScale);
   const saved = useMemo(() => draftsFrom(lesson), [lesson]);
   const [drafts, setDrafts] = useState<CriterionDraft[]>(saved);
   const [notes, setNotes] = useState("");
@@ -56,9 +60,13 @@ export function CriteriaEditor({ lesson }: { lesson: LessonDetail }) {
   const update = (i: number, patch: Partial<CriterionDraft>) =>
     setDrafts((prev) => prev.map((d, j) => (j === i ? { ...d, ...patch } : d)));
 
-  const updateScale = (i: number, code: keyof JctuScale, text: string) =>
+  const updateScale = (i: number, code: string, text: string) =>
     setDrafts((prev) =>
-      prev.map((d, j) => (j === i ? { ...d, scale: { ...(d.scale ?? EMPTY_SCALE), [code]: text } } : d)),
+      prev.map((d, j) => {
+        if (j !== i) return d;
+        const empty = Object.fromEntries(scale.levels.map((l) => [l.code, ""]));
+        return { ...d, scale: { ...empty, ...(d.scale ?? {}), [code]: text } };
+      }),
     );
 
   const suggest = async () => {
@@ -72,6 +80,7 @@ export function CriteriaEditor({ lesson }: { lesson: LessonDetail }) {
         process: goal.mk_process,
         dimension: goal.mk_dimension,
         successCriterion: goal.success_criterion,
+        scale: levelScale,
         grade: gradeFromClassName(lesson.courses?.classes?.name),
         subject: lesson.courses?.subjects?.name,
         notes,
@@ -104,6 +113,7 @@ export function CriteriaEditor({ lesson }: { lesson: LessonDetail }) {
         lessonId: lesson.id,
         goalId: goal.id,
         existingIds: lesson.criteria.map((c) => c.id),
+        levelScale,
         criteria: cleaned.map((d) => ({ ...d, teacher: d.teacher.trim(), pupil: d.pupil.trim() })),
       });
       toast({ title: "Kritéria uložena" });
@@ -190,9 +200,9 @@ export function CriteriaEditor({ lesson }: { lesson: LessonDetail }) {
                   />
                 </div>
                 <div className="ml-7 space-y-1.5">
-                  {JCTU_LEVELS.map((l) => (
+                  {scale.levels.map((l) => (
                     <div key={l.code} className="flex items-center gap-2">
-                      <LevelChip level={l.code} />
+                      <LevelChip level={l.code} scale={levelScale} />
                       <Input
                         aria-label={`${l.label}, kritérium ${i + 1}`}
                         className="h-8 flex-1 text-sm"

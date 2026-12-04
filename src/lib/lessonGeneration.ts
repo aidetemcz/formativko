@@ -1,5 +1,5 @@
 import type { AiResult } from "@/lib/ai";
-import type { JctuScale } from "@/constants/jctu";
+import type { ScaleCode } from "@/constants/scales";
 import type { CriterionDraft } from "@/hooks/usePlanLessons";
 
 /** Where one lesson is in the generation queue. */
@@ -15,6 +15,8 @@ export interface LessonToGenerate {
 export interface GenerationContext {
   subject: string;
   grade: string;
+  /** Scale of the new criteria: the teacher's pedagogical model. */
+  scale?: ScaleCode;
 }
 
 export interface GoalVariant {
@@ -31,7 +33,7 @@ export interface GoalVariant {
 interface GeneratedCriterion {
   teacher: string;
   pupil: string;
-  scale: JctuScale;
+  scale: Record<string, string>;
   svp_variants: { need: string; text: string }[];
 }
 
@@ -75,6 +77,7 @@ export async function generateLessonContent(
       process: goal.process ?? null,
       dimension: goal.dimension ?? null,
       successCriterion: goal.success_criterion ?? "",
+      scale: ctx.scale ?? "jctu",
     },
   });
   if (critRes.error) throw critRes.error;

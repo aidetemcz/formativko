@@ -19,7 +19,7 @@ const item = (key: string, patch: Partial<EvidenceItem>): EvidenceItem => ({
 });
 
 const items = [
-  item("a", { lesson, kind: "level", level: { code: "T", criterion: "Ukážu kořen", source: "teacher" }, date: "2026-09-12" }),
+  item("a", { lesson, kind: "level", level: { code: "T", scale: "jctu", criterion: "Ukážu kořen", source: "teacher" }, date: "2026-09-12" }),
   item("b", { pupils: [eva], note: "Eva popsala list." }),
   item("c", { kind: "camera", title: "Nákres", date: "2026-09-20" }),
 ];

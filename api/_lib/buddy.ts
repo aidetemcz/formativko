@@ -1,10 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { PSEUDONYM_PROMPT_RULE, pseudonymize, type PseudonymPerson } from "../../src/lib/pseudonym.js";
 import { SCHOOL_MONTHS, monthsInPeriod, schoolPeriods } from "../../src/constants/schoolYear.js";
+import { scaleForModel, type ScaleCode } from "../../src/constants/scales.js";
 import { KNOWLEDGE, type KnowledgeFile } from "./knowledge.generated.js";
 import { structuredCompletion, type ToolDefinition } from "./llm.js";
 import {
-  CRITERIA_SCHEMA,
+  criteriaSchema,
   GOAL_SCHEMA,
   criteriaPrompt,
   goalPrompt,
@@ -46,6 +47,8 @@ export interface LessonSnapshot {
   planned_activities: string;
   goal: { teacher: string; pupil: string } | null;
   criteria: { id: string | null; teacher: string; pupil: string; scale: Record<string, string> | null }[];
+  /** Scale of the criteria: that of the existing ones, else the teacher's model. */
+  level_scale?: ScaleCode;
 }
 
 export type Proposal =
@@ -187,7 +190,7 @@ function byPosition<T extends { position: number | null; sort_order: number }>(a
 }
 
 const LESSON_SELECT =
-  "id, title, description, month, hours, status, date, planned_activities, rvp_outcome, course_id, class_id, courses(id, name, classes(name), subjects(name)), lesson_goals(educational_goals(id, title, pupil_text, evaluation_criteria(id, teacher_text, pupil_text, description, scale, position, sort_order)))";
+  "id, title, description, month, hours, status, date, planned_activities, rvp_outcome, course_id, class_id, courses(id, name, classes(name), subjects(name)), lesson_goals(educational_goals(id, title, pupil_text, evaluation_criteria(id, teacher_text, pupil_text, description, scale, level_scale, position, sort_order)))";
 
 async function loadLesson(ctx: ToolContext, lessonId: string): Promise<Row> {
   const { data } = await ctx.db.from("lessons").select(LESSON_SELECT).eq("id", lessonId).eq("teacher_id", ctx.teacherId).maybeSingle();
@@ -210,7 +213,14 @@ export function lessonSnapshot(lesson: Row): LessonSnapshot {
       pupil: c.pupil_text ?? "",
       scale: c.scale ?? null,
     })),
+    ...(goal?.evaluation_criteria?.[0]?.level_scale ? { level_scale: goal.evaluation_criteria[0].level_scale } : {}),
   };
+}
+
+/** Scale of the criteria this teacher creates (their pedagogical model). */
+async function teacherScale(ctx: ToolContext): Promise<ScaleCode> {
+  const { data } = await ctx.db.from("profiles").select("pedagogical_model").eq("id", ctx.teacherId).maybeSingle();
+  return scaleForModel(data?.pedagogical_model);
 }
 
 export class ToolError extends Error {}
@@ -330,8 +340,9 @@ async function newGoal(lesson: Row, instruction: string, current: LessonSnapshot
   return { teacher: goal.teacher, pupil: goal.pupil };
 }
 
-async function newCriteria(lesson: Row, goal: string, instruction: string, current: LessonSnapshot) {
+async function newCriteria(lesson: Row, goal: string, instruction: string, current: LessonSnapshot, scale: ScaleCode) {
   const { system, user } = criteriaPrompt({
+    scale,
     goal,
     grade: gradeFromClassName(lesson.courses?.classes?.name),
     subject: lesson.courses?.subjects?.name ?? "",
@@ -343,7 +354,7 @@ async function newCriteria(lesson: Row, goal: string, instruction: string, curre
       .join("\n"),
     svpNeeds: [],
   });
-  const result = await structuredCompletion<CriteriaOutput>({ system, user, schema: CRITERIA_SCHEMA });
+  const result = await structuredCompletion<CriteriaOutput>({ system, user, schema: criteriaSchema(scale) });
   const criteria = (result.criteria ?? []).filter((c) => c.teacher?.trim()).slice(0, 3);
   if (criteria.length === 0) throw new ToolError("Kritéria se nepodařilo vytvořit.");
   // Keep the ids by position, so pupils' levels stay with their criterion.
@@ -452,7 +463,9 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
         if (args.criteria_instruction || (args.goal_instruction && before.criteria.length)) {
           const goal = after.goal?.teacher;
           if (!goal) throw new ToolError("Lekce nemá cíl, ke kterému by šla kritéria vytvořit.");
-          after.criteria = await newCriteria(lesson, goal, args.criteria_instruction ?? "", before);
+          const scale = before.level_scale ?? (await teacherScale(ctx));
+          after.criteria = await newCriteria(lesson, goal, args.criteria_instruction ?? "", before, scale);
+          after.level_scale = scale;
         }
         const proposal: Proposal = {
           id: newId(),
@@ -487,7 +500,8 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
         if (args.with_goal_and_criteria) {
           const fakeLesson = { courses: plan, rvp_outcome: "" };
           after.goal = await newGoal(fakeLesson, "", after);
-          after.criteria = await newCriteria(fakeLesson, after.goal.teacher, "", after);
+          after.level_scale = await teacherScale(ctx);
+          after.criteria = await newCriteria(fakeLesson, after.goal.teacher, "", after, after.level_scale);
         }
         const proposal: Proposal = {
           id: newId(),

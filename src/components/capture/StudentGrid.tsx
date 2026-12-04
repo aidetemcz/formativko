@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import { getStudentShortName } from "@/hooks/useStudents";
 import { PROOF_TYPE_COLORS, type ProofTypeColor } from "@/constants/proofTypes";
 import { LevelChip } from "@/components/shared/LevelChip";
-import type { JctuCode } from "@/constants/jctu";
+import type { LevelCode, ScaleCode } from "@/constants/scales";
 
 interface StudentGridProps {
   students: any[];
@@ -22,7 +22,9 @@ interface StudentGridProps {
   /** Criteria of the lesson being recorded; empty without a lesson. */
   levelCriteria: string[];
   /** Teacher's current level per `${studentId}:${criterionId}`. */
-  currentLevels: Map<string, JctuCode>;
+  currentLevels: Map<string, LevelCode>;
+  /** Scale of the lesson's criteria. */
+  levelScale?: ScaleCode;
   onToggleStudent: (id: string) => void;
 }
 
@@ -34,6 +36,7 @@ export function StudentGrid({
   seatingData,
   levelCriteria,
   currentLevels,
+  levelScale = "jctu",
   onToggleStudent,
 }: StudentGridProps) {
   // Responsive grid columns: fewer columns on small screens for larger touch targets
@@ -82,7 +85,7 @@ export function StudentGrid({
         {levelCriteria.length > 0 && (
           <div className="mt-1.5 flex gap-1" aria-label="Úrovně u kritérií lekce">
             {levels.map((l, i) => (
-              <LevelChip key={levelCriteria[i]} level={l} className="h-5 min-w-5 text-[0.6875rem]" />
+              <LevelChip key={levelCriteria[i]} level={l} scale={levelScale} className="h-5 min-w-5 text-[0.6875rem]" />
             ))}
           </div>
         )}

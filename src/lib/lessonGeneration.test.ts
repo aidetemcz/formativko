@@ -35,6 +35,7 @@ describe("generateLessonContent", () => {
         process: "integrace",
         dimension: "deklarativni-znalosti",
         successCriterion: "Žák vysvětlí…",
+        scale: "jctu",
       },
     });
     expect(d.saveCriteria).toHaveBeenCalledWith("g1", [

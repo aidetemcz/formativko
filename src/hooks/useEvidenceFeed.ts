@@ -26,7 +26,7 @@ export function useEvidenceFeed(period: Pick<SchoolPeriod, "from" | "to">) {
         supabase
           .from("criterion_assessments")
           .select(
-            `id, level, source, assessed_at, note, proof_id, students(id, first_name, last_name), evaluation_criteria(teacher_text, pupil_text, description), ${LESSON}`,
+            `id, level, level_scale, source, assessed_at, note, proof_id, students(id, first_name, last_name), evaluation_criteria(teacher_text, pupil_text, description), ${LESSON}`,
           )
           .is("proof_id", null)
           .gte("assessed_at", `${period.from}T00:00:00`)
@@ -61,7 +61,7 @@ export function useEvidenceFeed(period: Pick<SchoolPeriod, "from" | "to">) {
           title: "",
           note: l.note ?? "",
           file: null,
-          level: { code: l.level, criterion: c?.teacher_text || c?.pupil_text || c?.description || "", source: l.source },
+          level: { code: l.level, scale: l.level_scale ?? "jctu", criterion: c?.teacher_text || c?.pupil_text || c?.description || "", source: l.source },
         };
       });
       return [...fromProofs, ...fromLevels];

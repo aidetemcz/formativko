@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useClassStudents } from "@/hooks/useClasses";
 import { useLessonDetail, type LessonDetail } from "@/hooks/usePlanLessons";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { JCTU_LEVELS } from "@/constants/jctu";
+import { getScale } from "@/constants/scales";
 
 interface Pupil {
   id: string;
@@ -81,7 +81,7 @@ export function ExitTicket({
             <div key={i} className="break-inside-avoid">
               <p className="font-medium">{c.pupil}</p>
               <ul className="mt-1.5 space-y-1.5">
-                {JCTU_LEVELS.map((l) => (
+                {getScale(c.level_scale).levels.map((l) => (
                   <li key={l.code} className="flex items-center gap-3">
                     <Box />
                     <span className="w-5 text-lg font-medium">{l.letter}</span>
@@ -148,7 +148,7 @@ export function AssessmentSheet({ lesson, pupils, heading }: { lesson: LessonDet
               {lesson.criteria.map((c) => (
                 <td key={c.id} className="border border-foreground/50 px-2 py-2">
                   <span className="flex justify-center gap-1.5">
-                    {JCTU_LEVELS.map((l) => (
+                    {getScale(c.level_scale).levels.map((l) => (
                       <span key={l.code} className="inline-block h-4 w-4 rounded-sm border border-foreground" />
                     ))}
                   </span>
@@ -242,7 +242,7 @@ export default function LessonPrint() {
                       })
                     }
                   />
-                  {JCTU_LEVELS.map((l) => (
+                  {getScale(c.level_scale).levels.map((l) => (
                     <Input
                       key={l.code}
                       aria-label={`${l.label}, kritérium ${i + 1}`}

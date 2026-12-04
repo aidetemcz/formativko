@@ -1,15 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import type { JctuCode } from "@/constants/jctu";
+import type { LevelCode, ScaleCode } from "@/constants/scales";
 
 export interface StudentCriterionLevel {
   criterionId: string;
   criterion: string;
   goal: string;
   lesson: { id: string; title: string } | null;
-  teacher: { level: JctuCode; at: string } | null;
-  self: { level: JctuCode; at: string } | null;
+  /** Scale of the criterion; both levels are on it. */
+  scale: ScaleCode;
+  teacher: { level: LevelCode; at: string } | null;
+  self: { level: LevelCode; at: string } | null;
 }
 
 /**
@@ -31,7 +33,7 @@ export function useStudentLevels(studentId: string | undefined) {
 
       const { data: criteria, error: e2 } = await supabase
         .from("evaluation_criteria")
-        .select("id, teacher_text, description, position, sort_order, educational_goals(title, lesson_goals(lessons(id, title)))")
+        .select("id, teacher_text, description, level_scale, position, sort_order, educational_goals(title, lesson_goals(lessons(id, title)))")
         .in("id", ids);
       if (e2) throw e2;
 
@@ -50,8 +52,9 @@ export function useStudentLevels(studentId: string | undefined) {
             goal: c.educational_goals?.title ?? "",
             lesson,
             position: c.position ?? c.sort_order + 1,
-            teacher: teacher ? { level: teacher.level as JctuCode, at: teacher.assessed_at } : null,
-            self: self ? { level: self.level as JctuCode, at: self.assessed_at } : null,
+            scale: c.level_scale ?? "jctu",
+            teacher: teacher ? { level: teacher.level as LevelCode, at: teacher.assessed_at } : null,
+            self: self ? { level: self.level as LevelCode, at: self.assessed_at } : null,
           };
         })
         .sort((a, b) => a.goal.localeCompare(b.goal, "cs") || a.position - b.position);

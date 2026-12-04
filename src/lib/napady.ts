@@ -1,5 +1,5 @@
 import { monthOrder } from "@/constants/schoolYear";
-import type { JctuCode, JctuScale } from "@/constants/jctu";
+import type { LevelCode, ScaleCode } from "@/constants/scales";
 import { taughtInPeriod, type TaughtLesson } from "@/lib/readiness";
 import type { SchoolPeriod } from "@/constants/schoolYear";
 
@@ -11,7 +11,8 @@ export interface NapadyCriterion {
   teacher_text: string | null;
   pupil_text: string | null;
   description: string;
-  scale: Partial<JctuScale> | null;
+  scale: Partial<Record<string, string>> | null;
+  level_scale?: ScaleCode;
   position: number | null;
   sort_order: number;
 }
@@ -35,7 +36,7 @@ export interface NapadyLevel {
   student_id: string;
   criterion_id: string;
   source: string;
-  level: JctuCode;
+  level: LevelCode;
 }
 
 export interface NapadyProof {
@@ -51,9 +52,9 @@ export interface NapadyQuestion {
   key: string;
   pupil: NapadyPupil;
   lesson: { id: string; title: string; className: string; subject: string; goal: string };
-  criterion: { id: string; text: string };
+  criterion: { id: string; text: string; scale: ScaleCode };
   /** What the pupil said about themselves on an exit ticket, if anything. */
-  selfLevel: JctuCode | null;
+  selfLevel: LevelCode | null;
   /** The newest proof of this pupil from the lesson. */
   lastProof: { title: string; type: string; date: string } | null;
 }
@@ -72,7 +73,7 @@ export function buildNapadyQuestions(
 ): NapadyQuestion[] {
   const { lessons: taught } = taughtInPeriod(lessons, period);
   const teacher = new Set(levels.filter((l) => l.source === "teacher").map((l) => `${l.student_id}|${l.criterion_id}`));
-  const self = new Map<string, JctuCode>();
+  const self = new Map<string, LevelCode>();
   for (const l of levels) if (l.source !== "teacher") self.set(`${l.student_id}|${l.criterion_id}`, l.level);
 
   const ordered = [...taught].sort(
@@ -106,7 +107,7 @@ export function buildNapadyQuestions(
             subject: lesson.subjects?.name ?? "",
             goal: goal.title,
           },
-          criterion: { id: c.id, text: c.teacher_text || c.pupil_text || c.description },
+          criterion: { id: c.id, text: c.teacher_text || c.pupil_text || c.description, scale: c.level_scale ?? "jctu" },
           selfLevel: self.get(key) ?? null,
           lastProof: lastProof ? { title: lastProof.title, type: lastProof.type, date: lastProof.date } : null,
         });

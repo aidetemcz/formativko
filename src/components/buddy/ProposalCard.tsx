@@ -3,7 +3,7 @@ import { ArrowRight, Check, Loader2, X } from "lucide-react";
 import { LevelChip } from "@/components/shared/LevelChip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { JCTU_LEVELS } from "@/constants/jctu";
+import { getScale, type ScaleCode } from "@/constants/scales";
 import { snapshotChanges, type LessonSnapshot, type Proposal } from "@/lib/buddy";
 import { cn } from "@/lib/utils";
 
@@ -30,7 +30,7 @@ function BeforeAfter({ title, before, after }: { title: string; before: React.Re
   );
 }
 
-function Criteria({ criteria }: { criteria: LessonSnapshot["criteria"] }) {
+function Criteria({ criteria, scale }: { criteria: LessonSnapshot["criteria"]; scale?: ScaleCode }) {
   if (criteria.length === 0) return <p>Bez kritérií</p>;
   return (
     <ol className="list-decimal space-y-2 pl-4">
@@ -40,10 +40,10 @@ function Criteria({ criteria }: { criteria: LessonSnapshot["criteria"] }) {
           {c.pupil && <p className="text-xs text-muted-foreground">Pro žáka: {c.pupil}</p>}
           {c.scale && (
             <ul className="mt-1 space-y-0.5">
-              {JCTU_LEVELS.map((l) =>
+              {getScale(scale).levels.map((l) =>
                 c.scale?.[l.code] ? (
                   <li key={l.code} className="flex items-start gap-1.5 text-xs">
-                    <LevelChip level={l.code} className="h-5 min-w-5 shrink-0" />
+                    <LevelChip level={l.code} scale={scale} className="h-5 min-w-5 shrink-0" />
                     <span>{c.scale[l.code]}</span>
                   </li>
                 ) : null,
@@ -87,7 +87,13 @@ export function LessonDiff({ before, after }: { before: LessonSnapshot; after: L
           after={<GoalText goal={changes.goal} />}
         />
       )}
-      {changes.criteria && <BeforeAfter title="Kritéria a škála JČTÚ" before={<Criteria criteria={before.criteria} />} after={<Criteria criteria={after.criteria} />} />}
+      {changes.criteria && (
+        <BeforeAfter
+          title="Kritéria a škála"
+          before={<Criteria criteria={before.criteria} scale={before.level_scale} />}
+          after={<Criteria criteria={after.criteria} scale={after.level_scale ?? before.level_scale} />}
+        />
+      )}
     </div>
   );
 }
@@ -119,7 +125,7 @@ function NewLesson({ lesson }: { lesson: LessonSnapshot }) {
       {lesson.criteria.length > 0 && (
         <div>
           <p className="mb-1 text-xs font-medium">Kritéria a škála JČTÚ</p>
-          <Criteria criteria={lesson.criteria} />
+          <Criteria criteria={lesson.criteria} scale={lesson.level_scale} />
         </div>
       )}
     </div>

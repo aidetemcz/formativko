@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import type { Json } from "@/integrations/supabase/types";
 import { planCriteriaUpdate } from "@/lib/criteriaDiff";
 import type { GoalDetails } from "@/lib/taxonomy";
-import { JCTU_LEVELS, type JctuCode, type JctuScale } from "@/constants/jctu";
+import { getScale, type LevelCode, type ScaleCode } from "@/constants/scales";
 import { monthOrder } from "@/constants/schoolYear";
 
 /**
@@ -40,7 +40,10 @@ export interface LessonCriterion {
   teacher_text: string | null;
   description: string;
   pupil_text: string | null;
-  scale: JctuScale | null;
+  /** Pupil sentences per step of the criterion's scale. */
+  scale: Record<string, string> | null;
+  /** Which scale the criterion is graded on (`jctu` or `eduvia`). */
+  level_scale: ScaleCode;
   svp_variants: { need: string; text: string; reason?: string }[];
   position: number | null;
   sort_order: number;
@@ -129,7 +132,7 @@ export async function fetchLessonDetail(lessonId: string): Promise<LessonDetail>
   const { data, error } = await supabase
     .from("lessons")
     .select(
-      "id, title, description, month, hours, position, rvp_outcome, status, planned_activities, course_id, class_id, subject_id, courses(id, name, classes(id, name), subjects(id, name)), lesson_goals(educational_goals(id, title, pupil_text, mk_level, mk_process, mk_dimension, learning_contexts, success_criterion, competences, evaluation_criteria(id, teacher_text, description, pupil_text, scale, svp_variants, position, sort_order)))",
+      "id, title, description, month, hours, position, rvp_outcome, status, planned_activities, course_id, class_id, subject_id, courses(id, name, classes(id, name), subjects(id, name)), lesson_goals(educational_goals(id, title, pupil_text, mk_level, mk_process, mk_dimension, learning_contexts, success_criterion, competences, evaluation_criteria(id, teacher_text, description, pupil_text, scale, level_scale, svp_variants, position, sort_order)))",
     )
     .eq("id", lessonId)
     .single();
@@ -278,17 +281,30 @@ export function useSaveLessonGoal() {
 export interface CriterionDraft {
   teacher: string;
   pupil: string;
-  scale: JctuScale | null;
+  scale: Record<string, string> | null;
   svp_variants: { need: string; text: string; reason?: string }[];
+}
+
+/** The scale a lesson's criteria use: that of its existing criteria, else the teacher's. */
+export function lessonScale(criteria: { level_scale?: ScaleCode | string | null }[], teacherScale: ScaleCode): ScaleCode {
+  const existing = criteria.find((c) => c.level_scale)?.level_scale;
+  return existing === "eduvia" || existing === "jctu" ? existing : teacherScale;
 }
 
 /**
  * Level names written into the legacy `level_descriptors`, so the old capture
- * tool and course overview keep working with these criteria until phase 7.
+ * tool and course overview keep working with these criteria until phase 3.
  */
-const LEGACY_LEVEL_DESCRIPTORS = JCTU_LEVELS.map((l) => ({ level: l.label, description: l.pupil }));
+function legacyLevelDescriptors(scale: ScaleCode) {
+  return getScale(scale).levels.map((l) => ({ level: l.label, description: l.pupil }));
+}
 
-export function criterionRow(c: CriterionDraft, index: number) {
+/**
+ * One criterion as a row. The scale is written only on insert: a criterion
+ * keeps the scale it was created with (the database refuses a change once
+ * pupils have levels on it).
+ */
+export function criterionRow(c: CriterionDraft, index: number, levelScale: ScaleCode = "jctu") {
   return {
     description: c.teacher,
     teacher_text: c.teacher,
@@ -297,7 +313,7 @@ export function criterionRow(c: CriterionDraft, index: number) {
     svp_variants: (c.svp_variants ?? []) as unknown as Json,
     position: index + 1,
     sort_order: index,
-    level_descriptors: LEGACY_LEVEL_DESCRIPTORS as unknown as Json,
+    level_descriptors: legacyLevelDescriptors(levelScale) as unknown as Json,
   };
 }
 
@@ -309,21 +325,26 @@ export async function saveLessonCriteria({
   goalId,
   existingIds,
   criteria,
+  levelScale = "jctu",
 }: {
   goalId: string;
   existingIds: string[];
   criteria: CriterionDraft[];
+  /** Scale of the lesson (`lessonScale`); new criteria get it. */
+  levelScale?: ScaleCode;
 }): Promise<void> {
   const plan = planCriteriaUpdate(existingIds, criteria);
   for (const [i, { id, value }] of plan.updates.entries()) {
-    const { error } = await supabase.from("evaluation_criteria").update(criterionRow(value, i)).eq("id", id);
+    const { error } = await supabase.from("evaluation_criteria").update(criterionRow(value, i, levelScale)).eq("id", id);
     if (error) throw error;
   }
   if (plan.inserts.length > 0) {
     const offset = plan.updates.length;
     const { error } = await supabase
       .from("evaluation_criteria")
-      .insert(plan.inserts.map((c, i) => ({ goal_id: goalId, ...criterionRow(c, offset + i) })));
+      .insert(
+        plan.inserts.map((c, i) => ({ goal_id: goalId, level_scale: levelScale, ...criterionRow(c, offset + i, levelScale) })),
+      );
     if (error) throw error;
   }
   if (plan.deleteIds.length > 0) {
@@ -335,7 +356,16 @@ export async function saveLessonCriteria({
 export function useSaveLessonCriteria() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ lessonId: _lessonId, ...args }: { lessonId: string; goalId: string; existingIds: string[]; criteria: CriterionDraft[] }) =>
+    mutationFn: ({
+      lessonId: _lessonId,
+      ...args
+    }: {
+      lessonId: string;
+      goalId: string;
+      existingIds: string[];
+      criteria: CriterionDraft[];
+      levelScale?: ScaleCode;
+    }) =>
       saveLessonCriteria(args),
     onSuccess: (_, v) => invalidateLesson(queryClient, v.lessonId),
   });
@@ -386,7 +416,8 @@ export interface CurrentLevel {
   student_id: string;
   criterion_id: string;
   source: "teacher" | "self_qr" | "self_paper";
-  level: JctuCode;
+  level: LevelCode;
+  level_scale: ScaleCode;
   assessed_at: string;
 }
 
@@ -398,7 +429,7 @@ export function useCriterionLevels(criterionIds: string[]) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("current_criterion_levels")
-        .select("student_id, criterion_id, source, level, assessed_at")
+        .select("student_id, criterion_id, source, level, level_scale, assessed_at")
         .in("criterion_id", criterionIds);
       if (error) throw error;
       return data as CurrentLevel[];

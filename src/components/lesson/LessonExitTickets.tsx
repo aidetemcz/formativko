@@ -55,7 +55,11 @@ export function LessonExitTickets({ lessonId, criteria }: { lessonId: string; cr
             <span className="text-xs text-muted-foreground">{new Date(t.submitted_at).toLocaleString("cs-CZ")}</span>
             <span className="ml-auto flex gap-1">
               {criteria.map((c) => (
-                <LevelChip key={c.id} level={t.criterion_assessments.find((a) => a.criterion_id === c.id)?.level} />
+                <LevelChip
+                  key={c.id}
+                  scale={c.level_scale}
+                  level={t.criterion_assessments.find((a) => a.criterion_id === c.id)?.level}
+                />
               ))}
             </span>
           </div>

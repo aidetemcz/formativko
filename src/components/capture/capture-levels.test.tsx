@@ -11,8 +11,8 @@ const { StudentGrid } = await import("./StudentGrid");
 const { AudioRecorder } = await import("@/components/shared/AudioRecorder");
 
 const criteria = [
-  { id: "k1", teacher_text: "Pojmenuje části rostliny.", description: "", pupil_text: null, scale: null, svp_variants: [], position: 1, sort_order: 0 },
-  { id: "k2", teacher_text: "Vysvětlí funkci kořene.", description: "", pupil_text: null, scale: null, svp_variants: [], position: 2, sort_order: 1 },
+  { id: "k1", teacher_text: "Pojmenuje části rostliny.", description: "", pupil_text: null, scale: null, level_scale: "jctu" as const, svp_variants: [], position: 1, sort_order: 0 },
+  { id: "k2", teacher_text: "Vysvětlí funkci kořene.", description: "", pupil_text: null, scale: null, level_scale: "jctu" as const, svp_variants: [], position: 2, sort_order: 1 },
 ];
 
 beforeEach(() => {
@@ -26,6 +26,17 @@ describe("recording levels in the lesson", () => {
     fireEvent.click(screen.getByLabelText("Téměř osvojeno, kritérium 2"));
     expect(mutate).toHaveBeenCalledWith(
       { studentIds: ["s1", "s2"], criterionId: "k2", level: "T", lessonId: "l1" },
+      expect.anything(),
+    );
+  });
+
+  it("shows six Eduvia steps on an Eduvia criterion", () => {
+    const eduvia = [{ ...criteria[0], level_scale: "eduvia" as const }];
+    render(<CriterionLevelPanel criteria={eduvia} selectedStudents={["s1"]} lessonId="l1" current={new Map()} onRecorded={vi.fn()} />);
+    expect(screen.getAllByRole("button")).toHaveLength(6);
+    fireEvent.click(screen.getByLabelText("Téměř splňuje očekávání, kritérium 1"));
+    expect(mutate).toHaveBeenCalledWith(
+      { studentIds: ["s1"], criterionId: "k1", level: "BP", lessonId: "l1" },
       expect.anything(),
     );
   });

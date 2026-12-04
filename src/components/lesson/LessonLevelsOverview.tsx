@@ -50,10 +50,10 @@ export function LessonLevelsOverview({ lesson }: { lesson: LessonDetail }) {
                   return (
                     <TableCell key={c.id}>
                       <span className="inline-flex items-center gap-1.5">
-                        <LevelChip level={cell?.teacher} />
+                        <LevelChip level={cell?.teacher} scale={c.level_scale} />
                         {cell?.self && (
                           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground" title="Sebehodnocení žáka">
-                            žák <LevelChip level={cell.self} className="h-5 min-w-5" />
+                            žák <LevelChip level={cell.self} scale={c.level_scale} className="h-5 min-w-5" />
                           </span>
                         )}
                       </span>

@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Lightbulb } from "lucide-react";
@@ -15,7 +16,7 @@ import { useNapadyQuestions } from "@/hooks/useNapady";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useRecordLevels } from "@/hooks/useRecordLevels";
 import { useSubjects } from "@/hooks/useSubjects";
-import { JCTU_LEVELS, type JctuCode } from "@/constants/jctu";
+import { getScale, type LevelCode } from "@/constants/scales";
 import { currentPeriod, schoolPeriods, shortPupilName } from "@/constants/schoolYear";
 import { subjectChipClasses } from "@/constants/subjectColors";
 import { NAPADY_BATCH } from "@/lib/napady";
@@ -77,7 +78,7 @@ export default function Napady() {
     setParams(next, { replace: true });
   };
 
-  const answer = (level: JctuCode) => {
+  const answer = (level: LevelCode) => {
     if (!current) return;
     const key = current.key;
     setAnswered((prev) => new Set(prev).add(key));
@@ -234,7 +235,7 @@ export default function Napady() {
                 <ul className="mt-1 space-y-1">
                   {current.selfLevel && (
                     <li className="flex items-center gap-2">
-                      Sebehodnocení z exitky: <LevelChip level={current.selfLevel} withLabel />
+                      Sebehodnocení z exitky: <LevelChip level={current.selfLevel} scale={current.criterion.scale} withLabel />
                     </li>
                   )}
                   {current.lastProof && (
@@ -249,15 +250,20 @@ export default function Napady() {
               )}
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {JCTU_LEVELS.map((l) => (
+            <div
+              className={cn(
+                "mt-4 grid gap-2",
+                getScale(current.criterion.scale).levels.length === 6 ? "grid-cols-3 sm:grid-cols-6" : "grid-cols-2 sm:grid-cols-4",
+              )}
+            >
+              {getScale(current.criterion.scale).levels.map((l) => (
                 <Button
                   key={l.code}
                   variant="outline"
                   className="h-auto flex-col gap-1.5 py-3"
                   onClick={() => answer(l.code)}
                 >
-                  <LevelChip level={l.code} />
+                  <LevelChip level={l.code} scale={current.criterion.scale} />
                   <span className="text-xs font-normal text-muted-foreground">{l.label}</span>
                 </Button>
               ))}

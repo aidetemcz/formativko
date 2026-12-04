@@ -51,9 +51,9 @@ describe("lessons in a plan", () => {
 
   it("keep the teacher's level and the newest self-assessment apart", () => {
     const map = levelMap([
-      { student_id: "s", criterion_id: "c", source: "teacher", level: "T", assessed_at: "2026-09-10" },
-      { student_id: "s", criterion_id: "c", source: "self_paper", level: "C", assessed_at: "2026-09-12" },
-      { student_id: "s", criterion_id: "c", source: "self_qr", level: "U", assessed_at: "2026-09-11" },
+      { student_id: "s", criterion_id: "c", source: "teacher", level: "T", level_scale: "jctu", assessed_at: "2026-09-10" },
+      { student_id: "s", criterion_id: "c", source: "self_paper", level: "C", level_scale: "jctu", assessed_at: "2026-09-12" },
+      { student_id: "s", criterion_id: "c", source: "self_qr", level: "U", level_scale: "jctu", assessed_at: "2026-09-11" },
     ]);
     expect(map.get("s:c")).toMatchObject({ teacher: "T", self: "C" });
   });

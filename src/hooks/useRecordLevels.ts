@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import type { JctuCode } from "@/constants/jctu";
+import type { LevelCode } from "@/constants/scales";
 
 /**
  * The teacher records a level on one criterion for one or more pupils
@@ -21,7 +21,7 @@ export function useRecordLevels() {
     }: {
       studentIds: string[];
       criterionId: string;
-      level: JctuCode;
+      level: LevelCode;
       lessonId: string | null;
       note?: string;
     }) => {

@@ -1,7 +1,8 @@
 import { webHandler } from "./_lib/handler.js";
 import { BadRequest, errorResponse, field, json, requireUser } from "./_lib/http.js";
 import { structuredCompletion } from "./_lib/llm.js";
-import { CRITERIA_SCHEMA, cleanTaxonomy, criteriaPrompt, gradeFromClassName, type CriteriaOutput } from "./_lib/prompts.js";
+import { isScaleCode, levelCodes } from "../src/constants/scales.js";
+import { cleanTaxonomy, criteriaPrompt, criteriaSchema, gradeFromClassName, type CriteriaOutput } from "./_lib/prompts.js";
 
 /**
  * Assistants 02 and 03 in one structured answer (metodologie/asistenti): three
@@ -29,7 +30,10 @@ export default webHandler(async (req: Request): Promise<Response> => {
       : [];
 
     const level = Number(body.level);
+    // The lesson's scale (Vysvědčení JINAK: J–Č–T–Ú, Eduvia: D–Z).
+    const scale = isScaleCode(body.scale) ? body.scale : "jctu";
     const { system, user } = criteriaPrompt({
+      scale,
       goal,
       grade: field(body.grade, 100) || gradeFromClassName(field(body.className, 100)),
       subject: field(body.subject, 200),
@@ -40,15 +44,22 @@ export default webHandler(async (req: Request): Promise<Response> => {
       dimension: field(body.dimension, 50) || null,
       successCriterion: field(body.successCriterion, 1000) || null,
     });
-    const result = await structuredCompletion<CriteriaOutput>({ system, user, schema: CRITERIA_SCHEMA });
+    const result = await structuredCompletion<CriteriaOutput>({ system, user, schema: criteriaSchema(scale) });
 
     const criteria = (result.criteria ?? [])
       .filter((c) => c.teacher?.trim())
       .slice(0, 3)
-      .map((c) => ({ ...c, behaviour: !!c.behaviour, svp_variants: svpNeeds.length > 0 ? c.svp_variants ?? [] : [] }));
+      .map((c) => ({
+        ...c,
+        // Only the steps of this scale, so the database check always holds.
+        scale: Object.fromEntries(levelCodes(scale).map((code) => [code, (c.scale?.[code] ?? "").trim()])),
+        behaviour: !!c.behaviour,
+        svp_variants: svpNeeds.length > 0 ? c.svp_variants ?? [] : [],
+      }));
     if (criteria.length === 0) throw new Error("AI returned no criteria");
     const a = result.analysis ?? { level: null, process: null, dimension: null };
     return json({
+      scale,
       criteria,
       analysis: cleanTaxonomy(a.level, a.process, a.dimension),
       warnings: (result.warnings ?? []).filter(Boolean),
