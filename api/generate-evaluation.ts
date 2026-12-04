@@ -254,9 +254,11 @@ export default webHandler(async (req: Request): Promise<Response> => {
       sourceProofs: proofs.map((p: any) => ({ id: p.id, title: p.title, type: p.type, date: p.date })),
       sentences,
       recommendationsOutside: mode === "certificate" ? (result.recommendations_outside ?? []).map(back) : [],
+      toVerify: (result.to_verify ?? []).filter(Boolean).map(back),
       review: review && {
         comments: review.comments.map(back),
         went_well: review.went_well.map(back),
+        language_errors: review.language_errors.map((e) => ({ wrong: back(e.wrong), fix: back(e.fix), why: e.why })),
         offers: review.offers,
         style_issues: review.style_issues,
       },

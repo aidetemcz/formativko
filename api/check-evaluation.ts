@@ -6,7 +6,7 @@ import { runReview } from "./_lib/review.js";
 import { gradeFromClassName, type EvaluationMode } from "./_lib/prompts.js";
 
 /**
- * The Rádce (metodologie/prompty/05): short comments on a finished text. It
+ * The Rádce (metodologie/asistenti/05): short comments on a finished text. It
  * never writes or rewrites the evaluation. generate-evaluation runs it on
  * every draft; this endpoint checks a text the teacher wrote or edited.
  */
@@ -41,6 +41,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
     return json({
       comments: review.comments.map(back),
       went_well: review.went_well.map(back),
+      language_errors: review.language_errors.map((e) => ({ wrong: back(e.wrong), fix: back(e.fix), why: e.why })),
       offers: review.offers,
       style_issues: review.style_issues,
     });

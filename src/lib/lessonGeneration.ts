@@ -17,9 +17,15 @@ export interface GenerationContext {
   grade: string;
 }
 
-interface GoalVariant {
+export interface GoalVariant {
   teacher: string;
   pupil: string;
+  level?: number | null;
+  process?: string | null;
+  dimension?: string | null;
+  contexts?: string[];
+  success_criterion?: string;
+  competences?: { name: string; evidence: string }[];
 }
 
 interface GeneratedCriterion {
@@ -37,7 +43,8 @@ export interface GenerationDeps {
 }
 
 /**
- * Goal (prompt 01, first variant) and criteria with scales (prompts 02 + 03)
+ * Goal (assistant 01, first variant, with its level and process) and
+ * criteria with scales (assistants 02 + 03, derived from that process)
  * for one lesson, saved as they arrive. One lesson per request pair, so a long
  * plan never hits the function time limit (zadání kap. 4.3).
  */
@@ -60,7 +67,15 @@ export async function generateLessonContent(
   const goalId = await deps.saveGoal(lesson.id, goal);
 
   const critRes = await deps.invoke("generate-criteria", {
-    body: { goal: goal.teacher, subject: ctx.subject, grade: ctx.grade },
+    body: {
+      goal: goal.teacher,
+      subject: ctx.subject,
+      grade: ctx.grade,
+      level: goal.level ?? null,
+      process: goal.process ?? null,
+      dimension: goal.dimension ?? null,
+      successCriterion: goal.success_criterion ?? "",
+    },
   });
   if (critRes.error) throw critRes.error;
   const criteria: GeneratedCriterion[] = critRes.data?.criteria ?? [];

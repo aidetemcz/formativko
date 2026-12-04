@@ -86,7 +86,12 @@ async function call(endpoint: string, body: unknown) {
   return { status: res.statusCode, body: JSON.parse(res.body) };
 }
 
-const REVIEW = { comments: ["Věta o snaze popisuje domněnku."], went_well: [], offers: ["1. Proč popisovat projevy"] };
+const REVIEW = {
+  comments: ["Věta o snaze popisuje domněnku."],
+  went_well: [],
+  language_errors: [{ wrong: "Modrá vydra píšou", fix: "Modrá vydra píše", why: "shoda podmětu s přísudkem" }],
+  offers: ["1. Proč popisovat projevy"],
+};
 
 describe("formulate-goal", () => {
   it("returns up to three goal variants for teacher and pupil", async () => {
@@ -108,6 +113,46 @@ describe("formulate-goal", () => {
     expect(status).toBe(400);
     expect(sent).toHaveLength(0);
   });
+
+  it("returns the goal on the New Taxonomy and drops a process from another level", async () => {
+    answers.vyukove_cile = {
+      goals: [
+        {
+          teacher: "Žák vysvětlí, co rostlina při fotosyntéze potřebuje a co vytváří.",
+          pupil: "Učím se vysvětlit, co rostlina potřebuje k fotosyntéze.",
+          level: 2,
+          process: "integrace",
+          dimension: "deklarativni-znalosti",
+          contexts: ["pokojová rostlina", "obilné pole", "třetí navíc"],
+          success_criterion: "Žák vlastními slovy vysvětlí…",
+          competences: [{ name: "kompetence k učení", evidence: "propojuje poznatky" }],
+          why: "",
+        },
+        { teacher: "Žák porovná…", pupil: "", level: 2, process: "porovnavani", dimension: "x", contexts: [], success_criterion: "", competences: [], why: "" },
+      ],
+    };
+    const { body } = await call("formulate-goal", { context: "Fotosyntéza", subject: "Přírodopis", grade: "6. ročník", level: 2 });
+    expect(body.goals[0]).toMatchObject({ level: 2, process: "integrace", dimension: "deklarativni-znalosti", contexts: ["pokojová rostlina", "obilné pole"] });
+    expect(body.goals[1]).toMatchObject({ level: 2, process: null, dimension: null });
+    expect(sent[0].user).toContain("Požadovaná úroveň: 2");
+  });
+
+  it("checks the teacher's own goal", async () => {
+    answers.kontrola_cile = {
+      level: 2,
+      process: "integrace",
+      dimension: "deklarativni-znalosti",
+      estimate: true,
+      verdict: "upravit",
+      issues: ["„pochopit“ nejde pozorovat"],
+      suggestions: [{ teacher: "Žák vysvětlí princip přenosu dat internetem.", pupil: "Učím se vysvětlit…", level: 2, process: "integrace", dimension: "deklarativni-znalosti" }],
+      note: "",
+    };
+    const { body } = await call("formulate-goal", { mode: "check", goal: "Žák dokáže pochopit, jak funguje internet.", subject: "Informatika" });
+    expect(body).toMatchObject({ level: 2, process: "integrace", estimate: true, verdict: "upravit", issues: ["„pochopit“ nejde pozorovat"] });
+    expect(body.suggestions[0].teacher).toBe("Žák vysvětlí princip přenosu dat internetem.");
+    expect(sent[0].schema).toBe("kontrola_cile");
+  });
 });
 
 describe("generate-criteria", () => {
@@ -115,22 +160,26 @@ describe("generate-criteria", () => {
     teacher: "Žák rozliší Ď, Ť, Ň.",
     pupil: "Poznám Ď, Ť, Ň.",
     scale: { J: "j", C: "č", T: "t", U: "ú" },
-    svp_variants: [{ need: "x", text: "y" }],
+    behaviour: false,
+    svp_variants: [{ need: "x", text: "y", reason: "z" }],
   };
+  const analysis = { level: 1, process: "rozpoznani", dimension: "deklarativni-znalosti" };
 
   it("returns three criteria with their scales and drops unasked SVP variants", async () => {
-    answers.kriteria_hodnoceni = { criteria: [criterion, criterion, criterion, criterion] };
+    answers.kriteria_hodnoceni = { analysis, warnings: ["Cíl spojuje dva procesy."], criteria: [criterion, criterion, criterion, criterion] };
     const { body } = await call("generate-criteria", { goal: "Rozliší měkké hlásky." });
     expect(body.criteria).toHaveLength(3);
     expect(body.criteria[0].scale).toEqual({ J: "j", C: "č", T: "t", U: "ú" });
+    expect(body.analysis).toEqual(analysis);
+    expect(body.warnings).toEqual(["Cíl spojuje dva procesy."]);
     expect(body.criteria[0].svp_variants).toEqual([]);
   });
 
   it("keeps SVP variants when the teacher ticked a need", async () => {
-    answers.kriteria_hodnoceni = { criteria: [criterion] };
+    answers.kriteria_hodnoceni = { analysis, warnings: [], criteria: [criterion] };
     const { body } = await call("generate-criteria", { goal: "Rozliší měkké hlásky.", svpNeeds: ["dyslexie"] });
     expect(body.criteria[0].svp_variants).toHaveLength(1);
-    expect(sent[0].system).toContain("Jedinci se speciálními");
+    expect(sent[0].system).toContain("Klasifikace SVP");
   });
 });
 
@@ -155,6 +204,7 @@ describe("generate-evaluation", () => {
         { text: "Zkus příště pojmenovat i květ.", sources: [] },
       ],
       recommendations_outside: ["Procvičovat pojmenování květu."],
+      to_verify: ["Jak Modrá vydra pracuje ve skupině"],
     };
     answers.radce = REVIEW;
   });
@@ -181,6 +231,9 @@ describe("generate-evaluation", () => {
       assessmentIds: ["a1"],
     });
     expect(body.review.comments).toEqual(REVIEW.comments);
+    // Language errors come apart, with the pupil's name back.
+    expect(body.review.language_errors).toEqual([{ wrong: "Adam píšou", fix: "Adam píše", why: "shoda podmětu s přísudkem" }]);
+    expect(body.toVerify).toEqual(["Jak Adam pracuje ve skupině"]);
     // Running feedback keeps its next steps in the text.
     expect(body.recommendationsOutside).toEqual([]);
     // The Rádce read the draft before the name came back.
@@ -230,7 +283,7 @@ describe("generate-evaluation", () => {
 describe("check-evaluation", () => {
   it("pseudonymises the teacher's text and returns at most four comments", async () => {
     tables = { students: [{ id: "s1", first_name: "Adam", last_name: "Novák", nickname: "Modrá vydra" }] };
-    answers.radce = { comments: ["a", "b", "c", "d", "e"], went_well: [], offers: [] };
+    answers.radce = { comments: ["a", "b", "c", "d", "e"], went_well: [], language_errors: [], offers: [] };
     const { body } = await call("check-evaluation", {
       text: "Adame, umíš násobilku a mám radost.",
       studentId: "s1",

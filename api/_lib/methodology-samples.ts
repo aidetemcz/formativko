@@ -1,28 +1,45 @@
 /**
- * Sample inputs taken from metodologie/ (prompt examples and the sample
- * evaluation in data/jak-psat-slovni-hodnoceni.md). Used by the unit tests and
+ * Sample inputs taken from metodologie/ (the assistants' examples and the sample
+ * evaluation in data/Jak_psat_slovni_hodnoceni_Kratochvilova.md). Used by the unit tests and
  * by the live check against the model (methodology.live.test.ts).
  */
+/** Assistant 01, "Příklad": přírodopis, 6. ročník, fotosyntéza. */
 export const SAMPLE_GOAL_INPUT = {
-  subject: "Český jazyk",
-  grade: "2. ročník",
-  rvpOutcome: "Žák rozlišuje ve slovech hlásky a správně je zapisuje.",
-  context: "Měkké hlásky Ď, Ť, Ň ve slovech a jejich zápis",
-  competences: "komunikační, k učení",
+  subject: "Přírodopis",
+  grade: "6. ročník",
+  rvpOutcome: "",
+  context: "Fotosyntéza: co rostlina potřebuje a co při ní vzniká",
+  competences: "k učení",
 };
 
+/** Assistant 02, "Příklad": zeměpis, 7. ročník, Afrika. */
 export const SAMPLE_CRITERIA_INPUT = {
-  goal: "Žák ve slyšeném i čteném slově rozpozná měkké hlásky Ď, Ť, Ň, správně je zapíše a vysvětlí, podle čeho je poznal.",
-  grade: "2. ročník, 7–8 let",
+  goal: "Žák porovná přírodní podmínky dvou oblastí Afriky podle jejich vlivu na život lidí.",
+  grade: "7. ročník",
+  subject: "Zeměpis",
+  notes: "",
+  svpNeeds: [] as string[],
+  level: 3,
+  process: "porovnavani",
+  dimension: "deklarativni-znalosti",
+};
+
+/** Assistant 03, examples: měkké hlásky, 1. ročník. */
+export const SAMPLE_GRADATION_INPUT = {
+  goal: "Žák rozpozná ve slyšeném slově měkké hlásky Ď, Ť, Ň.",
+  grade: "1. ročník",
   subject: "Český jazyk",
   notes: "",
   svpNeeds: [] as string[],
+  level: 1,
+  process: "rozpoznani",
+  dimension: "deklarativni-znalosti",
 };
 
-/** From data/jak-psat-slovni-hodnoceni.md, "Ukázka slovního hodnocení". */
+/** From data/Jak_psat_slovni_hodnoceni_Kratochvilova.md, "Ukázka slovního hodnocení". */
 export const SAMPLE_GOOD_EVALUATION =
   "Tvé písmo se stále vyvíjí. Píšeš pohotověji a přitom častěji se správným sklonem i velikostí písma. Už většinou píšeš bezchybně slova s i/y po měkkých a tvrdých souhláskách, slova s ě a vlastní jména. U psaní slov, které na konci jinak slyšíme a jinak píšeme, potřebuješ ještě více času k bezchybnému psaní. Čteš plynule. Bezchybně přepisuješ i delší text.";
 
-/** Deliberately breaks the rules prompt 05 checks for. */
+/** Assistant 05, "Ukázka" (2. třída): breaks the rules the Rádce checks for. */
 export const SAMPLE_FLAWED_EVALUATION =
-  "Jsi snaživá a pilná žačka. V matematice umíš násobilku a mám radost, jak ti to jde. Slovní úlohy jsi nezvládla, příště se víc snaž. V příštím pololetí určitě dosáhneš výborných výsledků.";
+  "Milá A., jsi moc šikovná holčička a mám radost, jak krásně čteš. V matematice umíš sčítat do 20, ale odčítání jsi ještě nezvládla. Věřím, že se příště budeš víc snažit.";

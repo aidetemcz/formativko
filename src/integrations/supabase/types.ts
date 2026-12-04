@@ -337,36 +337,54 @@ export type Database = {
       educational_goals: {
         Row: {
           class_id: string
+          competences: NonNullable<Json>
           course_id: string | null
           created_at: string
           description: string
           id: string
+          learning_contexts: NonNullable<Json>
+          mk_dimension: string | null
+          mk_level: number | null
+          mk_process: string | null
           pupil_text: string
           subject_id: string | null
+          success_criterion: string
           teacher_id: string
           title: string
           updated_at: string
         }
         Insert: {
           class_id: string
+          competences?: NonNullable<Json>
           course_id?: string | null
           created_at?: string
           description?: string
           id?: string
+          learning_contexts?: NonNullable<Json>
+          mk_dimension?: string | null
+          mk_level?: number | null
+          mk_process?: string | null
           pupil_text?: string
           subject_id?: string | null
+          success_criterion?: string
           teacher_id: string
           title: string
           updated_at?: string
         }
         Update: {
           class_id?: string
+          competences?: NonNullable<Json>
           course_id?: string | null
           created_at?: string
           description?: string
           id?: string
+          learning_contexts?: NonNullable<Json>
+          mk_dimension?: string | null
+          mk_level?: number | null
+          mk_process?: string | null
           pupil_text?: string
           subject_id?: string | null
+          success_criterion?: string
           teacher_id?: string
           title?: string
           updated_at?: string
@@ -532,6 +550,7 @@ export type Database = {
           subject: string
           teacher_id: string
           text: string | null
+          to_verify: NonNullable<Json>
           updated_at: string
         }
         Insert: {
@@ -550,6 +569,7 @@ export type Database = {
           subject: string
           teacher_id: string
           text?: string | null
+          to_verify?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
@@ -568,6 +588,7 @@ export type Database = {
           subject?: string
           teacher_id?: string
           text?: string | null
+          to_verify?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: [

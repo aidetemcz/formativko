@@ -30,7 +30,7 @@ interface GeneratedCriterion {
   teacher: string;
   pupil: string;
   scale: JctuScale;
-  svp_variants: { need: string; text: string }[];
+  svp_variants: { need: string; text: string; reason?: string }[];
 }
 
 /**
@@ -46,6 +46,7 @@ export function CriteriaEditor({ lesson }: { lesson: LessonDetail }) {
   const [notes, setNotes] = useState("");
   const [svpNeeds, setSvpNeeds] = useState("");
   const [asking, setAsking] = useState(false);
+  const [warnings, setWarnings] = useState<string[]>([]);
 
   useEffect(() => setDrafts(saved), [saved]);
 
@@ -64,9 +65,13 @@ export function CriteriaEditor({ lesson }: { lesson: LessonDetail }) {
     if (!goal) return;
     if (drafts.some((d) => d.teacher.trim()) && !window.confirm("Nahradit současná kritéria novým návrhem?")) return;
     setAsking(true);
-    const { data, error } = await invokeAi<{ criteria: GeneratedCriterion[] }>("generate-criteria", {
+    const { data, error } = await invokeAi<{ criteria: GeneratedCriterion[]; warnings?: string[] }>("generate-criteria", {
       body: {
         goal: goal.title,
+        level: goal.mk_level,
+        process: goal.mk_process,
+        dimension: goal.mk_dimension,
+        successCriterion: goal.success_criterion,
         grade: gradeFromClassName(lesson.courses?.classes?.name),
         subject: lesson.courses?.subjects?.name,
         notes,
@@ -78,6 +83,7 @@ export function CriteriaEditor({ lesson }: { lesson: LessonDetail }) {
       toast({ title: "Kritéria se nepodařilo navrhnout", description: error.message, variant: "destructive" });
       return;
     }
+    setWarnings(data?.warnings ?? []);
     setDrafts(
       (data?.criteria ?? []).map((c) => ({
         teacher: c.teacher,
@@ -135,6 +141,17 @@ export function CriteriaEditor({ lesson }: { lesson: LessonDetail }) {
         </div>
       </div>
 
+      {warnings.length > 0 && (
+        <div className="rounded-lg border border-brand/30 bg-brand-soft/40 p-3 text-sm">
+          <p className="mb-1 font-medium">Na co si dát pozor</p>
+          <ul className="list-disc space-y-0.5 pl-5">
+            {warnings.map((w, i) => (
+              <li key={i}>{w}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {drafts.length > 0 && (
         <Tabs defaultValue="teacher">
           <TabsList>
@@ -191,6 +208,7 @@ export function CriteriaEditor({ lesson }: { lesson: LessonDetail }) {
                     {d.svp_variants.map((v, j) => (
                       <p key={j}>
                         <span className="font-medium">{v.need}:</span> {v.text}
+                        {v.reason && <span className="block italic">Proč: {v.reason}</span>}
                       </p>
                     ))}
                   </div>

@@ -33,6 +33,7 @@ export interface BatchEvaluation {
   sentences: EvaluationSentence[];
   review: EvaluationReview | null;
   recommendations_outside: string[];
+  to_verify: string[];
   approved_at: string | null;
   updated_at: string;
   students: { id: string; first_name: string; last_name: string } | null;
@@ -78,7 +79,7 @@ export function useEvaluationBatch(groupId: string | undefined) {
       const { data, error } = await supabase
         .from("evaluation_groups")
         .select(
-          "id, name, mode, type, date_from, date_to, created_at, settings, class_id, subject_id, classes(id, name), subjects(id, name), evaluations(id, student_id, status, text, period, sentences, review, recommendations_outside, approved_at, updated_at, students(id, first_name, last_name))",
+          "id, name, mode, type, date_from, date_to, created_at, settings, class_id, subject_id, classes(id, name), subjects(id, name), evaluations(id, student_id, status, text, period, sentences, review, recommendations_outside, to_verify, approved_at, updated_at, students(id, first_name, last_name))",
         )
         .eq("id", groupId!)
         .maybeSingle();
@@ -161,6 +162,7 @@ export function useUpdateEvaluation() {
       sentences?: EvaluationSentence[];
       review?: EvaluationReview | null;
       recommendations_outside?: string[];
+      to_verify?: string[];
     }) => {
       const update: Record<string, unknown> = { ...patch };
       if (patch.status === "approved") update.approved_at = new Date().toISOString();

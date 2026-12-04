@@ -6,6 +6,8 @@ import { invokeAi } from "@/lib/ai";
 export interface Review {
   comments: string[];
   went_well: string[];
+  /** Language errors (area 9), listed apart from the comments. */
+  language_errors?: { wrong: string; fix: string; why: string }[];
   offers: string[];
 }
 
@@ -82,6 +84,19 @@ export function RadceReview({
               <li key={i}>{c}</li>
             ))}
           </ul>
+        )}
+        {review && (review.language_errors?.length ?? 0) > 0 && (
+          <div className="mt-2">
+            <p className="text-xs font-medium">Jazykové chyby</p>
+            <ul className="mt-1 space-y-0.5">
+              {review.language_errors!.map((e, i) => (
+                <li key={i}>
+                  <span className="line-through">{e.wrong}</span> → {e.fix}
+                  {e.why && <span className="text-muted-foreground"> ({e.why})</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
         {review && review.went_well.length > 0 && (
           <p className="mt-2 text-muted-foreground">Co se povedlo: {review.went_well.join(" ")}</p>

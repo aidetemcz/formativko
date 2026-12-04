@@ -1,6 +1,6 @@
-# 2. Pojetí vysvědčení a zásady hodnocení
+# 2\. Pojetí vysvědčení a zásady hodnocení
 
-*Zdroj: https://vysvedcenijinak.ped.muni.cz/metodika/pojeti-vysvedceni*
+*Zdroj: [https\://vysvedcenijinak.ped.muni.cz/metodika/pojeti-vysvedceni](https://vysvedcenijinak.ped.muni.cz/metodika/pojeti-vysvedceni)*
 
 > „Není to vysvědčení do šuplíku.“ — Kratochvílová et al.
 

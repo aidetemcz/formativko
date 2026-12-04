@@ -1,6 +1,6 @@
-# 1. Jak pracovat s metodikou
+# 1\. Jak pracovat s metodikou
 
-*Zdroj: https://vysvedcenijinak.ped.muni.cz/metodika/jak-pracovat-s-metodikou*
+*Zdroj: [https\://vysvedcenijinak.ped.muni.cz/metodika/jak-pracovat-s-metodikou](https://vysvedcenijinak.ped.muni.cz/metodika/jak-pracovat-s-metodikou)*
 
 Školní hodnocení je významnou složkou komunikace mezi vyučujícími a žáky a také mezi vyučujícími a rodiči. Hodnocení ve výuce je více než testování a zkoušení, je zpětnou vazbou pro učitele a žáky. Jeho kvalita má významný dopad na učení žáků a jejich výsledky, na pedagogickou činnost vyučujících a jejich komunikaci s rodiči.
 
@@ -21,5 +21,5 @@ Metodika je rozdělena do několika kapitol — jak na vysvědčení nahlížet 
 
 ## Východiska
 
-- Kapitola 3.2 Rámcového vzdělávacího programu pro základní vzdělávání in Opatření ministra školství, mládeže a tělovýchovy, kterým se mění Rámcový vzdělávací program pro základní vzdělávání s účinností od 1. září 2021, č. j.: MSMT-40117/2020-4. MŠMT.
+- Kapitola 3.2 Rámcového vzdělávacího programu pro základní vzdělávání in Opatření ministra školství, mládeže a tělovýchovy, kterým se mění Rámcový vzdělávací program pro základní vzdělávání s účinností od 1\. září 2021, č. j.: MSMT-40117/2020-4. MŠMT.
 - Projekt „Vývoj a implementace pilotního designu školního vysvědčení: Inovace závěrečného hodnocení žáků základní školy ve vazbě na komplexní rozvíjející hodnocení“, katedra pedagogiky PdF MU, Technologická agentura ČR, program ÉTA (TL05000360).

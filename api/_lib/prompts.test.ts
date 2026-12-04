@@ -2,12 +2,15 @@ import { describe, expect, it } from "vitest";
 import {
   CRITERIA_SCHEMA,
   EVALUATION_SCHEMA,
+  GOAL_CHECK_SCHEMA,
   GOAL_SCHEMA,
   PLAN_ROWS_SCHEMA,
   planRowsPrompt,
   REVIEW_SCHEMA,
   criteriaPrompt,
   evaluationPrompt,
+  cleanTaxonomy,
+  goalCheckPrompt,
   goalPrompt,
   gradeFromClassName,
   reviewPrompt,
@@ -51,31 +54,55 @@ describe("every methodology prompt", () => {
 });
 
 describe("01 · goal", () => {
-  it("passes the form fields and the three knowledge files", () => {
+  it("passes the form fields and the Key, competences and themes", () => {
     const { system, user } = ALL_PROMPTS.goal;
-    expect(user).toContain("Výstup z RVP ZV (revidované): Žák rozlišuje");
-    expect(user).toContain("Ročník: 2. ročník");
-    for (const k of ["Formulace vzdělávacích cílů", "Klíčové kompetence", "Průřezová témata"]) {
+    expect(user).toContain("Předmět: Přírodopis");
+    expect(user).toContain("Ročník: 6. ročník");
+    expect(user).toContain("Téma (co se žáci učí): Fotosyntéza");
+    for (const k of ["Klíč pro tvorbu vzdělávacích cílů podle Nové taxonomie", "Klíčové kompetence", "Průřezová témata"]) {
       expect(system).toContain(`Podklad: ${k}`);
     }
-    expect(system).toContain("Dnes se učím");
+    expect(system).toContain("„Učím se…“");
+    expect(system).toContain("Nepoužívej Bloomovu taxonomii");
+    // The knowledge comes first, so the shared start of the prompt is cached.
+    expect(system.indexOf("# Podklady")).toBe(0);
+  });
+
+  it("asks for one level when the teacher picked it", () => {
+    expect(goalPrompt({ ...SAMPLE_GOAL_INPUT, level: 5 }).system).toContain("na úrovni 5");
+  });
+
+  it("checks a teacher's own goal by the Key", () => {
+    const { system, user } = goalCheckPrompt({ goal: "Žák dokáže pochopit, jak funguje internet.", subject: "Informatika", grade: "6. ročník" });
+    expect(system).toContain("Pro kontrolu existujících cílů");
+    expect(user).toContain("Cíl: Žák dokáže pochopit");
+  });
+
+  it("accepts only a process that belongs to the level", () => {
+    expect(cleanTaxonomy(3, "porovnavani", "deklarativni-znalosti")).toEqual({ level: 3, process: "porovnavani", dimension: "deklarativni-znalosti" });
+    expect(cleanTaxonomy(1, "porovnavani", "x")).toEqual({ level: 1, process: null, dimension: null });
+    expect(cleanTaxonomy(9, "integrace", "myslenkove-postupy")).toEqual({ level: null, process: null, dimension: "myslenkove-postupy" });
   });
 });
 
 describe("02 + 03 · criteria with JČTÚ", () => {
-  it("attaches the SVP file only when needs are ticked", () => {
-    expect(ALL_PROMPTS.criteria.system).not.toContain("Jedinci se speciálními");
+  it("attaches the SVP classification only when needs are ticked", () => {
+    expect(ALL_PROMPTS.criteria.system).not.toContain("Klasifikace SVP");
     const withSvp = criteriaPrompt({ ...SAMPLE_CRITERIA_INPUT, svpNeeds: ["dyslexie"] });
-    expect(withSvp.system).toContain("Podklad: Jedinci se speciálními vzdělávacími potřebami");
+    expect(withSvp.system).toContain("Podklad: Klasifikace SVP (MŠMT)");
     expect(withSvp.user).toContain("Speciální vzdělávací potřeby: dyslexie");
   });
 
-  it("carries the scale, its examples and chapter 6.3", () => {
-    const { system } = ALL_PROMPTS.criteria;
+  it("carries the goal's level and process, the scale, the examples and chapters 5.2 and 6.3", () => {
+    const { system, user } = ALL_PROMPTS.criteria;
+    expect(user).toContain("Úroveň / proces / dimenze cíle: 3 / porovnavani / deklarativni-znalosti");
     expect(system).toContain("J — Ještě neosvojeno");
     expect(system).toContain("Ú — Úplně osvojeno");
     expect(system).toContain("Poznám, kdy ve slově slyším měkkou hlásku");
+    expect(system).toContain("přírodní podmínky dvou oblastí Afriky");
     expect(system).toContain("## 6.3 Stupnice hodnocení");
+    expect(system).toContain("## 5.2 Stupnice pro hodnocení chování");
+    expect(system).toContain("Nikdy nestupňuj, jak velkou motivaci");
   });
 });
 
@@ -97,6 +124,11 @@ describe("04 · evaluation", () => {
   it("lets the methodology win over the tone setting", () => {
     expect(ALL_PROMPTS.evaluation.system).toContain("zásady mají přednost");
   });
+
+  it("marks missing facts instead of inventing them", () => {
+    expect(ALL_PROMPTS.evaluation.system).toContain("[doplnit: …]");
+    expect(ALL_PROMPTS.evaluation.system).toContain("to_verify");
+  });
 });
 
 describe("05 · Rádce", () => {
@@ -109,6 +141,15 @@ describe("05 · Rádce", () => {
 
   it("never writes the evaluation itself", () => {
     expect(ALL_PROMPTS.review.system).toContain("Nevytvářej nové slovní hodnocení");
+  });
+
+  it("watches the nine areas and lists language errors apart", () => {
+    const { system } = ALL_PROMPTS.review;
+    for (const area of ["#### 1. Popisný × hodnoticí jazyk", "#### 5. Subjektivní domněnky", "#### 9. Jazyková správnost"]) {
+      expect(system).toContain(area);
+    }
+    expect(system).toContain("Do limitu 4 vět se nepočítají");
+    expect(system).toContain("Milá A., jsi moc šikovná holčička");
   });
 });
 
@@ -125,7 +166,7 @@ describe("output schemas", () => {
     for (const [k, v] of Object.entries(n)) assertStrict(v, `${path}.${k}`);
   }
 
-  it.each([GOAL_SCHEMA, CRITERIA_SCHEMA, EVALUATION_SCHEMA, REVIEW_SCHEMA, PLAN_ROWS_SCHEMA])("$name is strict", (s) => {
+  it.each([GOAL_SCHEMA, GOAL_CHECK_SCHEMA, CRITERIA_SCHEMA, EVALUATION_SCHEMA, REVIEW_SCHEMA, PLAN_ROWS_SCHEMA])("$name is strict", (s) => {
     assertStrict(s.schema);
   });
 });
