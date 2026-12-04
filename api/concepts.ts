@@ -1,6 +1,6 @@
 import { webHandler } from "./_lib/handler.js";
 import { BadRequest, errorResponse, field, json, requireUser } from "./_lib/http.js";
-import { conceptsByIds, pickConcepts, rvpCategories, type MapConcept } from "./_lib/mapa.js";
+import { conceptForPrompt, conceptsByIds, pickConcepts, rvpCategories, type MapConcept } from "./_lib/mapa.js";
 
 /**
  * Concepts of the knowledge map (zadání v3 kap. 5.4), read on the server by
@@ -56,7 +56,9 @@ export default webHandler(async (req: Request): Promise<Response> => {
       text,
       max: Number.isFinite(max) && max > 0 ? Math.min(max, 3) : 3,
     });
-    return json({ concepts: concepts.map(toChip) });
+    // Picked for a lesson: the prompts (goal, course of the lesson) get the
+    // concept's description, ready goals and misconceptions as text.
+    return json({ concepts: concepts.map((c) => ({ ...toChip(c), promptText: conceptForPrompt(c) })) });
   } catch (e) {
     return errorResponse(e, "concepts");
   }

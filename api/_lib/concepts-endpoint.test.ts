@@ -60,7 +60,9 @@ describe("concepts", () => {
     const pomer = body.concepts.find((c: { id: string }) => c.id === "k-pomer");
     expect(pomer).toMatchObject({ nazev: "Poměr", tema: "Algebra", hasGoals: true });
     expect(pomer.misconceptions.length).toBeGreaterThan(0);
-    expect(Object.keys(pomer).sort()).toEqual(["hasGoals", "id", "misconceptions", "nazev", "popis", "tema"]);
+    expect(Object.keys(pomer).sort()).toEqual(["hasGoals", "id", "misconceptions", "nazev", "popis", "promptText", "tema"]);
+    // The prompts get the concept as text: name, description, misconceptions.
+    expect(pomer.promptText).toContain("Poměr");
   });
 
   it("returns concepts by id", async () => {

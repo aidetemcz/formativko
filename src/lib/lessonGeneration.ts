@@ -48,10 +48,10 @@ interface GeneratedCriterion {
 }
 
 export interface GenerationDeps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   invoke: (
     name: "formulate-goal" | "generate-criteria" | "lesson-flow" | "concepts",
     options: { body: Record<string, unknown> },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ) => Promise<AiResult<any>>;
   saveGoal: (lessonId: string, goal: GoalVariant) => Promise<string>;
   saveCriteria: (goalId: string, criteria: CriterionDraft[]) => Promise<void>;
