@@ -30,7 +30,10 @@ export interface EvaluationSettings {
   tone: (typeof TONE_STEPS)[number];
   length: (typeof LENGTH_STEPS)[number];
   preferences: string;
+  /** Send the pupil's needs (group codes, level, approach to tasks). */
   includeSvp: boolean;
+  /** Send the teacher's notes on the pupil (off unless ticked for this batch). */
+  includeNotes?: boolean;
   /** Who the text is for (the teacher's default from Nastavení). */
   audience?: "zak" | "rodice";
 }
@@ -115,6 +118,7 @@ export async function generateEvaluation(
       length: input.settings.length,
       preferences: input.settings.preferences,
       includeSvp: input.settings.includeSvp,
+      includeNotes: input.settings.includeNotes ?? false,
       audience: input.settings.audience ?? "zak",
     },
   });

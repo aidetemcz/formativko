@@ -1,3 +1,4 @@
+import { NeedsBadges } from "@/components/student/NeedsBadges";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { AppBreadcrumb } from "@/components/layout/AppBreadcrumb";
@@ -188,9 +189,7 @@ export default function B01StudentProfiles() {
                       <span className="font-medium text-foreground truncate">
                         {getStudentDisplayName(student)}
                       </span>
-                      {student.svp && (
-                        <Badge variant="destructive" className="text-[10px] px-1.5 py-0 shrink-0">SVP</Badge>
-                      )}
+                      <NeedsBadges pupil={student} className="shrink-0" />
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       {studentClasses.map((c) => (

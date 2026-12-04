@@ -17,7 +17,13 @@ import {
   toCommaSeparated,
   getOptionLabels,
 } from "@/constants/studentProfile";
-import { useStudent, useUpdateStudent, useDeleteStudent, getStudentDisplayName, isDuplicateNickname } from "@/hooks/useStudents";
+import { useStudent, useStudentSeats, useUpdateStudent, useDeleteStudent, getStudentDisplayName, isDuplicateNickname } from "@/hooks/useStudents";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { NeedsBadges } from "@/components/student/NeedsBadges";
+import { StudentNeedsCard } from "@/components/student/StudentNeedsCard";
+import { StudentJourney } from "@/components/student/StudentJourney";
+import { classColorClasses, pupilInitials } from "@/constants/classColors";
+import { cn } from "@/lib/utils";
 import { useStudentClasses } from "@/hooks/useClasses";
 import { useProofsForStudent, useDeleteProof } from "@/hooks/useProofs";
 import { StudentLevels } from "@/components/student/StudentLevels";
@@ -53,6 +59,8 @@ export default function B02StudentProfileDetail() {
   const { data: student, isLoading } = useStudent(id);
   const { data: studentClasses = [] } = useStudentClasses(id);
   const { data: proofs = [] } = useProofsForStudent(id);
+  const { data: seats = [] } = useStudentSeats(id);
+  const [tab, setTab] = useState(() => (new URLSearchParams(window.location.search).get("zalozka") === "cesta" ? "cesta" : "prehled"));
   const updateStudent = useUpdateStudent();
   const deleteStudent = useDeleteStudent();
   const deleteProof = useDeleteProof();
@@ -63,14 +71,12 @@ export default function B02StudentProfileDetail() {
   const [editFirst, setEditFirst] = useState("");
   const [editLast, setEditLast] = useState("");
   const [editNickname, setEditNickname] = useState("");
-  const [editSvp, setEditSvp] = useState(false);
   const [editNotes, setEditNotes] = useState("");
   const [editInterests, setEditInterests] = useState("");
   const [editCommPrefs, setEditCommPrefs] = useState<string[]>([]);
   const [editCommOther, setEditCommOther] = useState("");
   const [editLearningStyles, setEditLearningStyles] = useState<string[]>([]);
   const [editLearningOther, setEditLearningOther] = useState("");
-  const [editSvpDetails, setEditSvpDetails] = useState("");
 
   const toggleFilter = (group: string, option: string) => {
     setFilters((prev) => {
@@ -106,7 +112,6 @@ export default function B02StudentProfileDetail() {
       setEditFirst(student.first_name);
       setEditLast(student.last_name);
       setEditNickname(student.nickname ?? "");
-      setEditSvp(student.svp ?? false);
       setEditNotes(student.notes ?? "");
       setEditInterests(student.interests ?? "");
       const commValues = parseCommaSeparated(student.communication_preferences ?? "");
@@ -117,7 +122,6 @@ export default function B02StudentProfileDetail() {
       const knownLearnValues: string[] = LEARNING_STYLE_OPTIONS.map((o) => o.value);
       setEditLearningStyles(learnValues.filter((v) => knownLearnValues.includes(v)));
       setEditLearningOther(learnValues.filter((v) => !knownLearnValues.includes(v)).join(", "));
-      setEditSvpDetails(student.svp_details ?? "");
       setEditOpen(true);
     }
   };
@@ -135,12 +139,10 @@ export default function B02StudentProfileDetail() {
         last_name: editLast.trim(),
         // Left empty, the database generates a fresh nickname.
         nickname: editNickname.trim(),
-        svp: editSvp,
         notes: editNotes,
         interests: editInterests,
         communication_preferences: allCommPrefs,
         learning_styles: allLearnStyles,
-        svp_details: editSvp ? editSvpDetails : "",
       });
       toast({ title: "Profil žáka upraven" });
       setEditOpen(false);
@@ -191,20 +193,42 @@ export default function B02StudentProfileDetail() {
           ]}
         />
 
-        <div className="flex items-center gap-3 mb-6 flex-wrap">
-          <h1 className="text-2xl font-medium">{getStudentDisplayName(student)}</h1>
-          {student.svp && (
-            <Badge variant="destructive" className="text-xs">SVP</Badge>
-          )}
-          {studentClasses.map((c) => (
-            <Badge key={c.id} variant="secondary">{c.name}</Badge>
-          ))}
-          {student.nickname && (
-            <Badge variant="outline" className="text-xs font-normal" title="Pod přezdívkou žáka vidí AI. Jméno nikdy neopouští aplikaci.">
-              Přezdívka: {student.nickname}
-            </Badge>
-          )}
-          <div className="ml-auto flex gap-1">
+        <div className="mb-6 flex flex-wrap items-start gap-4">
+          {/* Pupils have no photo: initials in the class's colour (zadání v3 kap. 5.7). */}
+          <span
+            className={cn(
+              "flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-lg font-medium",
+              classColorClasses(studentClasses[0]?.id),
+            )}
+            aria-hidden
+          >
+            {pupilInitials(student.first_name, student.last_name)}
+          </span>
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-medium">{getStudentDisplayName(student)}</h1>
+              {studentClasses.map((c) => (
+                <Badge key={c.id} variant="secondary">
+                  {c.name}
+                </Badge>
+              ))}
+              <NeedsBadges pupil={student} />
+            </div>
+            {student.nickname && (
+              <p className="text-sm text-muted-foreground">
+                Přezdívka: <span className="font-medium text-foreground">{student.nickname}</span> · Pod přezdívkou žáka vidí AI.
+                Jméno nikdy neopouští aplikaci.
+              </p>
+            )}
+            {seats.length > 0 && (
+              <p className="text-sm text-muted-foreground">
+                {seats
+                  .map((st) => `${st.courses?.name ? `${st.courses.name}: ` : ""}${st.seat_row + 1}. řada, ${st.seat_col + 1}. místo`)
+                  .join(" · ")}
+              </p>
+            )}
+          </div>
+          <div className="flex gap-1">
             <button onClick={handleEditOpen} className="p-2 hover:bg-accent rounded-lg" title="Upravit jméno">
               <Pencil className="h-4 w-4 text-muted-foreground" />
             </button>
@@ -319,29 +343,6 @@ export default function B02StudentProfileDetail() {
                 />
               </div>
 
-              {/* SVP */}
-              <div>
-                <label className="flex items-center gap-3 cursor-pointer select-none">
-                  <div
-                    onClick={() => setEditSvp((v) => !v)}
-                    className={`w-10 h-6 rounded-full transition-colors relative ${editSvp ? "bg-destructive" : "bg-muted"}`}
-                  >
-                    <div className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-transform ${editSvp ? "translate-x-5" : "translate-x-1"}`} />
-                  </div>
-                  <span className="text-sm font-medium text-foreground">
-                    Žák se speciálními vzdělávacími potřebami (SVP)
-                  </span>
-                </label>
-                {editSvp && (
-                  <Textarea
-                    placeholder="Popište speciální vzdělávací potřeby žáka…"
-                    className="min-h-[60px] bg-card mt-2"
-                    value={editSvpDetails}
-                    onChange={(e) => setEditSvpDetails(e.target.value)}
-                  />
-                )}
-              </div>
-
               {/* Ostatní poznámky */}
               <div>
                 <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-2">Ostatní poznámky</label>
@@ -360,12 +361,30 @@ export default function B02StudentProfileDetail() {
           </DialogContent>
         </Dialog>
 
+        <Tabs value={tab} onValueChange={setTab}>
+          <TabsList className="mb-4">
+            <TabsTrigger value="prehled">Přehled</TabsTrigger>
+            <TabsTrigger value="cesta">Cesta učení</TabsTrigger>
+          </TabsList>
+          <TabsContent value="cesta">
+            <StudentJourney student={student} />
+          </TabsContent>
+          <TabsContent value="prehled">
+        <Card className="mb-4">
+          <CardHeader>
+            <CardTitle>Potřeby ve výuce</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <StudentNeedsCard student={student} />
+          </CardContent>
+        </Card>
+
         {(() => {
           const commValues = parseCommaSeparated(student.communication_preferences ?? "");
           const commLabels = getOptionLabels(commValues, COMMUNICATION_OPTIONS);
           const learnValues = parseCommaSeparated(student.learning_styles ?? "");
           const learnLabels = getOptionLabels(learnValues, LEARNING_STYLE_OPTIONS);
-          const hasProfile = student.interests || commValues.length > 0 || learnValues.length > 0 || (student.svp && student.svp_details) || student.notes;
+          const hasProfile = student.interests || commValues.length > 0 || learnValues.length > 0 || student.notes;
 
           if (!hasProfile) {
             return (
@@ -413,15 +432,6 @@ export default function B02StudentProfileDetail() {
                         <Badge key={label} variant="secondary" className="text-xs">{label}</Badge>
                       ))}
                     </div>
-                  </div>
-                </div>
-              )}
-              {student.svp && student.svp_details && (
-                <div className="flex items-start gap-2">
-                  <AlertCircle className="h-4 w-4 text-destructive mt-0.5 shrink-0" />
-                  <div>
-                    <span className="text-xs font-medium text-muted-foreground">Speciální vzdělávací potřeby</span>
-                    <p className="text-sm">{student.svp_details}</p>
                   </div>
                 </div>
               )}
@@ -529,6 +539,8 @@ export default function B02StudentProfileDetail() {
             ))}
           </div>
         )}
+          </TabsContent>
+        </Tabs>
       </div>
     </AppLayout>
   );

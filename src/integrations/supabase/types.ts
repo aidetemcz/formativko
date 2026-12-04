@@ -1312,19 +1312,62 @@ export type Database = {
           },
         ]
       }
+      student_journey_notes: {
+        Row: {
+          created_at: string
+          id: string
+          period: string
+          status: string
+          student_id: string
+          teacher_id: string
+          text: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          period?: string
+          status?: string
+          student_id: string
+          teacher_id: string
+          text?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          period?: string
+          status?: string
+          student_id?: string
+          teacher_id?: string
+          text?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_journey_notes_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       students: {
         Row: {
           communication_preferences: string
           created_at: string
           first_name: string
+          gifted: boolean
           id: string
           interests: string
           last_name: string
           learning_styles: string
           nickname: string
           notes: string
-          svp: boolean
-          svp_details: string
+          support_groups: string[]
+          support_level: number | null
+          task_approach: string | null
           teacher_id: string
           updated_at: string
         }
@@ -1332,14 +1375,16 @@ export type Database = {
           communication_preferences?: string
           created_at?: string
           first_name: string
+          gifted?: boolean
           id?: string
           interests?: string
           last_name: string
           learning_styles?: string
           nickname?: string
           notes?: string
-          svp?: boolean
-          svp_details?: string
+          support_groups?: string[]
+          support_level?: number | null
+          task_approach?: string | null
           teacher_id: string
           updated_at?: string
         }
@@ -1347,14 +1392,16 @@ export type Database = {
           communication_preferences?: string
           created_at?: string
           first_name?: string
+          gifted?: boolean
           id?: string
           interests?: string
           last_name?: string
           learning_styles?: string
           nickname?: string
           notes?: string
-          svp?: boolean
-          svp_details?: string
+          support_groups?: string[]
+          support_level?: number | null
+          task_approach?: string | null
           teacher_id?: string
           updated_at?: string
         }

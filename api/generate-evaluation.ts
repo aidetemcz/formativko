@@ -13,6 +13,7 @@ import {
 import { runReview } from "./_lib/review.js";
 import { depseudonymize, pseudonymize, type PseudonymPerson } from "../src/lib/pseudonym.js";
 import { getLevel, scaleForModel } from "../src/constants/scales.js";
+import { needsForAi } from "../src/constants/supportNeeds.js";
 
 /**
  * Step 4 of the methodology: the written evaluation (metodologie/prompty/04),
@@ -65,7 +66,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
   try {
     const user = await requireUser(req);
     const body = await req.json();
-    const { studentId, evalType, dateFrom, dateTo, goalId, includeSvp } = body;
+    const { studentId, evalType, dateFrom, dateTo, goalId, includeSvp, includeNotes } = body;
     if (!studentId) throw new BadRequest("Chybí žák.");
     const mode = modeFor(evalType, body.mode);
 
@@ -77,7 +78,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
     // reach another teacher's rows is filtered by teacher_id explicitly.
     const { data: student } = await supabase
       .from("students")
-      .select("first_name, last_name, nickname, svp, interests, communication_preferences, learning_styles, svp_details, notes")
+      .select("first_name, last_name, nickname, interests, communication_preferences, learning_styles, support_groups, support_level, gifted, task_approach, notes")
       .eq("id", studentId)
       .eq("teacher_id", user.id)
       .single();
@@ -200,8 +201,9 @@ export default webHandler(async (req: Request): Promise<Response> => {
       student.interests && `Zájmy a motivace: ${anon(student.interests)}`,
       student.communication_preferences && `Komunikační preference: ${student.communication_preferences}`,
       student.learning_styles && `Preferované styly učení: ${student.learning_styles}`,
-      includeSvp === true && student.svp && student.svp_details && `Speciální vzdělávací potřeby: ${anon(student.svp_details)}`,
-      student.notes && `Poznámky učitele: ${anon(student.notes)}`,
+      // Needs only as codes, level and approach (v3 kap. 5.7), and only when ticked.
+      includeSvp === true && needsForAi(student) && `Potřeby ve výuce: ${needsForAi(student)}`,
+      includeNotes === true && student.notes && `Poznámky učitele: ${anon(student.notes)}`,
     ]
       .filter(Boolean)
       .join("\n");

@@ -1,3 +1,4 @@
+import { NeedsBadges } from "@/components/student/NeedsBadges";
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Camera, FileText, Lightbulb, Mic, Paperclip, Pencil, UserPlus, Users } from "lucide-react";
@@ -149,11 +150,7 @@ export default function ClassDetail() {
                         <Link to={`/zaci/${pupil.id}`} className="font-medium hover:underline">
                           {pupil.first_name} {pupil.last_name}
                         </Link>
-                        {pupil.svp && (
-                          <Badge variant="outline" className="ml-2 text-[0.625rem]">
-                            SVP
-                          </Badge>
-                        )}
+                        <NeedsBadges pupil={pupil} className="ml-2" />
                       </TableCell>
                       {PROOF_COLUMNS.map((c) => (
                         <TableCell key={c.kind} className={`text-center tabular-nums ${proofs[c.kind] ? "" : "text-subtle"}`}>

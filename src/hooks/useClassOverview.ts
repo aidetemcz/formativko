@@ -11,7 +11,9 @@ export interface ClassPupil {
   first_name: string;
   last_name: string;
   nickname: string;
-  svp: boolean;
+  support_groups: string[];
+  support_level: number | null;
+  gifted: boolean;
 }
 
 export interface ClassOverviewRow {
@@ -47,7 +49,7 @@ export function useClassOverview(classId: string | undefined, period: SchoolPeri
     queryKey: ["class_overview", classId, period.from, period.to],
     queryFn: async (): Promise<ClassOverview> => {
       const [{ data: links, error: e1 }, { data: lessons, error: e2 }] = await Promise.all([
-        supabase.from("class_students").select("students(id, first_name, last_name, nickname, svp)").eq("class_id", classId!),
+        supabase.from("class_students").select("students(id, first_name, last_name, nickname, support_groups, support_level, gifted)").eq("class_id", classId!),
         // "Probráno" in this class (lesson_classes), not wherever else the lesson is used.
         supabase
           .from("lesson_classes")
