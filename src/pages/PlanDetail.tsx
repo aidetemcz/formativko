@@ -209,9 +209,6 @@ export default function PlanDetail() {
                 </Badge>
               )}
               {course?.classes?.name && <Badge variant="outline">{course.classes.name}</Badge>}
-              <Link to={`/plany/${courseId}/prehled`} className="ml-1 text-xs underline-offset-4 hover:underline">
-                Původní přehled kurzu
-              </Link>
             </span>
           }
         />

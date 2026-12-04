@@ -75,7 +75,7 @@ export function CaptureHeader({
             ))}
           </div>
         )}
-        {/* Lessons of the plan (phase 5); not governed by LESSONS_ENABLED. */}
+        {/* Lessons of the plan (phase 5). */}
         {(
           <div className="relative">
             <Badge

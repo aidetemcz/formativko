@@ -1,7 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { LESSONS_ENABLED } from "@/config/features";
 
 export interface Course {
   id: string;
@@ -45,40 +44,6 @@ export function useCourse(courseId: string | undefined) {
         .single();
       if (error) throw error;
       return data as Course;
-    },
-    enabled: !!user && !!courseId,
-  });
-}
-
-export function useCourseLessons(courseId: string | undefined) {
-  const { user } = useAuth();
-  return useQuery({
-    queryKey: ["courses", "lessons", courseId],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("lessons")
-        .select("*, subjects(id, name)")
-        .eq("course_id", courseId!)
-        .order("date", { ascending: false });
-      if (error) throw error;
-      return data;
-    },
-    enabled: LESSONS_ENABLED && !!user && !!courseId,
-  });
-}
-
-export function useCourseGoals(courseId: string | undefined) {
-  const { user } = useAuth();
-  return useQuery({
-    queryKey: ["courses", "goals", courseId],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("educational_goals")
-        .select("*, subjects(id, name)")
-        .eq("course_id", courseId!)
-        .order("title");
-      if (error) throw error;
-      return data;
     },
     enabled: !!user && !!courseId,
   });
@@ -143,58 +108,6 @@ export function useUpdateCourse() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["courses"] });
-    },
-  });
-}
-
-export function useLinkGoalToCourse() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ goalId, courseId }: { goalId: string; courseId: string }) => {
-      const { error } = await supabase
-        .from("educational_goals")
-        .update({ course_id: courseId })
-        .eq("id", goalId);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["courses"] });
-      queryClient.invalidateQueries({ queryKey: ["goals"] });
-    },
-  });
-}
-
-export function useLinkLessonToCourse() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ lessonId, courseId }: { lessonId: string; courseId: string }) => {
-      const { error } = await supabase
-        .from("lessons")
-        .update({ course_id: courseId })
-        .eq("id", lessonId);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["courses"] });
-      queryClient.invalidateQueries({ queryKey: ["lessons"] });
-    },
-  });
-}
-
-export function useDeleteCourse() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (courseId: string) => {
-      const { error } = await supabase
-        .from("courses")
-        .delete()
-        .eq("id", courseId);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["courses"] });
-      queryClient.invalidateQueries({ queryKey: ["lessons"] });
-      queryClient.invalidateQueries({ queryKey: ["goals"] });
     },
   });
 }

@@ -38,15 +38,10 @@ describe("lessons in a plan", () => {
     expect(groups.map((g) => g.month)).toEqual(["září", "říjen", "Bez měsíce"]);
   });
 
-  it("save a criterion with both versions, its scale and legacy level names", () => {
+  it("save a criterion with both versions and its scale", () => {
     const row = criterionRow({ teacher: "T", pupil: "P", scale: { J: "j", C: "c", T: "t", U: "u" }, svp_variants: [] }, 1);
     expect(row).toMatchObject({ description: "T", teacher_text: "T", pupil_text: "P", position: 2, sort_order: 1 });
-    expect((row.level_descriptors as { level: string }[]).map((l) => l.level)).toEqual([
-      "Ještě neosvojeno",
-      "Částečně osvojeno",
-      "Téměř osvojeno",
-      "Úplně osvojeno",
-    ]);
+    expect(row).not.toHaveProperty("level_descriptors");
   });
 
   it("keep the teacher's level and the newest self-assessment apart", () => {

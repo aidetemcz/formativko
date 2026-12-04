@@ -174,7 +174,7 @@ export default function Dukazy() {
           description={isLoading ? undefined : `${filtered.length} ${pluralRecords(filtered.length)}`}
           actions={
             <Button asChild>
-              <Link to="/capture">
+              <Link to="/predmety">
                 <Users />
                 Zaznamenat důkazy v hodině
               </Link>
@@ -257,7 +257,7 @@ export default function Dukazy() {
             title="Zachyťte, co jste v hodině viděli"
             action={
               <Button asChild>
-                <Link to="/capture">Zaznamenat první důkaz</Link>
+                <Link to="/predmety">Zaznamenat první důkaz</Link>
               </Button>
             }
           >

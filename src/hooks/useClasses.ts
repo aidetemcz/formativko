@@ -146,23 +146,3 @@ export function useAllClassStudents() {
     enabled: !!user,
   });
 }
-
-/**
- * Fetches class_id counts for class_students (used by E01CaptureToolChooseClass).
- */
-export function useClassStudentCounts() {
-  const { user } = useAuth();
-  return useQuery({
-    queryKey: ["class_student_counts", user?.id],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("class_students")
-        .select("class_id");
-      if (error) throw error;
-      const map: Record<string, number> = {};
-      data.forEach((r) => { map[r.class_id] = (map[r.class_id] || 0) + 1; });
-      return map;
-    },
-    enabled: !!user,
-  });
-}

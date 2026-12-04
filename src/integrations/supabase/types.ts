@@ -688,6 +688,67 @@ export type Database = {
           },
         ]
       }
+      lesson_classes: {
+        Row: {
+          class_id: string
+          course_id: string | null
+          created_at: string
+          id: string
+          lesson_id: string
+          position: number | null
+          status: string
+          taught_on: string | null
+          teacher_id: string
+          updated_at: string
+        }
+        Insert: {
+          class_id: string
+          course_id?: string | null
+          created_at?: string
+          id?: string
+          lesson_id: string
+          position?: number | null
+          status?: string
+          taught_on?: string | null
+          teacher_id: string
+          updated_at?: string
+        }
+        Update: {
+          class_id?: string
+          course_id?: string | null
+          created_at?: string
+          id?: string
+          lesson_id?: string
+          position?: number | null
+          status?: string
+          taught_on?: string | null
+          teacher_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_classes_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lesson_classes_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lesson_classes_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lesson_goals: {
         Row: {
           goal_id: string
@@ -778,6 +839,7 @@ export type Database = {
           subject_id: string | null
           teacher_id: string
           title: string
+          topic: string
           updated_at: string
         }
         Insert: {
@@ -798,6 +860,7 @@ export type Database = {
           subject_id?: string | null
           teacher_id: string
           title: string
+          topic?: string
           updated_at?: string
         }
         Update: {
@@ -818,6 +881,7 @@ export type Database = {
           subject_id?: string | null
           teacher_id?: string
           title?: string
+          topic?: string
           updated_at?: string
         }
         Relationships: [
@@ -1092,33 +1156,46 @@ export type Database = {
       }
       self_assessment_sessions: {
         Row: {
+          class_id: string | null
           closed_at: string | null
           created_at: string
           expires_at: string
           id: string
+          kind: string
           lesson_id: string
           teacher_id: string
           token: string
         }
         Insert: {
+          class_id?: string | null
           closed_at?: string | null
           created_at?: string
           expires_at?: string
           id?: string
+          kind?: string
           lesson_id: string
           teacher_id: string
           token?: string
         }
         Update: {
+          class_id?: string | null
           closed_at?: string | null
           created_at?: string
           expires_at?: string
           id?: string
+          kind?: string
           lesson_id?: string
           teacher_id?: string
           token?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "self_assessment_sessions_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "self_assessment_sessions_lesson_id_fkey"
             columns: ["lesson_id"]
@@ -1148,51 +1225,6 @@ export type Database = {
           teacher_id?: string
         }
         Relationships: []
-      }
-      student_goal_levels: {
-        Row: {
-          created_at: string | null
-          goal_id: string
-          id: string
-          level: string
-          student_id: string
-          teacher_id: string
-          updated_at: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          goal_id: string
-          id?: string
-          level: string
-          student_id: string
-          teacher_id: string
-          updated_at?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          goal_id?: string
-          id?: string
-          level?: string
-          student_id?: string
-          teacher_id?: string
-          updated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "student_goal_levels_goal_id_fkey"
-            columns: ["goal_id"]
-            isOneToOne: false
-            referencedRelation: "educational_goals"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "student_goal_levels_student_id_fkey"
-            columns: ["student_id"]
-            isOneToOne: false
-            referencedRelation: "students"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       student_group_members: {
         Row: {
@@ -1394,14 +1426,17 @@ export type Database = {
       }
     }
     Functions: {
+      assign_lesson_to_class: {
+        Args: { p_class: string; p_lesson: string }
+        Returns: string
+      }
+      copy_lesson: {
+        Args: { p_class?: string; p_lesson: string }
+        Returns: string
+      }
       f_unaccent: { Args: { value: string }; Returns: string }
       generate_student_nickname: {
         Args: { p_teacher_id: string }
-        Returns: string
-      }
-      goal_level_names: { Args: { p_goal_id: string }; Returns: string[] }
-      legacy_level_to_jctu: {
-        Args: { p_level: string; p_levels: string[] }
         Returns: string
       }
       search_everything: {

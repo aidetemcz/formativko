@@ -4,15 +4,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import type { Json } from "@/integrations/supabase/types";
 import { planCriteriaUpdate } from "@/lib/criteriaDiff";
 import type { GoalDetails } from "@/lib/taxonomy";
-import { getScale, type LevelCode, type ScaleCode } from "@/constants/scales";
+import { type LevelCode, type ScaleCode } from "@/constants/scales";
 import { monthOrder } from "@/constants/schoolYear";
 
 /**
  * Lessons of the new version: they live in a thematic plan (a course) and
  * each has one goal with its criteria (zadání kap. 4.3, rozhodnutí 8.1).
- *
- * Not behind LESSONS_ENABLED — that flag keeps the old stand-alone lesson
- * pages hidden; these lessons replace them.
  */
 
 export interface PlanLesson {
@@ -292,19 +289,11 @@ export function lessonScale(criteria: { level_scale?: ScaleCode | string | null 
 }
 
 /**
- * Level names written into the legacy `level_descriptors`, so the old capture
- * tool and course overview keep working with these criteria until phase 3.
- */
-function legacyLevelDescriptors(scale: ScaleCode) {
-  return getScale(scale).levels.map((l) => ({ level: l.label, description: l.pupil }));
-}
-
-/**
  * One criterion as a row. The scale is written only on insert: a criterion
  * keeps the scale it was created with (the database refuses a change once
  * pupils have levels on it).
  */
-export function criterionRow(c: CriterionDraft, index: number, levelScale: ScaleCode = "jctu") {
+export function criterionRow(c: CriterionDraft, index: number) {
   return {
     description: c.teacher,
     teacher_text: c.teacher,
@@ -313,7 +302,6 @@ export function criterionRow(c: CriterionDraft, index: number, levelScale: Scale
     svp_variants: (c.svp_variants ?? []) as unknown as Json,
     position: index + 1,
     sort_order: index,
-    level_descriptors: legacyLevelDescriptors(levelScale) as unknown as Json,
   };
 }
 
@@ -335,7 +323,7 @@ export async function saveLessonCriteria({
 }): Promise<void> {
   const plan = planCriteriaUpdate(existingIds, criteria);
   for (const [i, { id, value }] of plan.updates.entries()) {
-    const { error } = await supabase.from("evaluation_criteria").update(criterionRow(value, i, levelScale)).eq("id", id);
+    const { error } = await supabase.from("evaluation_criteria").update(criterionRow(value, i)).eq("id", id);
     if (error) throw error;
   }
   if (plan.inserts.length > 0) {
@@ -343,7 +331,7 @@ export async function saveLessonCriteria({
     const { error } = await supabase
       .from("evaluation_criteria")
       .insert(
-        plan.inserts.map((c, i) => ({ goal_id: goalId, level_scale: levelScale, ...criterionRow(c, offset + i, levelScale) })),
+        plan.inserts.map((c, i) => ({ goal_id: goalId, level_scale: levelScale, ...criterionRow(c, offset + i) })),
       );
     if (error) throw error;
   }
