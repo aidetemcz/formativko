@@ -70,8 +70,8 @@ export const EDUVIA_SCALE: Scale = {
 export const SCALES: Record<ScaleCode, Scale> = { jctu: JCTU_SCALE, eduvia: EDUVIA_SCALE };
 
 export const PEDAGOGICAL_MODELS: { code: PedagogicalModel; label: string; hint: string; scale: ScaleCode }[] = [
-  { code: "vysvedceni_jinak", label: "Vysvědčení JINAK", hint: "Pro ZŠ. Škála J–Č–T–Ú.", scale: "jctu" },
-  { code: "eduvia", label: "Eduvia", hint: "Pro SŠ. Škála D–C–B−–B+–A–Z.", scale: "eduvia" },
+  { code: "vysvedceni_jinak", label: "Vysvědčení JINAK", hint: "Pro ZŠ. Škála J, Č, T, Ú.", scale: "jctu" },
+  { code: "eduvia", label: "Eduvia", hint: "Pro SŠ. Škála D, C, B−, B+, A, Z.", scale: "eduvia" },
 ];
 
 export function isScaleCode(value: unknown): value is ScaleCode {

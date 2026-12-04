@@ -31,12 +31,29 @@ export interface EvaluationSettings {
   length: (typeof LENGTH_STEPS)[number];
   preferences: string;
   includeSvp: boolean;
+  /** Who the text is for (the teacher's default from Nastavení). */
+  audience?: "zak" | "rodice";
 }
 
 export const DEFAULT_SETTINGS: Record<EvaluationMode, EvaluationSettings> = {
   feedback: { tone: "pratelsky", length: "kratka", preferences: "", includeSvp: false },
   certificate: { tone: "vyvazeny", length: "stredni", preferences: "", includeSvp: false },
 };
+
+/** The mode's defaults with the teacher's own defaults from Nastavení on top. */
+export function settingsFor(
+  mode: EvaluationMode,
+  prefs?: { evaluation_defaults?: { tone?: string; length?: string }; evaluation_audience?: "zak" | "rodice" } | null,
+): EvaluationSettings {
+  const base = DEFAULT_SETTINGS[mode];
+  const d = prefs?.evaluation_defaults ?? {};
+  return {
+    ...base,
+    tone: (TONE_STEPS as readonly string[]).includes(d.tone ?? "") ? (d.tone as EvaluationSettings["tone"]) : base.tone,
+    length: (LENGTH_STEPS as readonly string[]).includes(d.length ?? "") ? (d.length as EvaluationSettings["length"]) : base.length,
+    audience: prefs?.evaluation_audience ?? "zak",
+  };
+}
 
 export type EvaluationStatus = "draft" | "approved" | "insufficient";
 
@@ -98,6 +115,7 @@ export async function generateEvaluation(
       length: input.settings.length,
       preferences: input.settings.preferences,
       includeSvp: input.settings.includeSvp,
+      audience: input.settings.audience ?? "zak",
     },
   });
   if (error) throw error;

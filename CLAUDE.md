@@ -52,12 +52,32 @@ npm run test:watch   # Vitest watch mode
   editor).
 - **Storage**: files live under `<teacher id>/…`; bucket policies let a
   teacher read, upload and delete only in their own folder.
-- **Levels (JČTÚ)**: what a pupil has reached is stored per criterion in
-  `criterion_assessments`, one row per entry (no unique key — the table is the
-  history). `current_criterion_levels` gives the latest row per pupil ×
-  criterion × source. Codes are ASCII `J`, `C`, `T`, `U`; labels and pupil
-  sentences live in `src/constants/jctu.ts`. Never colour the scale as a
-  red/green grade.
+- **Levels and scales** (v3 phase 2): what a pupil has reached is stored per
+  criterion in `criterion_assessments`, one row per entry (no unique key — the
+  table is the history). `current_criterion_levels` gives the latest row per
+  pupil × criterion × source. Two scales live in `src/constants/scales.ts`
+  (no imports, `/api` uses it too): JČTÚ (`J C T U`, Vysvědčení JINAK) and
+  Eduvia (`D C BM BP A Z`, shown D, C, B−, B+, A, Z). Both tables carry
+  `level_scale`; a trigger copies the criterion's scale onto every
+  assessment, the check validates the code by scale, and a criterion's scale
+  is locked once it has levels. `C` exists in both scales, so never read a
+  level without its scale (`getLevel(scale, code)`, `LevelChip scale=`).
+  `evaluation_criteria.scale` is still the jsonb of pupil sentences per step.
+  New criteria take the teacher's `profiles.pedagogical_model`
+  (`useProfile().scale`); a lesson keeps the scale of its existing criteria
+  (`lessonScale`). "Zvládá" is `isMastered` (JČTÚ from T, Eduvia from A). No
+  conversion to marks. `src/constants/jctu.ts` keeps the JČTÚ names and the
+  assessment sources. Never colour a scale as a red/green grade.
+- **Teacher's preferences** (phase 2): `profiles` holds the pedagogical
+  model, school, school types, subjects/classes taught, evaluation defaults
+  (`evaluation_defaults` {tone, length}, `evaluation_audience`), pupil address
+  (`ty`/`vy`, used by printed materials from phase 7) and `avatar_path`
+  (`<teacher id>/avatar` in `proof-files`). Edited in `/nastaveni`
+  (`useUpdateProfile`, `useUploadAvatar`); the sidebar shows photo or
+  initials, name and school. `generate-criteria` takes `scale`;
+  `generate-evaluation` reads the model from the profile and takes
+  `audience`; the Eduvia branch swaps the Vysvědčení JINAK knowledge for
+  Eduvia 5 + 7 (criteria) or 2 + 8 (evaluation).
 - **Recording in the lesson** (capture tool, phase 7): `/lekce/:id/zaznam` or
   the fallback `/capture/:courseId` with a lesson picked in the header. The
   "Úroveň" type shows J/Č/T/Ú per lesson criterion and writes

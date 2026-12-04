@@ -424,6 +424,16 @@ describe("self-assessment", () => {
     ]);
   });
 
+  it("accepts only the steps of the criterion's own scale", async () => {
+    const eduviaLesson = structuredClone(LESSON);
+    for (const c of eduviaLesson.lesson_goals[0].educational_goals.evaluation_criteria) (c as Record<string, unknown>).level_scale = "eduvia";
+    tables.lessons = [eduviaLesson];
+    const loaded = await call("self-assessment", { action: "load", token: TOKEN });
+    expect(loaded.body.criteria[0].level_scale).toBe("eduvia");
+    await call("self-assessment", { action: "submit", token: TOKEN, studentId: "s1", levels: { c1: "BP", c2: "U" } });
+    expect(inserted.criterion_assessments).toEqual([expect.objectContaining({ criterion_id: "c1", level: "BP" })]);
+  });
+
   it("refuses a pupil from outside the class", async () => {
     const { status } = await call("self-assessment", { action: "submit", token: TOKEN, studentId: "x", levels: { c1: "T" } });
     expect(status).toBe(400);

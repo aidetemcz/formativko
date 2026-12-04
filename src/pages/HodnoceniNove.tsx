@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Info, Loader2, Sparkles } from "lucide-react";
+import { useProfile } from "@/hooks/useProfile";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ReadinessBadge } from "@/components/shared/ReadinessBadge";
@@ -19,7 +20,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useSubjects } from "@/hooks/useSubjects";
 import { currentPeriod, schoolPeriods, type SchoolPeriod } from "@/constants/schoolYear";
 import {
-  DEFAULT_SETTINGS,
+  settingsFor,
   LENGTH_STEPS,
   MODE_LABELS,
   TONE_STEPS,
@@ -56,7 +57,16 @@ export default function HodnoceniNove() {
 
   const periods = useMemo(() => schoolPeriods(new Date()), []);
   const [mode, setMode] = useState<EvaluationMode>("feedback");
-  const [settings, setSettings] = useState<EvaluationSettings>(DEFAULT_SETTINGS.feedback);
+  const { profile } = useProfile();
+  const [settings, setSettings] = useState<EvaluationSettings>(() => settingsFor("feedback", profile));
+  // The profile may arrive after the first render; take its defaults once.
+  const appliedProfile = useRef(false);
+  useEffect(() => {
+    if (!profile || appliedProfile.current) return;
+    appliedProfile.current = true;
+    setSettings((s) => ({ ...settingsFor(mode, profile), preferences: s.preferences, includeSvp: s.includeSvp }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile]);
   const [classId, setClassId] = useState(params.get("trida") ?? "");
   const [subjectId, setSubjectId] = useState(ALL);
   const [periodId, setPeriodId] = useState(() => currentPeriod(new Date()).id);
@@ -77,7 +87,7 @@ export default function HodnoceniNove() {
 
   const chooseMode = (m: EvaluationMode) => {
     setMode(m);
-    setSettings((s) => ({ ...DEFAULT_SETTINGS[m], preferences: s.preferences, includeSvp: s.includeSvp }));
+    setSettings((s) => ({ ...settingsFor(m, profile), preferences: s.preferences, includeSvp: s.includeSvp }));
   };
 
   const toggle = (id: string) =>
@@ -278,6 +288,24 @@ export default function HodnoceniNove() {
 
           <section className="space-y-5 rounded-xl border bg-card p-4">
             <Label className="block">Jak má zpětná vazba znít</Label>
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Komu je text určen">
+              {([
+                ["zak", "Pro žáka"],
+                ["rodice", "Pro rodiče"],
+              ] as const).map(([value, label]) => (
+                <Button
+                  key={value}
+                  type="button"
+                  size="sm"
+                  role="radio"
+                  aria-checked={(settings.audience ?? "zak") === value}
+                  variant={(settings.audience ?? "zak") === value ? "default" : "outline"}
+                  onClick={() => setSettings((prev) => ({ ...prev, audience: value }))}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
             {[
               { key: "tone" as const, steps: TONE_STEPS, left: "Profesionální", right: "Přátelská" },
               { key: "length" as const, steps: LENGTH_STEPS, left: "Stručná", right: "Podrobná" },
