@@ -5,23 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Sparkles, Loader2, Plus, Check } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useClasses } from "@/hooks/useClasses";
 import { useLesson, useLessonGoals, useCreateLesson, useUpdateLesson } from "@/hooks/useLessons";
-import { useGoalsForClass, useCreateGoal } from "@/hooks/useGoals";
+import { useGoalsForClass } from "@/hooks/useGoals";
 import { useSubjects, useCreateSubject } from "@/hooks/useSubjects";
 import { useCourse } from "@/hooks/useCourses";
 import { useToast } from "@/hooks/use-toast";
-import { invokeAi } from "@/lib/ai";
-import type { LevelDescriptor } from "@/constants/goalLevels";
-import type { SuggestedGoal } from "@/types/ai";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 const statusOptions = [
@@ -44,7 +35,6 @@ export default function D02CreateLesson() {
   const { data: existingLessonGoals = [] } = useLessonGoals(isEdit ? lessonId : undefined);
   const createLesson = useCreateLesson();
   const updateLesson = useUpdateLesson();
-  const createGoal = useCreateGoal();
   const { data: subjects = [] } = useSubjects();
   const createSubject = useCreateSubject();
 
@@ -58,10 +48,6 @@ export default function D02CreateLesson() {
   const [observationFocus, setObservationFocus] = useState("");
   const [selectedGoalIds, setSelectedGoalIds] = useState<string[]>([]);
 
-  const [aiOpen, setAiOpen] = useState(false);
-  const [aiLoading, setAiLoading] = useState(false);
-  const [suggestedGoals, setSuggestedGoals] = useState<SuggestedGoal[]>([]);
-  const [addedSuggestions, setAddedSuggestions] = useState<Set<number>>(new Set());
 
   const { data: classGoals = [] } = useGoalsForClass(selectedClassId || undefined);
 
@@ -153,58 +139,6 @@ export default function D02CreateLesson() {
     } catch (err) {
       console.error("Chyba při ukládání", err);
       toast({ title: "Chyba při ukládání", variant: "destructive" });
-    }
-  };
-
-  const handleAiSuggest = async () => {
-    const topic = [title.trim(), plannedActivities.trim()].filter(Boolean).join(". ");
-    if (!topic) {
-      toast({ title: "Vyplňte název nebo plánované aktivity", variant: "destructive" });
-      return;
-    }
-
-    setAiLoading(true);
-    setSuggestedGoals([]);
-    setAddedSuggestions(new Set());
-    setAiOpen(true);
-
-    try {
-      const subjectName = subjects.find((s) => s.id === selectedSubjectId)?.name || "obecný";
-      const selectedClass = classes.find((c) => c.id === selectedClassId);
-      const { data, error } = await invokeAi("generate-goals", {
-        body: { topic, subject: subjectName, classContext: selectedClass?.name || undefined },
-      });
-      if (error) throw error;
-      setSuggestedGoals(data?.goals || []);
-    } catch (e: any) {
-      toast({ title: "Chyba při generování", description: e?.message, variant: "destructive" });
-      setAiOpen(false);
-    } finally {
-      setAiLoading(false);
-    }
-  };
-
-  const handleAddSuggestion = async (idx: number) => {
-    if (!selectedClassId) return;
-    const sg = suggestedGoals[idx];
-    try {
-      const goal = await createGoal.mutateAsync({
-        classId: selectedClassId,
-        title: sg.title,
-        description: sg.description,
-        subjectId: selectedSubjectId,
-        criteria: (sg.criteria || []).map((c, i) => ({
-          description: c.description,
-          level_descriptors: c.level_descriptors || [],
-          sort_order: i,
-        })),
-      });
-      setSelectedGoalIds((prev) => [...prev, goal.id]);
-      setAddedSuggestions((prev) => new Set(prev).add(idx));
-      toast({ title: `Cíl "${sg.title}" přidán` });
-    } catch (err) {
-      console.error("Chyba při ukládání cíle", err);
-      toast({ title: "Chyba při ukládání cíle", variant: "destructive" });
     }
   };
 
@@ -390,18 +324,6 @@ export default function D02CreateLesson() {
                 </div>
               )}
 
-              {/* AI suggest */}
-              {(title.trim() || plannedActivities.trim()) && (
-                <Button
-                  variant="outline"
-                  className="mt-3 gap-2"
-                  onClick={handleAiSuggest}
-                  disabled={aiLoading}
-                >
-                  <Sparkles className="h-4 w-4" />
-                  Navrhnout cíle z AI
-                </Button>
-              )}
             </div>
           )}
 
@@ -410,64 +332,6 @@ export default function D02CreateLesson() {
           </Button>
         </div>
 
-        {/* AI suggestions dialog */}
-        <Dialog open={aiOpen} onOpenChange={setAiOpen}>
-          <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Navržené vzdělávací cíle</DialogTitle>
-            </DialogHeader>
-            {aiLoading ? (
-              <div className="flex items-center justify-center py-8 gap-2 text-muted-foreground">
-                <Loader2 className="h-5 w-5 animate-spin" />
-                Generuji návrhy...
-              </div>
-            ) : suggestedGoals.length === 0 ? (
-              <p className="text-sm text-muted-foreground py-4">Nepodařilo se vygenerovat návrhy.</p>
-            ) : (
-              <div className="space-y-3">
-                {suggestedGoals.map((sg, idx) => (
-                  <div key={idx} className="p-4 rounded-xl bg-muted/50 border border-border">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-medium text-foreground">{sg.title}</h3>
-                        {sg.description && (
-                          <p className="text-sm text-muted-foreground mt-1">{sg.description}</p>
-                        )}
-                        {sg.criteria?.length > 0 && (
-                          <div className="mt-2 space-y-1">
-                            {sg.criteria.map((c, ci) => (
-                              <div key={ci} className="text-xs text-muted-foreground">
-                                <span className="font-medium">{c.description}</span>
-                                {c.level_descriptors?.length > 0 && (
-                                  <span className="ml-1">
-                                    ({c.level_descriptors.map((ld) => ld.level).join(" → ")})
-                                  </span>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                      <Button
-                        size="sm"
-                        variant={addedSuggestions.has(idx) ? "secondary" : "default"}
-                        onClick={() => handleAddSuggestion(idx)}
-                        disabled={addedSuggestions.has(idx) || createGoal.isPending}
-                        className="shrink-0 gap-1"
-                      >
-                        {addedSuggestions.has(idx) ? (
-                          <><Check className="h-3.5 w-3.5" /> Přidáno</>
-                        ) : (
-                          <><Plus className="h-3.5 w-3.5" /> Přidat</>
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </DialogContent>
-        </Dialog>
       </div>
     </AppLayout>
   );

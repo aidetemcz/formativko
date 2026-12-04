@@ -1,6 +1,6 @@
 import { webHandler } from "./_lib/handler.js";
 import { errorResponse, field, json, requireUser } from "./_lib/http.js";
-import { structuredCompletion } from "./_lib/openai.js";
+import { structuredCompletion } from "./_lib/llm.js";
 import { planSourceParts } from "./_lib/plan-source.js";
 import { PLAN_MONTHS, PLAN_ROWS_SCHEMA, gradeFromClassName, planRowsPrompt, type PlanRow } from "./_lib/prompts.js";
 

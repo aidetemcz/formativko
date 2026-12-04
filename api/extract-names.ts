@@ -1,6 +1,6 @@
 import { webHandler } from "./_lib/handler.js";
 import { BadRequest, errorResponse, json, requireUser } from "./_lib/http.js";
-import { objectSchema, stringSchema, structuredCompletion, type ContentPart } from "./_lib/openai.js";
+import { objectSchema, stringSchema, structuredCompletion, type ContentPart } from "./_lib/llm.js";
 import { bytesToBase64, MAX_PLAN_BYTES } from "./_lib/plan-source.js";
 
 /**

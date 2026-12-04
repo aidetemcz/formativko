@@ -1,6 +1,6 @@
 import { webHandler } from "./_lib/handler.js";
 import { BadRequest, errorResponse, field, json, requireUser } from "./_lib/http.js";
-import { structuredCompletion } from "./_lib/openai.js";
+import { structuredCompletion } from "./_lib/llm.js";
 import { CRITERIA_SCHEMA, criteriaPrompt, gradeFromClassName, type CriteriaOutput } from "./_lib/prompts.js";
 
 /**

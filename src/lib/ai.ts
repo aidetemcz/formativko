@@ -8,9 +8,6 @@ export type AiFunction =
   | "check-evaluation"
   | "generate-criteria"
   | "generate-evaluation"
-  | "generate-goals"
-  | "generate-goals-from-plan"
-  | "generate-lessons-from-plan"
   | "plan-rows"
   | "read-exit-tickets";
 

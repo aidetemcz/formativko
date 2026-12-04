@@ -11,7 +11,7 @@ import {
 } from "./_lib/buddy.js";
 import { webHandler } from "./_lib/handler.js";
 import { BadRequest, corsHeaders, errorResponse, field, json, requireUser } from "./_lib/http.js";
-import { chatRound, type ChatMessage } from "./_lib/openai.js";
+import { chatRound, type ChatMessage } from "./_lib/llm.js";
 
 /**
  * TinyBuddy's chat (zadání kap. 5.3): the answer streams back as NDJSON

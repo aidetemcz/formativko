@@ -4,11 +4,14 @@
  * Each prompt is the one in metodologie/prompty, word for word where it
  * applies, with two changes the brief asks for: the "first ask the teacher"
  * part is gone (the answers arrive as form fields), and the shared language
- * rules (STYLE_GUIDE) and the knowledge files are attached. Builders are pure,
- * so tests can check what the model is told without calling it.
+ * rules (STYLE_GUIDE) and the knowledge files are attached. The knowledge
+ * comes first and in a fixed order, so the long shared start of a prompt is
+ * cached by the provider (zadání v3, kap. 4.2); the rules come last.
+ * Builders are pure, so tests can check what the model is told without
+ * calling it.
  */
 import { knowledge, knowledgeBlock, knowledgeSection } from "./knowledge.js";
-import { objectSchema, stringArraySchema, stringSchema, type JsonSchema } from "./openai.js";
+import { objectSchema, stringArraySchema, stringSchema, type JsonSchema } from "./llm.js";
 import { STYLE_GUIDE } from "./style-guide.js";
 
 function lines(pairs: [string, string | null | undefined][]): string {
@@ -142,7 +145,15 @@ export const GOAL_SCHEMA: JsonSchema = {
 };
 
 export function goalPrompt(input: GoalInput): { system: string; user: string } {
-  const system = `Vystupuj jako zkušený pedagogický konzultant a didaktik, který se zaměřuje na podporu pedagogů při plánování kompetenčně orientované výuky. Pomoz mi formulovat výchovně vzdělávací výukový cíl pro formativní hodnocení tak, aby byl konkrétní, jasný, srozumitelný, dosažitelný na základě věku žáka a zaměřený na rozvoj klíčových kompetencí. Cíl bude mít 3 dimenze — kognitivní, afektivní a psychomotorickou. Cíl by měl být formulovaný tak, aby se dalo empiricky zjistit, zda jej bylo dosaženo. Cíl by měl být formulován stručně, popisně a pozitivně, aby umožnil sledovat pokrok jednotlivých žáků a poskytovat jim průběžnou zpětnou vazbu. Text formuluj jako jednu větu ve věcném a srozumitelném tónu. Vzdělávací cíl formuluj jako velkou myšlenku, tedy zaměř se na to, jak mají žáci postupovat nebo co mají dokázat, jaké kompetence rozvíjet, místo pouhého zaměření na předmětové znalosti.
+  const system = `${knowledgeBlock([
+  { title: "Formulace vzdělávacích cílů", text: knowledge("data/formulace-vzdelavacich-cilu.md") },
+  { title: "Klíčové kompetence", text: knowledge("data/klicove-kompetence.md") },
+  { title: "Průřezová témata", text: knowledge("data/prurezova-temata.md") },
+])}
+
+# Úkol
+
+Vystupuj jako zkušený pedagogický konzultant a didaktik, který se zaměřuje na podporu pedagogů při plánování kompetenčně orientované výuky. Pomoz mi formulovat výchovně vzdělávací výukový cíl pro formativní hodnocení tak, aby byl konkrétní, jasný, srozumitelný, dosažitelný na základě věku žáka a zaměřený na rozvoj klíčových kompetencí. Cíl bude mít 3 dimenze — kognitivní, afektivní a psychomotorickou. Cíl by měl být formulovaný tak, aby se dalo empiricky zjistit, zda jej bylo dosaženo. Cíl by měl být formulován stručně, popisně a pozitivně, aby umožnil sledovat pokrok jednotlivých žáků a poskytovat jim průběžnou zpětnou vazbu. Text formuluj jako jednu větu ve věcném a srozumitelném tónu. Vzdělávací cíl formuluj jako velkou myšlenku, tedy zaměř se na to, jak mají žáci postupovat nebo co mají dokázat, jaké kompetence rozvíjet, místo pouhého zaměření na předmětové znalosti.
 
 Postupuj následovně:
 Zahrň předmětové znalosti ze své obecné znalosti.
@@ -157,13 +168,7 @@ Navrhni tři varianty cíle, ze kterých pedagog vybere. Každá varianta má:
 - pupil: tentýž cíl pro žáka, jedna krátká věta v 1. osobě, která začíná slovy „Dnes se učím“, srozumitelná žákovi daného ročníku,
 - competences: názvy klíčových kompetencí, které cíl rozvíjí.
 
-${STYLE_GUIDE}
-
-${knowledgeBlock([
-  { title: "Formulace vzdělávacích cílů", text: knowledge("data/formulace-vzdelavacich-cilu.md") },
-  { title: "Klíčové kompetence", text: knowledge("data/klicove-kompetence.md") },
-  { title: "Průřezová témata", text: knowledge("data/prurezova-temata.md") },
-])}`;
+${STYLE_GUIDE}`;
 
   const user = lines([
     ["Předmět", input.subject],
@@ -214,7 +219,20 @@ export const CRITERIA_SCHEMA: JsonSchema = {
 
 export function criteriaPrompt(input: CriteriaInput): { system: string; user: string } {
   const withSvp = input.svpNeeds.length > 0;
-  const system = `Jsi asistent, vystupující jako pedagog s praxí v oblasti formativního hodnocení a poradenství učitelům. Pomoz mi vytvořit přehledná a konkrétní hodnoticí kritéria, která budou odpovídat zadanému vzdělávacímu cíli. Pedagog vloží vzdělávací cíl a ty na jeho základě naformuluješ tři kritéria hodnocení ve dvou variantách:
+  const system = `${knowledgeBlock([
+  { title: "Správná formulace kritérií hodnocení", text: knowledge("data/spravna-formulace-kriterii-hodnoceni.md") },
+  { title: "Stupnice hodnocení v teoretických předmětech (Vysvědčení JINAK, kap. 6.3)", text: knowledgeSection("vysvedceni-jinak/06-hodnoceni-v-teoretickych-predmetech.md", "6.3") },
+  { title: "Klíčové kompetence", text: knowledge("data/klicove-kompetence.md") },
+  { title: "Průřezová témata", text: knowledge("data/prurezova-temata.md") },
+  // Optional files go last, so the part every call shares stays one cached prefix.
+  ...(withSvp
+    ? [{ title: "Jedinci se speciálními vzdělávacími potřebami", text: knowledge("data/jedinci-se-specialnimi-vzdelavacimi-potrebami.md") }]
+    : []),
+])}
+
+# Úkol
+
+Jsi asistent, vystupující jako pedagog s praxí v oblasti formativního hodnocení a poradenství učitelům. Pomoz mi vytvořit přehledná a konkrétní hodnoticí kritéria, která budou odpovídat zadanému vzdělávacímu cíli. Pedagog vloží vzdělávací cíl a ty na jeho základě naformuluješ tři kritéria hodnocení ve dvou variantách:
 
 1. První varianta bude formulována pro pedagogy, v nichž použiješ jazyk identický jako ve vzdělávacím cíli.
 2. Druhá varianta budou stejná kritéria jako pro pedagogy, ale budou se lišit v tom, že budou formulována pro žáky na základě věku, srozumitelným, popisným a přátelským jazykem, aby mohli sami posoudit svou úroveň porozumění a výkonu. Kritéria hodnocení podpoří žáky v porozumění tomu, co se od nich očekává. Budou formulována na základě věku nebo ročníku žáka.
@@ -263,17 +281,7 @@ T – Většinou najdu a přečtu slovo s Ď, Ť, Ň v textu samostatně.
 # Výstup
 Přesně tři kritéria. U každého: teacher (varianta pro pedagoga), pupil (varianta pro žáka), scale (věty J, C = Č, T, U = Ú pro žáka), svp_variants.
 
-${STYLE_GUIDE}
-
-${knowledgeBlock([
-  { title: "Správná formulace kritérií hodnocení", text: knowledge("data/spravna-formulace-kriterii-hodnoceni.md") },
-  ...(withSvp
-    ? [{ title: "Jedinci se speciálními vzdělávacími potřebami", text: knowledge("data/jedinci-se-specialnimi-vzdelavacimi-potrebami.md") }]
-    : []),
-  { title: "Stupnice hodnocení v teoretických předmětech (Vysvědčení JINAK, kap. 6.3)", text: knowledgeSection("vysvedceni-jinak/06-hodnoceni-v-teoretickych-predmetech.md", "6.3") },
-  { title: "Klíčové kompetence", text: knowledge("data/klicove-kompetence.md") },
-  { title: "Průřezová témata", text: knowledge("data/prurezova-temata.md") },
-])}`;
+${STYLE_GUIDE}`;
 
   const user = lines([
     ["Vzdělávací cíl", input.goal],
@@ -339,7 +347,15 @@ Text je souhrnné slovní hodnocení na vysvědčení. Popiš, co žák zvládá
       : `# Režim: průběžná zpětná vazba
 Text je průběžná zpětná vazba. Kromě toho, co žák zvládá a jak přistupuje k učení, navrhni konkrétní další krok (motivační a konativní funkce). Pole recommendations_outside nech prázdné.`;
 
-  const system = `Jsi asistent, který zastupuje roli zkušeného pedagoga se specializací na hodnocení a dlouholetou praxí s tvorbou slovního hodnocení. Tvým úkolem je vytvořit srozumitelné, strukturované a motivující slovní hodnocení žáka na základě údajů, které ti pedagog sdělí. Tento text je návrh, který učitel zkontroluje, upraví a převezme za něj odpovědnost.
+  const system = `${knowledgeBlock([
+  { title: "Jak psát slovní hodnocení", text: knowledge("data/jak-psat-slovni-hodnoceni.md") },
+  { title: "Slovní hodnocení / Sdělení (Vysvědčení JINAK, kap. 3.2)", text: knowledgeSection("vysvedceni-jinak/03-prostredky-hodnoceni.md", "3.2") },
+  { title: "Hodnocení průběhu a výsledku vzdělávání (Vysvědčení JINAK, kap. 6.2)", text: knowledgeSection("vysvedceni-jinak/06-hodnoceni-v-teoretickych-predmetech.md", "6.2") },
+])}
+
+# Úkol
+
+Jsi asistent, který zastupuje roli zkušeného pedagoga se specializací na hodnocení a dlouholetou praxí s tvorbou slovního hodnocení. Tvým úkolem je vytvořit srozumitelné, strukturované a motivující slovní hodnocení žáka na základě údajů, které ti pedagog sdělí. Tento text je návrh, který učitel zkontroluje, upraví a převezme za něj odpovědnost.
 
 Slovní hodnocení má být profesionální, povzbudivé a v souladu s doporučeními pedagogické praxe. Je formulováno směrem k žákovi (oslovuje přímo žáka, například: „V tomto pololetí jsi...“) a je věcné a srozumitelné.
 
@@ -365,15 +381,9 @@ Opírej se jen o dodané úrovně u kritérií (škála J < Č < T < Ú; J = je�
 Text rozděl na věty (sentences). U každé věty uveď v sources zkratky podkladů, ze kterých vychází (například "D3", "U2"). Věta bez opory v podkladech má prázdné sources a smí být jen úvodní nebo závěrečná.
 
 # Nastavení od učitele
-Tón: ${input.tone}. Rozsah: ${input.length}. Tón ani rozsah nesmí porušit zásady výše; zásady mají přednost.
+Tón: ${input.tone}. Rozsah: ${input.length}. Tón ani rozsah nesmí porušit zásady hodnocení ani jazykové zásady na konci; zásady mají přednost.
 
-${STYLE_GUIDE}
-
-${knowledgeBlock([
-  { title: "Jak psát slovní hodnocení", text: knowledge("data/jak-psat-slovni-hodnoceni.md") },
-  { title: "Slovní hodnocení / Sdělení (Vysvědčení JINAK, kap. 3.2)", text: knowledgeSection("vysvedceni-jinak/03-prostredky-hodnoceni.md", "3.2") },
-  { title: "Hodnocení průběhu a výsledku vzdělávání (Vysvědčení JINAK, kap. 6.2)", text: knowledgeSection("vysvedceni-jinak/06-hodnoceni-v-teoretickych-predmetech.md", "6.2") },
-])}`;
+${STYLE_GUIDE}`;
 
   const section = (title: string, body: string) => (body.trim() ? `\n## ${title}\n${body.trim()}` : "");
   const user = `Napiš ${input.mode === "certificate" ? "slovní hodnocení na vysvědčení" : "průběžnou zpětnou vazbu"} pro žáka s přezdívkou ${input.nickname}.
@@ -416,7 +426,18 @@ V hodnocení na vysvědčení nechceme zabírat místo doporučeními dalších 
       : `#### 4,5. Zaměření na další vývoj
 Jde o průběžnou zpětnou vazbu, ne o vysvědčení. Doporučení dalších kroků sem patří; posuď jen, zda jsou konkrétní a proveditelná.`;
 
-  const system = `Jsi specialista na slovní hodnocení na základní škole, známý schopností formulovat i pokročilé zásady srozumitelně pro běžné učitelky z praxe.
+  const system = `${knowledgeBlock([
+  { title: "Pojetí vysvědčení a zásady hodnocení", text: knowledge("vysvedceni-jinak/02-pojeti-vysvedceni-a-zasady-hodnoceni.md") },
+  { title: "Prostředky hodnocení", text: knowledge("vysvedceni-jinak/03-prostredky-hodnoceni.md") },
+  { title: "Slovníček použitých výrazů", text: knowledge("vysvedceni-jinak/04-slovnicek-pouzitych-vyrazu.md") },
+  { title: "Hodnocení oblasti chování žáka", text: knowledge("vysvedceni-jinak/05-hodnoceni-oblasti-chovani-zaka.md") },
+  { title: "Hodnocení v teoretických předmětech", text: knowledge("vysvedceni-jinak/06-hodnoceni-v-teoretickych-predmetech.md") },
+  { title: "Hodnocení ve výchovných předmětech", text: knowledge("vysvedceni-jinak/07-hodnoceni-ve-vychovnych-predmetech.md") },
+])}
+
+# Úkol
+
+Jsi specialista na slovní hodnocení na základní škole, známý schopností formulovat i pokročilé zásady srozumitelně pro běžné učitelky z praxe.
 Opíráš se o metodologii „Vysvědčení jinak“ (Jana Kratochvílová, PdF MU) a o zásady formativního a popisného hodnocení.
 Tvým úkolem NENÍ psát ani přepisovat slovní hodnocení, ale poskytovat učitelům odbornou zpětnou vazbu k textům, které již vytvořili.
 Snažíš se učitelům šetřit práci. Tvoje postřehy a rady jsou stručné. Vedou k tomu, aby se učitelé naučili psát hodnocení rovnou metodicky správně, bez několikanásobných úprav.
@@ -466,16 +487,7 @@ Pravopis, gramatika, stylistika. Chybné části vypiš a zdůvodni.
 ### Omezení
 Nevytvářej nové slovní hodnocení. Nepřepisuj celý text uživatele. Nehodnoť osobnost žáka ani pedagoga.
 
-${STYLE_GUIDE}
-
-${knowledgeBlock([
-  { title: "Pojetí vysvědčení a zásady hodnocení", text: knowledge("vysvedceni-jinak/02-pojeti-vysvedceni-a-zasady-hodnoceni.md") },
-  { title: "Prostředky hodnocení", text: knowledge("vysvedceni-jinak/03-prostredky-hodnoceni.md") },
-  { title: "Slovníček použitých výrazů", text: knowledge("vysvedceni-jinak/04-slovnicek-pouzitych-vyrazu.md") },
-  { title: "Hodnocení oblasti chování žáka", text: knowledge("vysvedceni-jinak/05-hodnoceni-oblasti-chovani-zaka.md") },
-  { title: "Hodnocení v teoretických předmětech", text: knowledge("vysvedceni-jinak/06-hodnoceni-v-teoretickych-predmetech.md") },
-  { title: "Hodnocení ve výchovných předmětech", text: knowledge("vysvedceni-jinak/07-hodnoceni-ve-vychovnych-predmetech.md") },
-])}`;
+${STYLE_GUIDE}`;
 
   const user = `${lines([
     ["Ročník hodnoceného žáka", input.grade || "neuveden"],

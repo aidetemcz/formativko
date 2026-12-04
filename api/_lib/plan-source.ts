@@ -1,4 +1,4 @@
-import type { ContentPart } from "./openai.js";
+import type { ContentPart } from "./llm.js";
 import { BadRequest } from "./http.js";
 import { isOwnSignedStorageUrl } from "./storage-url.js";
 

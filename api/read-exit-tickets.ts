@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { webHandler } from "./_lib/handler.js";
 import { BadRequest, errorResponse, field, json, requireUser } from "./_lib/http.js";
 import { matchPupil, type NamedPupil } from "./_lib/name-match.js";
-import { structuredCompletion } from "./_lib/openai.js";
+import { structuredCompletion } from "./_lib/llm.js";
 import { READ_EXIT_TICKET_SCHEMA, readExitTicketPrompt, type ReadExitTicketOutput } from "./_lib/prompts.js";
 import { isOwnSignedStorageUrl } from "./_lib/storage-url.js";
 
