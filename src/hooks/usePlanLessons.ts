@@ -4,15 +4,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import type { Json } from "@/integrations/supabase/types";
 import { planCriteriaUpdate } from "@/lib/criteriaDiff";
 import type { GoalDetails } from "@/lib/taxonomy";
-import { getScale, type LevelCode, type ScaleCode } from "@/constants/scales";
+import { type LevelCode, type ScaleCode } from "@/constants/scales";
 import { monthOrder } from "@/constants/schoolYear";
 
 /**
  * Lessons of the new version: they live in a thematic plan (a course) and
  * each has one goal with its criteria (zadání kap. 4.3, rozhodnutí 8.1).
- *
- * Not behind LESSONS_ENABLED — that flag keeps the old stand-alone lesson
- * pages hidden; these lessons replace them.
  */
 
 export interface PlanLesson {
@@ -23,10 +20,14 @@ export interface PlanLesson {
   hours: number | null;
   position: number | null;
   rvp_outcome: string | null;
+  /** `draft` (a proposal from the generator) or `ready`. */
   status: string;
   course_id: string | null;
   class_id: string | null;
   subject_id: string | null;
+  /** In a plan: "probráno" in that plan's class (lesson_classes). */
+  taught?: boolean;
+  taught_on?: string | null;
 }
 
 export interface LessonGoal extends GoalDetails {
@@ -52,6 +53,8 @@ export interface LessonCriterion {
 export interface LessonDetail extends PlanLesson {
   /** How the lesson goes, step by step (the teacher's or Buddy's plan). */
   planned_activities: string;
+  /** Theme from the thematic plan; the library groups by it. */
+  topic: string;
   courses: {
     id: string;
     name: string;
@@ -77,13 +80,27 @@ export function usePlanLessons(courseId: string | undefined) {
   return useQuery({
     queryKey: ["plan_lessons", courseId],
     queryFn: async () => {
+      // A plan is a class's course: its lessons are the lessons placed in it
+      // (lesson_classes), each with that class's position and "probráno".
       const { data, error } = await supabase
-        .from("lessons")
-        .select("id, title, description, month, hours, position, rvp_outcome, status, course_id, class_id, subject_id, lesson_goals(educational_goals(id, title))")
+        .from("lesson_classes")
+        .select(
+          "class_id, course_id, status, taught_on, position, lessons(id, title, description, month, hours, rvp_outcome, status, subject_id, lesson_goals(educational_goals(id, title)))",
+        )
         .eq("course_id", courseId!);
       if (error) throw error;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return sortLessons(data as any[]).map((l) => ({
+      const rows = ((data ?? []) as any[])
+        .filter((p) => p.lessons)
+        .map((p) => ({
+          ...p.lessons,
+          class_id: p.class_id,
+          course_id: p.course_id,
+          position: p.position,
+          taught: p.status === "taught",
+          taught_on: p.taught_on,
+        }));
+      return sortLessons(rows).map((l) => ({
         ...(l as PlanLesson),
         goalTitle: (l.lesson_goals?.[0]?.educational_goals?.title as string | undefined) ?? null,
       }));
@@ -116,7 +133,7 @@ export function useCreatePlanLesson() {
           hours: input.hours,
           description: input.description,
           position: input.position,
-          status: "prepared",
+          status: "ready",
         })
         .select("id")
         .single();
@@ -132,7 +149,7 @@ export async function fetchLessonDetail(lessonId: string): Promise<LessonDetail>
   const { data, error } = await supabase
     .from("lessons")
     .select(
-      "id, title, description, month, hours, position, rvp_outcome, status, planned_activities, course_id, class_id, subject_id, courses(id, name, classes(id, name), subjects(id, name)), lesson_goals(educational_goals(id, title, pupil_text, mk_level, mk_process, mk_dimension, learning_contexts, success_criterion, competences, evaluation_criteria(id, teacher_text, description, pupil_text, scale, level_scale, svp_variants, position, sort_order)))",
+      "id, title, topic, description, month, hours, position, rvp_outcome, status, planned_activities, course_id, class_id, subject_id, courses(id, name, classes(id, name), subjects(id, name)), lesson_goals(educational_goals(id, title, pupil_text, mk_level, mk_process, mk_dimension, learning_contexts, success_criterion, competences, evaluation_criteria(id, teacher_text, description, pupil_text, scale, level_scale, svp_variants, position, sort_order)))",
     )
     .eq("id", lessonId)
     .single();
@@ -176,6 +193,7 @@ function invalidateLesson(queryClient: ReturnType<typeof useQueryClient>, lesson
   queryClient.invalidateQueries({ queryKey: ["lesson_detail", lessonId] });
   queryClient.invalidateQueries({ queryKey: ["plan_lessons"] });
   queryClient.invalidateQueries({ queryKey: ["goals"] });
+  queryClient.invalidateQueries({ queryKey: ["lesson_library"] });
 }
 
 export function useUpdateLessonInfo() {
@@ -187,6 +205,7 @@ export function useUpdateLessonInfo() {
     }: {
       id: string;
       title?: string;
+      topic?: string;
       description?: string;
       month?: string | null;
       hours?: number | null;
@@ -208,7 +227,10 @@ export function useDeleteLesson() {
       const { error } = await supabase.from("lessons").delete().eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["plan_lessons"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["plan_lessons"] });
+      queryClient.invalidateQueries({ queryKey: ["lesson_library"] });
+    },
   });
 }
 
@@ -292,19 +314,11 @@ export function lessonScale(criteria: { level_scale?: ScaleCode | string | null 
 }
 
 /**
- * Level names written into the legacy `level_descriptors`, so the old capture
- * tool and course overview keep working with these criteria until phase 3.
- */
-function legacyLevelDescriptors(scale: ScaleCode) {
-  return getScale(scale).levels.map((l) => ({ level: l.label, description: l.pupil }));
-}
-
-/**
  * One criterion as a row. The scale is written only on insert: a criterion
  * keeps the scale it was created with (the database refuses a change once
  * pupils have levels on it).
  */
-export function criterionRow(c: CriterionDraft, index: number, levelScale: ScaleCode = "jctu") {
+export function criterionRow(c: CriterionDraft, index: number) {
   return {
     description: c.teacher,
     teacher_text: c.teacher,
@@ -313,7 +327,6 @@ export function criterionRow(c: CriterionDraft, index: number, levelScale: Scale
     svp_variants: (c.svp_variants ?? []) as unknown as Json,
     position: index + 1,
     sort_order: index,
-    level_descriptors: legacyLevelDescriptors(levelScale) as unknown as Json,
   };
 }
 
@@ -335,7 +348,7 @@ export async function saveLessonCriteria({
 }): Promise<void> {
   const plan = planCriteriaUpdate(existingIds, criteria);
   for (const [i, { id, value }] of plan.updates.entries()) {
-    const { error } = await supabase.from("evaluation_criteria").update(criterionRow(value, i, levelScale)).eq("id", id);
+    const { error } = await supabase.from("evaluation_criteria").update(criterionRow(value, i)).eq("id", id);
     if (error) throw error;
   }
   if (plan.inserts.length > 0) {
@@ -343,7 +356,7 @@ export async function saveLessonCriteria({
     const { error } = await supabase
       .from("evaluation_criteria")
       .insert(
-        plan.inserts.map((c, i) => ({ goal_id: goalId, level_scale: levelScale, ...criterionRow(c, offset + i, levelScale) })),
+        plan.inserts.map((c, i) => ({ goal_id: goalId, level_scale: levelScale, ...criterionRow(c, offset + i) })),
       );
     if (error) throw error;
   }
@@ -399,7 +412,7 @@ export function useAddPlanLessons() {
           hours: r.hours,
           rvp_outcome: r.rvp_outcome,
           position: startPosition + i,
-          status: "prepared",
+          status: "ready",
         })),
       );
       if (error) throw error;

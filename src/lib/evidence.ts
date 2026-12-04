@@ -67,9 +67,12 @@ export function filterEvidence(
       if (f.subjectId && i.lesson?.subject_id !== f.subjectId) return false;
       if (f.studentId && !i.pupils.some((p) => p.id === f.studentId)) return false;
       if (f.classId) {
-        const inClass = i.lesson?.class_id
-          ? i.lesson.class_id === f.classId
-          : i.pupils.some((p) => (classOf.get(p.id) ?? []).includes(f.classId!));
+        // A lesson can be used in several classes, so the pupils decide;
+        // an entry without pupils falls back to the lesson's home class.
+        const inClass =
+          i.pupils.length > 0
+            ? i.pupils.some((p) => (classOf.get(p.id) ?? []).includes(f.classId!))
+            : i.lesson?.class_id === f.classId;
         if (!inClass) return false;
       }
       if (q) {

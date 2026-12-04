@@ -118,12 +118,17 @@ export default function Dukazy() {
     const map = new Map<string, string>();
     for (const i of items) {
       if (!i.lesson) continue;
-      if (classId !== ALL && i.lesson.class_id !== classId) continue;
+      if (
+        classId !== ALL &&
+        !i.pupils.some((p) => (classOf.get(p.id) ?? []).includes(classId)) &&
+        i.lesson.class_id !== classId
+      )
+        continue;
       if (subjectId !== ALL && i.lesson.subject_id !== subjectId) continue;
       map.set(i.lesson.id, i.lesson.title);
     }
     return [...map].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label, "cs"));
-  }, [items, classId, subjectId]);
+  }, [items, classId, subjectId, classOf]);
 
   const filtered = useMemo(
     () =>
@@ -174,7 +179,7 @@ export default function Dukazy() {
           description={isLoading ? undefined : `${filtered.length} ${pluralRecords(filtered.length)}`}
           actions={
             <Button asChild>
-              <Link to="/capture">
+              <Link to="/predmety">
                 <Users />
                 Zaznamenat důkazy v hodině
               </Link>
@@ -257,7 +262,7 @@ export default function Dukazy() {
             title="Zachyťte, co jste v hodině viděli"
             action={
               <Button asChild>
-                <Link to="/capture">Zaznamenat první důkaz</Link>
+                <Link to="/predmety">Zaznamenat první důkaz</Link>
               </Button>
             }
           >

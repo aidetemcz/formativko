@@ -50,10 +50,12 @@ export const READINESS_CLASSES: Record<Readiness, string> = {
   nothing_taught: "bg-muted text-muted-foreground",
 };
 
+/** A lesson in one class: "probráno" lives in lesson_classes (v3 kap. 5.3). */
 export interface TaughtLesson {
   month: string | null;
-  date: string | null;
-  status: string;
+  /** Probráno in this class. */
+  taught: boolean;
+  taught_on: string | null;
   lesson_goals?: { educational_goals: { evaluation_criteria: { id: string }[] } | null }[];
 }
 
@@ -68,9 +70,9 @@ export function taughtInPeriod<T extends TaughtLesson>(
 ): { lessons: T[]; criterionIds: string[] } {
   const months = monthsInPeriod(period) as string[];
   const taught = lessons.filter((l) => {
-    if (l.status !== "past") return false;
-    if (l.date) {
-      const day = l.date.slice(0, 10);
+    if (!l.taught) return false;
+    if (l.taught_on) {
+      const day = l.taught_on.slice(0, 10);
       return day >= period.from && day <= period.to;
     }
     return months.includes((l.month ?? "").trim().toLowerCase());

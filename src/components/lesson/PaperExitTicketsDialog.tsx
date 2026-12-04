@@ -42,7 +42,9 @@ interface ReadResult {
 interface PaperExitTicketsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  lesson: { id: string; class_id: string | null; courses?: { classes?: { id: string } | null } | null };
+  lesson: { id: string };
+  /** The class whose tickets these are (pupils are matched within it). */
+  classId: string | null;
   goalId: string | null;
   criteria: LessonCriterion[];
 }
@@ -52,10 +54,9 @@ interface PaperExitTicketsDialogProps {
  * each one, and the teacher checks every row — the pupil, the steps, the
  * comments — before anything is saved.
  */
-export function PaperExitTicketsDialog({ open, onOpenChange, lesson, goalId, criteria }: PaperExitTicketsDialogProps) {
+export function PaperExitTicketsDialog({ open, onOpenChange, lesson, classId, goalId, criteria }: PaperExitTicketsDialogProps) {
   const { user } = useAuth();
   const { toast } = useToast();
-  const classId = lesson.class_id ?? lesson.courses?.classes?.id;
   const { data: pupils = [] } = useClassStudents(classId);
   const save = useSavePaperExitTickets();
   const [rows, setRows] = useState<Row[]>([]);

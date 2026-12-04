@@ -75,7 +75,7 @@ export function CaptureHeader({
             ))}
           </div>
         )}
-        {/* Lessons of the plan (phase 5); not governed by LESSONS_ENABLED. */}
+        {/* Lessons of the plan (phase 5). */}
         {(
           <div className="relative">
             <Badge
@@ -102,7 +102,7 @@ export function CaptureHeader({
                     >
                       {lesson.title}
                       {lesson.month && <span className="text-xs text-muted-foreground ml-2">· {lesson.month}</span>}
-                      {lesson.status === "past" && <span className="text-xs text-muted-foreground ml-2">· probráno</span>}
+                      {lesson.taught && <span className="text-xs text-muted-foreground ml-2">· probráno</span>}
                     </button>
                   ))
                 )}

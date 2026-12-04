@@ -48,11 +48,12 @@ export function useClassOverview(classId: string | undefined, period: SchoolPeri
     queryFn: async (): Promise<ClassOverview> => {
       const [{ data: links, error: e1 }, { data: lessons, error: e2 }] = await Promise.all([
         supabase.from("class_students").select("students(id, first_name, last_name, nickname, svp)").eq("class_id", classId!),
+        // "Probráno" in this class (lesson_classes), not wherever else the lesson is used.
         supabase
-          .from("lessons")
-          .select("id, month, date, status, lesson_goals(educational_goals(evaluation_criteria(id)))")
+          .from("lesson_classes")
+          .select("taught_on, lessons(id, month, lesson_goals(educational_goals(evaluation_criteria(id))))")
           .eq("class_id", classId!)
-          .eq("status", "past"),
+          .eq("status", "taught"),
       ]);
       if (e1) throw e1;
       if (e2) throw e2;
@@ -60,7 +61,10 @@ export function useClassOverview(classId: string | undefined, period: SchoolPeri
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const pupils = ((links ?? []) as any[]).map((l) => l.students).filter(Boolean) as ClassPupil[];
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { lessons: taught, criterionIds: taughtCriteria } = taughtInPeriod((lessons ?? []) as any[], period);
+      const placed = ((lessons ?? []) as any[])
+        .filter((p) => p.lessons)
+        .map((p) => ({ ...p.lessons, taught: true, taught_on: p.taught_on }));
+      const { lessons: taught, criterionIds: taughtCriteria } = taughtInPeriod(placed, period);
 
       const ids = pupils.map((p) => p.id);
       const [{ data: levels, error: e3 }, { data: proofLinks, error: e4 }] = await Promise.all([

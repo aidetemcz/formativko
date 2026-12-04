@@ -209,9 +209,6 @@ export default function PlanDetail() {
                 </Badge>
               )}
               {course?.classes?.name && <Badge variant="outline">{course.classes.name}</Badge>}
-              <Link to={`/plany/${courseId}/prehled`} className="ml-1 text-xs underline-offset-4 hover:underline">
-                Původní přehled kurzu
-              </Link>
             </span>
           }
         />
@@ -239,7 +236,7 @@ export default function PlanDetail() {
                 <h2 className="mb-2 text-sm font-medium capitalize text-muted-foreground">{g.month}</h2>
                 <div className="divide-y overflow-hidden rounded-xl border bg-card">
                   {g.lessons.map((l) => (
-                    <Link key={l.id} to={`/lekce/${l.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40">
+                    <Link key={l.id} to={`/lekce/${l.id}?trida=${l.class_id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40">
                       <div className="min-w-0 flex-1">
                         <p className="font-medium">{l.title}</p>
                         <p className="truncate text-sm text-muted-foreground">
@@ -254,7 +251,7 @@ export default function PlanDetail() {
                         }}
                       />
                       {l.hours != null && <span className="shrink-0 text-xs text-muted-foreground">{l.hours} h</span>}
-                      {l.status === "past" && (
+                      {l.taught && (
                         <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
                           <CheckCircle2 className="h-4 w-4" />
                           Probráno

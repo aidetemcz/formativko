@@ -25,7 +25,7 @@ async function openSession(token: string) {
   const db = admin();
   const { data: session } = await db
     .from("self_assessment_sessions")
-    .select("id, teacher_id, lesson_id, expires_at, closed_at")
+    .select("id, teacher_id, lesson_id, class_id, expires_at, closed_at")
     .eq("token", token)
     .maybeSingle();
   if (!session) throw new BadRequest("Kód exitky není platný.");
@@ -50,7 +50,8 @@ async function openSession(token: string) {
   const { data: links } = await db
     .from("class_students")
     .select("students(id, first_name, last_name, teacher_id)")
-    .eq("class_id", lesson.class_id);
+    // Each class has its own QR (v3 kap. 5.3); old sessions fall back to the lesson's home class.
+    .eq("class_id", session.class_id ?? lesson.class_id);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const pupils = ((links ?? []) as any[])
     .map((l) => l.students)

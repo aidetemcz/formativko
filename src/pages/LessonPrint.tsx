@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { templateFrom, type ExitTicketTemplate } from "@/lib/lessons";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useActiveLessonClass } from "@/hooks/useLessonLibrary";
 import { ArrowLeft, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -172,7 +173,10 @@ export default function LessonPrint() {
   const { lessonId, kind } = useParams<{ lessonId: string; kind: string }>();
   const isSheet = kind === "arch";
   const { data: lesson } = useLessonDetail(lessonId);
-  const classId = lesson?.class_id ?? lesson?.courses?.classes?.id;
+  const [params] = useSearchParams();
+  // Pupils of the class the print is for (?trida=), else the lesson's first class.
+  const { active } = useActiveLessonClass(lessonId, params.get("trida"));
+  const classId = active?.class_id ?? null;
   const { data: students = [] } = useClassStudents(classId ?? undefined);
   usePageTitle(isSheet ? "Hodnoticí arch" : "Exitky");
 
@@ -192,7 +196,7 @@ export default function LessonPrint() {
     return <div className="p-8 text-muted-foreground">Načítání…</div>;
   }
 
-  const heading = [lesson.courses?.subjects?.name, lesson.courses?.classes?.name].filter(Boolean).join(" · ");
+  const heading = [lesson.courses?.subjects?.name, active?.classes?.name].filter(Boolean).join(" · ");
   const printed = pupils.filter((p) => !excluded.has(p.id));
   const blankCount = Math.max(0, Math.min(40, Number(blank) || 0));
 

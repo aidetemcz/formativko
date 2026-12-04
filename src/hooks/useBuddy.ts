@@ -156,7 +156,7 @@ async function createLessonFromSnapshot(teacherId: string, planId: string, targe
       hours: target.hours,
       planned_activities: target.planned_activities,
       position: (count ?? 0) + 1,
-      status: "prepared",
+      status: "ready",
     })
     .select("id")
     .single();

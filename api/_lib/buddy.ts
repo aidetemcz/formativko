@@ -190,7 +190,7 @@ function byPosition<T extends { position: number | null; sort_order: number }>(a
 }
 
 const LESSON_SELECT =
-  "id, title, description, month, hours, status, date, planned_activities, rvp_outcome, course_id, class_id, courses(id, name, classes(name), subjects(name)), lesson_goals(educational_goals(id, title, pupil_text, evaluation_criteria(id, teacher_text, pupil_text, description, scale, level_scale, position, sort_order)))";
+  "id, title, topic, description, month, hours, status, planned_activities, rvp_outcome, course_id, class_id, courses(id, name, classes(name), subjects(name)), lesson_classes(status, classes(name)), lesson_goals(educational_goals(id, title, pupil_text, evaluation_criteria(id, teacher_text, pupil_text, description, scale, level_scale, position, sort_order)))";
 
 async function loadLesson(ctx: ToolContext, lessonId: string): Promise<Row> {
   const { data } = await ctx.db.from("lessons").select(LESSON_SELECT).eq("id", lessonId).eq("teacher_id", ctx.teacherId).maybeSingle();
@@ -272,17 +272,21 @@ async function classLevels(ctx: ToolContext, classId: string, from: string | nul
   const { data: cls } = await ctx.db.from("classes").select("id, name").eq("id", classId).eq("teacher_id", ctx.teacherId).maybeSingle();
   if (!cls) throw new ToolError("Třída nenalezena.");
   const [{ data: lessons }, { data: links }] = await Promise.all([
+    // "Probráno" is kept per class (lesson_classes).
     ctx.db
-      .from("lessons")
-      .select("id, title, date, month, status, lesson_goals(educational_goals(evaluation_criteria(id, teacher_text, description)))")
+      .from("lesson_classes")
+      .select("taught_on, lessons(id, title, month, lesson_goals(educational_goals(evaluation_criteria(id, teacher_text, description))))")
       .eq("class_id", classId)
       .eq("teacher_id", ctx.teacherId)
-      .eq("status", "past"),
+      .eq("status", "taught"),
     ctx.db.from("class_students").select("students(id, first_name, last_name, nickname, teacher_id)").eq("class_id", classId),
   ]);
-  const taught = (lessons ?? []).filter((l: Row) =>
-    l.date ? l.date.slice(0, 10) >= period.from && l.date.slice(0, 10) <= period.to : months.includes((l.month ?? "").toLowerCase()),
-  );
+  const taught = (lessons ?? [])
+    .filter((lc: Row) =>
+      lc.taught_on ? lc.taught_on >= period.from && lc.taught_on <= period.to : months.includes((lc.lessons?.month ?? "").toLowerCase()),
+    )
+    .map((lc: Row) => lc.lessons)
+    .filter(Boolean);
   const criteria = taught.flatMap((l: Row) =>
     (l.lesson_goals ?? []).flatMap((lg: Row) =>
       (lg.educational_goals?.evaluation_criteria ?? []).map((c: Row) => ({ id: c.id, text: c.teacher_text || c.description, lesson: l.title })),
@@ -411,14 +415,17 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
           .eq("teacher_id", ctx.teacherId)
           .maybeSingle();
         if (!plan) throw new ToolError("Plán nenalezen.");
-        const { data: lessons } = await ctx.db
-          .from("lessons")
-          .select("id, title, month, hours, status, position, lesson_goals(educational_goals(title, evaluation_criteria(id)))")
+        const { data: placements } = await ctx.db
+          .from("lesson_classes")
+          .select("status, position, lessons(id, title, month, hours, lesson_goals(educational_goals(title, evaluation_criteria(id))))")
           .eq("course_id", args.plan_id)
           .eq("teacher_id", ctx.teacherId);
+        const lessons = (placements ?? [])
+          .filter((p: Row) => p.lessons)
+          .map((p: Row) => ({ ...p.lessons, position: p.position, taught: p.status === "taught" }));
         return {
           ...plan,
-          lessons: (lessons ?? [])
+          lessons: lessons
             .sort((a: Row, b: Row) => SCHOOL_MONTHS.indexOf(a.month) - SCHOOL_MONTHS.indexOf(b.month) || (a.position ?? 0) - (b.position ?? 0))
             .map((l: Row) => {
               const goal = l.lesson_goals?.[0]?.educational_goals;
@@ -427,7 +434,7 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
                 title: l.title,
                 month: l.month,
                 hours: l.hours,
-                taught: l.status === "past",
+                taught: l.taught,
                 goal: goal?.title ?? null,
                 criteria_count: goal?.evaluation_criteria?.length ?? 0,
               };
@@ -439,9 +446,9 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
         return {
           id: lesson.id,
           plan: lesson.courses?.name,
-          class: lesson.courses?.classes?.name,
           subject: lesson.courses?.subjects?.name,
-          taught: lesson.status === "past",
+          // Every class the lesson is used in, each with its own "probráno".
+          classes: (lesson.lesson_classes ?? []).map((lc: Row) => ({ class: lc.classes?.name, taught: lc.status === "taught" })),
           ...lessonSnapshot(lesson),
         };
       }
@@ -520,7 +527,13 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
         if (!plan) throw new ToolError("Plán nenalezen.");
         const ids = (args.changes ?? []).map((c: Row) => c.lesson_id);
         const { data: lessons } = ids.length
-          ? await ctx.db.from("lessons").select("id, title, month").in("id", ids).eq("course_id", plan.id).eq("teacher_id", ctx.teacherId)
+          ? await ctx.db
+              .from("lesson_classes")
+              .select("lessons(id, title, month)")
+              .in("lesson_id", ids)
+              .eq("course_id", plan.id)
+              .eq("teacher_id", ctx.teacherId)
+              .then(({ data }) => ({ data: (data ?? []).map((p: Row) => p.lessons).filter(Boolean) }))
           : { data: [] };
         const items = (args.changes ?? [])
           .map((c: Row) => {

@@ -127,7 +127,7 @@ export default function K02CreateCourse() {
         <AppBreadcrumb
           items={[
             { label: "Úvod", href: "/" },
-            { label: "Kurzy", href: "/courses" },
+            { label: "Předměty", href: "/predmety" },
             { label: isEdit ? "Upravit kurz" : "Nový kurz" },
           ]}
         />

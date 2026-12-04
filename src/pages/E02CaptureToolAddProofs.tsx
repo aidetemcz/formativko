@@ -5,6 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useClassStudents } from "@/hooks/useClasses";
 import { useCourse, useCourses, useCourseSeating, useSaveCourseSeating } from "@/hooks/useCourses";
 import { lessonScale, useCriterionLevels, useLessonDetail, usePlanLessons } from "@/hooks/usePlanLessons";
+import { useActiveLessonClass } from "@/hooks/useLessonLibrary";
 import type { LevelCode } from "@/constants/scales";
 import { useStudentGroups } from "@/hooks/useStudentGroups";
 import { useCustomProofTypes } from "@/hooks/useProofTypes";
@@ -29,8 +30,9 @@ export default function E02CaptureToolAddProofs() {
   const { courseId: courseParam, lessonId: lessonParam } = useParams<{ courseId?: string; lessonId?: string }>();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { data: entryLesson } = useLessonDetail(lessonParam);
-  const courseId = courseParam ?? entryLesson?.course_id ?? undefined;
+  // From a lesson: the plan of the class picked on the lesson page (?trida=).
+  const { active: entryPlacement } = useActiveLessonClass(lessonParam, searchParams.get("trida"));
+  const courseId = courseParam ?? entryPlacement?.course_id ?? undefined;
   const { data: course } = useCourse(courseId);
   const { data: allCourses = [] } = useCourses();
   const [courseDropdownOpen, setCourseDropdownOpen] = useState(false);
@@ -117,7 +119,7 @@ export default function E02CaptureToolAddProofs() {
 
   // Lessons still to be taught first; taught ones stay reachable.
   const classLessons = useMemo(
-    () => [...planLessons].sort((a, b) => Number(a.status === "past") - Number(b.status === "past")),
+    () => [...planLessons].sort((a, b) => Number(!!a.taught) - Number(!!b.taught)),
     [planLessons],
   );
 
@@ -268,6 +270,7 @@ export default function E02CaptureToolAddProofs() {
           open={paperOpen}
           onOpenChange={setPaperOpen}
           lesson={lessonDetail}
+          classId={classId ?? null}
           goalId={lessonDetail.goal?.id ?? null}
           criteria={lessonDetail.criteria}
         />
