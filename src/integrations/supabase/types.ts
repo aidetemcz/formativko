@@ -260,6 +260,7 @@ export type Database = {
           id: string
           lesson_id: string | null
           level: string
+          level_scale: string
           note: string
           proof_id: string | null
           source: string
@@ -275,6 +276,7 @@ export type Database = {
           id?: string
           lesson_id?: string | null
           level: string
+          level_scale?: string
           note?: string
           proof_id?: string | null
           source: string
@@ -290,6 +292,7 @@ export type Database = {
           id?: string
           lesson_id?: string | null
           level?: string
+          level_scale?: string
           note?: string
           proof_id?: string | null
           source?: string
@@ -420,6 +423,7 @@ export type Database = {
           goal_id: string
           id: string
           level_descriptors: NonNullable<Json>
+          level_scale: string
           position: number | null
           pupil_text: string | null
           scale: Json | null
@@ -433,6 +437,7 @@ export type Database = {
           goal_id: string
           id?: string
           level_descriptors?: NonNullable<Json>
+          level_scale?: string
           position?: number | null
           pupil_text?: string | null
           scale?: Json | null
@@ -446,6 +451,7 @@ export type Database = {
           goal_id?: string
           id?: string
           level_descriptors?: NonNullable<Json>
+          level_scale?: string
           position?: number | null
           pupil_text?: string | null
           scale?: Json | null
@@ -840,27 +846,54 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_path: string | null
           created_at: string
           email: string | null
+          evaluation_audience: string
+          evaluation_defaults: NonNullable<Json>
           first_name: string | null
           id: string
           last_name: string | null
+          pedagogical_model: string
+          pupil_address: string
+          school: string
+          school_types: string[]
+          taught_class_ids: string[]
+          taught_subject_ids: string[]
           updated_at: string
         }
         Insert: {
+          avatar_path?: string | null
           created_at?: string
           email?: string | null
+          evaluation_audience?: string
+          evaluation_defaults?: NonNullable<Json>
           first_name?: string | null
           id: string
           last_name?: string | null
+          pedagogical_model?: string
+          pupil_address?: string
+          school?: string
+          school_types?: string[]
+          taught_class_ids?: string[]
+          taught_subject_ids?: string[]
           updated_at?: string
         }
         Update: {
+          avatar_path?: string | null
           created_at?: string
           email?: string | null
+          evaluation_audience?: string
+          evaluation_defaults?: NonNullable<Json>
           first_name?: string | null
           id?: string
           last_name?: string | null
+          pedagogical_model?: string
+          pupil_address?: string
+          school?: string
+          school_types?: string[]
+          taught_class_ids?: string[]
+          taught_subject_ids?: string[]
           updated_at?: string
         }
         Relationships: []
@@ -1315,6 +1348,7 @@ export type Database = {
           id: string | null
           lesson_id: string | null
           level: string | null
+          level_scale: string | null
           proof_id: string | null
           source: string | null
           student_id: string | null
