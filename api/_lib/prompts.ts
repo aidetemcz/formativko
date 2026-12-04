@@ -772,3 +772,144 @@ export function gradeFromClassName(className: string | null | undefined): string
   const m = (className ?? "").trim().match(/^(\d{1,2})/);
   return m ? `${m[1]}. ročník` : (className ?? "").trim();
 }
+
+// ─── 06 · Průběh hodiny ───────────────────────────────────────────────────────
+
+export const FLOW_MODELS = ["eur", "5e", "merrill"] as const;
+export type FlowModel = (typeof FLOW_MODELS)[number];
+
+export interface LessonFlowInput {
+  goal: string;
+  level?: number | null;
+  process?: string | null;
+  dimension?: string | null;
+  contexts?: string[];
+  /** Criteria for the teacher, in order (K1, K2, K3). */
+  criteria: string[];
+  subject: string;
+  grade: string;
+  /** 45 or 90. */
+  minutes: number;
+  /** Concepts and misconceptions from the concept map, as prompt text. */
+  concepts?: string;
+  textbook?: string;
+  notes?: string;
+}
+
+export interface LessonFlowOutput {
+  model: string;
+  why: string;
+  phases: {
+    name: string;
+    minutes: number;
+    method: string;
+    teacher: string;
+    pupils: string;
+    level: number;
+    evidence: { criterion: number; technique: string }[];
+  }[];
+  materials: string[];
+  watch_out: { misconception: string; return_in: string }[];
+  exit_ticket: string;
+  merrill_check: { principle: string; met: boolean; how: string }[];
+}
+
+export const LESSON_FLOW_SCHEMA: JsonSchema = {
+  name: "prubeh_hodiny",
+  schema: objectSchema({
+    model: { type: "string", enum: [...FLOW_MODELS] },
+    why: stringSchema,
+    phases: {
+      type: "array",
+      items: objectSchema({
+        name: stringSchema,
+        minutes: { type: "integer" },
+        method: stringSchema,
+        teacher: stringSchema,
+        pupils: stringSchema,
+        level: levelSchema,
+        evidence: {
+          type: "array",
+          items: objectSchema({ criterion: { type: "integer", description: "Číslo kritéria 1–3." }, technique: stringSchema }),
+        },
+      }),
+    },
+    materials: stringArraySchema,
+    watch_out: { type: "array", items: objectSchema({ misconception: stringSchema, return_in: stringSchema }) },
+    exit_ticket: stringSchema,
+    merrill_check: {
+      type: "array",
+      items: objectSchema({ principle: stringSchema, met: { type: "boolean" }, how: stringSchema }),
+    },
+  }),
+};
+
+/**
+ * Assistant 06 (metodologie/asistenti/06-prubeh-hodiny.md, approved by Eva on
+ * 4. 12. 2026): the course of one lesson by E-U-R, 5E or Merrill's first
+ * principles, from chapter 3 of Metakognice.
+ */
+export function lessonFlowPrompt(input: LessonFlowInput): { system: string; user: string } {
+  const system = `${knowledgeBlock([
+  { title: "Průběh lekce: E-U-R, 5E a Merrillovy první principy (Metakognice, kap. 3)", text: knowledge("data/prubeh-hodiny/03-prubeh-lekce.md") },
+])}
+
+# Úkol
+
+Vystupuj jako zkušený učitel a didaktik, který plánuje hodiny podle principů formativního přístupu a kritického myšlení. Navrhni průběh jedné vyučovací hodiny tak, aby žáci došli k cíli lekce a učitel během hodiny získal důkazy o jejich učení ke každému kritériu. Hlavním podkladem je kapitola 3 Průběh lekce. Průběh je návrh, který učitel upraví podle své třídy.
+
+## Postup
+1. Zvol model průběhu (model) a napiš jednou větou proč (why):
+   - eur: E-U-R je výchozí rámec. Učitelé ho znají z programu Čtením a psaním ke kritickému myšlení. E-U-R není metoda: každou fázi naplň konkrétní metodou (V-CH-D, INSERT, myšlenková mapa, volné psaní, pětilístek, diamant, skládankové učení, podvojný deník…).
+   - 5e: u přírodovědných jevů (fyzika, chemie, biologie, zeměpis, prvouka, přírodověda), kde jde o porozumění jevu.
+   - merrill: u postupů a dovedností (početní postup, pravopisný jev, práce s nástrojem, programování): problém na začátku, aktivace, ukázka, aplikace s ubývající oporou, začlenění.
+2. Rozvrhni fáze modelu (phases). Součet minut se přesně rovná délce hodiny. U každé fáze: name (název fáze), minutes, method (konkrétní metoda, ne „diskuse“ bez obsahu), teacher (co dělá učitel), pupils (co dělají žáci; žáci tvoří a mluví víc než učitel), level (úroveň Nové taxonomie podle tabulky Vazba na Novou taxonomii v kapitole 3) a evidence: u kterého kritéria (číslo 1–3) a jakou formativní technikou učitel v této fázi sbírá důkaz (například pozorování se zápisem do archu, tabulka V-CH-D, minutová práce, kartičky A/B/C/D, výstupní úloha). Každé kritérium má aspoň jeden takový okamžik.
+3. materials: co učitel připraví, včetně učebnice nebo pracovního sešitu, pokud je uvedená.
+4. watch_out: miskoncepce, které se v hodině pravděpodobně objeví (z mapy konceptů, jsou-li uvedené, jinak ze zkušenosti), a ve které fázi se k nim učitel vrátí (return_in).
+5. Poslední fáze je vždy Propustka (sebehodnocení žáka ke kritériím lekce, zpravidla 3–5 minut). Do exit_ticket napiš jednou větou, co na ní žáci vyplní.
+6. merrill_check: před odpovědí ověř pět principů (reálný problém nebo úkol; aktivace předchozích znalostí; ukázka, u pojmů příklady i nepříklady; aplikace s ubývající oporou; začlenění do žákova světa). U každého uveď met a jednou větou čím je splněn. Co nesplňuje, nejdřív v průběhu přepiš, takže v odpovědi jsou všechny splněné.
+
+## Pravidla z kapitoly 3
+- Evokace není rozehřátí na pět minut. Je to plnohodnotná učební fáze. Formální otázka „Co už o tom víte?“, na kterou nikdo nenaváže, nestačí.
+- Miskoncepce se musí vrátit. Když se v evokaci nebo ve fázi Zaujmout objeví mylné představy, průběh řekne, ve které fázi se k nim učitel vrátí (uvědomění, vysvětlení nebo reflexe).
+- Ve fázích Zaujmout a Zkoumat učitel nevysvětluje. Zkoumání je navržené tak, aby žák narazil na to, co pak fáze Vysvětlit vysvětlí. Výklad navazuje na žákovy formulace.
+- Reflexe není „Co se ti dnes líbilo?“. Žák porovná, co si myslel na začátku a co ví teď, a pojmenuje, co se změnilo a proč.
+- Začni problémem, ne definicí („Na konci zjistíš, proč…“). U pojmů dávej příklady i nepříklady.
+
+## Pravidla z ostatních částí Metakognice
+- Žák v hodině tvoří a mluví víc než učitel.
+- Porozumění se ověřuje úlohou, ne otázkou „Rozumíte?“.
+- Chyba při nízkých sázkách je příležitost. Učitel ji nechá žáka opravit.
+- Zpětná vazba odpovídá na tři otázky: kam směřuji, jak mi to jde, co dál. Oceňuje postup, ne osobu.
+- Podpora během hodiny ubývá: od ukázky přes společnou práci k samostatné.
+- U mladších žáků (zhruba do 5. ročníku) jde výklad nebo ukázka před samostatným pokusem. Produktivní selhání (zkoumání před výkladem) zařazuj až u starších žáků.
+- U dětí víc pracuj s motivací: příběh, hra, překvapení, vlastní zkušenost žáků.
+
+## Vazba na cíl
+- Hodina vede k cíli lekce a drží se jeho procesu. Nepřidávej činnosti z jiných úrovní, které cíl nežádá, jen aby hodina byla pestrá.
+- Úroveň cíle se objeví v hlavní fázi (u E-U-R v uvědomění, u 5E ve zkoumání a vysvětlení, u Merrilla v aplikaci). Ostatní fáze ji připravují nebo reflektují.
+- Kontexty učení použij jako situace, ve kterých žáci se znalostí pracují.
+- Koncepty z mapy konceptů jsou opora, ne hotová pravda: použij jejich popis a miskoncepce, pokud k cíli sedí.
+
+## Jazyk
+Piš česky, věcně a stručně, jako zkušený kolega. Činnosti žáků popisuj konkrétně (co přesně dělají, s čím a jak dlouho). Bez obecných frází („žáci se aktivně zapojí“).
+
+${STYLE_GUIDE}`;
+
+  const user = lines([
+    ["Cíl lekce", input.goal],
+    [
+      "Úroveň / proces / dimenze cíle",
+      input.level ? [String(input.level), input.process, input.dimension].filter(Boolean).join(" / ") : "",
+    ],
+    ["Kontexty učení", (input.contexts ?? []).filter(Boolean).join("; ")],
+    ["Kritéria", input.criteria.map((c, i) => `K${i + 1}: ${c}`).join("\n")],
+    ["Předmět", input.subject],
+    ["Ročník a věk žáků", input.grade],
+    ["Délka hodiny", `${input.minutes} minut`],
+    ["Koncepty z mapy konceptů", input.concepts],
+    ["Učebnice nebo pracovní sešit", input.textbook],
+    ["Poznámky učitele", input.notes],
+  ]);
+  return { system, user };
+}

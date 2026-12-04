@@ -8,6 +8,8 @@ export type AiFunction =
   | "check-evaluation"
   | "generate-criteria"
   | "generate-evaluation"
+  | "lesson-flow"
+  | "concepts"
   | "plan-rows"
   | "read-exit-tickets";
 

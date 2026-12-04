@@ -1,3 +1,4 @@
+import type { LessonFlow } from "@/lib/lessonFlow";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -55,6 +56,14 @@ export interface LessonDetail extends PlanLesson {
   planned_activities: string;
   /** Theme from the thematic plan; the library groups by it. */
   topic: string;
+  /** Free-form lesson data; `lesson_flow` holds the course of the lesson (prompt 06). */
+  materials: Record<string, unknown>;
+  /** Concepts from the concept map (Matematika, Informatika). */
+  concept_ids: string[];
+  /** Week from the thematic plan, textbook from its notes, outcome from the ŠVP. */
+  week: string | null;
+  textbook: string;
+  svp_outcome: string;
   courses: {
     id: string;
     name: string;
@@ -149,7 +158,7 @@ export async function fetchLessonDetail(lessonId: string): Promise<LessonDetail>
   const { data, error } = await supabase
     .from("lessons")
     .select(
-      "id, title, topic, description, month, hours, position, rvp_outcome, status, planned_activities, course_id, class_id, subject_id, courses(id, name, classes(id, name), subjects(id, name)), lesson_goals(educational_goals(id, title, pupil_text, mk_level, mk_process, mk_dimension, learning_contexts, success_criterion, competences, evaluation_criteria(id, teacher_text, description, pupil_text, scale, level_scale, svp_variants, position, sort_order)))",
+      "id, title, topic, description, month, hours, position, rvp_outcome, status, planned_activities, materials, concept_ids, week, textbook, svp_outcome, course_id, class_id, subject_id, courses(id, name, classes(id, name), subjects(id, name)), lesson_goals(educational_goals(id, title, pupil_text, mk_level, mk_process, mk_dimension, learning_contexts, success_criterion, competences, evaluation_criteria(id, teacher_text, description, pupil_text, scale, level_scale, svp_variants, position, sort_order)))",
     )
     .eq("id", lessonId)
     .single();
@@ -217,6 +226,25 @@ export function useUpdateLessonInfo() {
       if (error) throw error;
     },
     onSuccess: (_, v) => invalidateLesson(queryClient, v.id),
+  });
+}
+
+/** Store the course of the lesson (prompt 06) next to the other materials. */
+export async function saveLessonFlow(lessonId: string, flow: LessonFlow | null): Promise<void> {
+  const { data, error } = await supabase.from("lessons").select("materials").eq("id", lessonId).single();
+  if (error) throw error;
+  const materials = { ...((data?.materials as Record<string, unknown>) ?? {}) };
+  if (flow) materials.lesson_flow = flow;
+  else delete materials.lesson_flow;
+  const { error: e2 } = await supabase.from("lessons").update({ materials: materials as unknown as Json }).eq("id", lessonId);
+  if (e2) throw e2;
+}
+
+export function useSaveLessonFlow() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ lessonId, flow }: { lessonId: string; flow: LessonFlow | null }) => saveLessonFlow(lessonId, flow),
+    onSuccess: (_, v) => invalidateLesson(queryClient, v.lessonId),
   });
 }
 

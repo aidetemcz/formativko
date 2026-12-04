@@ -823,12 +823,14 @@ export type Database = {
       lessons: {
         Row: {
           class_id: string | null
+          concept_ids: string[]
           course_id: string | null
           created_at: string
           date: string | null
           description: string
           hours: number | null
           id: string
+          island_text: string
           materials: NonNullable<Json>
           month: string | null
           observation_focus: string
@@ -837,19 +839,24 @@ export type Database = {
           rvp_outcome: string | null
           status: string
           subject_id: string | null
+          svp_outcome: string
           teacher_id: string
+          textbook: string
           title: string
           topic: string
           updated_at: string
+          week: string | null
         }
         Insert: {
           class_id?: string | null
+          concept_ids?: string[]
           course_id?: string | null
           created_at?: string
           date?: string | null
           description?: string
           hours?: number | null
           id?: string
+          island_text?: string
           materials?: NonNullable<Json>
           month?: string | null
           observation_focus?: string
@@ -858,19 +865,24 @@ export type Database = {
           rvp_outcome?: string | null
           status?: string
           subject_id?: string | null
+          svp_outcome?: string
           teacher_id: string
+          textbook?: string
           title: string
           topic?: string
           updated_at?: string
+          week?: string | null
         }
         Update: {
           class_id?: string | null
+          concept_ids?: string[]
           course_id?: string | null
           created_at?: string
           date?: string | null
           description?: string
           hours?: number | null
           id?: string
+          island_text?: string
           materials?: NonNullable<Json>
           month?: string | null
           observation_focus?: string
@@ -879,10 +891,13 @@ export type Database = {
           rvp_outcome?: string | null
           status?: string
           subject_id?: string | null
+          svp_outcome?: string
           teacher_id?: string
+          textbook?: string
           title?: string
           topic?: string
           updated_at?: string
+          week?: string | null
         }
         Relationships: [
           {

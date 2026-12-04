@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GoalEditor } from "@/components/lesson/GoalEditor";
 import { CriteriaEditor } from "@/components/lesson/CriteriaEditor";
+import { LessonFlowCard } from "@/components/lesson/LessonFlowCard";
 import { LessonInfoEditor } from "@/components/lesson/LessonInfoEditor";
 import { LessonLevelsOverview } from "@/components/lesson/LessonLevelsOverview";
 import { LessonExitTickets } from "@/components/lesson/LessonExitTickets";
@@ -225,6 +226,15 @@ export default function LessonDetail() {
             </CardHeader>
             <CardContent>
               <CriteriaEditor lesson={lesson} />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Průběh hodiny</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <LessonFlowCard lesson={lesson} />
             </CardContent>
           </Card>
 
