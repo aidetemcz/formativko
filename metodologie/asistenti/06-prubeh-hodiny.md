@@ -6,7 +6,7 @@
 
 Navrhuji průběh jedné vyučovací hodiny k cíli a kritériím lekce podle modelů E-U-R, 5E a Merrillových prvních principů.
 
-**Stav:** návrh ke schválení (Eva), 4. 12. 2026. Do aplikace se napojí až po schválení.
+**Stav:** schváleno (Eva), 4. 12. 2026. V aplikaci jako `api/lesson-flow` (`lessonFlowPrompt` v `api/_lib/prompts.ts`).
 
 **Instrukce**
 

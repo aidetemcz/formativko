@@ -84,10 +84,12 @@ describe("generator steps (v3)", () => {
     );
     expect(result.level).toBe(3);
     expect(saveConcepts).toHaveBeenCalledWith("l1", ["M-1"]);
-    const goalBody = invoke.mock.calls.find((c) => c[0] === "formulate-goal")![1].body;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const bodyOf = (name: string) => (invoke.mock.calls as unknown as [string, { body: Record<string, any> }][]).find((c) => c[0] === name)![1].body;
+    const goalBody = bodyOf("formulate-goal");
     expect(goalBody.context).toContain("Procento: setina celku.");
     expect(goalBody.context).toContain("Předchozí lekce tohoto plánu mají cíle na úrovních: 1 Vybavování, 2 Porozumění");
-    const flowBody = invoke.mock.calls.find((c) => c[0] === "lesson-flow")![1].body;
+    const flowBody = bodyOf("lesson-flow");
     expect(flowBody).toMatchObject({ goal: "Cíl", criteria: ["K1"], minutes: 90, textbook: "Matematika 7", contexts: ["obchod"] });
     expect(saveFlow).toHaveBeenCalledWith("l1", flow);
   });

@@ -122,7 +122,11 @@ export default function ClassDetail() {
             {data.taughtLessons === 0 && (
               <p className="mb-3 rounded-lg bg-muted/60 px-3 py-2 text-sm text-muted-foreground">
                 V tomto období zatím nemáte žádnou lekci označenou jako probranou. Semafor se rozsvítí, až lekci v plánu
-                označíte <span className="font-medium text-foreground">Probráno</span>.
+                označíte <span className="font-medium text-foreground">Probráno</span>. Lekce pro třídu připravíte v{" "}
+                <Link to="/lekce/novy-plan" state={{ classId }} className="font-medium text-foreground underline">
+                  generátoru lekcí
+                </Link>
+                .
               </p>
             )}
             <div className="overflow-x-auto rounded-xl border bg-card">
