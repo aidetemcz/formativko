@@ -1,6 +1,6 @@
-# 6. Metodika hodnocení v teoretických předmětech
+# 6\. Metodika hodnocení v teoretických předmětech
 
-*Zdroj: https://vysvedcenijinak.ped.muni.cz/metodika/teoreticke-predmety (vč. podkapitol 6.1–6.3)*
+*Zdroj: [https\://vysvedcenijinak.ped.muni.cz/metodika/teoreticke-predmety](https://vysvedcenijinak.ped.muni.cz/metodika/teoreticke-predmety) (vč. podkapitol 6.1–6.3)*
 
 Cílem hodnocení je posoudit nejen úroveň zvládnutí očekávaných výstupů a osvojení klíčových kompetencí, ale především upozornit na silné stránky žáka a možnosti jeho dalšího rozvoje. Hodnocení propojuje sumativní hodnocení s formativním a vychází z průběžné půlroční práce vyučujících a žáků.
 
@@ -24,35 +24,35 @@ Při hodnocení teoretických předmětů se pracuje s níže uvedenými vzděl�
 
 ### Jazyk a jazyková komunikace
 
-#### Český jazyk — 1. stupeň
+#### Český jazyk — 1\. stupeň
 
 | Tematická oblast | Zobecněný výstup |
-|---|---|
+| :---- | :---- |
 | Jazyková výchova | Používá probíraná pravidla pravopisu |
 | Literární výchova | Čte s porozuměním; Pracuje s literárním textem a orientuje se v základních literárních pojmech |
 | Komunikační a slohová výchova | Vyjadřuje a zaznamenává své myšlenky |
 
-#### Český jazyk — 2. stupeň
+#### Český jazyk — 2\. stupeň
 
 | Tematická oblast | Zobecněný výstup |
-|---|---|
+| :---- | :---- |
 | Jazyková výchova | Používá probíraná gramatická pravidla a slovní zásobu |
 | Literární výchova | Pracuje s textem; Orientuje se v základních literárních pojmech a žánrech |
 | Komunikační a slohová výchova | Vytváří texty v různých slohových útvarech; Účelně komunikuje |
 
-#### Anglický jazyk, Druhý cizí jazyk — 1. stupeň
+#### Anglický jazyk, Druhý cizí jazyk — 1\. stupeň
 
 | Tematická oblast | Zobecněný výstup |
-|---|---|
+| :---- | :---- |
 | Mluvení | Ústně reaguje v daných situacích |
 | Psaní | Vyjadřuje se písemně |
 | Čtení s porozuměním | Čte s porozuměním |
 | Poslech s porozuměním | Poslouchá s porozuměním |
 
-#### Anglický jazyk, Druhý cizí jazyk — 2. stupeň
+#### Anglický jazyk, Druhý cizí jazyk — 2\. stupeň
 
 | Tematická oblast | Zobecněný výstup |
-|---|---|
+| :---- | :---- |
 | Mluvení | Ústně reaguje v daných situacích |
 | Psaní | Vyjadřuje se písemně |
 | Čtení s porozuměním | Pracuje s informacemi z textů |
@@ -60,19 +60,19 @@ Při hodnocení teoretických předmětů se pracuje s níže uvedenými vzděl�
 
 ### Matematika a její aplikace
 
-#### Matematika — 1. stupeň
+#### Matematika — 1\. stupeň
 
 | Tematická oblast | Zobecněný výstup |
-|---|---|
+| :---- | :---- |
 | Číslo a proměnná | Počítá v daném oboru čísel |
 | Nestandardní aplikační úlohy a problémy | Řeší rozmanité typy úloh |
 | Geometrie v rovině a prostoru | Rozeznává a znázorňuje rovinné útvary a jednoduchá tělesa |
 | Závislost, vztahy a práce s daty | S porozuměním pracuje s tabulkami, schématy a řadami čísel |
 
-#### Matematika — 2. stupeň
+#### Matematika — 2\. stupeň
 
 | Tematická oblast | Zobecněný výstup |
-|---|---|
+| :---- | :---- |
 | Číslo a proměnná | Provádí operace s čísly a proměnnými |
 | Závislost, vztahy a práce s daty | Vyjadřuje vztahy a závislosti při práci s daty |
 | Geometrie v rovině a prostoru | Orientuje se v základních geometrických útvarech a jejich vlastnostech; Využívá znalosti v konstrukčních a početních úlohách |
@@ -80,45 +80,45 @@ Při hodnocení teoretických předmětů se pracuje s níže uvedenými vzděl�
 
 ### Informatika
 
-#### Informatika — 1. stupeň
+#### Informatika — 1\. stupeň
 
 | Tematická oblast | Zobecněný výstup |
-|---|---|
+| :---- | :---- |
 | Data, informace a modelování | Zpracovává data a získává z nich informace, pracuje s datovými modely |
 | Algoritmizace a programování | Řeší problémy, rozkládá je na části, sestavuje algoritmy a programuje |
 | Informační systémy | Orientuje se v informačních systémech a zaznamenává v nich data |
 | Digitální technologie | Bezpečně využívá digitální technologie |
 
-#### Informatika — 2. stupeň
+#### Informatika — 2\. stupeň
 
 | Tematická oblast | Zobecněný výstup |
-|---|---|
+| :---- | :---- |
 | Data, informace a modelování | Zpracovává data a získává z nich informace, pracuje s datovými modely |
 | Algoritmizace a programování | Uplatňuje algoritmické myšlení a programuje |
 | Informační systémy | Orientuje se v informačních systémech a vytváří návrhy pro evidenci dat |
 | Digitální technologie | Bezpečně využívá digitální technologie a jejich propojení |
 
-### Člověk a jeho svět (Prvouka, Vlastivěda, Přírodověda — 1. stupeň)
+### Člověk a jeho svět (Prvouka, Vlastivěda, Přírodověda — 1\. stupeň)
 
 | Tematická oblast | Zobecněný výstup |
-|---|---|
+| :---- | :---- |
 | Fakta, pojmy, definice, zákonitosti | Vysvětluje základní pojmy |
 | Poznatky a výsledky zkoumání | Na příkladech vysvětluje vztahy mezi pojmy |
 | Přenositelnost znalostí do praktických situací | Propojuje znalosti se situacemi z běžného života |
 
-### Člověk a společnost (Dějepis, Občanská výchova — 2. stupeň)
+### Člověk a společnost (Dějepis, Občanská výchova — 2\. stupeň)
 
 | Tematická oblast | Zobecněný výstup |
-|---|---|
+| :---- | :---- |
 | Fakta, pojmy, definice, zákonitosti | Vysvětlí děje, skutky a jevy ovlivňující vývoj společnosti |
 | Poznatky a výsledky zkoumání | Interpretuje poznatky z různých zdrojů, uvádí je do souvislostí a argumentuje |
 | Přenositelnost znalostí do praktických situací | Uplatňuje znalosti při řešení praktických úkolů |
 | Aktuální společenské problémy | Kriticky hodnotí aktuální společenské dění a problémy |
 
-### Člověk a příroda (Fyzika, Chemie, Přírodopis, Zeměpis — 2. stupeň)
+### Člověk a příroda (Fyzika, Chemie, Přírodopis, Zeměpis — 2\. stupeň)
 
 | Tematická oblast | Zobecněný výstup |
-|---|---|
+| :---- | :---- |
 | Fakta, pojmy, definice, zákonitosti | Vysvětlí pojmy, fakta, definice a zákonitosti |
 | Zkoumání faktů a provádění experimentů | Získává informace a data z experimentů a externích zdrojů |
 | Poznatky a výsledky zkoumání | Kriticky interpretuje informace z různých zdrojů a výsledky zkoumání |
@@ -126,14 +126,14 @@ Při hodnocení teoretických předmětů se pracuje s níže uvedenými vzděl�
 
 #### Přílohy (originální PDF)
 
-- Příloha 3a — Zařazení výstupů RVP ZV, 1. stupeň (akt. 29. 3. 2023): https://vysvedcenijinak.ped.muni.cz/media/3514994/priloha-3a-1-stupen_zarazeni-vystupu-rvp-zv_2932023.pdf
-- Příloha 3b — Zařazení výstupů RVP ZV, 2. stupeň (akt. 29. 3. 2023): https://vysvedcenijinak.ped.muni.cz/media/3514995/priloha-3b-2-stupen_-zarazeni-vystupu-rvp-zv-_2932023.pdf
+- Příloha 3a — Zařazení výstupů RVP ZV, 1\. stupeň (akt. 29\. 3\. 2023): [https\://vysvedcenijinak.ped.muni.cz/media/3514994/priloha-3a-1-stupen\_zarazeni-vystupu-rvp-zv\_2932023.pdf](https://vysvedcenijinak.ped.muni.cz/media/3514994/priloha-3a-1-stupen_zarazeni-vystupu-rvp-zv_2932023.pdf)
+- Příloha 3b — Zařazení výstupů RVP ZV, 2\. stupeň (akt. 29\. 3\. 2023): [https\://vysvedcenijinak.ped.muni.cz/media/3514995/priloha-3b-2-stupen\_-zarazeni-vystupu-rvp-zv-\_2932023.pdf](https://vysvedcenijinak.ped.muni.cz/media/3514995/priloha-3b-2-stupen_-zarazeni-vystupu-rvp-zv-_2932023.pdf)
 
 ## 6.2 Hodnocení průběhu a výsledku vzdělávání
 
 Předmětem hodnocení se stávají **výstupy formulované v tematických okruzích RVP ZV**, rozpracované ve školních vzdělávacích programech. Žáci, rodiče i pedagogové tak získávají hlubší vhled do vědomostí a dovedností v průběhu vzdělávacího procesu.
 
-Hodnocení výstupů je tvořeno kombinací tří prvků: **grafická hodnoticí stupnice + slovní hodnocení + případně známka**; prvky jsou vzájemně propojeny. Vyučující daného předmětu shromažďuje podklady postupně během pololetí a formativní informace doplňuje sumarizující úrovní.
+Hodnocení výstupů je tvořeno kombinací tří prvků: **grafická hodnoticí stupnice \+ slovní hodnocení \+ případně známka**; prvky jsou vzájemně propojeny. Vyučující daného předmětu shromažďuje podklady postupně během pololetí a formativní informace doplňuje sumarizující úrovní.
 
 Slovní komentář může obsahovat i hodnocení klíčových kompetencí, které se úzce vztahují k předmětu.
 
@@ -146,7 +146,7 @@ Slovní komentář může obsahovat i hodnocení klíčových kompetencí, kter�
 
 Pokud žáci rozumějí konkretizovaným výstupům během učení, porozumějí i zobecněnému výstupu na stupnici i slovnímu hodnocení na vysvědčení.
 
-### Příklad: Přírodopis, 6. ročník, 1. pololetí
+### Příklad: Přírodopis, 6\. ročník, 1\. pololetí
 
 - **Vzdělávací oblast:** Člověk a příroda
 - **Tematická oblast:** Fakta, pojmy, definice, zákonitosti
@@ -167,7 +167,7 @@ Hodnocení se zaměřuje na tři oblasti:
 ### Čtyřstupňová stupnice
 
 | Zkratka | Označení | Popis |
-|---|---|---|
+| :---- | :---- | :---- |
 | **J** | Ještě neosvojeno | Výstupy ještě neosvojeny. |
 | **Č** | Částečně osvojeno | Výstupy částečně osvojeny, i známé situace činí potíže, potřebuje dopomoc. |
 | **T** | Téměř osvojeno | Výstupy téměř osvojeny, uplatňuje je ve známých situacích s připomenutím nebo s mírnou dopomocí. |

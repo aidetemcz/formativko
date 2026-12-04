@@ -1,6 +1,6 @@
-# 3. Prostředky hodnocení
+# 3\. Prostředky hodnocení
 
-*Zdroj: https://vysvedcenijinak.ped.muni.cz/metodika/prostredky-hodnoceni*
+*Zdroj: [https\://vysvedcenijinak.ped.muni.cz/metodika/prostredky-hodnoceni](https://vysvedcenijinak.ped.muni.cz/metodika/prostredky-hodnoceni)*
 
 V pilotovaném pojetí experimentálního vysvědčení jsou využívány různé prostředky hodnocení. Hodnocení chování a výstupů je tvořeno kombinací grafické hodnoticí stupnice, slovního hodnocení (a případně známky), které jsou vzájemně propojeny.
 
@@ -13,7 +13,7 @@ Důvodem volby čtyřúrovňové stupnice je snaha odpoutat se od tendence přev
 ### Stupnice Chování žáka
 
 | Úroveň (počet políček) | Označení | Popis |
-|---|---|---|
+| :---- | :---- | :---- |
 | ⬛ | **Velmi zřídka** | Zatím potřebuje soustavné vedení. |
 | ⬛ ⬛ | **Občas** | S pobídkou nebo povzbuzením v běžných nebo jednoduchých situacích. |
 | ⬛ ⬛ ⬛ | **Často** | Patrné v běžných situacích. |
@@ -22,7 +22,7 @@ Důvodem volby čtyřúrovňové stupnice je snaha odpoutat se od tendence přev
 ### Stupnice Teoretických předmětů
 
 | Zkratka | Označení | Popis |
-|---|---|---|
+| :---- | :---- | :---- |
 | **J** | Ještě neosvojeno | Výstupy ještě neosvojeny. |
 | **Č** | Částečně osvojeno | Výstupy částečně osvojeny, i známé situace činí potíže, potřebuje dopomoc. |
 | **T** | Téměř osvojeno | Výstupy téměř osvojeny, uplatňuje je ve známých situacích s připomenutím nebo s mírnou dopomocí. |
@@ -45,7 +45,7 @@ Vyučující uvede slovní komentáře k hodnocené vzdělávací oblasti do sd�
 3. Může vyjadřovat pokrok/změnu u žáka v daném časovém období.
 4. Obsahuje doporučení pro příští vzdělávání nebo úroveň podpory pro žáky se SVP.
 5. Zohledňuje úsilí/snahu žáka.
-6. Ukazuje silné stránky žáka, citlivě reflektuje nedostatky a motivuje k další práci a rozvoji. Je třeba používat **popisný jazyk**, který poskytuje dostatek informací o konkrétní činnosti, výsledku, chování. Popisujeme jím, co můžeme vnímat smysly (co vidíme, slyšíme…). Vyhnout se komentářům typu: „Výborně, Mirku!“, „Jsi šikovná!“ apod., jimiž se posuzují vlastnosti žáka (jazyk posuzující).
+6. Ukazuje silné stránky žáka, citlivě reflektuje nedostatky a motivuje k další práci a rozvoji. Je třeba používat **popisný jazyk**, který poskytuje dostatek informací o konkrétní činnosti, výsledku, chování. Popisujeme jím, co můžeme vnímat smysly (co vidíme, slyšíme…). Vyhnout se komentářům typu: „Výborně, Mirku\!“, „Jsi šikovná\!“ apod., jimiž se posuzují vlastnosti žáka (jazyk posuzující).
 7. Je možné uvést i úvahu nad tím, co žák dokáže, „může dokázat“ nebo „mohl by dokázat“; tato úvaha by však měla vycházet z empirického podkladu, nikoli z domněnek a pocitů hodnotícího.
 8. V případě, že prostor vymezený na vysvědčení není dostačující — např. u žáků se SVP — je možné k vysvědčení přiložit i samostatný dokument.
 
@@ -57,7 +57,7 @@ Největší možný formát pro sebehodnocení žáka vychází na 210×240 mm; 
 
 ## 3.4 Stručná zpráva rodičů pro dítě jako součást vysvědčení
 
-Jde o **dobrovolnou** část vysvědčení. Vychází ze zkušenosti distanční výuky, kdy se rodiče velkou měrou podíleli na vzdělávání svých dětí; některé školy (na 1. stupni ZŠ) uvítaly prostor pro zpětnou vazbu rodičů na vysvědčení. Školy mohou tento prostor využít také jiným způsobem, pokud nevyužijí možnosti zapojit rodiče do psaní vysvědčení.
+Jde o **dobrovolnou** část vysvědčení. Vychází ze zkušenosti distanční výuky, kdy se rodiče velkou měrou podíleli na vzdělávání svých dětí; některé školy (na 1\. stupni ZŠ) uvítaly prostor pro zpětnou vazbu rodičů na vysvědčení. Školy mohou tento prostor využít také jiným způsobem, pokud nevyužijí možnosti zapojit rodiče do psaní vysvědčení.
 
 ## 3.5 Hodnocení žáků se speciálními vzdělávacími potřebami
 

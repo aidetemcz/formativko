@@ -8,7 +8,7 @@ function deps(over: Partial<GenerationDeps> = {}): GenerationDeps {
   return {
     invoke: vi.fn(async (name) =>
       name === "formulate-goal"
-        ? { data: { goals: [{ teacher: "Cíl", pupil: "Dnes se učím" }] }, error: null }
+        ? { data: { goals: [{ teacher: "Cíl", pupil: "Učím se", level: 2, process: "integrace", dimension: "deklarativni-znalosti", success_criterion: "Žák vysvětlí…" }] }, error: null }
         : { data: { criteria: [{ teacher: "K1", pupil: "P1", scale: { J: "j", C: "c", T: "t", U: "u" }, svp_variants: [] }] }, error: null },
     ),
     saveGoal: vi.fn(async () => "g1"),
@@ -24,8 +24,19 @@ describe("generateLessonContent", () => {
     expect(d.invoke).toHaveBeenNthCalledWith(1, "formulate-goal", {
       body: { context: "Části rostliny — Pozorujeme rostlinu.", rvpOutcome: "Popisuje rostliny.", subject: "Prvouka", grade: "3. ročník" },
     });
-    expect(d.saveGoal).toHaveBeenCalledWith("l1", { teacher: "Cíl", pupil: "Dnes se učím" });
-    expect(d.invoke).toHaveBeenNthCalledWith(2, "generate-criteria", { body: { goal: "Cíl", subject: "Prvouka", grade: "3. ročník" } });
+    expect(d.saveGoal).toHaveBeenCalledWith("l1", expect.objectContaining({ teacher: "Cíl", pupil: "Učím se", level: 2 }));
+    // The criteria are derived from the goal's process (assistant 02).
+    expect(d.invoke).toHaveBeenNthCalledWith(2, "generate-criteria", {
+      body: {
+        goal: "Cíl",
+        subject: "Prvouka",
+        grade: "3. ročník",
+        level: 2,
+        process: "integrace",
+        dimension: "deklarativni-znalosti",
+        successCriterion: "Žák vysvětlí…",
+      },
+    });
     expect(d.saveCriteria).toHaveBeenCalledWith("g1", [
       { teacher: "K1", pupil: "P1", scale: { J: "j", C: "c", T: "t", U: "u" }, svp_variants: [] },
     ]);

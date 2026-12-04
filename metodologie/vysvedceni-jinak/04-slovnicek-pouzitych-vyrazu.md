@@ -1,11 +1,11 @@
-# 4. Slovníček použitých výrazů
+# 4\. Slovníček použitých výrazů
 
-*Zdroj: https://vysvedcenijinak.ped.muni.cz/metodika/slovnicek*
+*Zdroj: [https\://vysvedcenijinak.ped.muni.cz/metodika/slovnicek](https://vysvedcenijinak.ped.muni.cz/metodika/slovnicek)*
 
 Slovníček vysvětluje význam použitých výrazů v kontextu metodiky. Je určen všem, kteří se zapojují do experimentálního vývoje nového vysvědčení a usilují o změnu procesu implementace formativního hodnocení v praxi.
 
 | Výraz | Vymezení |
-|---|---|
+| :---- | :---- |
 | **dovednost** | učením získaná dispozice ke správnému, rychlému a úspornému vykonávání určité činnosti vhodnou metodou |
 | **hodnocení individualizované** | neporovnává žáky mezi sebou, ale výkon žáka je posuzován vzhledem k předešlému výkonu, individualitě a jeho specifickým schopnostem |
 | **hodnocení jako učení** | žáci jsou vedeni k reflexi svého procesu učení a vrstevnického hodnocení; součástí je reflektování podaného výsledku učení a budování kompetence k učení |

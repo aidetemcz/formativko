@@ -1,6 +1,6 @@
-# 5. Metodika hodnocení oblastí chování žáka
+# 5\. Metodika hodnocení oblastí chování žáka
 
-*Zdroj: https://vysvedcenijinak.ped.muni.cz/metodika/hodnoceni-chovani (vč. podkapitol 5.1–5.3)*
+*Zdroj: [https\://vysvedcenijinak.ped.muni.cz/metodika/hodnoceni-chovani](https://vysvedcenijinak.ped.muni.cz/metodika/hodnoceni-chovani) (vč. podkapitol 5.1–5.3)*
 
 Hodnocení projevů chování žáka je v návrhu vysvědčení novou kategorií. Jejím cílem je poskytnout celostní obraz žáka o jeho chování ve škole nejen v oblasti dodržování pravidel, ale také v naplňování a rozvíjení vybraných klíčových kompetencí.
 
@@ -24,9 +24,9 @@ Hodnocení zároveň reflektuje aktuální strategie Evropské unie pro vzdělá
 ## Možná rizika při hodnocení chování
 
 1. Jedná se o oblast celkového hodnocení, která je oproti dosavadnímu hodnocení celkového chování jedinou známkou podstatně rozšířena. → *Je žádoucí, aby pedagogičtí pracovníci byli předem seznámeni s kritérii hodnocení a jejich indikátory a průběžně s nimi pracovali.*
-2. Větší časová náročnost vyplňování vysvědčení: při velkém počtu žáků (především na 2. stupni ZŠ) se může stát, že vyučující jednotlivých předmětů nebudou mít dostatek časového prostoru, aby se explicitně vyjádřili k jednotlivým žákům; při nižší hodinové dotaci předmětu může být obtížné si dostatečně vybavit a objektivně posoudit všechny kompetence daného žáka. → *Důležitá je vzájemná komunikace a spolupráce vyučujících.*
+2. Větší časová náročnost vyplňování vysvědčení: při velkém počtu žáků (především na 2\. stupni ZŠ) se může stát, že vyučující jednotlivých předmětů nebudou mít dostatek časového prostoru, aby se explicitně vyjádřili k jednotlivým žákům; při nižší hodinové dotaci předmětu může být obtížné si dostatečně vybavit a objektivně posoudit všechny kompetence daného žáka. → *Důležitá je vzájemná komunikace a spolupráce vyučujících.*
 3. Názory jednotlivých pedagogů se mohou lišit v závislosti na tom, jaký má žák k jejich předmětu vztah a jaký zaujímá postoj. Pro třídního učitele může být náročné informace získané od ostatních kompletovat do smysluplného a kohezního celku, který bude skutečně odpovídat behaviorálnímu projevu dítěte.
-4. Má-li být hodnocení relevantní, je třeba založit je na průběžném sledování naplňování daných kritérií s oporou o indikátory, a to v průběhu celého pololetí. Důležité je průběžně sledovat rozvoj projevů chování žáků a spolupracovat (zejména na 2. stupni ZŠ). Na úrovni školy by měly být vedeny diskuze na téma porozumění sledovaným kritériím, jejich indikátorům, strategiím rozvoje a způsobům získávání informací. → *Bude se jednat o dlouhodobější proces.*
+4. Má-li být hodnocení relevantní, je třeba založit je na průběžném sledování naplňování daných kritérií s oporou o indikátory, a to v průběhu celého pololetí. Důležité je průběžně sledovat rozvoj projevů chování žáků a spolupracovat (zejména na 2\. stupni ZŠ). Na úrovni školy by měly být vedeny diskuze na téma porozumění sledovaným kritériím, jejich indikátorům, strategiím rozvoje a způsobům získávání informací. → *Bude se jednat o dlouhodobější proces.*
 5. Pod zátěží jiných povinností se může stát, že pro takto rozsáhlé a individualizované hodnocení nebude mít učitel dostatek času a bude žáky hodnotit šablonovitě. → *Pro tento způsob hodnocení je třeba vyučujícím vytvořit časový prostor.*
 
 ## Pozitiva hodnocení chování
@@ -54,7 +54,7 @@ Postup třídního učitele při hodnocení na vysvědčení:
 2. **Grafická hodnoticí stupnice** — vizuální znázornění úrovně u jednotlivých kritérií.
 3. **Slovní hodnocení** — propojené s kritérii, obsahuje doporučení.
 
-Možnosti hodnocení: kombinace stupnice + slovního hodnocení, nebo pouze slovní hodnocení.
+Možnosti hodnocení: kombinace stupnice \+ slovního hodnocení, nebo pouze slovní hodnocení.
 
 **Klíčový princip:** Cílem vysvědčení není hodnotit vlastnosti žáka (tedy to, jaký je), ale pozorované chování, a poskytnout formativní zpětnou vazbu. Vyučující se zaměřuje na pozorovatelné a měřitelné projevy chování, nikoli na osobnostní vlastnosti.
 
@@ -63,7 +63,7 @@ Možnosti hodnocení: kombinace stupnice + slovního hodnocení, nebo pouze slov
 Úroveň získaných dovedností se posuzuje na **čtyřstupňové škále podle stanovených kritérií a indikátorů**:
 
 | Úroveň (počet políček) | Označení | Popis |
-|---|---|---|
+| :---- | :---- | :---- |
 | ⬛ | **Velmi zřídka** | Zatím potřebuje soustavné vedení. |
 | ⬛ ⬛ | **Občas** | S pobídkou nebo povzbuzením v běžných nebo jednoduchých situacích. |
 | ⬛ ⬛ ⬛ | **Často** | Patrné v běžných situacích. |
@@ -73,20 +73,20 @@ Dosažená úroveň je na vysvědčení vizualizována prostřednictvím podbarv
 
 ## 5.3 Kritéria a indikátory pro hodnocení chování žáka
 
-Chování žáka ve škole — ve vztahu k naplňování klíčových kompetencí RVP ZV. Pomocná tabulka pro vyučující s indikátory chování žáka ve škole, jež jednotlivá kritéria dále konkretizují (aktualizace 13. 9. 2023).
+Chování žáka ve škole — ve vztahu k naplňování klíčových kompetencí RVP ZV. Pomocná tabulka pro vyučující s indikátory chování žáka ve škole, jež jednotlivá kritéria dále konkretizují (aktualizace 13\. 9\. 2023).
 
 ### Chování žáka ve vztahu k sobě
 
-| Kritérium (vazba na klíčové kompetence) | Indikátory — 1. stupeň ZŠ | Indikátory — 2. stupeň ZŠ |
-|---|---|---|
+| Kritérium (vazba na klíčové kompetence) | Indikátory — 1\. stupeň ZŠ | Indikátory — 2\. stupeň ZŠ |
+| :---- | :---- | :---- |
 | **Přiměřeně situaci vyjadřuje své myšlenky.** *(kompetence komunikativní; sociální a personální)* | Žák srozumitelně vyjadřuje své potřeby, nápady, návrhy, záměry, přání atd. Prožívá a popisuje pocity štěstí, smutku, úspěchu, hněvu, zklamání… | Žák srozumitelně, výstižně a souvisle dává najevo své myšlenky, názory a podněty s respektem k sobě samému, ostatním i prostředí; vyjadřuje pocity štěstí, smutku, úspěchu, hněvu, zklamání… |
 | **Rozezná vhodné a nevhodné chování.** *(kompetence komunikativní; sociální a personální; k učení)* | Žák se řídí základními pravidly v kontaktu s lidmi, chová se adekvátně s ohledem na situaci a prováděné činnosti (hra, učení atd.), dodržuje základní hygienická pravidla. | Žák se řídí pokročilými pravidly v kontaktu s lidmi, adekvátně kontroluje a usměrňuje vlastní chování s ohledem na situaci, zvažuje a přijímá důsledky svého chování a osobních rozhodnutí, přebírá za ně odpovědnost, dbá na svůj zevnějšek, dodržuje pravidla hygieny. |
 | **Pracuje na svém rozvoji.** *(kompetence komunikativní; sociální a personální; k řešení problémů; k učení)* | Žák si uvědomuje své silné stránky a oblasti pro zlepšení, stanovuje své cíle, vhodným způsobem je komunikuje a naplňuje, je v rámci dané činnosti vytrvalý, iniciativní a nápaditý, dokáže pracovat s chybou. | Žák dovede posoudit a přiměřeně reflektovat své potřeby, zájmy, silné stránky i oblasti pro zlepšení, stanovuje si vlastní individuální cíle, vhodným způsobem je komunikuje a sleduje pokrok k jejich dosažení; udělá-li chybu, je schopen ji věcně uznat a užít k poučení a dalšímu rozvoji. |
 
 ### Chování žáka ve vztahu k druhým
 
-| Kritérium (vazba na klíčové kompetence) | Indikátory — 1. stupeň ZŠ | Indikátory — 2. stupeň ZŠ |
-|---|---|---|
+| Kritérium (vazba na klíčové kompetence) | Indikátory — 1\. stupeň ZŠ | Indikátory — 2\. stupeň ZŠ |
+| :---- | :---- | :---- |
 | **Dodržuje stanovená pravidla.** *(kompetence komunikativní; sociální a personální)* | Žák se podílí na společné komunikaci o nastavení pravidel třídy, dodržuje dohodnutá pravidla třídy, seznamuje se s pravidly školy a dodržuje ta, která se ho týkají (například ve společných prostorách, ve školní jídelně, na hřišti, při školních výletech), dodržuje pravidla společných her a aktivit, respektuje dospělou autoritu. | Žák se podílí na společné komunikaci o nastavení pravidel třídy, uznává a dodržuje dohodnutá pravidla třídy a vymezuje se vůči jejich porušování, respektuje pravidla nastavená ve školním řádu, užívá svá práva a plní své povinnosti, respektuje dospělou autoritu. |
 | **Spolupracuje s ostatními.** *(kompetence komunikativní; sociální a personální; k učení; pracovní)* | Žák se přiměřeným způsobem zapojuje do společných aktivit, aktivně komunikuje, sdílí názory s ostatními, naslouchá druhým, pracuje s informacemi, které od nich získal (názory, potřeby, znalosti atd.), spolupracuje s dospělým/učitelem, při spolupráci hledá společné cesty ke splnění úkolu nebo k řešení problému. | Žák na základě poznání svých možností nebo přijetí určité role v pracovní činnosti přispívá ke kvalitě splnění společného úkolu, diskutuje, sdílí názory, uznává různé úhly pohledu, dokáže vyjednávat a dosáhnout řešení/kompromisu, v různých situacích dokáže přijímat rozdílné role (vedoucí skupiny, mluvčí, hodnotitel atd.). |
 | **Dorozumívá se srozumitelně a účelně.** *(kompetence komunikativní; k řešení problémů)* | Žák přiměřeným způsobem předkládá a obhajuje vlastní názor, s porozuměním přijímá informace a pokyny a reaguje na ně, vyjadřuje se přehledně a srozumitelně v ústním i písemném projevu, aktivně naslouchá druhým, dodržuje obecná pravidla komunikace (přiměřeným způsobem zdraví a oslovuje druhé, adekvátně rozlišuje tykání a vykání, srozumitelně vyjadřuje své přání nebo požadavek, když potřebuje, zeptá se či požádá o pomoc atd.). | Žák přiměřeným způsobem vyjadřuje vlastní názory, přání, požadavky, potřeby, užívá vhodných argumentů, příkladů a závěrů, vyjadřuje se plynule, jasně a uceleně, komunikaci (ústní i písemnou) přizpůsobuje rozdílným situacím, naslouchá promluvám druhých s empatickým porozuměním a vhodně na ně reaguje, dodržuje obecná pravidla komunikace v situačním kontextu (sdílí informace, zdroje a odborné znalosti, aktivně diskutuje, při pozdravu, oslovení i v rozhovoru dodržuje pravidla slušnosti atd.), kvalitně prezentuje výstupy své práce. |
@@ -95,8 +95,8 @@ Chování žáka ve škole — ve vztahu k naplňování klíčových kompetenc�
 
 ### Chování žáka při učení
 
-| Kritérium (vazba na klíčové kompetence) | Indikátory — 1. stupeň ZŠ | Indikátory — 2. stupeň ZŠ |
-|---|---|---|
+| Kritérium (vazba na klíčové kompetence) | Indikátory — 1\. stupeň ZŠ | Indikátory — 2\. stupeň ZŠ |
+| :---- | :---- | :---- |
 | **Zodpovědně přistupuje k učení.** *(kompetence k učení; pracovní)* | Žák chodí do školy řádně připraven a vybaven potřebnými pomůckami, aktivně se podílí na svém učení (pozorně naslouchá, dotazuje se, zapojuje se do aktivit, odpovídá na otázky, projevuje zájem o nové informace, aktivně objevuje a zjišťuje), vydrží soustředěně pracovat po určený časový úsek a využít čas stanovený pro plnění úkolů, zodpovědně přistupuje ke svým povinnostem, úkolům (včetně domácích), úkoly plní samostatně, udržuje své pracovní místo v čistotě a pořádku. | Žák chodí do školy řádně připraven a vybaven potřebnými pomůckami, aktivně se podílí na svém učení (pozorně naslouchá, dotazuje se, zapojuje se do aktivit, odpovídá na otázky, projevuje zájem o nové informace, aktivně objevuje a zjišťuje), pracuje soustředěně a účelně využívá čas stanovený pro plnění úkolů, zodpovědně přistupuje ke svým povinnostem, úkolům (včetně domácích), úkoly plní samostatně. |
 | **Využívá různé postupy a způsoby učení.** *(kompetence k učení; pracovní; k řešení problémů)* | Žák pracuje samostatně i ve skupině, osvojuje si postupy a způsoby práce podporující proces vlastního učení, s dopomocí dospělého plánuje, organizuje a řídí vlastní učení, řeší úkoly podle návodu (systematicky), hledá a vytváří různá řešení úkolů, aplikuje tvořivá řešení, má přiměřeně osvojené psací dovednosti a pracovní návyky. | Žák zná různé strategie učení a využívá je pro svůj rozvoj, pružně se přizpůsobuje změnám nebo novým pracovním podmínkám a aplikuje tvořivá a adaptivní řešení, na základě propojení a pochopení poznatků z různých oblastí si vytváří ucelený pohled na studované jevy a uvádí je do souvislostí, samostatně monitoruje, hodnotí a reviduje své plány při plnění úkolů a dosahování cílů. |
 | **Vytrvá v práci na obtížných úkolech.** *(kompetence personální; k řešení problémů)* | Žák usiluje o splnění obtížných úkolů, nevzdává se při překážce a dokáže vytrvat, dokáže přiměřeně zpracovat neúspěch/chybu, zklamání/selhání. | Žák usiluje o splnění obtížných úkolů, vyhledává nová řešení a informace pro jejich splnění, pracuje s chybou, překonává překážky a občasné nezdary, dokáže zhodnotit, že se mu nedaří, a přiměřeně zpracovat neúspěch/chybu, zklamání/selhání. |
@@ -105,6 +105,6 @@ Chování žáka ve škole — ve vztahu k naplňování klíčových kompetenc�
 
 ## Přílohy (originální PDF)
 
-- Příloha 1 — Kritéria a indikátory pro hodnocení chování žáka ve škole (akt. srpen 2023): https://vysvedcenijinak.ped.muni.cz/media/3462304/28_10-2022-tacr-vysve-dc-eni-pr-i-loha-1.pdf
-- Příloha 2a — Mapa Chování žáka ve škole pro 1. stupeň (akt. 26. 3. 2023): https://vysvedcenijinak.ped.muni.cz/media/3513427/2632023-pr-i-loha-2a-1stupen-vysve-dc-eni-jinak.pdf
-- Příloha 2b — Mapa Chování žáka ve škole pro 2. stupeň (akt. 26. 3. 2023): https://vysvedcenijinak.ped.muni.cz/media/3513428/2632023-pr-i-loha-2b-2stupen-vysve-dc-eni-jinak.pdf
+- Příloha 1 — Kritéria a indikátory pro hodnocení chování žáka ve škole (akt. srpen 2023): [https\://vysvedcenijinak.ped.muni.cz/media/3462304/28\_10-2022-tacr-vysve-dc-eni-pr-i-loha-1.pdf](https://vysvedcenijinak.ped.muni.cz/media/3462304/28_10-2022-tacr-vysve-dc-eni-pr-i-loha-1.pdf)
+- Příloha 2a — Mapa Chování žáka ve škole pro 1\. stupeň (akt. 26\. 3\. 2023): [https\://vysvedcenijinak.ped.muni.cz/media/3513427/2632023-pr-i-loha-2a-1stupen-vysve-dc-eni-jinak.pdf](https://vysvedcenijinak.ped.muni.cz/media/3513427/2632023-pr-i-loha-2a-1stupen-vysve-dc-eni-jinak.pdf)
+- Příloha 2b — Mapa Chování žáka ve škole pro 2\. stupeň (akt. 26\. 3\. 2023): [https\://vysvedcenijinak.ped.muni.cz/media/3513428/2632023-pr-i-loha-2b-2stupen-vysve-dc-eni-jinak.pdf](https://vysvedcenijinak.ped.muni.cz/media/3513428/2632023-pr-i-loha-2b-2stupen-vysve-dc-eni-jinak.pdf)

@@ -33,3 +33,8 @@ alter table public.educational_goals
     mk_dimension is null
     or mk_dimension in ('deklarativni-znalosti', 'myslenkove-postupy', 'psychomotoricke-dovednosti')
   );
+
+-- Assistant 04 marks missing facts „[doplnit: …]“ and lists them under
+-- „K ověření“; the list is kept with the draft.
+alter table public.evaluations
+  add column if not exists to_verify jsonb not null default '[]'::jsonb;

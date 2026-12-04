@@ -1,6 +1,6 @@
-# 8. Ukázky práce s vysvědčením
+# 8\. Ukázky práce s vysvědčením
 
-*Zdroj: https://vysvedcenijinak.ped.muni.cz/metodika/ukazky*
+*Zdroj: [https\://vysvedcenijinak.ped.muni.cz/metodika/ukazky](https://vysvedcenijinak.ped.muni.cz/metodika/ukazky)*
 
 Praktické příklady a nástroje pro práci se slovním hodnocením v různých předmětech (přístupy vyučujících z partnerských škol).
 

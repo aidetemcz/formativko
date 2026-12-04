@@ -387,6 +387,20 @@ export default function HodnoceniDetail() {
                     )}
                   </div>
 
+                  {(active.to_verify?.length ?? 0) > 0 && (
+                    <div className="rounded-md border bg-muted/40 p-3 text-sm">
+                      <p className="font-medium">K ověření</p>
+                      <p className="text-xs text-muted-foreground">
+                        V textu jsou označená místa „[doplnit: …]“. Doplňte je před schválením.
+                      </p>
+                      <ul className="mt-1 list-disc pl-5">
+                        {active.to_verify.map((t, i) => (
+                          <li key={i}>{t}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
                   <RadceReview
                     key={active.id}
                     text={text}

@@ -6,18 +6,22 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 export const KNOWLEDGE_FILES = [
-  "data/formulace-vzdelavacich-cilu.md",
-  "data/klicove-kompetence.md",
-  "data/prurezova-temata.md",
-  "data/spravna-formulace-kriterii-hodnoceni.md",
-  "data/jedinci-se-specialnimi-vzdelavacimi-potrebami.md",
-  "data/jak-psat-slovni-hodnoceni.md",
+  "data/Klic_cile_Nova_taxonomie.md",
+  "data/Klicove_kompetence.md",
+  "data/Pruzerova_temata.md",
+  "data/Klasifikace_SVP_MSMT.md",
+  "data/Jak_psat_slovni_hodnoceni_Kratochvilova.md",
+  "data/prubeh-hodiny/03-prubeh-lekce.md",
   "vysvedceni-jinak/02-pojeti-vysvedceni-a-zasady-hodnoceni.md",
   "vysvedceni-jinak/03-prostredky-hodnoceni.md",
   "vysvedceni-jinak/04-slovnicek-pouzitych-vyrazu.md",
   "vysvedceni-jinak/05-hodnoceni-oblasti-chovani-zaka.md",
   "vysvedceni-jinak/06-hodnoceni-v-teoretickych-predmetech.md",
   "vysvedceni-jinak/07-hodnoceni-ve-vychovnych-predmetech.md",
+  "eduvia/2-prostredky-hodnoceni.md",
+  "eduvia/5-metodika-tvorby-kriterialnich-tabulek.md",
+  "eduvia/7-sebehodnoceni-zaku.md",
+  "eduvia/8-souhrnna-slovni-zpetna-vazba.md",
 ];
 
 export function renderKnowledge() {

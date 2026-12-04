@@ -16,7 +16,7 @@ describe("embedded methodology", () => {
   });
 
   it("fails loudly on a missing chapter", () => {
-    expect(() => knowledgeSection("data/jak-psat-slovni-hodnoceni.md", "9.9")).toThrow();
-    expect(knowledge("data/klicove-kompetence.md").length).toBeGreaterThan(1000);
+    expect(() => knowledgeSection("data/Jak_psat_slovni_hodnoceni_Kratochvilova.md", "9.9")).toThrow();
+    expect(knowledge("data/Klicove_kompetence.md").length).toBeGreaterThan(1000);
   });
 });

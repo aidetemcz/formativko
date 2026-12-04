@@ -2,10 +2,11 @@ import { PSEUDONYM_PROMPT_RULE } from "../../src/lib/pseudonym.js";
 
 /**
  * Language rules shared by every AI prompt in the app (zadání kap. 2.1).
- * Drawn from prompts 02, 04 and 05 in metodologie/prompty and from
- * "Vysvědčení JINAK" (Jana Kratochvílová, PdF MU).
+ * Drawn from assistants 02, 04 and 05 in metodologie/asistenti and from
+ * "Vysvědčení JINAK" (Jana Kratochvílová, PdF MU). Where an assistant's own
+ * instructions differ, the assistant wins (zadání v3, kap. 5.1).
  */
-export const STYLE_GUIDE = `# Jazykové zásady (platí vždy a mají přednost před ostatními pokyny)
+export const STYLE_GUIDE = `# Jazykové zásady (platí vždy; kde se liší od instrukcí metodiky výše, mají přednost instrukce metodiky)
 
 1. Piš popisně. Popisuj, co žák dělá a jaký je výsledek jeho práce. Nehodnoť osobnost („jsi snaživý“, „je nepozorná“) a nevynášej obecné soudy bez opory v konkrétní činnosti.
 2. Nepoužívej slova „umíš“, „umím“, „dokážeš“, „dokáže“, „zvládáš“, „nezvládáš“. Nahraď je popisem konkrétní činnosti („vyřešíš správně“, „popíšeš“, „píšeš bez chyb“).

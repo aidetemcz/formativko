@@ -17,6 +17,8 @@ export interface EvaluationSentence {
 export interface EvaluationReview {
   comments: string[];
   went_well: string[];
+  /** Assistant 05, area 9: wrong → fix → why, apart from the four sentences. */
+  language_errors?: { wrong: string; fix: string; why: string }[];
   offers: string[];
 }
 
@@ -61,6 +63,8 @@ export interface GeneratedEvaluation {
   sentences: EvaluationSentence[];
   review: EvaluationReview | null;
   recommendations_outside: string[];
+  /** Assistant 04: missing or uncertain facts, marked „[doplnit: …]“ in the text. */
+  to_verify: string[];
 }
 
 /**
@@ -98,7 +102,7 @@ export async function generateEvaluation(
   });
   if (error) throw error;
   if (data?.noProofs) {
-    return { text: "", status: "insufficient", sentences: [], review: null, recommendations_outside: [] };
+    return { text: "", status: "insufficient", sentences: [], review: null, recommendations_outside: [], to_verify: [] };
   }
   const text = (data?.text ?? "").trim();
   if (!text) throw new Error("AI nevrátila žádný text.");
@@ -107,9 +111,15 @@ export async function generateEvaluation(
     status: "draft",
     sentences: data?.sentences ?? [],
     review: data?.review
-      ? { comments: data.review.comments ?? [], went_well: data.review.went_well ?? [], offers: data.review.offers ?? [] }
+      ? {
+          comments: data.review.comments ?? [],
+          went_well: data.review.went_well ?? [],
+          language_errors: data.review.language_errors ?? [],
+          offers: data.review.offers ?? [],
+        }
       : null,
     recommendations_outside: data?.recommendationsOutside ?? [],
+    to_verify: data?.toVerify ?? [],
   };
 }
 

@@ -112,7 +112,9 @@ npm run test:watch   # Vitest watch mode
   writes them. A trigger mirrors every change into `criterion_assessments`.
   Edit criteria in place (`src/lib/criteriaDiff.ts`) — deleting a criterion
   deletes its pupils' levels.
-- **AI and the methodology**: `metodologie/` is the source of truth. Prompts
+- **AI and the methodology**: `metodologie/` is the source of truth (v3:
+  `metodologie/asistenti/01–05`, knowledge in `metodologie/data/`, `eduvia/`,
+  `vysvedceni-jinak/`; v2 material sits unused in `_archiv/`). Prompts
   01–05 live in `api/_lib/prompts.ts` (pure builders + strict JSON schemas),
   every system prompt ends with `STYLE_GUIDE` (`api/_lib/style-guide.ts`), and
   the knowledge files are embedded in `api/_lib/knowledge.generated.ts` — run
@@ -128,6 +130,18 @@ npm run test:watch   # Vitest watch mode
   (`feedback` keeps next steps in the text, `certificate` returns them apart)
   and runs the Rádce (`check-evaluation`) on every draft. Live check against
   the model: `RUN_LIVE_AI=1 npx vitest run api/_lib/methodology.live.test.ts`.
+- **Lesson goal (v3 phase 1)**: by the New Taxonomy (Marzano & Kendall).
+  `formulate-goal` returns up to three variants with `level` 1–6, `process`
+  and `dimension` (YAML slugs, cleaned by `cleanTaxonomy`), two learning
+  contexts, a success criterion and competences; `mode: "check"` places the
+  teacher's own goal and suggests rewrites ("Zkontrolovat cíl" in
+  `GoalEditor`). Stored on `educational_goals` (`mk_level`, `mk_process`,
+  `mk_dimension`, `learning_contexts`, `success_criterion`, `competences`);
+  labels in `src/lib/taxonomy.ts`. Pupil goals start "Učím se…".
+  `generate-criteria` gets the goal's taxonomy and returns `warnings` and SVP
+  variants with a reason. `generate-evaluation` returns `toVerify` (stored in
+  `evaluations.to_verify`, shown as "K ověření"); the Rádce lists
+  `language_errors` apart from its comments.
 - **Path alias**: `@/` maps to `src/`
 - **Server state**: TanStack React Query via hooks in `src/hooks/`
 - **Forms**: React Hook Form + Zod validation

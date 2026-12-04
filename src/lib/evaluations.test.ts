@@ -25,8 +25,9 @@ describe("generateEvaluation", () => {
       data: {
         text: " Adam popíše kořen. ",
         sentences: [{ text: "Adam popíše kořen.", proofIds: ["p1"], assessmentIds: [] }],
-        review: { comments: ["a"], went_well: [], offers: [], style_issues: [] },
+        review: { comments: ["a"], went_well: [], language_errors: [{ wrong: "x", fix: "y", why: "z" }], offers: [], style_issues: [] },
         recommendationsOutside: ["Číst nahlas."],
+        toVerify: ["Přístup k učení"],
       },
       error: null,
     });
@@ -36,8 +37,9 @@ describe("generateEvaluation", () => {
       text: "Adam popíše kořen.",
       status: "draft",
       sentences: [{ text: "Adam popíše kořen.", proofIds: ["p1"], assessmentIds: [] }],
-      review: { comments: ["a"], went_well: [], offers: [] },
+      review: { comments: ["a"], went_well: [], language_errors: [{ wrong: "x", fix: "y", why: "z" }], offers: [] },
       recommendations_outside: ["Číst nahlas."],
+      to_verify: ["Přístup k učení"],
     });
   });
 

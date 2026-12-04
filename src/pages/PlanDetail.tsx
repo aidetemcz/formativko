@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useCourse } from "@/hooks/useCourses";
 import { saveLessonCriteria, saveLessonGoal, useCreatePlanLesson, usePlanLessons } from "@/hooks/usePlanLessons";
+import { detailsFromVariant } from "@/lib/taxonomy";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { invokeAi } from "@/lib/ai";
@@ -116,6 +117,7 @@ export default function PlanDetail() {
                 goalId: null,
                 teacher: goal.teacher,
                 pupil: goal.pupil,
+                details: detailsFromVariant(goal),
               }),
             saveCriteria: (goalId, criteria) => saveLessonCriteria({ goalId, existingIds: [], criteria }),
           }).then(() => queryClient.invalidateQueries({ queryKey: ["plan_lessons", course.id] })),

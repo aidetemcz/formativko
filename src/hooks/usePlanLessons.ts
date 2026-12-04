@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import type { Json } from "@/integrations/supabase/types";
 import { planCriteriaUpdate } from "@/lib/criteriaDiff";
+import type { GoalDetails } from "@/lib/taxonomy";
 import { JCTU_LEVELS, type JctuCode, type JctuScale } from "@/constants/jctu";
 import { monthOrder } from "@/constants/schoolYear";
 
@@ -28,7 +29,7 @@ export interface PlanLesson {
   subject_id: string | null;
 }
 
-export interface LessonGoal {
+export interface LessonGoal extends GoalDetails {
   id: string;
   title: string;
   pupil_text: string;
@@ -40,7 +41,7 @@ export interface LessonCriterion {
   description: string;
   pupil_text: string | null;
   scale: JctuScale | null;
-  svp_variants: { need: string; text: string }[];
+  svp_variants: { need: string; text: string; reason?: string }[];
   position: number | null;
   sort_order: number;
 }
@@ -128,7 +129,7 @@ export async function fetchLessonDetail(lessonId: string): Promise<LessonDetail>
   const { data, error } = await supabase
     .from("lessons")
     .select(
-      "id, title, description, month, hours, position, rvp_outcome, status, planned_activities, course_id, class_id, subject_id, courses(id, name, classes(id, name), subjects(id, name)), lesson_goals(educational_goals(id, title, pupil_text, evaluation_criteria(id, teacher_text, description, pupil_text, scale, svp_variants, position, sort_order)))",
+      "id, title, description, month, hours, position, rvp_outcome, status, planned_activities, course_id, class_id, subject_id, courses(id, name, classes(id, name), subjects(id, name)), lesson_goals(educational_goals(id, title, pupil_text, mk_level, mk_process, mk_dimension, learning_contexts, success_criterion, competences, evaluation_criteria(id, teacher_text, description, pupil_text, scale, svp_variants, position, sort_order)))",
     )
     .eq("id", lessonId)
     .single();
@@ -142,7 +143,19 @@ export async function fetchLessonDetail(lessonId: string): Promise<LessonDetail>
   );
   return {
     ...row,
-    goal: goal ? { id: goal.id, title: goal.title, pupil_text: goal.pupil_text ?? "" } : null,
+    goal: goal
+      ? {
+          id: goal.id,
+          title: goal.title,
+          pupil_text: goal.pupil_text ?? "",
+          mk_level: goal.mk_level ?? null,
+          mk_process: goal.mk_process ?? null,
+          mk_dimension: goal.mk_dimension ?? null,
+          learning_contexts: goal.learning_contexts ?? [],
+          success_criterion: goal.success_criterion ?? "",
+          competences: goal.competences ?? [],
+        }
+      : null,
     criteria,
   };
 }
@@ -198,13 +211,37 @@ export function useDeleteLesson() {
 
 type GoalLesson = Pick<LessonDetail, "id" | "class_id" | "subject_id" | "course_id" | "courses">;
 
+export interface SaveGoalArgs {
+  lesson: GoalLesson;
+  goalId: string | null;
+  teacher: string;
+  pupil: string;
+  /** Level, process, contexts… from assistant 01; left as they are when omitted. */
+  details?: GoalDetails;
+}
+
+function detailColumns(details: GoalDetails | undefined) {
+  if (!details) return {};
+  return {
+    mk_level: details.mk_level,
+    mk_process: details.mk_process,
+    mk_dimension: details.mk_dimension,
+    learning_contexts: details.learning_contexts as unknown as Json,
+    success_criterion: details.success_criterion,
+    competences: details.competences as unknown as Json,
+  };
+}
+
 /** Save the lesson's one goal: create and link it, or update it in place. */
 export async function saveLessonGoal(
   teacherId: string,
-  { lesson, goalId, teacher, pupil }: { lesson: GoalLesson; goalId: string | null; teacher: string; pupil: string },
+  { lesson, goalId, teacher, pupil, details }: SaveGoalArgs,
 ): Promise<string> {
   if (goalId) {
-    const { error } = await supabase.from("educational_goals").update({ title: teacher, pupil_text: pupil }).eq("id", goalId);
+    const { error } = await supabase
+      .from("educational_goals")
+      .update({ title: teacher, pupil_text: pupil, ...detailColumns(details) })
+      .eq("id", goalId);
     if (error) throw error;
     return goalId;
   }
@@ -219,6 +256,7 @@ export async function saveLessonGoal(
       title: teacher,
       description: "",
       pupil_text: pupil,
+      ...detailColumns(details),
     })
     .select("id")
     .single();
@@ -232,8 +270,7 @@ export function useSaveLessonGoal() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (args: { lesson: GoalLesson; goalId: string | null; teacher: string; pupil: string }) =>
-      saveLessonGoal(user!.id, args),
+    mutationFn: (args: SaveGoalArgs) => saveLessonGoal(user!.id, args),
     onSuccess: (_, v) => invalidateLesson(queryClient, v.lesson.id),
   });
 }
@@ -242,7 +279,7 @@ export interface CriterionDraft {
   teacher: string;
   pupil: string;
   scale: JctuScale | null;
-  svp_variants: { need: string; text: string }[];
+  svp_variants: { need: string; text: string; reason?: string }[];
 }
 
 /**

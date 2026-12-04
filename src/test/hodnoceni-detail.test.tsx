@@ -17,6 +17,7 @@ const evaluation = (id: string, first: string, patch: Partial<BatchEvaluation> =
   sentences: [],
   review: null,
   recommendations_outside: [],
+  to_verify: [],
   approved_at: null,
   updated_at: "",
   students: { id: `s-${id}`, first_name: first, last_name: "Bílý" },
@@ -68,7 +69,13 @@ beforeEach(() => {
     evaluations: [
       evaluation("e1", "Adam", {
         text: "Adame, kořen už najdeš sám.",
-        review: { comments: ["Zkuste zmínit i květ."], went_well: [], offers: [] },
+        review: {
+          comments: ["Zkuste zmínit i květ."],
+          went_well: [],
+          language_errors: [{ wrong: "kořeny", fix: "kořen", why: "jednotné číslo" }],
+          offers: [],
+        },
+        to_verify: ["Jak Adam pracuje ve skupině"],
       }),
       evaluation("e2", "Eva"),
     ],
@@ -90,6 +97,14 @@ describe("evaluation batch", () => {
     expect(screen.getByRole("button", { name: /Exportovat/ })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: /Schválit/ }));
     expect(update).toHaveBeenCalledWith({ id: "e1", status: "approved" }, expect.anything());
+  });
+
+  it("lists what to verify and the Rádce's language errors", () => {
+    renderAt("/hodnoceni/g1");
+    expect(screen.getByText("K ověření")).toBeInTheDocument();
+    expect(screen.getByText("Jak Adam pracuje ve skupině")).toBeInTheDocument();
+    expect(screen.getByText("Jazykové chyby")).toBeInTheDocument();
+    expect(screen.getByText("kořeny")).toBeInTheDocument();
   });
 
   it("opens the pupil from the profile link", () => {
