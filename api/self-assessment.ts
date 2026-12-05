@@ -80,6 +80,31 @@ export default webHandler(async (req: Request): Promise<Response> => {
       });
     }
 
+    // The chosen pupil's own approved individual goal and criteria (phase 6).
+    // Asked only after the pupil picks a name, so classmates never see who
+    // has individual criteria.
+    if (body.action === "pupil") {
+      const pupil = pupils.find((p) => p.id === body.studentId);
+      if (!pupil) throw new BadRequest("Vyber prosím své jméno ze seznamu.");
+      const { data: ind } = await db
+        .from("lesson_individualizations")
+        .select("goal_pupil, criteria")
+        .eq("lesson_id", lesson.id)
+        .eq("student_id", pupil.id)
+        .eq("teacher_id", session.teacher_id)
+        .not("approved_at", "is", null)
+        .maybeSingle();
+      const own = new Set(criteria.map((c) => c.id));
+      const items = ((ind?.criteria ?? []) as { criterion_id: string; pupil_text?: string; teacher_text?: string; scale_texts?: Record<string, string> }[])
+        .filter((c) => own.has(c.criterion_id));
+      return json({
+        goal: ind?.goal_pupil?.trim() || null,
+        criteria: Object.fromEntries(
+          items.map((c) => [c.criterion_id, { text: c.pupil_text?.trim() || c.teacher_text?.trim() || null, scale: c.scale_texts ?? null }]),
+        ),
+      });
+    }
+
     if (body.action !== "submit") throw new BadRequest("Neznámý požadavek.");
     const pupil = pupils.find((p) => p.id === body.studentId);
     if (!pupil) throw new BadRequest("Vyber prosím své jméno ze seznamu.");

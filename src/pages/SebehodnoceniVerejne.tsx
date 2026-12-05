@@ -13,6 +13,12 @@ interface Loaded {
   pupils: { id: string; label: string }[];
 }
 
+/** A pupil's approved individual goal and criteria (phase 6). */
+interface Individual {
+  goal: string | null;
+  criteria: Record<string, { text: string | null; scale: Partial<Record<string, string>> | null }>;
+}
+
 async function post<T>(body: unknown): Promise<T> {
   const res = await fetch("/api/self-assessment", {
     method: "POST",
@@ -55,12 +61,25 @@ export default function SebehodnoceniVerejne() {
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const [individual, setIndividual] = useState<Individual | null>(null);
 
   useEffect(() => {
     post<Loaded>({ action: "load", token })
       .then(setData)
       .catch((e) => setLoadError(e.message));
   }, [token]);
+
+  useEffect(() => {
+    setIndividual(null);
+    if (!studentId) return;
+    let live = true;
+    post<Individual>({ action: "pupil", token, studentId })
+      .then((ind) => live && setIndividual(ind))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [token, studentId]);
 
   if (loadError) return <Message title="Exitku nejde otevřít" text={loadError} />;
   if (!data) {
@@ -116,6 +135,11 @@ export default function SebehodnoceniVerejne() {
   }
 
   const complete = data.criteria.every((c) => levels[c.id]);
+  const goal = individual?.goal || data.lesson.goal;
+  const criteria = data.criteria.map((c) => {
+    const own = individual?.criteria?.[c.id];
+    return own ? { ...c, text: own.text || c.text, scale: own.scale && Object.keys(own.scale).length > 0 ? own.scale : c.scale } : c;
+  });
 
   const send = async () => {
     setSending(true);
@@ -138,10 +162,10 @@ export default function SebehodnoceniVerejne() {
             Nejsem {pupil.label}
           </button>
           <h1 className="mt-2 text-2xl font-semibold">{data.lesson.title}</h1>
-          {data.lesson.goal && <p className="mt-1 text-muted-foreground">{data.lesson.goal}</p>}
+          {goal && <p className="mt-1 text-muted-foreground">{goal}</p>}
         </div>
 
-        {data.criteria.map((c, i) => (
+        {criteria.map((c, i) => (
           <section key={c.id} className="rounded-2xl border bg-card p-4">
             <p className="font-medium">
               {i + 1}. {c.text}

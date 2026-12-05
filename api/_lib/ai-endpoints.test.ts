@@ -477,6 +477,30 @@ describe("self-assessment", () => {
     expect(inserted.exit_tickets).toBeUndefined();
   });
 
+  it("gives a pupil their own approved criteria only after they pick their name", async () => {
+    tables.lesson_individualizations = [
+      {
+        goal_pupil: "Ukážu kořen a list.",
+        criteria: [
+          { criterion_id: "c1", pupil_text: "Ukážu kořen na obrázku.", scale_texts: { T: "Ukážu ho sám." } },
+          { criterion_id: "foreign", pupil_text: "Cizí." },
+        ],
+      },
+    ];
+    const loaded = await call("self-assessment", { action: "load", token: TOKEN });
+    expect(JSON.stringify(loaded.body)).not.toContain("Ukážu kořen na obrázku.");
+    const { status, body } = await call("self-assessment", { action: "pupil", token: TOKEN, studentId: "s1" });
+    expect(status).toBe(200);
+    expect(body).toEqual({ goal: "Ukážu kořen a list.", criteria: { c1: { text: "Ukážu kořen na obrázku.", scale: { T: "Ukážu ho sám." } } } });
+    const outsider = await call("self-assessment", { action: "pupil", token: TOKEN, studentId: "x" });
+    expect(outsider.status).toBe(400);
+  });
+
+  it("gives nothing extra to a pupil without an individualization", async () => {
+    const { body } = await call("self-assessment", { action: "pupil", token: TOKEN, studentId: "s2" });
+    expect(body).toEqual({ goal: null, criteria: {} });
+  });
+
   it("refuses a closed session and a malformed token", async () => {
     (tables.self_assessment_sessions[0] as { closed_at: string }).closed_at = new Date().toISOString();
     const closed = await call("self-assessment", { action: "load", token: TOKEN });
