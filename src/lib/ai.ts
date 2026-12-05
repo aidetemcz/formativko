@@ -10,6 +10,7 @@ export type AiFunction =
   | "generate-evaluation"
   | "lesson-flow"
   | "journey-summary"
+  | "individualize"
   | "concepts"
   | "plan-rows"
   | "read-exit-tickets";

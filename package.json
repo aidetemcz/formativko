@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "gen:knowledge": "node scripts/build-knowledge.mjs",
-    "sync:mapa": "node scripts/sync-mapa.mjs"
+    "sync:mapa": "node scripts/sync-mapa.mjs",
+    "sync:katalog": "node scripts/sync-katalog.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

@@ -221,6 +221,19 @@ npm run test:watch   # Vitest watch mode
   pupil masters (`isMastered`) and where to move on, with an AI note from
   `api/journey-summary` stored in `student_journey_notes` (draft → approved);
   map concepts. Teacher only; goals on levels 5–6 speak of reflection quality.
+- **Individualizace** (v3 phase 6): "Individualizovat" on the lesson page
+  (`LessonIndividualizations`, hooks in `src/hooks/useIndividualizations.ts`)
+  offers only pupils of the lesson's classes with a support group or
+  giftedness; `api/individualize` writes one pupil per call (client queue,
+  prompt `individualizePrompt` from assistant 02 + Katalog PO cards of that
+  group from `api/_data/katalog/snapshot.generated.ts`, refreshed by
+  `npm run sync:katalog -- <clone of podpurna-opatreni>`). Drafts land in
+  `lesson_individualizations` (one row per lesson × pupil: individual goal,
+  criteria `[{criterion_id, teacher_text, pupil_text, scale_texts, reason}]`,
+  `support_notes`, `catalog_cards`, `ai_draft`, `approved_at`). Levels stay on
+  the shared `criterion_id`, so the semafor keeps working. Only approved rows
+  reach the pupil: the online exit ticket asks `action: "pupil"` after the
+  pupil picks a name, so classmates never see who has individual criteria.
 - **Path alias**: `@/` maps to `src/`
 - **Server state**: TanStack React Query via hooks in `src/hooks/`
 - **Forms**: React Hook Form + Zod validation

@@ -31,11 +31,19 @@ function renderPage(fetchMock: ReturnType<typeof vi.fn>) {
 
 const reply = (body: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(body), { status }));
 
+/** Answers per action, like the server. */
+function byAction(answers: Record<string, unknown>) {
+  return vi.fn((_url: string, init: { body: string }) => reply(answers[JSON.parse(init.body).action]));
+}
+
+const sentOf = (fetchMock: ReturnType<typeof vi.fn>, action: string) =>
+  fetchMock.mock.calls.map((c) => JSON.parse(c[1].body)).find((b) => b.action === action);
+
 afterEach(() => vi.unstubAllGlobals());
 
 describe("online exit ticket", () => {
   it("sends the chosen steps and the comment", async () => {
-    const fetchMock = vi.fn().mockImplementationOnce(() => reply(LOADED)).mockImplementationOnce(() => reply({ ok: true }));
+    const fetchMock = byAction({ load: LOADED, pupil: { goal: null, criteria: {} }, submit: { ok: true } });
     renderPage(fetchMock);
 
     fireEvent.click(await screen.findByRole("button", { name: "Adam B." }));
@@ -52,13 +60,27 @@ describe("online exit ticket", () => {
     fireEvent.click(send);
 
     expect(await screen.findByText("Díky, Adam B.!")).toBeInTheDocument();
-    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({
+    expect(sentOf(fetchMock, "submit")).toEqual({
       action: "submit",
       token: "abc",
       studentId: "s1",
       levels: { c1: "U", c2: "C" },
       comment: "Baví mě to.",
     });
+  });
+
+  it("shows a pupil their own approved goal and criteria", async () => {
+    const fetchMock = byAction({
+      load: LOADED,
+      pupil: { goal: "Ukážu kořen na obrázku.", criteria: { c1: { text: "Najdu kořen na obrázku.", scale: { T: "Najdu ho sám." } } } },
+    });
+    renderPage(fetchMock);
+    fireEvent.click(await screen.findByRole("button", { name: "Adam B." }));
+    expect(await screen.findByText("1. Najdu kořen na obrázku.")).toBeInTheDocument();
+    expect(screen.getByText("Ukážu kořen na obrázku.")).toBeInTheDocument();
+    expect(screen.getByText("Najdu ho sám.")).toBeInTheDocument();
+    expect(screen.getByText("2. Pojmenuji květ.")).toBeInTheDocument();
+    expect(sentOf(fetchMock, "pupil")).toEqual({ action: "pupil", token: "abc", studentId: "s1" });
   });
 
   it("explains a closed exit ticket", async () => {

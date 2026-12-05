@@ -477,6 +477,30 @@ describe("self-assessment", () => {
     expect(inserted.exit_tickets).toBeUndefined();
   });
 
+  it("gives a pupil their own approved criteria only after they pick their name", async () => {
+    tables.lesson_individualizations = [
+      {
+        goal_pupil: "Ukážu kořen a list.",
+        criteria: [
+          { criterion_id: "c1", pupil_text: "Ukážu kořen na obrázku.", scale_texts: { T: "Ukážu ho sám." } },
+          { criterion_id: "foreign", pupil_text: "Cizí." },
+        ],
+      },
+    ];
+    const loaded = await call("self-assessment", { action: "load", token: TOKEN });
+    expect(JSON.stringify(loaded.body)).not.toContain("Ukážu kořen na obrázku.");
+    const { status, body } = await call("self-assessment", { action: "pupil", token: TOKEN, studentId: "s1" });
+    expect(status).toBe(200);
+    expect(body).toEqual({ goal: "Ukážu kořen a list.", criteria: { c1: { text: "Ukážu kořen na obrázku.", scale: { T: "Ukážu ho sám." } } } });
+    const outsider = await call("self-assessment", { action: "pupil", token: TOKEN, studentId: "x" });
+    expect(outsider.status).toBe(400);
+  });
+
+  it("gives nothing extra to a pupil without an individualization", async () => {
+    const { body } = await call("self-assessment", { action: "pupil", token: TOKEN, studentId: "s2" });
+    expect(body).toEqual({ goal: null, criteria: {} });
+  });
+
   it("refuses a closed session and a malformed token", async () => {
     (tables.self_assessment_sessions[0] as { closed_at: string }).closed_at = new Date().toISOString();
     const closed = await call("self-assessment", { action: "load", token: TOKEN });
@@ -582,5 +606,72 @@ describe("journey-summary", () => {
     expect(user).toContain("Pojmenuje květ. → Č (částečně osvojeno), sebehodnocení Ú (úplně osvojeno)");
     expect(user).toContain("(cíl na úrovni 5)");
     expect(sent.at(-1).system).toContain("nikdy o obsahu žákových pocitů");
+  });
+});
+
+describe("individualize", () => {
+  const lesson = {
+    id: "l1",
+    title: "Části rostliny",
+    subjects: { name: "Prvouka" },
+    lesson_classes: [{ classes: { name: "3.A" } }],
+    lesson_goals: [
+      {
+        educational_goals: {
+          title: "Žák popíše části rostliny.",
+          pupil_text: "Učím se popsat rostlinu.",
+          mk_level: 2,
+          mk_process: "integrace",
+          evaluation_criteria: [
+            { id: "c2", teacher_text: "Vysvětlí funkci kořene.", pupil_text: "Vysvětlím kořen.", scale: null, level_scale: "jctu", position: 2 },
+            { id: "c1", teacher_text: "Pojmenuje části.", pupil_text: "Pojmenuji části.", scale: null, level_scale: "jctu", position: 1 },
+          ],
+        },
+      },
+    ],
+  };
+
+  beforeEach(() => {
+    tables = {
+      lessons: [lesson],
+      students: [
+        { id: "s1", first_name: "Adam", last_name: "Novák", nickname: "Modrá vydra", support_groups: ["spuch"], support_level: 2, gifted: false, task_approach: "bezna_podpora", notes: "Adam píše pomalu." },
+      ],
+    };
+    answers.individualizace = {
+      goal_change: false,
+      goal_teacher: "",
+      goal_pupil: "",
+      goal_warning: "",
+      criteria: [
+        { number: 1, teacher: "Pojmenuje části podle obrázku.", pupil: "Ukážu a pojmenuji části na obrázku.", scale: { J: "j", C: "c", T: "t", U: "u" }, reason: "Opora obrázkem." },
+        { number: 7, teacher: "x", pupil: "x", scale: {}, reason: "" },
+      ],
+      support_notes: "Modrá vydra potřebuje na zápis víc času.",
+      catalog_cards: ["4.10", "9.9"],
+    };
+  });
+
+  it("uses the catalogue for the pupil's group, keeps the criterion id and gives the name back", async () => {
+    const { status, body } = await call("individualize", { lessonId: "l1", studentId: "s1" });
+    expect(status).toBe(200);
+    expect(body.draft.criteria).toEqual([
+      { criterion_id: "c1", teacher_text: "Pojmenuje části podle obrázku.", pupil_text: "Ukážu a pojmenuji části na obrázku.", scale_texts: { J: "j", C: "c", T: "t", U: "u" }, reason: "Opora obrázkem." },
+    ]);
+    expect(body.draft.support_notes).toBe("Adam potřebuje na zápis víc času.");
+    expect(body.draft.catalog_cards).toEqual(["4.10"]);
+    const last = sent.at(-1);
+    expect(last.system).toContain("Katalog podpůrných opatření");
+    expect(last.system).toContain("Karta 4.10");
+    expect(last.user).toContain("Potřeby: skupina PO: spuch; stupeň podpory: 2");
+    expect(last.user).not.toMatch(/Adam|Novák/);
+    // Notes only when ticked.
+    expect(last.user).not.toContain("pomalu");
+  });
+
+  it("refuses a pupil without support measures or giftedness", async () => {
+    (tables.students[0] as { support_groups: string[] }).support_groups = [];
+    const { status } = await call("individualize", { lessonId: "l1", studentId: "s1" });
+    expect(status).toBe(400);
   });
 });
