@@ -4,7 +4,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { invokeAi } from "@/lib/ai";
 import { buildUploadPath, createSignedUrl, EDGE_FUNCTION_URL_TTL_SECONDS } from "@/lib/storage";
 import type { PaperPage } from "@/lib/paperImages";
-import { groupScanPages, type KnihaPayload, type PendingKind, type PropustkaPayload, type ScanPage, type SkenPayload } from "@/lib/pending";
+import { depseudonymizeAll } from "@/lib/pseudonym";
+import { groupScanPages, type FotoPayload, type HlasPayload, type KnihaPayload, type PendingKind, type PropustkaPayload, type ScanPage, type SkenPayload } from "@/lib/pending";
 import { isLevelCode, type ScaleCode } from "@/constants/scales";
 
 export interface PendingCriterion {
@@ -24,7 +25,7 @@ export interface PendingItem {
   id: string;
   kind: PendingKind;
   source: string;
-  payload: PropustkaPayload | KnihaPayload | SkenPayload;
+  payload: PropustkaPayload | KnihaPayload | SkenPayload | HlasPayload | FotoPayload;
   file_path: string | null;
   student_id: string | null;
   lesson_id: string | null;
@@ -169,7 +170,9 @@ async function savePaperTicket(
 
 /** Store what an approved item proposes; nothing of it existed until now. */
 export async function approveItem(teacherId: string, item: PendingItem, lessons: Map<string, PendingLesson>) {
-  if (!item.student_id) throw new Error("Vyberte žáka.");
+  if (item.kind === "hlas") {
+    if (!(item.payload as HlasPayload).student_ids?.length) throw new Error("Vyberte žáka.");
+  } else if (!item.student_id) throw new Error("Vyberte žáka.");
   if (item.kind === "propustka") {
     const lesson = lessons.get(item.lesson_id ?? "");
     if (!lesson) throw new Error("Lekce už neexistuje.");
@@ -203,6 +206,73 @@ export async function approveItem(teacherId: string, item: PendingItem, lessons:
         title: `Kniha pokroku${e.date ? ` ${e.date}` : ""}`,
       });
     }
+  } else if (item.kind === "hlas") {
+    const p = item.payload as HlasPayload;
+    const lesson = lessons.get(item.lesson_id ?? "");
+    const today = new Date().toISOString().slice(0, 10);
+    // The transcript keeps nicknames in the queue; the proof gets the names back.
+    const { data: people } = item.class_id
+      ? await supabase.from("class_students").select("students(first_name, last_name, nickname)").eq("class_id", item.class_id)
+      : { data: [] };
+    const pupils = ((people ?? []) as { students: { first_name: string; last_name: string; nickname: string } | null }[])
+      .map((r) => r.students)
+      .filter(Boolean);
+    const note = depseudonymizeAll([p.note, p.transcript && `Přepis: ${p.transcript}`].filter(Boolean).join("\n\n"), pupils);
+    const { data: proof, error } = await supabase
+      .from("proofs_of_learning")
+      .insert({
+        teacher_id: teacherId,
+        title: `Hlasová poznámka ${new Date().toLocaleDateString("cs-CZ")}`,
+        type: "voice",
+        note,
+        date: today,
+        lesson_id: item.lesson_id,
+        file_url: item.file_path,
+        file_name: item.file_path?.split("/").pop() ?? null,
+      })
+      .select("id")
+      .single();
+    if (error) throw error;
+    const { error: linkErr } = await supabase.from("proof_students").insert(p.student_ids.map((id) => ({ proof_id: proof.id, student_id: id })));
+    if (linkErr) throw linkErr;
+    if (lesson?.goal_id) await supabase.from("proof_goals").insert({ proof_id: proof.id, goal_id: lesson.goal_id });
+    const criterion = lesson?.criteria.find((c) => c.id === p.criterion_id);
+    if (criterion && isLevelCode(criterion.level_scale, p.level)) {
+      const { error: levelErr } = await supabase.from("criterion_assessments").insert(
+        p.student_ids.map((id) => ({
+          teacher_id: teacherId,
+          student_id: id,
+          criterion_id: criterion.id,
+          level: p.level,
+          source: "teacher",
+          lesson_id: item.lesson_id,
+          proof_id: proof.id,
+          confirmed_by_teacher: true,
+        })),
+      );
+      if (levelErr) throw levelErr;
+    }
+  } else if (item.kind === "foto") {
+    const p = item.payload as FotoPayload;
+    const lesson = lessons.get(item.lesson_id ?? "");
+    const { data: proof, error } = await supabase
+      .from("proofs_of_learning")
+      .insert({
+        teacher_id: teacherId,
+        title: "Fotka práce od žáka",
+        type: "camera",
+        note: p.note ?? "",
+        date: item.created_at?.slice(0, 10) || new Date().toISOString().slice(0, 10),
+        lesson_id: item.lesson_id,
+        file_url: item.file_path,
+        file_name: item.file_path?.split("/").pop() ?? null,
+      })
+      .select("id")
+      .single();
+    if (error) throw error;
+    const { error: linkErr } = await supabase.from("proof_students").insert({ proof_id: proof.id, student_id: item.student_id });
+    if (linkErr) throw linkErr;
+    if (lesson?.goal_id) await supabase.from("proof_goals").insert({ proof_id: proof.id, goal_id: lesson.goal_id });
   } else if (item.kind === "sken") {
     const p = item.payload as SkenPayload;
     const lesson = lessons.get(item.lesson_id ?? "");
@@ -230,7 +300,12 @@ export async function approveItem(teacherId: string, item: PendingItem, lessons:
   }
   const { error } = await supabase
     .from("pending_items")
-    .update({ status: "approved", decided_at: new Date().toISOString(), student_id: item.student_id, payload: item.payload as never })
+    .update({
+      status: "approved",
+      decided_at: new Date().toISOString(),
+      student_id: item.kind === "hlas" ? (item.payload as HlasPayload).student_ids[0] : item.student_id,
+      payload: item.payload as never,
+    })
     .eq("id", item.id);
   if (error) throw error;
 }
@@ -336,4 +411,19 @@ export async function queueScan(
   const { error } = await supabase.from("pending_items").insert(rows);
   if (error) throw error;
   return rows.length;
+}
+
+/** A voice note from the lesson: uploaded, transcribed and proposed on the server, then queued. */
+export async function queueVoiceNote(
+  teacherId: string,
+  audio: File,
+  context: { lessonId: string; classId?: string | null; studentIds: string[] },
+): Promise<void> {
+  const path = buildUploadPath(teacherId, audio.name || "nahravka.webm");
+  const { error } = await supabase.storage.from("proof-files").upload(path, audio, { contentType: audio.type || "audio/webm" });
+  if (error) throw error;
+  const { error: aiError } = await invokeAi("transcribe", {
+    body: { filePath: path, mimeType: audio.type, lessonId: context.lessonId, classId: context.classId ?? null, studentIds: context.studentIds },
+  });
+  if (aiError) throw aiError;
 }

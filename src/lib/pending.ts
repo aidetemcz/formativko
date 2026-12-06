@@ -39,7 +39,22 @@ export interface SkenPayload {
   unclear: string;
 }
 
-export type PendingPayload = PropustkaPayload | KnihaPayload | SkenPayload;
+/** A voice note from the lesson: the transcript with nicknames instead of names, and the model's proposal. */
+export interface HlasPayload {
+  transcript: string;
+  student_ids: string[];
+  criterion_id: string | null;
+  level: string | null;
+  note: string;
+}
+
+/** A photo a pupil sent through the lesson's QR. */
+export interface FotoPayload {
+  session_id: string;
+  note: string;
+}
+
+export type PendingPayload = PropustkaPayload | KnihaPayload | SkenPayload | HlasPayload | FotoPayload;
 
 export const PENDING_KIND_LABELS: Record<PendingKind, string> = {
   propustka: "Propustka",
@@ -82,4 +97,10 @@ export function groupScanPages(pages: ScanPage[]): ScanPage[][] {
     else groups.push([p]);
   }
   return groups;
+}
+
+/** Whom an item is about: one pupil, or the pupils of a voice note. */
+export function pupilsOf(item: { kind: string; student_id: string | null; payload: unknown }): string[] {
+  if (item.kind === "hlas") return (item.payload as HlasPayload).student_ids ?? [];
+  return item.student_id ? [item.student_id] : [];
 }

@@ -124,6 +124,29 @@ export async function structuredCompletion<T>({
   }
 }
 
+/** Speech to text (zadání v3 kap. 5.11): Czech, as spoken, no summary. */
+export async function transcribe({ audio, mimeType }: { audio: Buffer; mimeType: string }): Promise<string> {
+  const { ai, model } = genai();
+  try {
+    const res = await ai.models.generateContent({
+      model,
+      contents: [
+        {
+          role: "user",
+          parts: [
+            { inlineData: { mimeType, data: audio.toString("base64") } },
+            { text: "Přepiš tuto nahrávku učitele doslovně v češtině. Nic nevynechávej ani neshrnuj, nepřidávej komentáře. Když je nahrávka prázdná nebo nesrozumitelná, vrať prázdný text." },
+          ],
+        },
+      ],
+      config: { temperature: 0 },
+    });
+    return (res.text ?? "").trim();
+  } catch (e) {
+    throw aiError(e);
+  }
+}
+
 /**
  * Our chat history as Gemini contents. System messages become the system
  * instruction; tool results answer the calls of the turn before, in one turn.

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { queueVoiceNote } from "@/hooks/usePendingItems";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Camera, Check, X } from "lucide-react";
@@ -18,6 +19,8 @@ export interface CaptureLesson {
   id: string;
   goalId: string | null;
   criteria: LessonCriterion[];
+  /** The class being taught, so names in a voice note are matched within it. */
+  classId?: string | null;
 }
 
 interface CapturePanelProps {
@@ -119,8 +122,16 @@ export default function CapturePanel({
     try {
       const today = new Date().toISOString().split("T")[0];
 
-      // Handle audio field: the recording becomes a voice proof
-      if (hasAudio && savedAudio) {
+      // Handle audio field. In a lesson the recording is transcribed and the
+      // proposal waits in "Ke schválení" (v3 kap. 5.11); outside a lesson it
+      // becomes a voice proof right away.
+      if (hasAudio && savedAudio && selectedLesson) {
+        setUploading(true);
+        if (!user) throw new Error("Nahrání souboru vyžaduje přihlášení.");
+        await queueVoiceNote(user.id, savedAudio, { lessonId: selectedLesson, classId: lesson?.classId ?? null, studentIds: capturedStudents });
+        toast({ title: "Nahrávka se přepisuje", description: "Návrh najdete v Důkazech, Ke schválení." });
+        return;
+      } else if (hasAudio && savedAudio) {
         setUploading(true);
         if (!user) throw new Error("Nahrání souboru vyžaduje přihlášení.");
         const path = buildUploadPath(user.id, savedAudio.name);
@@ -227,7 +238,17 @@ export default function CapturePanel({
         ))}
 
       {/* Audio field */}
-      {hasAudio && <AudioRecorder key={audioKey} onChange={setAudioFile} />}
+      {hasAudio && (
+        <div className="space-y-1">
+          <AudioRecorder key={audioKey} onChange={setAudioFile} />
+          {selectedLesson && (
+            <p className="text-xs text-muted-foreground">
+              Nahrávku přepíše AI a navrhne žáka, kritérium a případně úroveň. Kdo zazní v nahrávce, toho jméno model slyší. Můžete
+              říkat přezdívky.
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Image field */}
       {hasImage && (
