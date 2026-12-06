@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 const NAMES = [
   "buddy-chat", "check-evaluation", "extract-names", "formulate-goal", "generate-criteria", "generate-evaluation",
-  "plan-rows", "read-exit-tickets",
+  "plan-rows", "read-paper",
 ];
 
 describe("every AI endpoint is a loadable Vercel function", () => {

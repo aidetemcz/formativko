@@ -13,7 +13,7 @@ export type AiFunction =
   | "individualize"
   | "concepts"
   | "plan-rows"
-  | "read-exit-tickets";
+  | "read-paper";
 
 /**
  * Result shape of `supabase.functions.invoke`, kept deliberately: the AI

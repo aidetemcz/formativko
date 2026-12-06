@@ -86,11 +86,8 @@ npm run test:watch   # Vitest watch mode
   `self_assessment_sessions` row and shows its QR (`QrDialog`); pupils fill it
   at public `/s/:token` through `api/self-assessment` (service role, checks the
   token, class and the lesson's criteria; pupils listed as "Adam B."). Paper
-  tickets: photos go to `proof-files`, `api/read-exit-tickets` reads one photo
-  and matches the name on the server (`api/_lib/name-match.ts`), saves nothing;
-  the teacher confirms every row in `PaperExitTicketsDialog` and
-  `useSavePaperExitTickets` stores proof + ticket + `self_paper` levels. The
-  lesson's "Exitky" card lists tickets with pupil and teacher comments.
+  sheets go through the "Ke schválení" queue (phase 8, below). The lesson's
+  "Propustky" card lists tickets with pupil and teacher comments.
 - **Důkazy a Nápady** (phase 9a): `/dukazy` is one feed of proofs and levels
   (`useEvidenceFeed`, filters in `src/lib/evidence.ts`; levels that came with a
   proof show as that proof). `/napady` asks about pupil × criterion pairs of
@@ -251,6 +248,20 @@ npm run test:watch   # Vitest watch mode
   `?projektor=1` highlights taught islands; `lessons.island_text`, else the
   pupil goal). `PrintMenu` opens the book and the map from the library,
   class, plan and pupil. `name-match` also matches the printed nickname.
+- **Ke schválení** (v3 phase 8): everything AI read or a pupil sent waits in
+  `pending_items` (`kind` propustka | kniha | sken | hlas | foto, `payload`
+  shapes in `src/lib/pending.ts`, `needs_review` when no QR) until the teacher
+  approves it in `/dukazy?tab=ke-schvaleni` (`PendingQueue`; the menu shows the
+  count). Only `approveItem` (`src/hooks/usePendingItems.ts`) writes proofs,
+  `exit_tickets` (with `sheet_code`) and `self_paper` levels. Upload:
+  `PaperUploadDialog` (lesson page, capture tool, the queue) turns PDFs into
+  pages (`pdfjs-dist`) and reads each sheet's QR in the browser (`jsqr`,
+  `src/lib/paperImages.ts`); `api/read-paper` resolves the code in
+  `print_sheets`, so the model reads only ticks and the pupil's lines, never
+  a name, and queues the item. Without a QR it reads the name, matches it in
+  the class (`name-match`) and marks the item. `mode: "sken"` reads pages of
+  pupils' work; the browser groups them by pupil (`groupScanPages`) and
+  queues one proof proposal each.
 - **Path alias**: `@/` maps to `src/`
 - **Server state**: TanStack React Query via hooks in `src/hooks/`
 - **Forms**: React Hook Form + Zod validation

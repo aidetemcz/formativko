@@ -230,13 +230,17 @@ export const READ_EXIT_TICKET_SCHEMA: JsonSchema = readExitTicketSchema("jctu");
  * handwriting is read unreliably, so the teacher confirms everything before
  * it is saved; the prompt asks the model to leave out what it cannot see.
  */
-export function readExitTicketPrompt(criteria: string[], scale: ScaleCode | null | undefined = "jctu"): string {
+export function readExitTicketPrompt(criteria: string[], scale: ScaleCode | null | undefined = "jctu", withName = true): string {
   const boxes =
     scale === "eduvia"
       ? 'D, C, B− (napiš "BM"), B+ (napiš "BP"), A nebo Z'
       : 'J, Č (napiš "C"), T nebo Ú (napiš "U")';
   return `Na fotografii je vyplněná papírová propustka jednoho žáka. Přečti z ní:
-- name: přezdívka nebo jméno žáka tak, jak je v hlavičce propustky (předtištěné nebo napsané rukou). Když nejde přečíst, nech prázdné.
+${
+    withName
+      ? "- name: přezdívka nebo jméno žáka tak, jak je v hlavičce propustky (předtištěné nebo napsané rukou). Když nejde přečíst, nech prázdné."
+      : "- name: nech prázdné. Žáka už aplikace zná z QR kódu."
+  }
 - criteria: u každého kritéria (číslované od 1) písmeno políčka, které žák zaškrtl: ${boxes}. Když není zaškrtnuté nic, nebo jsou zaškrtnutá dvě a nejde poznat které, dej "".
 - pupil_comment: co žák napsal do řádků „Co mi pomohlo“ a „Na čem chci ještě pracovat“ (na starších propustkách „Můj komentář“), přesně jak je napsané, každou část na nový řádek s jejím názvem. Komentář učitele nečti. Když tam nic není, nech prázdné.
 - unclear: krátce, co se nedalo přečíst jistě (např. „kritérium 2 – dvě zaškrtnutá políčka“). Jinak prázdné.
@@ -244,6 +248,92 @@ export function readExitTicketPrompt(criteria: string[], scale: ScaleCode | null
 Nic si nedomýšlej. Učitel všechno zkontroluje.
 
 Kritéria na propustce (v pořadí):
+${criteria.map((c, i) => `${i + 1}. ${c}`).join("\n")}`;
+}
+
+function boxesOf(scale: ScaleCode | null | undefined): string {
+  return scale === "eduvia" ? 'D, C, B− (napiš "BM"), B+ (napiš "BP"), A nebo Z' : 'J, Č (napiš "C"), T nebo Ú (napiš "U")';
+}
+
+export interface ReadBookPageOutput {
+  entries: { number: number; criteria: { number: number; level: string }[]; date: string; helped: string; work_on: string }[];
+  own_goal: string;
+  unclear: string;
+}
+
+export function readBookPageSchema(scale: ScaleCode | null | undefined = "jctu"): JsonSchema {
+  return {
+    name: "stranka_knihy_pokroku",
+    schema: objectSchema({
+      entries: {
+        type: "array",
+        items: objectSchema({
+          number: { type: "number" },
+          criteria: {
+            type: "array",
+            items: objectSchema({ number: { type: "number" }, level: { type: "string", enum: [...levelCodes(scale), ""] } }),
+          },
+          date: stringSchema,
+          helped: stringSchema,
+          work_on: stringSchema,
+        }),
+      },
+      own_goal: stringSchema,
+      unclear: stringSchema,
+    }),
+  };
+}
+
+/**
+ * One photographed page of the progress book (zadání v3 kap. 5.10). The pupil
+ * is known from the page's QR code, so the model reads no name: only the
+ * coloured steps, the date and the pupil's lines.
+ */
+export function readBookPagePrompt(lessons: { title: string; criteria: string[] }[], scale: ScaleCode | null | undefined = "jctu"): string {
+  return `Na fotografii je jedna vyplněná stránka knihy pokroku. Žáka aplikace zná z QR kódu, jméno ani přezdívku nečti.
+Na stránce je ${lessons.length === 1 ? "jeden ostrůvek (lekce)" : `${lessons.length} ostrůvky (lekce)`} v tomto pořadí. U každého přečti:
+- number: pořadí ostrůvku na stránce (1, 2).
+- criteria: u každého kritéria (číslované od 1) schod, který žák vybarvil nebo označil: ${boxesOf(scale)}. Když není označené nic nebo nejde poznat který, dej "".
+- date: datum, které žák napsal, jak je napsané. Jinak prázdné.
+- helped: text v řádku „Co mi pomohlo“, přesně jak je napsaný.
+- work_on: text v řádku „Na čem chci pracovat“, přesně jak je napsaný.
+Řádek učitele nečti.
+- own_goal: text v rámečku „Můj cíl na příště“ / „Váš cíl na příště“, pokud na stránce je. Jinak prázdné.
+- unclear: krátce, co se nedalo přečíst jistě. Jinak prázdné.
+
+Nic si nedomýšlej. Ostrůvek, který žák nevyplnil, vrať s prázdnými hodnotami. Učitel všechno zkontroluje.
+
+${lessons
+  .map((l, i) => `Ostrůvek ${i + 1}: ${l.title}\n${l.criteria.map((c, j) => `  ${j + 1}. ${c}`).join("\n")}`)
+  .join("\n\n")}`;
+}
+
+export interface ReadScanPageOutput {
+  name: string;
+  continues: boolean;
+  summary: string;
+  unclear: string;
+}
+
+export const READ_SCAN_PAGE_SCHEMA: JsonSchema = {
+  name: "stranka_skenu",
+  schema: objectSchema({ name: stringSchema, continues: { type: "boolean" }, summary: stringSchema, unclear: stringSchema }),
+};
+
+/**
+ * One page of a multi-page scan of pupils' work (exercise books, worksheets).
+ * The model finds whose page it is (a written name or nickname, matched to the
+ * class on the server) and what the work shows, so the app can propose a proof
+ * per pupil. It never judges the work or gives a level.
+ */
+export function readScanPagePrompt(lessonTitle: string, criteria: string[]): string {
+  return `Na fotografii je jedna stránka žákovské práce (sešit, pracovní list) z lekce „${lessonTitle}“. Přečti:
+- name: jméno nebo přezdívka žáka napsané na stránce, přesně jak je napsané. Když tam žádné není, nech prázdné.
+- continues: true, když stránka nemá jméno a vypadá jako pokračování předchozí stránky (stejná práce, číslo stránky, navazující text). Jinak false.
+- summary: jedna krátká věcná věta, co na stránce je (např. „Pracovní list: popis částí rostliny s obrázkem“). Bez hodnocení.
+- unclear: krátce, co se nedalo přečíst jistě. Jinak prázdné.
+
+Kritéria lekce (jen pro kontext, nehodnoť):
 ${criteria.map((c, i) => `${i + 1}. ${c}`).join("\n")}`;
 }
 

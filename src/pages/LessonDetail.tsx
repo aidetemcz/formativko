@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { CheckCircle2, ClipboardList, Copy, FileText, Plus, QrCode, Trash2, Upload, Users, X } from "lucide-react";
+import { CheckCircle2, ClipboardList, Copy, FileText, Plus, QrCode, ScanLine, Trash2, Upload, Users, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { AssignClassDialog } from "@/components/library/AssignClassDialog";
 import {
@@ -25,7 +25,7 @@ import { LessonInfoEditor } from "@/components/lesson/LessonInfoEditor";
 import { LessonLevelsOverview } from "@/components/lesson/LessonLevelsOverview";
 import { LessonExitTickets } from "@/components/lesson/LessonExitTickets";
 import { LessonHistory } from "@/components/lesson/LessonHistory";
-import { PaperExitTicketsDialog } from "@/components/lesson/PaperExitTicketsDialog";
+import { PaperUploadDialog } from "@/components/paper/PaperUploadDialog";
 import { QrDialog } from "@/components/lesson/QrDialog";
 import { useToast } from "@/hooks/use-toast";
 import { useDeleteLesson, useLessonDetail } from "@/hooks/usePlanLessons";
@@ -49,6 +49,7 @@ export default function LessonDetail() {
   const remove = useDeleteLesson();
   const [qrOpen, setQrOpen] = useState(false);
   const [paperOpen, setPaperOpen] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
   const [assignOpen, setAssignOpen] = useState(false);
   usePageTitle(lesson?.title ?? "Lekce");
 
@@ -295,6 +296,10 @@ export default function LessonDetail() {
                   <Upload />
                   Nahrát vyplněné propustky
                 </Button>
+                <Button variant="outline" onClick={() => setScanOpen(true)}>
+                  <ScanLine />
+                  Nahrát sken práce
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -337,15 +342,9 @@ export default function LessonDetail() {
       {qrOpen && (
         <QrDialog lessonId={lesson.id} classId={classId} title={lesson.goal?.pupil_text || lesson.title} onClose={() => setQrOpen(false)} />
       )}
+      <PaperUploadDialog open={scanOpen} onOpenChange={setScanOpen} mode="sken" lesson={lesson} classId={classId} />
       {ready && (
-        <PaperExitTicketsDialog
-          open={paperOpen}
-          onOpenChange={setPaperOpen}
-          lesson={lesson}
-          classId={classId}
-          goalId={lesson.goal?.id ?? null}
-          criteria={lesson.criteria}
-        />
+        <PaperUploadDialog open={paperOpen} onOpenChange={setPaperOpen} mode="papir" lesson={lesson} classId={classId} />
       )}
       <AssignClassDialog
         lessonId={lesson.id}

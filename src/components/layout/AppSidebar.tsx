@@ -1,4 +1,5 @@
 import { Book, Camera, FileText, GraduationCap, HelpCircle, Lightbulb, Settings } from "lucide-react";
+import { usePendingCount } from "@/hooks/usePendingItems";
 import { Link } from "react-router-dom";
 import { NavLink } from "@/components/NavLink";
 import { TeacherAvatar } from "@/components/shared/TeacherAvatar";
@@ -58,6 +59,7 @@ export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const { profile, displayName, fullName } = useProfile();
+  const { data: pending = 0 } = usePendingCount();
   const openHowTo = useOpenHowTo();
 
   return (
@@ -85,6 +87,11 @@ export function AppSidebar() {
                       <NavLink to={item.url} className={linkClasses} activeClassName={activeClasses}>
                         <item.icon className="h-4 w-4 shrink-0" />
                         {!collapsed && <span>{item.title}</span>}
+                        {!collapsed && item.url === "/dukazy" && pending > 0 && (
+                          <span className="ml-auto rounded-full bg-brand px-1.5 text-xs font-medium text-brand-foreground" aria-label={`${pending} ke schválení`}>
+                            {pending}
+                          </span>
+                        )}
                       </NavLink>
                     </SidebarMenuButton>
                   </SidebarMenuItem>

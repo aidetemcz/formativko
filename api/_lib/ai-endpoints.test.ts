@@ -511,37 +511,89 @@ describe("self-assessment", () => {
   });
 });
 
-describe("read-exit-tickets", () => {
+describe("read-paper", () => {
   const photo = `https://db.test/storage/v1/object/sign/proof-files/${TEACHER}/e.jpg?token=x`;
+  const filePath = `${TEACHER}/e.jpg`;
+  const pending = () => inserted.pending_items as Record<string, unknown>[];
 
   beforeEach(() => {
-    tables = { lessons: [LESSON], class_students: CLASS };
+    tables = { lessons: [LESSON], class_students: CLASS, lesson_classes: [{ class_id: "k1", lesson_id: "l1", position: 1 }] };
     answers.papirova_propustka = {
       name: "Adam B",
       criteria: [
         { number: 1, level: "T" },
         { number: 2, level: "" },
       ],
-      pupil_comment: " Baví mě to. ",
+      pupil_comment: " Co mi pomohlo: obrázek ",
       unclear: "",
     };
   });
 
-  it("reads the photo, matches the pupil on the server and saves nothing", async () => {
-    const { status, body } = await call("read-exit-tickets", { lessonId: "l1", fileUrl: photo });
+  it("reads a propustka by its QR: the pupil comes from the code, the model reads no name", async () => {
+    tables.print_sheets = [{ kind: "propustka", student_id: "s2", class_id: "k1", lesson_ids: ["l1"] }];
+    tables.lesson_individualizations = [{ criteria: [{ criterion_id: "c1", pupil_text: "Ukážu kořen na obrázku." }] }];
+    const { status, body } = await call("read-paper", { fileUrl: photo, filePath, code: "ABC123def456" });
     expect(status).toBe(200);
-    expect(body).toEqual({ studentId: "s1", readName: "Adam B", levels: { c1: "T", c2: null }, pupilComment: "Baví mě to.", unclear: "" });
-    // The class list never goes to the model.
-    expect(JSON.stringify(sent[0])).not.toContain("Malá");
-    expect(inserted).toEqual({});
+    expect(body).toMatchObject({ kind: "propustka", qr: true, matched: true });
+    expect(sent[0].system).toContain("Žáka už aplikace zná z QR");
+    // The pupil's own wording, as printed on the sheet.
+    expect(sent[0].system).toContain("Ukážu kořen na obrázku.");
+    expect(pending()[0]).toMatchObject({
+      kind: "propustka",
+      student_id: "s2",
+      lesson_id: "l1",
+      class_id: "k1",
+      sheet_code: "abc123def456",
+      needs_review: false,
+      file_path: filePath,
+      payload: { levels: { c1: "T", c2: null }, pupil_comment: "Co mi pomohlo: obrázek" },
+    });
+    expect(inserted.criterion_assessments).toBeUndefined();
   });
 
-  it("refuses a photo outside the teacher's folder", async () => {
-    const { status } = await call("read-exit-tickets", {
-      lessonId: "l1",
-      fileUrl: "https://db.test/storage/v1/object/sign/proof-files/other/e.jpg?token=x",
+  it("matches a sheet without QR by name on the server and marks it for review", async () => {
+    await call("read-paper", { fileUrl: photo, filePath, lessonId: "l1" });
+    expect(pending()[0]).toMatchObject({ student_id: "s1", needs_review: true, sheet_code: null, payload: { read_name: "Adam B" } });
+    expect(JSON.stringify(sent[0])).not.toContain("Malá");
+  });
+
+  it("reads a page of the progress book into one entry per lesson", async () => {
+    tables.print_sheets = [{ kind: "kniha", student_id: "s1", class_id: "k1", lesson_ids: ["l1"] }];
+    answers.stranka_knihy_pokroku = {
+      entries: [{ number: 1, criteria: [{ number: 1, level: "C" }, { number: 2, level: "U" }], date: "3. 10.", helped: "kamarád", work_on: "" }],
+      own_goal: "Chci poznat stromy.",
+      unclear: "",
+    };
+    const { body } = await call("read-paper", { fileUrl: photo, filePath, code: "abc123def456" });
+    expect(body.kind).toBe("kniha");
+    expect(sent[0].system).toContain("Ostrůvek 1: Části rostliny");
+    expect(pending()[0]).toMatchObject({
+      kind: "kniha",
+      student_id: "s1",
+      payload: {
+        entries: [{ lesson_id: "l1", levels: { c1: "C", c2: "U" }, date: "3. 10.", pupil_comment: "Co mi pomohlo: kamarád" }],
+        own_goal: "Chci poznat stromy.",
+      },
     });
-    expect(status).toBe(400);
+  });
+
+  it("returns whose scanned page it is without queueing anything yet", async () => {
+    answers.stranka_skenu = { name: "Eva M.", continues: false, summary: "Pracovní list o rostlinách", unclear: "" };
+    const { body } = await call("read-paper", { mode: "sken", fileUrl: photo, filePath, lessonId: "l1" });
+    expect(body.page).toMatchObject({ student_id: "s2", read_name: "Eva M.", summary: "Pracovní list o rostlinách", continues: false });
+    expect(inserted.pending_items).toBeUndefined();
+  });
+
+  it("refuses a photo outside the teacher's folder and a sheet without QR from nowhere", async () => {
+    const foreign = await call("read-paper", {
+      fileUrl: "https://db.test/storage/v1/object/sign/proof-files/other/e.jpg?token=x",
+      filePath: "other/e.jpg",
+      lessonId: "l1",
+    });
+    expect(foreign.status).toBe(400);
+    const lost = await call("read-paper", { fileUrl: photo, filePath });
+    expect(lost.status).toBe(400);
+    expect(lost.body.error).toMatch(/QR/);
     expect(sent).toHaveLength(0);
   });
 });

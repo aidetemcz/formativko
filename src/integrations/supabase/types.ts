@@ -989,6 +989,82 @@ export type Database = {
           },
         ]
       }
+      pending_items: {
+        Row: {
+          class_id: string | null
+          created_at: string
+          decided_at: string | null
+          file_path: string | null
+          id: string
+          kind: string
+          lesson_id: string | null
+          needs_review: boolean
+          payload: NonNullable<Json>
+          sheet_code: string | null
+          source: string
+          status: string
+          student_id: string | null
+          teacher_id: string
+          updated_at: string
+        }
+        Insert: {
+          class_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          file_path?: string | null
+          id?: string
+          kind: string
+          lesson_id?: string | null
+          needs_review?: boolean
+          payload?: NonNullable<Json>
+          sheet_code?: string | null
+          source?: string
+          status?: string
+          student_id?: string | null
+          teacher_id: string
+          updated_at?: string
+        }
+        Update: {
+          class_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          file_path?: string | null
+          id?: string
+          kind?: string
+          lesson_id?: string | null
+          needs_review?: boolean
+          payload?: NonNullable<Json>
+          sheet_code?: string | null
+          source?: string
+          status?: string
+          student_id?: string | null
+          teacher_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pending_items_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pending_items_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pending_items_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       print_sheets: {
         Row: {
           class_id: string | null
