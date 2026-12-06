@@ -14,7 +14,7 @@ const STEPS = [
   },
   {
     title: "Kde je teď",
-    text: "V hodině zaznamenáváte důkazy o učení a úroveň u jednotlivých kritérií. Žáci se sami ohodnotí na exitce, papírové nebo online přes QR kód.",
+    text: "V hodině zaznamenáváte důkazy o učení a úroveň u jednotlivých kritérií. Žáci se sami ohodnotí na propustce, papírové nebo online přes QR kód.",
   },
   {
     title: "Jak se tam dostane",

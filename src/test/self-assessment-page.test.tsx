@@ -56,7 +56,8 @@ describe("online exit ticket", () => {
     fireEvent.click(screen.getByText("Kořen ukážu vždycky."));
     // c1 has no sentence of its own for Č either, so the general one shows twice.
     fireEvent.click(screen.getAllByText("Trochu mi to jde, ale dělám chyby.")[1]);
-    fireEvent.change(screen.getByLabelText(/Chceš něco dodat/), { target: { value: "Baví mě to." } });
+    fireEvent.change(screen.getByLabelText("Co mi pomohlo:"), { target: { value: "Obrázek." } });
+    fireEvent.change(screen.getByLabelText("Na čem chci ještě pracovat:"), { target: { value: "Květ." } });
     fireEvent.click(send);
 
     expect(await screen.findByText("Díky, Adam B.!")).toBeInTheDocument();
@@ -65,7 +66,7 @@ describe("online exit ticket", () => {
       token: "abc",
       studentId: "s1",
       levels: { c1: "U", c2: "C" },
-      comment: "Baví mě to.",
+      comment: "Co mi pomohlo: Obrázek.\nNa čem chci ještě pracovat: Květ.",
     });
   });
 
@@ -84,7 +85,7 @@ describe("online exit ticket", () => {
   });
 
   it("explains a closed exit ticket", async () => {
-    renderPage(vi.fn(() => reply({ error: "Tahle exitka už je uzavřená." }, 400)));
-    await waitFor(() => expect(screen.getByText("Tahle exitka už je uzavřená.")).toBeInTheDocument());
+    renderPage(vi.fn(() => reply({ error: "Tahle propustka už je uzavřená." }, 400)));
+    await waitFor(() => expect(screen.getByText("Tahle propustka už je uzavřená.")).toBeInTheDocument());
   });
 });

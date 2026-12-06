@@ -122,7 +122,7 @@ export function useSavePaperExitTickets() {
           .from("proofs_of_learning")
           .insert({
             teacher_id: user!.id,
-            title: `Exitka ${today}`,
+            title: `Propustka ${today}`,
             type: "camera",
             note: t.pupilComment,
             date: today,

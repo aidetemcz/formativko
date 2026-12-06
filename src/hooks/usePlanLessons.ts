@@ -64,6 +64,8 @@ export interface LessonDetail extends PlanLesson {
   week: string | null;
   textbook: string;
   svp_outcome: string;
+  /** The pupils' goal on the island of the progress map; empty = the pupil goal. */
+  island_text: string;
   courses: {
     id: string;
     name: string;
@@ -158,7 +160,7 @@ export async function fetchLessonDetail(lessonId: string): Promise<LessonDetail>
   const { data, error } = await supabase
     .from("lessons")
     .select(
-      "id, title, topic, description, month, hours, position, rvp_outcome, status, planned_activities, materials, concept_ids, week, textbook, svp_outcome, course_id, class_id, subject_id, subjects(id, name), courses(id, name, classes(id, name), subjects(id, name)), lesson_goals(educational_goals(id, title, pupil_text, mk_level, mk_process, mk_dimension, learning_contexts, success_criterion, competences, evaluation_criteria(id, teacher_text, description, pupil_text, scale, level_scale, svp_variants, position, sort_order)))",
+      "id, title, topic, description, month, hours, position, rvp_outcome, status, planned_activities, materials, concept_ids, week, textbook, svp_outcome, island_text, course_id, class_id, subject_id, subjects(id, name), courses(id, name, classes(id, name), subjects(id, name)), lesson_goals(educational_goals(id, title, pupil_text, mk_level, mk_process, mk_dimension, learning_contexts, success_criterion, competences, evaluation_criteria(id, teacher_text, description, pupil_text, scale, level_scale, svp_variants, position, sort_order)))",
     )
     .eq("id", lessonId)
     .single();
@@ -224,6 +226,7 @@ export function useUpdateLessonInfo() {
       rvp_outcome?: string | null;
       status?: string;
       planned_activities?: string;
+      island_text?: string;
     }) => {
       const { error } = await supabase.from("lessons").update(fields).eq("id", id);
       if (error) throw error;

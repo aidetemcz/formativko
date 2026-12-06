@@ -93,7 +93,7 @@ export default function LessonDetail() {
     if (!active) return;
     if (
       !window.confirm(
-        `Vytvořit pro ${active.classes?.name} samostatnou kopii lekce? Úrovně, exitky a důkazy žáků této třídy přejdou do kopie a další úpravy se už ostatních tříd nedotknou.`,
+        `Vytvořit pro ${active.classes?.name} samostatnou kopii lekce? Úrovně, propustky a důkazy žáků této třídy přejdou do kopie a další úpravy se už ostatních tříd nedotknou.`,
       )
     )
       return;
@@ -135,7 +135,7 @@ export default function LessonDetail() {
             { label: lesson.title },
           ]}
           title={lesson.title}
-          help="Jedna lekce: cíl, tři kritéria pro učitele i pro žáky se škálou J, Č, T, Ú, a z nich hodnoticí arch a exitky do hodiny."
+          help="Jedna lekce: cíl, tři kritéria pro učitele i pro žáky se škálou J, Č, T, Ú, a z nich hodnoticí arch a propustky do hodiny."
           actions={
             active ? (
               <Button variant={done ? "secondary" : "outline"} onClick={toggleDone} disabled={setStatus.isPending}>
@@ -266,7 +266,7 @@ export default function LessonDetail() {
             </CardHeader>
             <CardContent>
               {!ready && (
-                <p className="mb-3 text-sm text-muted-foreground">Arch a exitky připravíte, až bude mít lekce cíl a kritéria.</p>
+                <p className="mb-3 text-sm text-muted-foreground">Arch a propustky připravíte, až bude mít lekce cíl a kritéria.</p>
               )}
               <div className="flex flex-wrap gap-2">
                 <Button asChild variant="outline" disabled={!ready}>
@@ -276,9 +276,9 @@ export default function LessonDetail() {
                   </Link>
                 </Button>
                 <Button asChild variant="outline" disabled={!ready}>
-                  <Link to={ready ? `/lekce/${lesson.id}/tisk/exitky${classQuery}` : "#"} target="_blank" aria-disabled={!ready} className={!ready ? "pointer-events-none opacity-50" : undefined}>
+                  <Link to={ready ? `/lekce/${lesson.id}/tisk/propustky${classQuery}` : "#"} target="_blank" aria-disabled={!ready} className={!ready ? "pointer-events-none opacity-50" : undefined}>
                     <FileText />
-                    Exitky
+                    Propustky
                   </Link>
                 </Button>
                 <Button variant="outline" disabled={!ready || !classId} onClick={() => setQrOpen(true)}>
@@ -293,7 +293,7 @@ export default function LessonDetail() {
                 </Button>
                 <Button variant="outline" disabled={!ready} onClick={() => setPaperOpen(true)}>
                   <Upload />
-                  Nahrát vyplněné exitky
+                  Nahrát vyplněné propustky
                 </Button>
               </div>
             </CardContent>
@@ -301,7 +301,7 @@ export default function LessonDetail() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Exitky</CardTitle>
+              <CardTitle>Propustky</CardTitle>
             </CardHeader>
             <CardContent>
               <LessonExitTickets lessonId={lesson.id} criteria={lesson.criteria} />

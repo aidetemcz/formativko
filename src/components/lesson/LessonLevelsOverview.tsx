@@ -65,7 +65,7 @@ export function LessonLevelsOverview({ lesson, classId }: { lesson: LessonDetail
         </Table>
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
-        První čip je úroveň od vás, „žák“ je jeho sebehodnocení z exitky. Rozdíl je námět na rozhovor, ne chyba.
+        První čip je úroveň od vás, „žák“ je jeho sebehodnocení z propustky. Rozdíl je námět na rozhovor, ne chyba.
       </p>
     </div>
   );

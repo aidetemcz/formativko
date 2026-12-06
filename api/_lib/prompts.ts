@@ -198,7 +198,7 @@ Pravidla:
 ${STYLE_GUIDE}`;
 }
 
-// ─── Papírová exitka z fotky ─────────────────────────────────────────────────
+// ─── Papírová propustka z fotky ─────────────────────────────────────────────────
 
 export interface ReadExitTicketOutput {
   name: string;
@@ -210,7 +210,7 @@ export interface ReadExitTicketOutput {
 
 export function readExitTicketSchema(scale: ScaleCode | null | undefined = "jctu"): JsonSchema {
   return {
-    name: "papirova_exitka",
+    name: "papirova_propustka",
     schema: objectSchema({
       name: stringSchema,
       criteria: {
@@ -235,15 +235,15 @@ export function readExitTicketPrompt(criteria: string[], scale: ScaleCode | null
     scale === "eduvia"
       ? 'D, C, B− (napiš "BM"), B+ (napiš "BP"), A nebo Z'
       : 'J, Č (napiš "C"), T nebo Ú (napiš "U")';
-  return `Na fotografii je vyplněná papírová exitka jednoho žáka. Přečti z ní:
-- name: jméno žáka tak, jak je na exitce (předtištěné nebo napsané rukou). Když nejde přečíst, nech prázdné.
+  return `Na fotografii je vyplněná papírová propustka jednoho žáka. Přečti z ní:
+- name: přezdívka nebo jméno žáka tak, jak je v hlavičce propustky (předtištěné nebo napsané rukou). Když nejde přečíst, nech prázdné.
 - criteria: u každého kritéria (číslované od 1) písmeno políčka, které žák zaškrtl: ${boxes}. Když není zaškrtnuté nic, nebo jsou zaškrtnutá dvě a nejde poznat které, dej "".
-- pupil_comment: text, který žák napsal do části „Můj komentář“, přesně jak je napsaný. Když tam nic není, nech prázdné.
+- pupil_comment: co žák napsal do řádků „Co mi pomohlo“ a „Na čem chci ještě pracovat“ (na starších propustkách „Můj komentář“), přesně jak je napsané, každou část na nový řádek s jejím názvem. Komentář učitele nečti. Když tam nic není, nech prázdné.
 - unclear: krátce, co se nedalo přečíst jistě (např. „kritérium 2 – dvě zaškrtnutá políčka“). Jinak prázdné.
 
 Nic si nedomýšlej. Učitel všechno zkontroluje.
 
-Kritéria na exitce (v pořadí):
+Kritéria na propustce (v pořadí):
 ${criteria.map((c, i) => `${i + 1}. ${c}`).join("\n")}`;
 }
 

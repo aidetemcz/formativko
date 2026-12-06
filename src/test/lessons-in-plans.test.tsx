@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { sortLessons, criterionRow, type LessonDetail } from "@/hooks/usePlanLessons";
 import { groupByMonth, levelMap, templateFrom } from "@/lib/lessons";
-import { ExitTicket } from "@/pages/LessonPrint";
+import { Propustka } from "@/components/print/PrintParts";
+import { pupilTemplate, withIds } from "@/lib/print";
 
 const lesson = {
   id: "l1",
@@ -63,16 +64,23 @@ describe("exit ticket", () => {
     expect(template.criteria[0].scale.U).toBe("Úplně to umím sám/sama.");
   });
 
-  it("prints the pupil's name so a photo can be matched without guessing", () => {
-    render(<ExitTicket template={template} pupil={{ id: "s1", first_name: "Adam", last_name: "Bílý" }} heading="Prvouka · 3.A" />);
-    expect(screen.getByText("Adam Bílý")).toBeInTheDocument();
+  it("prints the nickname and the sheet's QR, never the name", () => {
+    const t = pupilTemplate(withIds(template, ["c1"]), null);
+    render(<Propustka template={t} nickname="Modrá vydra" code="abc123def456" heading="Prvouka · 3.A" address="ty" />);
+    expect(screen.getByText("Modrá vydra")).toBeInTheDocument();
+    expect(screen.queryByText(/Adam/)).not.toBeInTheDocument();
+    expect(screen.getByLabelText("QR kód listu abc123def456")).toBeInTheDocument();
     for (const letter of ["J", "Č", "T", "Ú"]) expect(screen.getByText(letter)).toBeInTheDocument();
-    expect(screen.getByText("3. Můj komentář")).toBeInTheDocument();
-    expect(screen.getByText("4. Komentář učitele")).toBeInTheDocument();
+    expect(screen.getByText("Co mi pomohlo:")).toBeInTheDocument();
+    expect(screen.getByText("Na čem chci ještě pracovat:")).toBeInTheDocument();
+    expect(screen.getByText(/Tohle se neznámkuje/)).toBeInTheDocument();
+    expect(screen.getByText(/zaškrtni jedno políčko/)).toBeInTheDocument();
   });
 
-  it("leaves a line for the name on a blank ticket", () => {
-    render(<ExitTicket template={template} pupil={null} heading="" />);
-    expect(screen.getByText(/Jméno:/)).toBeInTheDocument();
+  it("leaves a line for the nickname on a blank sheet and speaks to pupils as vy when chosen", () => {
+    const t = pupilTemplate(withIds(template, ["c1"]), null);
+    render(<Propustka template={t} nickname={null} code={null} heading="" address="vy" />);
+    expect(screen.getByText(/Přezdívka:/)).toBeInTheDocument();
+    expect(screen.getByText(/zaškrtněte jedno políčko/)).toBeInTheDocument();
   });
 });

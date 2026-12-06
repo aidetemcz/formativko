@@ -50,6 +50,6 @@ export type AssessmentSource = "teacher" | "self_qr" | "self_paper";
 
 export const ASSESSMENT_SOURCE_LABELS: Record<AssessmentSource, string> = {
   teacher: "Učitel",
-  self_qr: "Sebehodnocení (online exitka)",
-  self_paper: "Sebehodnocení (papírová exitka)",
+  self_qr: "Sebehodnocení (online propustka)",
+  self_paper: "Sebehodnocení (papírová propustka)",
 };

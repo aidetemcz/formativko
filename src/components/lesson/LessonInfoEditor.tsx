@@ -21,6 +21,7 @@ export function LessonInfoEditor({ lesson }: { lesson: LessonDetail }) {
     hours: lesson.hours != null ? String(lesson.hours) : "",
     rvp_outcome: lesson.rvp_outcome ?? "",
     planned_activities: lesson.planned_activities ?? "",
+    island_text: lesson.island_text ?? "",
   };
   const [form, setForm] = useState(initial);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -49,6 +50,7 @@ export function LessonInfoEditor({ lesson }: { lesson: LessonDetail }) {
         hours,
         rvp_outcome: form.rvp_outcome.trim() || null,
         planned_activities: form.planned_activities.trim(),
+        island_text: form.island_text.trim(),
       });
       toast({ title: "Lekce uložena" });
     } catch (e) {
@@ -115,6 +117,17 @@ export function LessonInfoEditor({ lesson }: { lesson: LessonDetail }) {
       <div>
         <Label htmlFor="lesson-rvp">Výstup z RVP</Label>
         <Input id="lesson-rvp" className="mt-1.5" value={form.rvp_outcome} onChange={(e) => set("rvp_outcome")(e.target.value)} />
+      </div>
+      <div>
+        <Label htmlFor="lesson-island">Text na ostrůvek</Label>
+        <Input
+          id="lesson-island"
+          className="mt-1.5"
+          placeholder={lesson.goal?.pupil_text || "Cíl pro žáky, zkrácený na mapu ostrůvků"}
+          value={form.island_text}
+          onChange={(e) => set("island_text")(e.target.value)}
+        />
+        <p className="mt-1 text-xs text-muted-foreground">Na mapě ostrůvků na nástěnku. Prázdné = cíl pro žáky.</p>
       </div>
       {dirty && (
         <Button onClick={save} disabled={update.isPending}>

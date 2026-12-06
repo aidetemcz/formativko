@@ -21,3 +21,15 @@ describe("matching a name read from an exit ticket", () => {
     expect(matchPupil("", pupils)).toBeNull();
   });
 });
+
+describe("nickname on a printed propustka", () => {
+  const pupils = [
+    { id: "a", first_name: "Adam", last_name: "Bílý", nickname: "Modrá vydra" },
+    { id: "b", first_name: "Eva", last_name: "Malá", nickname: "Zelená sova" },
+  ];
+  it("matches the whole nickname, with or without accents", () => {
+    expect(matchPupil("Modrá vydra", pupils)).toBe("a");
+    expect(matchPupil("ZELENA SOVA", pupils)).toBe("b");
+    expect(matchPupil("Modrá", pupils)).toBeNull();
+  });
+});

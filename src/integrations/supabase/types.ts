@@ -629,6 +629,7 @@ export type Database = {
           lesson_id: string
           proof_id: string | null
           pupil_comment: string
+          sheet_code: string | null
           source: string
           student_id: string
           submitted_at: string
@@ -643,6 +644,7 @@ export type Database = {
           lesson_id: string
           proof_id?: string | null
           pupil_comment?: string
+          sheet_code?: string | null
           source: string
           student_id: string
           submitted_at?: string
@@ -657,6 +659,7 @@ export type Database = {
           lesson_id?: string
           proof_id?: string | null
           pupil_comment?: string
+          sheet_code?: string | null
           source?: string
           student_id?: string
           submitted_at?: string
@@ -982,6 +985,54 @@ export type Database = {
             columns: ["subject_id"]
             isOneToOne: false
             referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      print_sheets: {
+        Row: {
+          class_id: string | null
+          code: string
+          created_at: string
+          id: string
+          kind: string
+          lesson_ids: string[]
+          student_id: string
+          teacher_id: string
+        }
+        Insert: {
+          class_id?: string | null
+          code?: string
+          created_at?: string
+          id?: string
+          kind: string
+          lesson_ids: string[]
+          student_id: string
+          teacher_id: string
+        }
+        Update: {
+          class_id?: string | null
+          code?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          lesson_ids?: string[]
+          student_id?: string
+          teacher_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "print_sheets_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "print_sheets_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
             referencedColumns: ["id"]
           },
         ]

@@ -37,7 +37,7 @@ describe("Nápady", () => {
       </MemoryRouter>,
     );
     expect(screen.getByText("Adam B.")).toBeInTheDocument();
-    expect(screen.getByText("Sebehodnocení z exitky:")).toBeInTheDocument();
+    expect(screen.getByText("Sebehodnocení z propustky:")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Téměř osvojeno/ }));
     expect(record).toHaveBeenCalledWith(
       { studentIds: ["s1"], criterionId: "c1", level: "T", lessonId: "l1" },
