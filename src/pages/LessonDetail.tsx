@@ -137,7 +137,7 @@ export default function LessonDetail() {
             { label: lesson.title },
           ]}
           title={lesson.title}
-          help="Jedna lekce: cíl, tři kritéria pro učitele i pro žáky se škálou J, Č, T, Ú, a z nich hodnoticí arch a propustky do hodiny."
+          help="Jedna lekce: cíl podle Nové taxonomie, tři kritéria pro učitele i pro žáky se škálou, průběh hodiny a individualizace pro žáky s podpůrnými opatřeními. Odtud tisknete propustky a arch, spouštíte QR pro žáky a nahráváte vyplněné papíry."
           actions={
             active ? (
               <Button variant={done ? "secondary" : "outline"} onClick={toggleDone} disabled={setStatus.isPending}>

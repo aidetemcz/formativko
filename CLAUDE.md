@@ -76,26 +76,27 @@ npm run test:watch   # Vitest watch mode
   `generate-evaluation` reads the model from the profile and takes
   `audience`; the Eduvia branch swaps the Vysvědčení JINAK knowledge for
   Eduvia 5 + 7 (criteria) or 2 + 8 (evaluation).
-- **Recording in the lesson** (capture tool, phase 7): `/lekce/:id/zaznam` or
+- **Recording in the lesson** (capture tool): `/lekce/:id/zaznam` or
   the fallback `/capture/:courseId` with a lesson picked in the header. The
-  "Úroveň" type shows J/Č/T/Ú per lesson criterion and writes
+  "Úroveň" type shows the steps of the lesson's scale per criterion and writes
   `criterion_assessments` on tap (`useRecordLevels`); the grid shows each
-  pupil's chips. Voice notes are recorded in the browser (`AudioRecorder`) and
-  stored as `voice` proofs with the audio file.
-- **Exit tickets** (phase 8): "QR pro žáky" on a lesson opens a
+  pupil's chips. Voice notes are recorded in the browser (`AudioRecorder`);
+  in a lesson they go to transcription and the queue (v3 phase 9 below),
+  outside one they are stored as `voice` proofs right away.
+- **Propustky online** (exit tickets): "QR pro žáky" on a lesson opens a
   `self_assessment_sessions` row and shows its QR (`QrDialog`); pupils fill it
   at public `/s/:token` through `api/self-assessment` (service role, checks the
   token, class and the lesson's criteria; pupils listed as "Adam B."). Paper
   sheets go through the "Ke schválení" queue (phase 8, below). The lesson's
   "Propustky" card lists tickets with pupil and teacher comments.
-- **Důkazy a Nápady** (phase 9a): `/dukazy` is one feed of proofs and levels
+- **Důkazy a Nápady**: `/dukazy` is one feed of proofs and levels
   (`useEvidenceFeed`, filters in `src/lib/evidence.ts`; levels that came with a
   proof show as that proof). `/napady` asks about pupil × criterion pairs of
   taught lessons with no teacher level (`src/lib/napady.ts`, batches of
   `NAPADY_BATCH`), shows the pupil's self-assessment and last proof, and
   writes through `useRecordLevels`. Filters live in the URL (`?trida=`,
   `?predmet=`, `?obdobi=`).
-- **Hodnocení** (phase 9b): `/hodnoceni/nove` creates a batch
+- **Hodnocení**: `/hodnoceni/nove` creates a batch
   (`evaluation_groups` with `mode`, `subject_id`, `settings`) and an empty
   draft per chosen pupil (the pupil list shows the readiness semafor);
   `/hodnoceni/:id` then writes the drafts one pupil at a time on the client
@@ -106,7 +107,7 @@ npm run test:watch   # Vitest watch mode
   `review` and `recommendations_outside`; status goes draft → approved, and
   only approved texts are copied or exported. `generate-evaluation` takes an
   optional `subjectId` that limits proofs and levels to that subject.
-- **TinyBuddy** (phase 10): the welcome page `/` is Buddy — the field shows
+- **TinyBuddy**: the welcome page `/` is Buddy — the field shows
   direct hits from `search_everything()` (SQL function, accent-insensitive,
   runs with the caller's rights) while typing, Enter asks Buddy, and
   `/?konverzace=<id>` shows a conversation. `api/buddy-chat` streams NDJSON
@@ -277,6 +278,16 @@ npm run test:watch   # Vitest watch mode
   pupil; `sharp` drops EXIF and scales down; at most 3 per pupil and
   session; stored in `<teacher>/zaci/`) as `foto` items. What a parent needs
   to know is in `docs/podklady-k-souhlasum.md`.
+- **Ukázková data a průchod** (v3 phase 11): `supabase/seed/ukazka-v3.sql`
+  is run in the Supabase SQL editor with the teacher's e-mail in `v_email`;
+  it deletes and recreates the classes "3.A / 7.B / 2.G (ukázka)" (1st and
+  2nd stage on JČTÚ, a secondary class on Eduvia) with pupils (some with
+  support groups or giftedness), plans, lessons with taxonomy goals and three
+  criteria, taught and planned placements, teacher and self levels, online
+  propustky, proofs, one approved individualization and one queue item. Keep
+  it in step with schema changes (it is plain SQL, no types check it).
+  `docs/pruchod-v3.md` walks the path of zadání kap. 1 on these data. "Jak na
+  to" (`HowTo.tsx`) shows that path with links and the formative cycle.
 - **Path alias**: `@/` maps to `src/`
 - **Server state**: TanStack React Query via hooks in `src/hooks/`
 - **Forms**: React Hook Form + Zod validation
@@ -289,9 +300,9 @@ npm run test:watch   # Vitest watch mode
   (`@fontsource-variable/inter`). No hex values or pixel sizes in screens.
 - **Lessons (new)**: live inside thematic plans — `/plany/:id` lists them by
   month, `/lekce/:id` edits one (goal for teacher and pupil, three criteria
-  with JČTÚ scales, levels overview), `/lekce/:id/tisk/arch|exitky` prints the
-  sheet and exit tickets through the browser's print dialog (`?trida=` picks
-  the class). Hooks in
+  with a scale, levels overview), `/lekce/:id/tisk/arch|propustky` prints the
+  sheet and propustky through the browser's print dialog (`?trida=` picks
+  the class; the old `exitky` path still prints propustky). Hooks in
   `src/hooks/usePlanLessons.ts`. Criteria are edited in place
   (`src/lib/criteriaDiff.ts`) — deleting a criterion deletes its pupils'
   levels. "Načíst plán"
