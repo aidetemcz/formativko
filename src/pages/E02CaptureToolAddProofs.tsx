@@ -14,7 +14,7 @@ import CapturePanel, { type CaptureLesson } from "@/components/capture/CapturePa
 import ProofTypeManager from "@/components/capture/ProofTypeManager";
 import SeatingChartEditor from "@/components/shared/SeatingChartEditor";
 import { CaptureHeader } from "@/components/capture/CaptureHeader";
-import { PaperExitTicketsDialog } from "@/components/lesson/PaperExitTicketsDialog";
+import { PaperUploadDialog } from "@/components/paper/PaperUploadDialog";
 import { GroupPillBar } from "@/components/capture/GroupPillBar";
 import { StudentGrid } from "@/components/capture/StudentGrid";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -266,14 +266,7 @@ export default function E02CaptureToolAddProofs() {
         onUploadExitTickets={lessonDetail && selectedLesson && lessonDetail.criteria.length > 0 ? () => setPaperOpen(true) : undefined}
       />
       {lessonDetail && selectedLesson && lessonDetail.criteria.length > 0 && (
-        <PaperExitTicketsDialog
-          open={paperOpen}
-          onOpenChange={setPaperOpen}
-          lesson={lessonDetail}
-          classId={classId ?? null}
-          goalId={lessonDetail.goal?.id ?? null}
-          criteria={lessonDetail.criteria}
-        />
+        <PaperUploadDialog open={paperOpen} onOpenChange={setPaperOpen} mode="papir" lesson={lessonDetail} classId={classId ?? null} />
       )}
 
       <GroupPillBar

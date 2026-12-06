@@ -1,5 +1,8 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { PendingQueue } from "@/components/paper/PendingQueue";
+import { usePendingCount } from "@/hooks/usePendingItems";
+import { cn } from "@/lib/utils";
 import { Camera, Users } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -78,6 +81,9 @@ function FilterSelect({
 export default function Dukazy() {
   usePageTitle("Důkazy o učení");
   const { toast } = useToast();
+  const [params, setParams] = useSearchParams();
+  const queue = params.get("tab") === "ke-schvaleni";
+  const { data: pending = 0 } = usePendingCount();
   const periods = useMemo(() => schoolPeriods(new Date()), []);
   const [periodId, setPeriodId] = useState(() => currentPeriod(new Date()).id);
   const period = periods.find((p) => p.id === periodId) ?? periods[0];
@@ -176,7 +182,7 @@ export default function Dukazy() {
         <PageHeader
           title="Důkazy o učení"
           help="Důkaz o učení je konkrétní stopa toho, co žák umí: zaznamenaná úroveň u kritéria, fotka práce, nahrávka nebo vaše poznámka. Z důkazů pak vzniká slovní hodnocení."
-          description={isLoading ? undefined : `${filtered.length} ${pluralRecords(filtered.length)}`}
+          description={isLoading || queue ? undefined : `${filtered.length} ${pluralRecords(filtered.length)}`}
           actions={
             <Button asChild>
               <Link to="/predmety">
@@ -187,6 +193,30 @@ export default function Dukazy() {
           }
         />
 
+        <div className="mb-5 flex gap-1 border-b" role="tablist">
+          {[
+            { id: null, label: "Přehled" },
+            { id: "ke-schvaleni", label: `Ke schválení${pending > 0 ? ` (${pending})` : ""}` },
+          ].map((t) => {
+            const on = (t.id === "ke-schvaleni") === queue;
+            return (
+              <button
+                key={t.label}
+                role="tab"
+                aria-selected={on}
+                onClick={() => setParams(t.id ? { tab: t.id } : {}, { replace: true })}
+                className={cn(
+                  "-mb-px border-b-2 px-3 py-2 text-sm transition-colors",
+                  on ? "border-foreground font-medium" : "border-transparent text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {queue ? <PendingQueue /> : <>
         <div className="mb-5 space-y-2 rounded-2xl border bg-card p-3 sm:p-4">
           <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             <FilterSelect
@@ -290,6 +320,7 @@ export default function Dukazy() {
             )}
           </div>
         )}
+        </>}
       </div>
 
       <AlertDialog open={!!toDelete} onOpenChange={(open) => !open && setToDelete(null)}>

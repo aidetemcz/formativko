@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
+vi.mock("@/hooks/usePendingItems", () => ({ usePendingCount: () => ({ data: 0 }) }));
 vi.mock("@/hooks/useProfile", () => ({ useProfile: () => ({ displayName: "Jana" }), useAvatarUrl: () => ({ data: undefined }) }));
 
 const { AppSidebar } = await import("./AppSidebar");
