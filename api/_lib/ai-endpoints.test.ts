@@ -11,10 +11,23 @@ const TEACHER = "t1";
 let tables: Record<string, unknown[]> = {};
 /** Rows the endpoints inserted, per table. */
 let inserted: Record<string, unknown[]> = {};
+/** Files the endpoints stored. */
+let uploaded: { path: string; data: Buffer }[] | undefined;
+/** What the transcription model "hears". */
+let spoken = "";
 
 vi.mock("@supabase/supabase-js", () => ({
   createClient: () => ({
     auth: { getUser: async () => ({ data: { user: { id: TEACHER } }, error: null }) },
+    storage: {
+      from: () => ({
+        download: async (path: string) => ({ data: new Blob([new Uint8Array(2000)], { type: "audio/webm" }), error: null, path }),
+        upload: async (path: string, data: Buffer) => {
+          (uploaded ??= []).push({ path, data });
+          return { error: null };
+        },
+      }),
+    },
     from: (table: string) => {
       const rows = () => tables[table] ?? [];
       const builder: Record<string, unknown> = {};
@@ -27,7 +40,7 @@ vi.mock("@supabase/supabase-js", () => ({
         builder.then = (resolve: (v: unknown) => void) => resolve({ data: null, error: null });
         return builder;
       };
-      builder.then = (resolve: (v: unknown) => void) => resolve({ data: rows() });
+      builder.then = (resolve: (v: unknown) => void) => resolve({ data: rows(), count: rows().length });
       return builder;
     },
   }),
@@ -44,7 +57,9 @@ beforeEach(() => {
   process.env.SUPABASE_SERVICE_ROLE_KEY = "service";
   sent = [];
   inserted = {};
-  vi.stubGlobal("fetch", async (_url: string, init: { body: string }) => {
+  uploaded = undefined;
+  vi.stubGlobal("fetch", async (url: string, init: { body: string }) => {
+    if (String(url).includes("/audio/transcriptions")) return new Response(JSON.stringify({ text: spoken }));
     const body = JSON.parse(init.body);
     const schema = body.response_format.json_schema.name;
     sent.push({ schema, system: body.messages[0].content, user: body.messages[1].content });
@@ -725,5 +740,105 @@ describe("individualize", () => {
     (tables.students[0] as { support_groups: string[] }).support_groups = [];
     const { status } = await call("individualize", { lessonId: "l1", studentId: "s1" });
     expect(status).toBe(400);
+  });
+});
+
+describe("transcribe", () => {
+  const PEOPLE = [
+    { students: { id: "s1", first_name: "Adam", last_name: "Bílý", nickname: "Modrá vydra", teacher_id: TEACHER } },
+    { students: { id: "s2", first_name: "Eva", last_name: "Malá", nickname: "Zelená sova", teacher_id: TEACHER } },
+  ];
+  beforeEach(() => {
+    tables = { lessons: [LESSON], class_students: PEOPLE, lesson_classes: [{ class_id: "k1" }] };
+    spoken = "Adam dnes správně ukázal kořen, řekl bych téměř.";
+    answers.navrh_z_hlasu = { pupils: ["Modrá vydra"], criterion_number: 1, level: "T", note: "Modrá vydra ukázala kořen." };
+  });
+
+  it("replaces names before the model reads the transcript and queues the proposal", async () => {
+    const { status, body } = await call("transcribe", { filePath: `${TEACHER}/n.webm`, mimeType: "audio/webm", lessonId: "l1" });
+    expect(status).toBe(200);
+    expect(body).toMatchObject({ pupils: 1, empty: false });
+    expect(sent[0].user).toContain("Modrá vydra dnes správně ukázal kořen");
+    expect(JSON.stringify(sent)).not.toContain("Adam");
+    expect(inserted.pending_items[0]).toMatchObject({
+      kind: "hlas",
+      source: "voice",
+      student_id: "s1",
+      lesson_id: "l1",
+      class_id: "k1",
+      needs_review: true,
+      payload: { student_ids: ["s1"], criterion_id: "c1", level: "T" },
+    });
+    expect(JSON.stringify(inserted.pending_items)).not.toContain("Adam");
+  });
+
+  it("keeps the pupils the teacher picked in the lesson", async () => {
+    await call("transcribe", { filePath: `${TEACHER}/n.webm`, lessonId: "l1", classId: "k1", studentIds: ["s2", "stranger"] });
+    expect(inserted.pending_items[0]).toMatchObject({ student_id: "s2", needs_review: false, payload: { student_ids: ["s2"] } });
+  });
+
+  it("refuses a recording outside the teacher's folder", async () => {
+    const { status } = await call("transcribe", { filePath: "other/n.webm", lessonId: "l1" });
+    expect(status).toBe(400);
+    expect(inserted.pending_items).toBeUndefined();
+  });
+});
+
+describe("pupil-upload", () => {
+  const SESSION = { id: "ss1", teacher_id: TEACHER, lesson_id: "l1", class_id: "k1", kind: "evidence_only", expires_at: new Date(Date.now() + 3600_000).toISOString(), closed_at: null };
+
+  async function send(fields: Record<string, string | File>) {
+    const { default: handler } = await import("../pupil-upload.js");
+    const form = new FormData();
+    for (const [k, v] of Object.entries(fields)) form.append(k, v);
+    const req = new Request("https://x/api/pupil-upload", { method: "POST", body: form });
+    const body = Buffer.from(await req.arrayBuffer());
+    const res = fakeRes();
+    await handler({ method: "POST", url: "/api/pupil-upload", headers: { host: "x", "content-type": req.headers.get("content-type")! }, body } as never, res as never);
+    return { status: res.statusCode, body: JSON.parse(res.body) };
+  }
+
+  async function photo() {
+    const { default: sharp } = await import("sharp");
+    // A photo with EXIF (camera make and a GPS position) that must not survive.
+    const jpeg = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: { r: 200, g: 180, b: 120 } } })
+      .jpeg()
+      .withExif({ IFD0: { Make: "Fotak" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "50/1 5/1 0/1" } })
+      .toBuffer();
+    return new File([new Uint8Array(jpeg)], "fotka.jpg", { type: "image/jpeg" });
+  }
+
+  beforeEach(() => {
+    tables = { self_assessment_sessions: [SESSION], lessons: [LESSON], class_students: CLASS, pending_items: [] };
+  });
+
+  it("stores a cleaned, smaller photo in the teacher's folder and queues it", async () => {
+    const { status, body } = await send({ token: TOKEN, studentId: "s1", file: await photo() });
+    expect(status).toBe(200);
+    expect(body).toEqual({ ok: true, left: 2 });
+    const { default: sharp } = await import("sharp");
+    const stored = uploaded![0];
+    expect(stored.path).toMatch(new RegExp(`^${TEACHER}/zaci/.+\\.jpg$`));
+    const meta = await sharp(stored.data).metadata();
+    expect(meta.exif).toBeUndefined();
+    expect(Math.max(meta.width!, meta.height!)).toBeLessThanOrEqual(1800);
+    expect(inserted.pending_items[0]).toMatchObject({ kind: "foto", source: "pupil_upload", student_id: "s1", lesson_id: "l1", payload: { session_id: "ss1" } });
+  });
+
+  it("refuses a pupil from elsewhere, a non-image and a fourth photo", async () => {
+    expect((await send({ token: TOKEN, studentId: "x", file: await photo() })).status).toBe(400);
+    expect((await send({ token: TOKEN, studentId: "s1", file: new File(["ahoj"], "a.txt", { type: "text/plain" }) })).status).toBe(400);
+    tables.pending_items = [{}, {}, {}];
+    const full = await send({ token: TOKEN, studentId: "s1", file: await photo() });
+    expect(full.status).toBe(400);
+    expect(full.body.error).toMatch(/nejvýš 3/);
+    expect(uploaded).toBeUndefined();
+  });
+
+  it("tells a propustka QR from a photos-only QR", async () => {
+    const loaded = await call("self-assessment", { action: "load", token: TOKEN });
+    expect(loaded.body.kind).toBe("evidence_only");
+    const submit = await call("self-assessment", { action: "submit", token: TOKEN, studentId: "s1", levels: { c1: "T" } });
+    expect(submit.status).toBe(400);
   });
 });

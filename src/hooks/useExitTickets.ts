@@ -60,11 +60,20 @@ export interface SelfAssessmentSession {
 export function useStartSelfAssessment() {
   const { user } = useAuth();
   return useMutation({
-    mutationFn: async ({ lessonId, classId }: { lessonId: string; classId: string | null }): Promise<SelfAssessmentSession> => {
+    mutationFn: async ({
+      lessonId,
+      classId,
+      kind = "self_assessment",
+    }: {
+      lessonId: string;
+      classId: string | null;
+      /** `evidence_only`: pupils only send photos of their work (v3 kap. 5.11). */
+      kind?: "self_assessment" | "evidence_only";
+    }): Promise<SelfAssessmentSession> => {
       // Each class gets its own QR, so only its pupils are offered (v3 kap. 5.3).
       const { data, error } = await supabase
         .from("self_assessment_sessions")
-        .insert({ teacher_id: user!.id, lesson_id: lessonId, class_id: classId })
+        .insert({ teacher_id: user!.id, lesson_id: lessonId, class_id: classId, kind })
         .select("id, token, expires_at")
         .single();
       if (error) throw error;

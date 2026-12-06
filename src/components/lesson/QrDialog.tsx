@@ -16,11 +16,14 @@ export function QrDialog({
   classId,
   title,
   onClose,
+  photosOnly = false,
 }: {
   lessonId: string;
   classId: string | null;
   title: string;
   onClose: () => void;
+  /** A QR only for photos of pupils' work, without the propustka. */
+  photosOnly?: boolean;
 }) {
   const { toast } = useToast();
   const start = useStartSelfAssessment();
@@ -28,7 +31,7 @@ export function QrDialog({
   const [session, setSession] = useState<SelfAssessmentSession | null>(null);
 
   useEffect(() => {
-    start.mutate({ lessonId, classId }, {
+    start.mutate({ lessonId, classId, kind: photosOnly ? "evidence_only" : "self_assessment" }, {
       onSuccess: setSession,
       onError: (e) => {
         toast({ title: "Propustku se nepodařilo spustit", description: e.message, variant: "destructive" });
@@ -52,7 +55,9 @@ export function QrDialog({
         <X />
       </Button>
       <p className="text-center text-2xl font-medium sm:text-3xl">{title}</p>
-      <p className="text-center text-lg text-muted-foreground">Naskenuj kód a vyplň propustku.</p>
+      <p className="text-center text-lg text-muted-foreground">
+        {photosOnly ? "Naskenuj kód a pošli fotku své práce." : "Naskenuj kód a vyplň propustku."}
+      </p>
       {session ? (
         <>
           <div className="rounded-2xl border bg-card p-4">
@@ -61,9 +66,9 @@ export function QrDialog({
           <p className="break-all text-center font-mono text-sm text-muted-foreground">{url}</p>
           <Button variant="outline" size="lg" onClick={finish} disabled={close.isPending}>
             {close.isPending && <Loader2 className="animate-spin" />}
-            Ukončit propustku
+            {photosOnly ? "Ukončit sběr fotek" : "Ukončit propustku"}
           </Button>
-          <p className="text-xs text-muted-foreground">Odkaz platí do konce dne, nebo dokud propustku neukončíte.</p>
+          <p className="text-xs text-muted-foreground">Odkaz platí do konce dne, nebo dokud ho neukončíte.</p>
         </>
       ) : (
         <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />

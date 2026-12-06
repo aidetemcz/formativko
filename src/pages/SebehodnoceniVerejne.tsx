@@ -7,8 +7,10 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { cn } from "@/lib/utils";
 import { getScale, pupilSentence, type LevelCode } from "@/constants/scales";
 import { NOT_GRADED } from "@/lib/print";
+import { PhotoUpload } from "@/components/pupil/PhotoUpload";
 
 interface Loaded {
+  kind?: "self_assessment" | "evidence_only";
   lesson: { title: string; goal: string };
   criteria: { id: string; text: string; scale: Partial<Record<string, string>> | null; level_scale?: string }[];
   pupils: { id: string; label: string }[];
@@ -101,9 +103,12 @@ export default function SebehodnoceniVerejne() {
           <CheckCircle2 className="mx-auto h-10 w-10 text-primary" />
           <p className="mt-3 text-lg font-medium">Díky, {pupil?.label}!</p>
           <p className="mt-2 text-sm text-muted-foreground">Propustka je odeslaná.</p>
+          <div className="mt-6">
+            <PhotoUpload token={token} studentId={studentId!} />
+          </div>
           <Button
-            variant="outline"
-            className="mt-6"
+            variant="ghost"
+            className="mt-4"
             onClick={() => {
               setSent(false);
               setStudentId(null);
@@ -132,6 +137,24 @@ export default function SebehodnoceniVerejne() {
               </Button>
             ))}
           </div>
+        </div>
+      </Screen>
+    );
+  }
+
+  // A QR only for photos of work: no propustka, just the camera.
+  if (data.kind === "evidence_only") {
+    return (
+      <Screen>
+        <div className="mx-auto mt-10 max-w-sm space-y-6 rounded-2xl border bg-card p-6 text-center">
+          <div>
+            <button className="text-sm text-muted-foreground underline" onClick={() => setStudentId(null)}>
+              Nejsem {pupil.label}
+            </button>
+            <p className="mt-2 text-lg font-medium">{data.lesson.title}</p>
+            <p className="text-sm text-muted-foreground">Vyfoť svou práci a pošli ji učiteli.</p>
+          </div>
+          <PhotoUpload key={pupil.id} token={token} studentId={pupil.id} />
         </div>
       </Screen>
     );

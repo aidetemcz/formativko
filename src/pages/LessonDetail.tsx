@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { CheckCircle2, ClipboardList, Copy, FileText, Plus, QrCode, ScanLine, Trash2, Upload, Users, X } from "lucide-react";
+import { Camera, CheckCircle2, ClipboardList, Copy, FileText, Plus, QrCode, ScanLine, Trash2, Upload, Users, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { AssignClassDialog } from "@/components/library/AssignClassDialog";
 import {
@@ -50,6 +50,7 @@ export default function LessonDetail() {
   const [qrOpen, setQrOpen] = useState(false);
   const [paperOpen, setPaperOpen] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
+  const [photoQrOpen, setPhotoQrOpen] = useState(false);
   const [assignOpen, setAssignOpen] = useState(false);
   usePageTitle(lesson?.title ?? "Lekce");
 
@@ -296,6 +297,10 @@ export default function LessonDetail() {
                   <Upload />
                   Nahrát vyplněné propustky
                 </Button>
+                <Button variant="outline" disabled={!classId} onClick={() => setPhotoQrOpen(true)}>
+                  <Camera />
+                  QR na fotky prací
+                </Button>
                 <Button variant="outline" onClick={() => setScanOpen(true)}>
                   <ScanLine />
                   Nahrát sken práce
@@ -339,6 +344,9 @@ export default function LessonDetail() {
           </div>
         </div>
       </div>
+      {photoQrOpen && (
+        <QrDialog lessonId={lesson.id} classId={classId} title={lesson.title} photosOnly onClose={() => setPhotoQrOpen(false)} />
+      )}
       {qrOpen && (
         <QrDialog lessonId={lesson.id} classId={classId} title={lesson.goal?.pupil_text || lesson.title} onClose={() => setQrOpen(false)} />
       )}
