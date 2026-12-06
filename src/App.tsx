@@ -19,6 +19,9 @@ const LessonDetail = lazy(() => import("./pages/LessonDetail"));
 const Lekce = lazy(() => import("./pages/Lekce"));
 const LessonPlanWizard = lazy(() => import("./pages/LessonPlanWizard"));
 const LessonPrint = lazy(() => import("./pages/LessonPrint"));
+const ProgressBookPrint = lazy(() => import("./pages/ProgressBookPrint"));
+const IslandMapPrint = lazy(() => import("./pages/IslandMapPrint"));
+const PrintSheetRedirect = lazy(() => import("./pages/PrintSheetRedirect"));
 const Dukazy = lazy(() => import("./pages/Dukazy"));
 const Napady = lazy(() => import("./pages/Napady"));
 const Nastaveni = lazy(() => import("./pages/Nastaveni"));
@@ -79,6 +82,9 @@ const App = () => (
               <Route path="/lekce/:lessonId/zaznam" element={<ProtectedRoute><E02CaptureToolAddProofs /></ProtectedRoute>} />
               {/* Printable sheet and exit tickets, without the app's menu. */}
               <Route path="/lekce/:lessonId/tisk/:kind" element={<ProtectedRoute><LessonPrint /></ProtectedRoute>} />
+              <Route path="/tisk/kniha" element={<ProtectedRoute><ProgressBookPrint /></ProtectedRoute>} />
+              <Route path="/tisk/ostrovky" element={<ProtectedRoute><IslandMapPrint /></ProtectedRoute>} />
+              <Route path="/q/:code" element={<ProtectedRoute><PrintSheetRedirect /></ProtectedRoute>} />
               <Route path="/tridy" element={<ProtectedRoute><F01Classes /></ProtectedRoute>} />
               <Route path="/tridy/:classId" element={<ProtectedRoute><ClassDetail /></ProtectedRoute>} />
               <Route path="/tridy/:classId/upravit" element={<ProtectedRoute><A04EditClass /></ProtectedRoute>} />

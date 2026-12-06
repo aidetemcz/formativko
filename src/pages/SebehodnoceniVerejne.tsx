@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { cn } from "@/lib/utils";
 import { getScale, pupilSentence, type LevelCode } from "@/constants/scales";
+import { NOT_GRADED } from "@/lib/print";
 
 interface Loaded {
   lesson: { title: string; goal: string };
@@ -51,13 +52,14 @@ function Message({ title, text }: { title: string; text?: string }) {
  * criterion, may add a comment, and sends it.
  */
 export default function SebehodnoceniVerejne() {
-  usePageTitle("Exitka");
+  usePageTitle("Propustka");
   const { token = "" } = useParams<{ token: string }>();
   const [data, setData] = useState<Loaded | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [studentId, setStudentId] = useState<string | null>(null);
   const [levels, setLevels] = useState<Record<string, LevelCode>>({});
-  const [comment, setComment] = useState("");
+  const [helped, setHelped] = useState("");
+  const [workOn, setWorkOn] = useState("");
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -81,7 +83,7 @@ export default function SebehodnoceniVerejne() {
     };
   }, [token, studentId]);
 
-  if (loadError) return <Message title="Exitku nejde otevřít" text={loadError} />;
+  if (loadError) return <Message title="Propustku nejde otevřít" text={loadError} />;
   if (!data) {
     return (
       <Screen>
@@ -98,7 +100,7 @@ export default function SebehodnoceniVerejne() {
         <div className="mx-auto mt-16 max-w-sm rounded-2xl border bg-card p-8 text-center">
           <CheckCircle2 className="mx-auto h-10 w-10 text-primary" />
           <p className="mt-3 text-lg font-medium">Díky, {pupil?.label}!</p>
-          <p className="mt-2 text-sm text-muted-foreground">Exitka je odeslaná.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Propustka je odeslaná.</p>
           <Button
             variant="outline"
             className="mt-6"
@@ -106,7 +108,8 @@ export default function SebehodnoceniVerejne() {
               setSent(false);
               setStudentId(null);
               setLevels({});
-              setComment("");
+              setHelped("");
+              setWorkOn("");
             }}
           >
             Vyplní další spolužák
@@ -145,6 +148,13 @@ export default function SebehodnoceniVerejne() {
     setSending(true);
     setSendError(null);
     try {
+      // The same two lines as the paper propustka, kept in one comment.
+      const comment = [
+        helped.trim() && `Co mi pomohlo: ${helped.trim()}`,
+        workOn.trim() && `Na čem chci ještě pracovat: ${workOn.trim()}`,
+      ]
+        .filter(Boolean)
+        .join("\n");
       await post({ action: "submit", token, studentId, levels, comment });
       setSent(true);
     } catch (e) {
@@ -202,10 +212,16 @@ export default function SebehodnoceniVerejne() {
         ))}
 
         <div>
-          <label htmlFor="comment" className="text-sm font-medium">
-            Chceš něco dodat? (nepovinné)
+          <label htmlFor="helped" className="text-sm font-medium">
+            Co mi pomohlo:
           </label>
-          <Textarea id="comment" className="mt-1.5" value={comment} maxLength={1000} onChange={(e) => setComment(e.target.value)} />
+          <Textarea id="helped" className="mt-1.5 min-h-[3.5rem]" value={helped} maxLength={480} onChange={(e) => setHelped(e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="work-on" className="text-sm font-medium">
+            Na čem chci ještě pracovat:
+          </label>
+          <Textarea id="work-on" className="mt-1.5 min-h-[3.5rem]" value={workOn} maxLength={480} onChange={(e) => setWorkOn(e.target.value)} />
         </div>
 
         {sendError && <p className="text-sm text-destructive">{sendError}</p>}
@@ -214,6 +230,7 @@ export default function SebehodnoceniVerejne() {
           Odeslat
         </Button>
         {!complete && <p className="text-center text-xs text-muted-foreground">Vyber prosím schod u každého kritéria.</p>}
+        <p className="text-center text-xs text-muted-foreground">{NOT_GRADED}</p>
       </div>
     </Screen>
   );

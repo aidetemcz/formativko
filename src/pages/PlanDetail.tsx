@@ -1,4 +1,5 @@
 import { useProfile } from "@/hooks/useProfile";
+import { PrintMenu } from "@/components/print/PrintMenu";
 import { useCallback, useEffect, useState } from "react";
 import { groupByMonth } from "@/lib/lessons";
 import { SCHOOL_MONTHS, gradeFromClassName, schoolMonthOf } from "@/constants/schoolYear";
@@ -191,6 +192,7 @@ export default function PlanDetail() {
                   Upravit plán
                 </Link>
               </Button>
+              <PrintMenu classId={course?.class_id} subjectId={course?.subject_id} />
               {importPlan}
               {withoutGoal.length > 0 && (
                 <Button variant="brand" onClick={() => setGenerateOpen(true)} disabled={running}>

@@ -131,7 +131,7 @@ export function CaptureHeader({
           <Settings className="h-5 w-5 text-muted-foreground" />
         </button>
         {onUploadExitTickets && (
-          <button onClick={onUploadExitTickets} className="p-2 hover:bg-accent rounded-lg" title="Nahrát vyplněné exitky">
+          <button onClick={onUploadExitTickets} className="p-2 hover:bg-accent rounded-lg" title="Nahrát vyplněné propustky">
             <Upload className="h-5 w-5 text-muted-foreground" />
           </button>
         )}

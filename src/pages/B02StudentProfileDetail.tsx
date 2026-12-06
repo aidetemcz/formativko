@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { PrintMenu } from "@/components/print/PrintMenu";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { AppBreadcrumb } from "@/components/layout/AppBreadcrumb";
 import { SearchBar } from "@/components/shared/SearchBar";
@@ -229,6 +230,7 @@ export default function B02StudentProfileDetail() {
             )}
           </div>
           <div className="flex gap-1">
+            {studentClasses[0] && <PrintMenu classId={studentClasses[0].id} studentId={student.id} />}
             <button onClick={handleEditOpen} className="p-2 hover:bg-accent rounded-lg" title="Upravit jméno">
               <Pencil className="h-4 w-4 text-muted-foreground" />
             </button>

@@ -38,8 +38,8 @@ function levelLabel(scale: string | null | undefined, code: string): string {
 
 const SOURCE_LABELS: Record<string, string> = {
   teacher: "hodnocení učitele",
-  self_qr: "sebehodnocení žáka (online exitka)",
-  self_paper: "sebehodnocení žáka (papírová exitka)",
+  self_qr: "sebehodnocení žáka (online propustka)",
+  self_paper: "sebehodnocení žáka (papírová propustka)",
 };
 
 const TONES: Record<string, string> = {

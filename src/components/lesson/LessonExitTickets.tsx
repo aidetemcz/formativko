@@ -39,7 +39,7 @@ export function LessonExitTickets({ lessonId, criteria }: { lessonId: string; cr
   if (tickets.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        Zatím žádné exitky. Spusťte QR pro žáky, nebo nahrajte fotky vyplněných papírových exitek.
+        Zatím žádné propustky. Spusťte QR pro žáky, nebo nahrajte fotky vyplněných papírových exitek.
       </p>
     );
   }

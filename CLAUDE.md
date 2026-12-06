@@ -234,6 +234,23 @@ npm run test:watch   # Vitest watch mode
   the shared `criterion_id`, so the semafor keeps working. Only approved rows
   reach the pupil: the online exit ticket asks `action: "pupil"` after the
   pupil picks a name, so classmates never see who has individual criteria.
+- **Tisk** (v3 phase 7): every print is built from data without AI, through
+  the browser's print dialog; the look lives in `src/components/print/`
+  (`PrintParts`, `ProgressBook`, `IslandMap`) and helpers in `src/lib/print.ts`.
+  In the UI, help and Buddy the exit ticket is a **propustka**; code and DB
+  keep `exit_tickets`. Sheets a pupil fills carry the **nickname and a QR**,
+  never the name: `print_sheets` holds a random `code` per pupil × lessons ×
+  class (`useSheetCodes` upserts, a reprint reuses the code), the QR is
+  `<app>/q/<code>` (`sheetUrl`, `codeFromQr`; `/q/:code` opens the lesson or
+  pupil for the teacher). Prints: `/lekce/:id/tisk/propustky` (individual
+  versions via `pupilTemplate`, handout list name → nickname, 1 or 2 per A4,
+  `pupil_address` ty/vy), `/lekce/:id/tisk/arch` (scale of the criteria, ◆ for
+  pupils with individual criteria), `/tisk/kniha` (progress book: class or
+  pupil, subject, term, `od` for supplementary pages; cover with the name,
+  inner pages via `bookPages`) and `/tisk/ostrovky` (A3 or two A4 halves,
+  `?projektor=1` highlights taught islands; `lessons.island_text`, else the
+  pupil goal). `PrintMenu` opens the book and the map from the library,
+  class, plan and pupil. `name-match` also matches the printed nickname.
 - **Path alias**: `@/` maps to `src/`
 - **Server state**: TanStack React Query via hooks in `src/hooks/`
 - **Forms**: React Hook Form + Zod validation

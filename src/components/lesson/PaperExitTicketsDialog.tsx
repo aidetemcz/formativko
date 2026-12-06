@@ -99,7 +99,7 @@ export function PaperExitTicketsDialog({ open, onOpenChange, lesson, classId, go
       });
     } catch (e) {
       // The photo may still be filled in by hand.
-      patch(key, { status: "error", error: e instanceof Error ? e.message : "Exitku se nepodařilo přečíst." });
+      patch(key, { status: "error", error: e instanceof Error ? e.message : "Propustku se nepodařilo přečíst." });
     }
   };
 
@@ -145,10 +145,10 @@ export function PaperExitTicketsDialog({ open, onOpenChange, lesson, classId, go
           teacherComment: r.teacherComment.trim(),
         })),
       });
-      toast({ title: complete.length === 1 ? "Exitka uložena" : `Uloženo ${complete.length} exitek` });
+      toast({ title: complete.length === 1 ? "Propustka uložena" : `Uloženo ${complete.length} exitek` });
       onOpenChange(false);
     } catch (e) {
-      toast({ title: "Exitky se nepodařilo uložit", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
+      toast({ title: "Propustky se nepodařilo uložit", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
     }
   };
 
@@ -156,9 +156,9 @@ export function PaperExitTicketsDialog({ open, onOpenChange, lesson, classId, go
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Nahrát vyplněné exitky</DialogTitle>
+          <DialogTitle>Nahrát vyplněné propustky</DialogTitle>
           <DialogDescription>
-            Vyfoťte exitky a nahrajte je. Aplikace je přečte, vy u každé zkontrolujete žáka a zaškrtnuté schody. Uloží se
+            Vyfoťte propustky a nahrajte je. Aplikace je přečte, vy u každé zkontrolujete žáka a zaškrtnuté schody. Uloží se
             teprve po potvrzení.
           </DialogDescription>
         </DialogHeader>
@@ -184,13 +184,13 @@ export function PaperExitTicketsDialog({ open, onOpenChange, lesson, classId, go
             {rows.map((r) => (
               <li key={r.key} className="flex flex-col gap-3 rounded-xl border p-3 sm:flex-row">
                 <a href={r.preview} target="_blank" rel="noreferrer" className="shrink-0">
-                  <img src={r.preview} alt="Fotka exitky" className="h-32 w-full rounded-lg object-cover sm:w-28" />
+                  <img src={r.preview} alt="Fotka propustky" className="h-32 w-full rounded-lg object-cover sm:w-28" />
                 </a>
                 <div className="min-w-0 flex-1 space-y-2">
                   {r.status === "reading" ? (
                     <p className="flex items-center gap-2 text-sm text-muted-foreground">
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Čtu exitku…
+                      Čtu propustku…
                     </p>
                   ) : (
                     <>
@@ -216,7 +216,7 @@ export function PaperExitTicketsDialog({ open, onOpenChange, lesson, classId, go
                           </SelectContent>
                         </Select>
                         {r.readName && !r.studentId && (
-                          <span className="text-xs text-muted-foreground">Na exitce: „{r.readName}“</span>
+                          <span className="text-xs text-muted-foreground">Na propustce: „{r.readName}“</span>
                         )}
                       </div>
                       <div className="space-y-1.5">
@@ -286,7 +286,7 @@ export function PaperExitTicketsDialog({ open, onOpenChange, lesson, classId, go
           {rows.length > 0 && (
             <span className="mr-auto text-sm text-muted-foreground">
               Připraveno {complete.length} z {rows.length}
-              {rows.length > complete.length && !reading ? " (bez vybraného žáka se exitka neuloží)" : ""}
+              {rows.length > complete.length && !reading ? " (bez vybraného žáka se propustka neuloží)" : ""}
             </span>
           )}
           <Button variant="outline" onClick={() => onOpenChange(false)}>

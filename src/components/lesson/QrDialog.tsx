@@ -31,7 +31,7 @@ export function QrDialog({
     start.mutate({ lessonId, classId }, {
       onSuccess: setSession,
       onError: (e) => {
-        toast({ title: "Exitku se nepodařilo spustit", description: e.message, variant: "destructive" });
+        toast({ title: "Propustku se nepodařilo spustit", description: e.message, variant: "destructive" });
         onClose();
       },
     });
@@ -47,12 +47,12 @@ export function QrDialog({
   const url = session ? selfAssessmentUrl(session.token) : "";
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-card p-6" role="dialog" aria-label="QR kód exitky">
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-card p-6" role="dialog" aria-label="QR kód propustky">
       <Button variant="ghost" size="icon" className="absolute right-4 top-4" title="Zavřít" onClick={finish}>
         <X />
       </Button>
       <p className="text-center text-2xl font-medium sm:text-3xl">{title}</p>
-      <p className="text-center text-lg text-muted-foreground">Naskenuj kód a vyplň exitku.</p>
+      <p className="text-center text-lg text-muted-foreground">Naskenuj kód a vyplň propustku.</p>
       {session ? (
         <>
           <div className="rounded-2xl border bg-card p-4">
@@ -61,9 +61,9 @@ export function QrDialog({
           <p className="break-all text-center font-mono text-sm text-muted-foreground">{url}</p>
           <Button variant="outline" size="lg" onClick={finish} disabled={close.isPending}>
             {close.isPending && <Loader2 className="animate-spin" />}
-            Ukončit exitku
+            Ukončit propustku
           </Button>
-          <p className="text-xs text-muted-foreground">Odkaz platí do konce dne, nebo dokud exitku neukončíte.</p>
+          <p className="text-xs text-muted-foreground">Odkaz platí do konce dne, nebo dokud propustku neukončíte.</p>
         </>
       ) : (
         <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />

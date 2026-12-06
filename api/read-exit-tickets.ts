@@ -26,7 +26,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
     const lessonId = field(body.lessonId, 100);
     const fileUrl = field(body.fileUrl, 2000);
     if (!isOwnSignedStorageUrl(fileUrl, process.env.SUPABASE_URL, "proof-files", user.id)) {
-      throw new BadRequest("Neplatný odkaz na fotku exitky.");
+      throw new BadRequest("Neplatný odkaz na fotku propustky.");
     }
 
     const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
@@ -47,7 +47,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
     const result = await structuredCompletion<ReadExitTicketOutput>({
       system: readExitTicketPrompt(criteria.map((c) => c.pupil_text || c.teacher_text || c.description), scale),
       user: [
-        { type: "text", text: "Přečti tuto exitku." },
+        { type: "text", text: "Přečti tuto propustku." },
         { type: "image_url", image_url: { url: fileUrl } },
       ],
       schema: readExitTicketSchema(scale),
@@ -56,7 +56,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
 
     const { data: links } = await db
       .from("class_students")
-      .select("students(id, first_name, last_name, teacher_id)")
+      .select("students(id, first_name, last_name, nickname, teacher_id)")
       .eq("class_id", lesson.class_id);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const pupils = ((links ?? []) as any[]).map((l) => l.students).filter((s) => s?.teacher_id === user.id) as NamedPupil[];

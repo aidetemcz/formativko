@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { PrintMenu } from "@/components/print/PrintMenu";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { BookOpen, Check, Copy, MoreHorizontal, Plus, Sparkles, Undo2 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -167,6 +168,7 @@ export default function Lekce() {
           help="Všechny vaše lekce na jednom místě. Jednu lekci můžete učit ve více třídách: úpravy se projeví všude, „probráno“, QR a úrovně žáků má každá třída své."
           actions={
             <div className="flex flex-wrap gap-2">
+              <PrintMenu />
               <Button asChild variant="outline">
                 <Link to="/predmety">
                   <BookOpen />

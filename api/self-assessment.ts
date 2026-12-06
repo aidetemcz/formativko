@@ -21,16 +21,16 @@ function admin() {
 }
 
 async function openSession(token: string) {
-  if (!/^[0-9a-f]{32,128}$/.test(token)) throw new BadRequest("Kód exitky není platný.");
+  if (!/^[0-9a-f]{32,128}$/.test(token)) throw new BadRequest("Kód propustky není platný.");
   const db = admin();
   const { data: session } = await db
     .from("self_assessment_sessions")
     .select("id, teacher_id, lesson_id, class_id, expires_at, closed_at")
     .eq("token", token)
     .maybeSingle();
-  if (!session) throw new BadRequest("Kód exitky není platný.");
+  if (!session) throw new BadRequest("Kód propustky není platný.");
   if (session.closed_at || new Date(session.expires_at) < new Date()) {
-    throw new BadRequest("Tahle exitka už je uzavřená.");
+    throw new BadRequest("Tahle propustka už je uzavřená.");
   }
 
   const { data: lesson } = await db
@@ -39,7 +39,7 @@ async function openSession(token: string) {
     .eq("id", session.lesson_id)
     .eq("teacher_id", session.teacher_id)
     .single();
-  if (!lesson) throw new BadRequest("Lekce k exitce už neexistuje.");
+  if (!lesson) throw new BadRequest("Lekce k propustce už neexistuje.");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const goal = (lesson as any).lesson_goals?.[0]?.educational_goals;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

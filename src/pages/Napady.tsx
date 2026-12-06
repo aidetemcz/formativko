@@ -235,7 +235,7 @@ export default function Napady() {
                 <ul className="mt-1 space-y-1">
                   {current.selfLevel && (
                     <li className="flex items-center gap-2">
-                      Sebehodnocení z exitky: <LevelChip level={current.selfLevel} scale={current.criterion.scale} withLabel />
+                      Sebehodnocení z propustky: <LevelChip level={current.selfLevel} scale={current.criterion.scale} withLabel />
                     </li>
                   )}
                   {current.lastProof && (

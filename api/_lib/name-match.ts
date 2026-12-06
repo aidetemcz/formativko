@@ -1,5 +1,6 @@
 /**
- * Match a name read from a photo ("Adam Bílý", "BILY ADAM", "Adam B.") to a
+ * Match a name read from a photo ("Adam Bílý", "BILY ADAM", "Adam B.", or the
+ * nickname printed on a propustka) to a
  * pupil of the class. Done here, not by the model, so the model never gets
  * the class list. Returns null unless one pupil is clearly the best fit.
  */
@@ -7,6 +8,8 @@ export interface NamedPupil {
   id: string;
   first_name: string;
   last_name: string;
+  /** Printed sheets from phase 7 carry the nickname instead of the name. */
+  nickname?: string | null;
 }
 
 function norm(s: string): string[] {
@@ -20,6 +23,8 @@ function norm(s: string): string[] {
 }
 
 function score(read: string[], pupil: NamedPupil): number {
+  const nick = norm(pupil.nickname ?? "");
+  if (nick.length > 0 && nick.length === read.length && nick.every((t, i) => t === read[i])) return 1;
   const first = norm(pupil.first_name);
   const last = norm(pupil.last_name);
   const has = (tokens: string[]) => tokens.length > 0 && tokens.every((t) => read.includes(t));

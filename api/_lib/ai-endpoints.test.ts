@@ -516,7 +516,7 @@ describe("read-exit-tickets", () => {
 
   beforeEach(() => {
     tables = { lessons: [LESSON], class_students: CLASS };
-    answers.papirova_exitka = {
+    answers.papirova_propustka = {
       name: "Adam B",
       criteria: [
         { number: 1, level: "T" },
