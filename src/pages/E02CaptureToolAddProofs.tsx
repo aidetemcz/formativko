@@ -93,9 +93,9 @@ export default function E02CaptureToolAddProofs() {
   const captureLesson: CaptureLesson | null = useMemo(
     () =>
       lessonDetail && selectedLesson
-        ? { id: lessonDetail.id, goalId: lessonDetail.goal?.id ?? null, criteria: lessonDetail.criteria }
+        ? { id: lessonDetail.id, goalId: lessonDetail.goal?.id ?? null, criteria: lessonDetail.criteria, classId: classId ?? null }
         : null,
-    [lessonDetail, selectedLesson],
+    [lessonDetail, selectedLesson, classId],
   );
   const criterionIds = useMemo(() => captureLesson?.criteria.map((c) => c.id) ?? [], [captureLesson]);
   const { data: levelRows = [] } = useCriterionLevels(criterionIds);

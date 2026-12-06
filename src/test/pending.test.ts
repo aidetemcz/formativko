@@ -114,6 +114,42 @@ describe("approving a queued item", () => {
   });
 });
 
+describe("approving voice notes and pupils' photos", () => {
+  it("stores a voice proof for every pupil with names back and the teacher's level", async () => {
+    await approveItem(
+      "t1",
+      {
+        ...base,
+        id: "h1",
+        kind: "hlas",
+        student_id: "s1",
+        lesson_id: "l1",
+        sheet_code: null,
+        class_id: null,
+        payload: { transcript: "Modrá vydra ukázala kořen.", student_ids: ["s1", "s2"], criterion_id: "c1", level: "T", note: "" },
+      },
+      lessons,
+    );
+    expect(inserted.proofs_of_learning[0]).toMatchObject({ type: "voice", file_url: "t1/p.jpg", note: "Přepis: Modrá vydra ukázala kořen." });
+    expect(inserted.proof_students.map((p) => p.student_id)).toEqual(["s1", "s2"]);
+    expect(inserted.criterion_assessments).toEqual([
+      expect.objectContaining({ student_id: "s1", criterion_id: "c1", level: "T", source: "teacher" }),
+      expect.objectContaining({ student_id: "s2", criterion_id: "c1", level: "T", source: "teacher" }),
+    ]);
+  });
+
+  it("stores a pupil's photo as a proof of that pupil, without a level", async () => {
+    await approveItem(
+      "t1",
+      { ...base, id: "f1", kind: "foto", student_id: "s1", lesson_id: "l1", sheet_code: null, payload: { session_id: "ss1", note: "Moje mapa" } },
+      lessons,
+    );
+    expect(inserted.proofs_of_learning[0]).toMatchObject({ type: "camera", note: "Moje mapa", lesson_id: "l1" });
+    expect(inserted.proof_students).toEqual([{ proof_id: "proofs_of_learning-1", student_id: "s1" }]);
+    expect(inserted.criterion_assessments).toBeUndefined();
+  });
+});
+
 describe("splitting a scan by pupil", () => {
   const page = (file: string, student: string | null, continues = false): ScanPage => ({
     file_path: file,

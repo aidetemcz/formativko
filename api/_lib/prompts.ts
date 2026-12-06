@@ -14,6 +14,7 @@ import { knowledge, knowledgeBlock, knowledgeSection } from "./knowledge.js";
 import { objectSchema, stringArraySchema, stringSchema, type JsonSchema } from "./llm.js";
 import { STYLE_GUIDE } from "./style-guide.js";
 import { levelCodes, type ScaleCode } from "../../src/constants/scales.js";
+import { PSEUDONYM_PROMPT_RULE } from "../../src/lib/pseudonym.js";
 
 function lines(pairs: [string, string | null | undefined][]): string {
   return pairs
@@ -335,6 +336,53 @@ export function readScanPagePrompt(lessonTitle: string, criteria: string[]): str
 
 Kritéria lekce (jen pro kontext, nehodnoť):
 ${criteria.map((c, i) => `${i + 1}. ${c}`).join("\n")}`;
+}
+
+export interface VoiceProposalOutput {
+  pupils: string[];
+  criterion_number: number;
+  level: string;
+  note: string;
+}
+
+export function voiceProposalSchema(scale: ScaleCode | null | undefined = "jctu"): JsonSchema {
+  return {
+    name: "navrh_z_hlasu",
+    schema: objectSchema({
+      pupils: stringArraySchema,
+      criterion_number: { type: "number" },
+      level: { type: "string", enum: [...levelCodes(scale), ""] },
+      note: stringSchema,
+    }),
+  };
+}
+
+/**
+ * A teacher's spoken note from the lesson, already transcribed and with the
+ * pupils' names replaced by nicknames (zadání v3 kap. 5.11). The model
+ * proposes whom it is about, which criterion it shows and, only when the
+ * teacher said so, a level; the teacher approves everything.
+ */
+export function voiceProposalPrompt(input: {
+  lessonTitle: string;
+  criteria: string[];
+  scale: ScaleCode;
+  nicknames: string[];
+}): string {
+  const levels = input.scale === "eduvia" ? 'D, C, B− ("BM"), B+ ("BP"), A, Z' : 'J, Č ("C"), T, Ú ("U")';
+  return `Učitel v hodině „${input.lessonTitle}“ namluvil krátkou poznámku o žácích. Žáci jsou v přepisu označeni přezdívkou.
+Navrhni:
+- pupils: přezdívky žáků, o kterých poznámka mluví, přesně ze seznamu níže. Když nejde poznat, nech prázdné.
+- criterion_number: číslo kritéria lekce, ke kterému poznámka patří, nebo 0, když k žádnému.
+- level: úroveň škály (${levels}) jen tehdy, když ji učitel řekl nebo z poznámky jasně plyne. Jinak "". Nikdy nehádej.
+- note: jedna věcná věta, co žák ukázal (bez hodnocení osobnosti), s přezdívkou beze změny.
+
+Přezdívky žáků třídy: ${input.nicknames.join(", ") || "(žádné)"}
+
+Kritéria lekce:
+${input.criteria.map((c, i) => `${i + 1}. ${c}`).join("\n")}
+
+${PSEUDONYM_PROMPT_RULE}`;
 }
 
 // ─── 01 · Vzdělávací cíl podle Nové taxonomie ────────────────────────────────

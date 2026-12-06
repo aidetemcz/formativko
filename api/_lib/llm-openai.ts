@@ -53,6 +53,29 @@ export async function structuredCompletion<T>({
   }
 }
 
+/** Speech to text (zadání v3 kap. 5.11) through the transcription endpoint, Czech. */
+export async function transcribe({ audio, mimeType }: { audio: Buffer; mimeType: string }): Promise<string> {
+  const key = process.env.OPENAI_API_KEY;
+  if (!key) throw new AiError("OPENAI_API_KEY is not configured", 500);
+  const ext = mimeType.includes("webm") ? "webm" : mimeType.includes("ogg") ? "ogg" : mimeType.includes("wav") ? "wav" : mimeType.includes("mp4") || mimeType.includes("m4a") ? "m4a" : "mp3";
+  const form = new FormData();
+  form.append("file", new Blob([new Uint8Array(audio)], { type: mimeType }), `nahravka.${ext}`);
+  form.append("model", process.env.OPENAI_TRANSCRIBE_MODEL || "gpt-4o-mini-transcribe");
+  form.append("language", "cs");
+  const response = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}` },
+    body: form,
+  });
+  if (!response.ok) {
+    if (response.status === 429) throw new AiError("Příliš mnoho požadavků, zkuste to znovu za chvíli.", 429);
+    console.error("Transcription error:", response.status, await response.text());
+    throw new AiError("AI gateway error", 502);
+  }
+  const result = await response.json();
+  return String(result.text ?? "").trim();
+}
+
 // ─── Chat with tools (TinyBuddy) ─────────────────────────────────────────────
 
 /** OpenAI rejects keys it does not know, such as Gemini's signatures. */

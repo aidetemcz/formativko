@@ -262,6 +262,21 @@ npm run test:watch   # Vitest watch mode
   the class (`name-match`) and marks the item. `mode: "sken"` reads pages of
   pupils' work; the browser groups them by pupil (`groupScanPages`) and
   queues one proof proposal each.
+- **Hlas a fotky od žáků** (v3 phase 9): in a lesson the capture tool sends
+  a voice note to `api/transcribe` (`queueVoiceNote`): `transcribe()` in the
+  LLM adapter (OpenAI `gpt-4o-mini-transcribe`, or Gemini), then
+  `pseudonymize` with the class's pupils right away, then
+  `voiceProposalPrompt` proposes pupils (by nickname), the criterion and a
+  level only if spoken; pupils the teacher ticked win. It queues a `hlas`
+  item; approving writes a `voice` proof for every pupil (names back) and
+  `teacher` levels. The mic help says the model hears spoken names. Pupils
+  send photos at `/s/:token` ("Přidat fotku své práce" after the propustka,
+  or a photos-only QR: `self_assessment_sessions.kind = evidence_only`,
+  "QR na fotky prací" on the lesson) through `api/pupil-upload` (no login;
+  `openSession` in `api/_lib/pupil-session.ts` checks token, time, class and
+  pupil; `sharp` drops EXIF and scales down; at most 3 per pupil and
+  session; stored in `<teacher>/zaci/`) as `foto` items. What a parent needs
+  to know is in `docs/podklady-k-souhlasum.md`.
 - **Path alias**: `@/` maps to `src/`
 - **Server state**: TanStack React Query via hooks in `src/hooks/`
 - **Forms**: React Hook Form + Zod validation

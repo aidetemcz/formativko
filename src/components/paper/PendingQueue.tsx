@@ -20,13 +20,16 @@ import {
   type PendingLesson,
 } from "@/hooks/usePendingItems";
 import { getScale } from "@/constants/scales";
-import { PENDING_KIND_LABELS, type KnihaPayload, type PropustkaPayload, type SkenPayload } from "@/lib/pending";
+import { depseudonymizeAll } from "@/lib/pseudonym";
+import { PENDING_KIND_LABELS, pupilsOf, type FotoPayload, type HlasPayload, type KnihaPayload, type PropustkaPayload, type SkenPayload } from "@/lib/pending";
+
 
 const NONE = "none";
 
-function Preview({ path, label }: { path: string | null; label: string }) {
+function Preview({ path, label, audio }: { path: string | null; label: string; audio?: boolean }) {
   const { data: url } = useSignedUrl("proof-files", path);
   if (!path) return null;
+  if (audio) return url ? <audio controls src={url} className="w-full sm:w-60" aria-label={label} /> : null;
   return url ? (
     <a href={url} target="_blank" rel="noreferrer" className="shrink-0">
       <img src={url} alt={label} className="h-40 w-full rounded-lg border object-contain sm:w-32" />
@@ -101,6 +104,66 @@ function PupilPicker({ item, onChange }: { item: PendingItem; onChange: (id: str
   );
 }
 
+/**
+ * A voice note: the pupils it is about (several possible), the transcript with
+ * names back for the teacher, the criterion and — only if said — the level.
+ */
+function VoiceEditor({ item, lesson, onChange }: { item: PendingItem; lesson: PendingLesson | undefined; onChange: (item: PendingItem) => void }) {
+  const { data: pupils = [] } = useClassPupils(item.class_id);
+  const p = item.payload as HlasPayload;
+  const set = (change: Partial<HlasPayload>) => onChange({ ...item, payload: { ...p, ...change } });
+  const criterion = lesson?.criteria.find((c) => c.id === p.criterion_id);
+  return (
+    <div className="space-y-2.5">
+      <div className="flex flex-wrap gap-x-3 gap-y-1.5" role="group" aria-label="Žáci">
+        {pupils.map((pupil) => (
+          <label key={pupil.id} className="flex items-center gap-1.5 text-sm">
+            <Checkbox
+              checked={p.student_ids.includes(pupil.id)}
+              onCheckedChange={(v) =>
+                set({ student_ids: v === true ? [...p.student_ids, pupil.id] : p.student_ids.filter((id) => id !== pupil.id) })
+              }
+            />
+            {pupil.first_name} {pupil.last_name}
+          </label>
+        ))}
+      </div>
+      {p.transcript && (
+        <blockquote className="rounded-lg bg-muted/60 px-3 py-2 text-sm">{depseudonymizeAll(p.transcript, pupils)}</blockquote>
+      )}
+      {lesson && lesson.criteria.length > 0 && (
+        <Select value={p.criterion_id ?? NONE} onValueChange={(v) => set({ criterion_id: v === NONE ? null : v, level: null })}>
+          <SelectTrigger aria-label="Kritérium">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={NONE}>Bez kritéria</SelectItem>
+            {lesson.criteria.map((c, i) => (
+              <SelectItem key={c.id} value={c.id}>
+                {i + 1}. {c.text}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+      {criterion && (
+        <LevelPicker
+          criterion={criterion}
+          index={lesson!.criteria.indexOf(criterion)}
+          value={p.level}
+          onChange={(v) => set({ level: v })}
+        />
+      )}
+      <Textarea
+        aria-label="Poznámka k důkazu"
+        className="min-h-[3rem] text-sm"
+        value={depseudonymizeAll(p.note, pupils)}
+        onChange={(e) => set({ note: e.target.value })}
+      />
+    </div>
+  );
+}
+
 function ItemCard({
   item,
   lessons,
@@ -129,7 +192,7 @@ function ItemCard({
     <li className="flex flex-col gap-3 rounded-xl border bg-card p-3 sm:flex-row" data-testid="pending-item">
       <div className="flex items-start gap-3">
         <Checkbox checked={selected} onCheckedChange={(v) => onSelect(v === true)} aria-label="Vybrat" className="mt-1" />
-        <Preview path={item.file_path} label={PENDING_KIND_LABELS[item.kind]} />
+        <Preview path={item.file_path} label={PENDING_KIND_LABELS[item.kind]} audio={item.kind === "hlas"} />
       </div>
       <div className="min-w-0 flex-1 space-y-2.5">
         <div className="flex flex-wrap items-center gap-2">
@@ -142,10 +205,23 @@ function ItemCard({
             </span>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <PupilPicker item={item} onChange={(id) => onChange({ ...item, student_id: id })} />
-          {readName && <span className="text-xs text-muted-foreground">Na listu: „{readName}“</span>}
-        </div>
+        {item.kind === "hlas" ? (
+          <VoiceEditor item={item} lesson={lesson} onChange={onChange} />
+        ) : (
+          <div className="flex flex-wrap items-center gap-2">
+            <PupilPicker item={item} onChange={(id) => onChange({ ...item, student_id: id })} />
+            {readName && <span className="text-xs text-muted-foreground">Na listu: „{readName}“</span>}
+          </div>
+        )}
+
+        {item.kind === "foto" && (
+          <Input
+            aria-label="Poznámka k fotce"
+            placeholder="Poznámka (nepovinné)"
+            value={(item.payload as FotoPayload).note ?? ""}
+            onChange={(e) => setPayload({ note: e.target.value })}
+          />
+        )}
 
         {item.kind === "propustka" && lesson && (
           <>
@@ -227,7 +303,7 @@ function ItemCard({
         {unclear && <p className="text-xs text-muted-foreground">Nejisté: {unclear}</p>}
 
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" onClick={onApprove} disabled={busy || !item.student_id}>
+          <Button size="sm" onClick={onApprove} disabled={busy || pupilsOf(item).length === 0}>
             <Check />
             Schválit
           </Button>
@@ -267,7 +343,8 @@ export function PendingQueue() {
   const lessons = data?.lessons ?? new Map<string, PendingLesson>();
   const chosen = items.filter((i) => selected.has(i.id));
   // Nothing selected: one click approves everything read through a QR code.
-  const ready = selected.size > 0 ? chosen.filter((i) => i.student_id) : items.filter((i) => i.student_id && !i.needs_review);
+  const ready =
+    selected.size > 0 ? chosen.filter((i) => pupilsOf(i).length > 0) : items.filter((i) => pupilsOf(i).length > 0 && !i.needs_review);
   const approveLabel = selected.size > 0 ? "Schválit vše vybrané" : "Schválit vše s QR";
 
   const doApprove = async (list: PendingItem[]) => {

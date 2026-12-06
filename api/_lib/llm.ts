@@ -33,3 +33,8 @@ export function chatRound(args: {
 }): Promise<{ text: string; toolCalls: ToolCall[] }> {
   return llmProvider() === "gemini" ? gemini.chatRound(args) : openai.chatRound(args);
 }
+
+/** Speech to text, Czech. The transcript may contain names the teacher spoke; pseudonymise it right away. */
+export function transcribe(args: { audio: Buffer; mimeType: string }): Promise<string> {
+  return llmProvider() === "gemini" ? gemini.transcribe(args) : openai.transcribe(args);
+}
