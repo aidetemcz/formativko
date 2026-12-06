@@ -1072,3 +1072,115 @@ ${STYLE_GUIDE}`;
   ]);
   return { system, user };
 }
+
+// ─── Individualizace (žáci s PO a nadaní žáci) ───────────────────────────────
+
+export interface IndividualizeInput {
+  nickname: string;
+  grade: string;
+  subject: string;
+  /** Codes, level, giftedness and approach to tasks (needsForAi). */
+  needs: string;
+  gifted: boolean;
+  supportGroups: string[];
+  goal: { teacher: string; pupil: string; level: number | null; process: string | null };
+  criteria: { teacher: string; pupil: string; scale: Record<string, string> }[];
+  scale: ScaleCode;
+  /** Catalogue text for the pupil's groups: overview and cards (codes kept). */
+  catalog: { group: string; title: string; overview: string; cards: { kod: string; nazev: string; text: string }[] }[];
+  /** Only when the teacher ticked it for this call. */
+  notes?: string;
+}
+
+export interface IndividualizeOutput {
+  goal_change: boolean;
+  goal_teacher: string;
+  goal_pupil: string;
+  goal_warning: string;
+  criteria: { number: number; teacher: string; pupil: string; scale: Record<string, string>; reason: string }[];
+  support_notes: string;
+  catalog_cards: string[];
+}
+
+export function individualizeSchema(scale: ScaleCode | null | undefined): JsonSchema {
+  return {
+    name: "individualizace",
+    schema: objectSchema({
+      goal_change: { type: "boolean" },
+      goal_teacher: stringSchema,
+      goal_pupil: stringSchema,
+      goal_warning: stringSchema,
+      criteria: {
+        type: "array",
+        items: objectSchema({
+          number: { type: "integer" },
+          teacher: stringSchema,
+          pupil: stringSchema,
+          scale: objectSchema(Object.fromEntries(levelCodes(scale).map((c) => [c, stringSchema]))),
+          reason: stringSchema,
+        }),
+      },
+      support_notes: stringSchema,
+      catalog_cards: stringArraySchema,
+    }),
+  };
+}
+
+const GIFTED_RULES = `## Nadaný žák
+- Nabídni výzvu nad rámec, ne víc stejné práce: složitější znalost nebo kontext, propojení s jiným tématem, otevřený problém bez jediného řešení.
+- Dej prostor pro vlastní otázku žáka, kterou v hodině zkoumá.
+- Kritéria mají ověřit výkon bez nápovědy (samostatnost a přenos), ne rychlost ani množství.
+- Nadání je důvod nabídnout výzvu, ne štítek. V textu pro žáka nadání nezmiňuj.`;
+
+/**
+ * Individual goal and criteria for one pupil with support measures or
+ * giftedness (zadání v3 kap. 5.8). By assistant 02 (Úprava pro žáky se SVP)
+ * and the Katalog PO for the pupil's groups; gifted pupils by Metakognice
+ * group 3. Under the nickname, with group codes, level and approach only.
+ */
+export function individualizePrompt(input: IndividualizeInput): { system: string; user: string } {
+  const eduvia = input.scale === "eduvia";
+  const support = input.catalog.length > 0;
+  const catalogText = input.catalog
+    .map(
+      (g) =>
+        `### Skupina ${g.group}: ${g.title}\n${g.overview}\n\n${g.cards.map((c) => `#### Karta ${c.kod} ${c.nazev}\n${c.text}`).join("\n\n")}`,
+    )
+    .join("\n\n");
+  const system = `${support ? `${knowledgeBlock([{ title: "Katalog podpůrných opatření (výběr pro skupiny žáka)", text: catalogText }])}\n\n` : ""}# Úkol
+
+Jsi speciální pedagog a zkušený učitel. Pro jednoho žáka připrav individuální verzi lekce: kritéria pro učitele a pro žáka, znění škály ${eduvia ? "D–C–B−–B+–A–Z" : "J–Č–T–Ú"} pro žáka a poznámky pro učitele k realizaci v hodině. Žáka znáš jen pod přezdívkou, se skupinou podpůrných opatření (kód), stupněm podpory a přístupem k úkolům.
+
+## Pravidla
+- Cíl lekce zůstává společný. Individuální cíl navrhni jen tehdy, když je to nutné (goal_change true). Cíl se nesnižuje, dělí se na menší kroky. Pokud by úprava měnila samotný cíl, napiš to do goal_warning jednou větou; rozhodnutí patří učiteli.
+- Ke každému kritériu lekce (number podle pořadí, od 1) vrať upravené znění pro učitele (teacher), pro žáka (pupil, 1. osoba) a škálu pro žáka (scale, ${eduvia ? "věty D, C, BM = B−, BP = B+, A, Z; D vždy se slovem „zatím“" : "věty J, C = Č, T, U = Ú"}). Do reason napiš jednou větou proč.
+- Úrovně žáka se zapisují ke společnému kritériu, proto upravené kritérium musí ověřovat totéž.
+${support ? `
+## Žák s podpůrnými opatřeními (asistent 02, Úprava pro žáky se SVP, a Katalog PO)
+- Podstata kritéria (co má žák prokázat) zůstává.
+- Mění se způsob, jakým žák výkon ukáže (např. ústně místo písemně), míra opory (vzor, osnova, obrázky), rozsah nebo čas.
+- Vycházej z karet katalogu pro skupiny žáka a ze stupně podpory. Do catalog_cards vypiš kódy karet, ze kterých vycházíš; v textech pro učitele ani pro žáka kódy karet necituj.
+- Doporučení školského poradenského zařízení a IVP jsou závazná: nezpochybňuj je, nestanovuj diagnózu ani stupeň podpory.
+` : ""}${input.gifted ? `\n${GIFTED_RULES}\n` : ""}
+## Poznámky pro učitele (support_notes)
+Tři až pět krátkých bodů, co v hodině udělat jinak (opora, organizace, čas, kontrola porozumění). Konkrétně a prakticky. Bez diagnóz a bez hodnocení osobnosti žáka.
+
+${STYLE_GUIDE}`;
+  const user = lines([
+    ["Žák (přezdívka)", input.nickname],
+    ["Potřeby", input.needs],
+    ["Ročník", input.grade],
+    ["Předmět", input.subject],
+    ["Cíl lekce pro učitele", input.goal.teacher],
+    ["Cíl lekce pro žáky", input.goal.pupil],
+    ["Úroveň / proces cíle", input.goal.level ? [String(input.goal.level), input.goal.process].filter(Boolean).join(" / ") : ""],
+    [
+      "Kritéria lekce",
+      input.criteria
+        .map((c, i) => `K${i + 1}: ${c.teacher}\n  pro žáky: ${c.pupil}\n  škála: ${Object.entries(c.scale).map(([k, v]) => `${k}: ${v}`).join(" | ")}`)
+        .join("\n"),
+    ],
+    ["Poznámky učitele k žákovi", input.notes],
+  ]);
+  return { system, user };
+}

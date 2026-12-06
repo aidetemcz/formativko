@@ -19,6 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GoalEditor } from "@/components/lesson/GoalEditor";
 import { CriteriaEditor } from "@/components/lesson/CriteriaEditor";
 import { LessonFlowCard } from "@/components/lesson/LessonFlowCard";
+import { LessonIndividualizations } from "@/components/lesson/LessonIndividualizations";
 import { LessonConcepts, MAP_SUBJECT } from "@/components/lesson/LessonConcepts";
 import { LessonInfoEditor } from "@/components/lesson/LessonInfoEditor";
 import { LessonLevelsOverview } from "@/components/lesson/LessonLevelsOverview";
@@ -238,6 +239,15 @@ export default function LessonDetail() {
             </CardHeader>
             <CardContent>
               <CriteriaEditor lesson={lesson} />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Individualizace</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <LessonIndividualizations lesson={lesson} classIds={placements.map((p) => p.class_id)} />
             </CardContent>
           </Card>
 

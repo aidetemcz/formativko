@@ -779,6 +779,69 @@ export type Database = {
           },
         ]
       }
+      lesson_individualizations: {
+        Row: {
+          ai_draft: Json | null
+          approved_at: string | null
+          catalog_cards: string[]
+          created_at: string
+          criteria: NonNullable<Json>
+          goal_pupil: string
+          goal_teacher: string
+          id: string
+          lesson_id: string
+          student_id: string
+          support_notes: string
+          teacher_id: string
+          updated_at: string
+        }
+        Insert: {
+          ai_draft?: Json | null
+          approved_at?: string | null
+          catalog_cards?: string[]
+          created_at?: string
+          criteria?: NonNullable<Json>
+          goal_pupil?: string
+          goal_teacher?: string
+          id?: string
+          lesson_id: string
+          student_id: string
+          support_notes?: string
+          teacher_id: string
+          updated_at?: string
+        }
+        Update: {
+          ai_draft?: Json | null
+          approved_at?: string | null
+          catalog_cards?: string[]
+          created_at?: string
+          criteria?: NonNullable<Json>
+          goal_pupil?: string
+          goal_teacher?: string
+          id?: string
+          lesson_id?: string
+          student_id?: string
+          support_notes?: string
+          teacher_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_individualizations_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lesson_individualizations_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lesson_revisions: {
         Row: {
           after: NonNullable<Json>
