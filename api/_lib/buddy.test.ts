@@ -257,3 +257,39 @@ describe("methodology", () => {
     expect(methodologyPassages("")).toEqual([]);
   });
 });
+
+describe("RVP for Buddy", () => {
+  it("finds the RVP ZV 2025 outcome on information systems for the 2nd stage, verbatim with its code", async () => {
+    const { searchRvp } = await import("./mapa.js");
+    const found = await searchRvp({ subject: "informatika", stage: "2", query: "informační systémy" });
+    expect(found.subject).toEqual({ code: "INF", name: "Informatika" });
+    expect(found.outcomes.every((o) => o.stage === "ZV9")).toBe(true);
+    expect(found.outcomes[0]).toMatchObject({
+      code: "INF-INF-003-ZV9-009",
+      text: "Posoudí účel a užitečnost vybraného informačního systému, popíše jeho vnitřní fungování.",
+    });
+  });
+
+  it("knows subjects by the names teachers use and lists them whole without words", async () => {
+    const { searchRvp } = await import("./mapa.js");
+    const prvouka = await searchRvp({ subject: "Prvouka", stage: "1" });
+    expect(prvouka.subject?.code).toBe("CJS");
+    expect(prvouka.outcomes.length).toBeGreaterThan(5);
+    expect(prvouka.outcomes.every((o) => o.stage !== "ZV9")).toBe(true);
+    expect((await searchRvp({ subject: "Astrologie" })).subject).toBeNull();
+  });
+
+  it("gives Buddy the tool and the rule to quote RVP only from it", async () => {
+    const { BUDDY_TOOLS, buddySystemPrompt, runTool } = await import("./buddy.js");
+    expect(BUDDY_TOOLS.map((t) => t.function.name)).toContain("get_rvp");
+    const prompt = buddySystemPrompt(null, new Date("2026-12-07"));
+    expect(prompt).toContain("jen z nástroje get_rvp");
+    expect(prompt).toContain("nikdy ji nevydávej za text RVP");
+    const result = (await runTool("get_rvp", JSON.stringify({ subject: "Informatika", stage: "2", query: "informační systém" }), {} as never)) as {
+      zdroj: string;
+      vysledky: { kod: string; zneni: string }[];
+    };
+    expect(result.zdroj).toBe("RVP ZV 2025 (data mapy znalostí)");
+    expect(result.vysledky[0].kod).toBe("INF-INF-003-ZV9-009");
+  });
+});

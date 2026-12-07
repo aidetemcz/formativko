@@ -122,6 +122,12 @@ npm run test:watch   # Vitest watch mode
   results, and `depseudonymizeAll` puts names back only for display. The
   chat icon passes the current lesson/plan/class/pupil as a context chip
   (`contextFromPage`).
+  Buddy's sources are only: the teacher's data (tools), the methodology in
+  `knowledge.generated.ts` (`get_methodology`, keyword passages — never to be
+  presented as RVP) and RVP ZV 2025 outcomes from the concept map's RVP data
+  (`get_rvp` → `searchRvp` in `api/_lib/mapa.ts`, verbatim with codes,
+  subject names via `rvpSubjectCode`). It has no web access; the system
+  prompt tells it to say so rather than invent.
 - **AI and the methodology**: `metodologie/` is the source of truth (v3:
   `metodologie/asistenti/01–05`, knowledge in `metodologie/data/`, `eduvia/`,
   `vysvedceni-jinak/`; v2 material sits unused in `_archiv/`). Prompts
