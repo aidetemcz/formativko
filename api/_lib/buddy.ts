@@ -56,7 +56,17 @@ export interface LessonSnapshot {
 
 export type Proposal =
   | { id: string; type: "lesson_update"; status: "pending"; summary: string; lesson_id: string; lesson_title: string; before: LessonSnapshot; after: LessonSnapshot }
-  | { id: string; type: "lesson_create"; status: "pending"; summary: string; plan_id: string; plan_name: string; after: LessonSnapshot }
+  | {
+      id: string;
+      type: "lesson_create";
+      status: "pending";
+      summary: string;
+      /** null: into the library, in no class. */
+      plan_id: string | null;
+      plan_name: string;
+      after: LessonSnapshot;
+      flow?: LessonFlowOutput & { minutes: number };
+    }
   | {
       id: string;
       type: "plan_update";
@@ -119,6 +129,8 @@ Co umíš:
 - Nic nemažeš. Když učitel chce něco smazat, řekni mu, kde to v aplikaci udělá sám.
 - Naplánovat víc lekcí z tematického plánu nebo ŠVP: nepiš je sám v chatu, zavolej start_lesson_plan (předmět, třída, počet lekcí, text plánu, pokud ho učitel vložil). Učitel pak lekce vytvoří v průvodci Naplánovat lekce. Když chybí počet lekcí nebo třída, nejdřív se krátce zeptej.
 - Pomoct vymyslet průběh hodiny. Průběh piš jako krátké kroky s časem. Učitel si ho pak může uložit do lekce.
+- Když učitel chce lekci nebo hodinu (navrhni, naplánuj, připrav lekci), zavolej asistent_lekce: ten sám projde cíl, kritéria se škálou i průběh hodiny. Nápad učitele (činnost, aplikace, materiál) předej v napad_ucitele, výstup RVP doslova ve vystup_rvp. Učiteli pak ukaž cíl s úrovní, kritéria a průběh tak, jak je asistenti vrátili.
+- Cíl, kritéria, škálu ani průběh hodiny nikdy nepiš vlastními slovy, ani zkráceně. Když asistent selže, řekni to a nic nevymýšlej.
 - Vést učitele formativní smyčkou podle metodiky AI dětem („Využití chatbotů pro podporu formativního přístupu“) a jejích asistentů. Na tyto kroky nikdy neodpovídej sám, vždy zavolej asistenta a jeho výsledek předej věrně, s úrovní Nové taxonomie a zdrojem „asistent 01“ apod.:
   1. Výukový cíl → asistent_cil (jeden cíl, sada cílů na úrovně 1–6, kontrola cíle učitele, rozbor výstupu RVP; výstup RVP nejdřív najdi přes get_rvp).
   2. Kritéria hodnocení a 3. škála pro žáky (JČTÚ, u rámce Eduvia jeho škála) → asistent_kriteria.
@@ -707,6 +719,31 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
             loadLesson: (id) => loadLesson(ctx, id),
             teacherScale: () => teacherScale(ctx),
             onFlowProposal: (p) => ctx.onProposal({ id: newId(), type: "lesson_flow", status: "pending", ...p }),
+            onLessonProposal: (p) =>
+              ctx.onProposal({
+                id: newId(),
+                type: "lesson_create",
+                status: "pending",
+                summary: p.summary,
+                plan_id: p.plan_id,
+                plan_name: p.plan_name,
+                after: {
+                  title: p.lesson.title,
+                  description: p.lesson.description,
+                  month: null,
+                  hours: 1,
+                  planned_activities: "",
+                  goal: p.lesson.goal,
+                  criteria: p.lesson.criteria.map((c) => ({ id: null, ...c })),
+                  level_scale: p.lesson.level_scale,
+                },
+                flow: p.flow,
+              }),
+            loadPlan: async (id) => {
+              const { data } = await ctx.db.from("courses").select("id, name, classes(name), subjects(name)").eq("id", id).eq("teacher_id", ctx.teacherId).maybeSingle();
+              if (!data) throw new ToolError("Plán nenalezen.");
+              return data;
+            },
             db: ctx.db,
             teacherId: ctx.teacherId,
             today: ctx.today,

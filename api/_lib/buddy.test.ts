@@ -410,6 +410,46 @@ describe("formative loop in the chat", () => {
     expect(proposals[0].after.criteria).toEqual([{ id: "c1", teacher: "Najde dva rozdíly.", pupil: "Najdu dva rozdíly.", scale: { J: "a", C: "b", T: "c", U: "d" } }]);
   });
 
+  it("designs a whole lesson through assistants 01, 02 + 03 and 06 and offers it for the library", async () => {
+    tables.profiles = [{ pedagogical_model: "vysvedceni_jinak" }];
+    structured.vyukove_cile = {
+      goals: [{ teacher: "Žák vyvodí závěr z dat o vyhledávání.", pupil: "Vyvodím závěr z dat.", level: 3, process: "zobecnovani", dimension: "myslenkove-postupy", contexts: ["Google Trends"], success_criterion: "s", competences: [], why: "" }],
+    };
+    structured.kriteria_hodnoceni = {
+      analysis: { level: 3, process: "zobecnovani", dimension: "myslenkove-postupy" },
+      warnings: [],
+      criteria: [{ teacher: "Popíše trend v grafu.", pupil: "Popíšu trend.", scale: { J: "1", C: "2", T: "3", U: "4" }, behaviour: false, svp_variants: [] }],
+    };
+    structured.prubeh_hodiny = {
+      model: "eur", why: "", phases: [{ name: "Evokace", minutes: 45, method: "V-CH-D", teacher: "", pupils: "", level: 1, evidence: [] }],
+      materials: [], watch_out: [], exit_ticket: "", merrill_check: [],
+    };
+    const proposals: { type: string; plan_id: string | null; after: { goal: { teacher: string }; criteria: { scale: Record<string, string> }[] }; flow: { minutes: number } }[] = [];
+    const result = await run(
+      "asistent_lekce",
+      {
+        plan_id: null, nazev: null, predmet: "Informatika", rocnik: "7. ročník",
+        vystup_rvp: "Získá z dat informace, interpretuje data získaná pro řešení konkrétního problému.",
+        tema: null, napad_ucitele: "Google Trends: vyhledávání dvou hiphopových skupin a prodeje jejich alb", kompetence: "k řešení problémů", minuty: 45,
+      },
+      proposals,
+    );
+    const schemas = requests.map((r) => (r as unknown as { response_format: { json_schema: { name: string } } }).response_format.json_schema.name);
+    expect(schemas).toEqual(["vyukove_cile", "kriteria_hodnoceni", "prubeh_hodiny"]);
+    // The idea goes to the goal assistant as a learning context, not as part of the goal.
+    expect(requests[0].messages[1].content).toContain("Kontext učení, který navrhl učitel");
+    expect(proposals[0]).toMatchObject({ type: "lesson_create", plan_id: null, after: { goal: { teacher: "Žák vyvodí závěr z dat o vyhledávání." } }, flow: { minutes: 45 } });
+    expect(proposals[0].after.criteria[0].scale).toEqual({ J: "1", C: "2", T: "3", U: "4" });
+    expect(result.asistenti).toMatch(/01.*02.*06/);
+  });
+
+  it("tells Buddy to design lessons only through the lesson assistant", async () => {
+    const { buddySystemPrompt } = await import("./buddy.js");
+    const prompt = buddySystemPrompt(null, new Date("2026-12-07"));
+    expect(prompt).toContain("zavolej asistent_lekce");
+    expect(prompt).toContain("nikdy nepiš vlastními slovy");
+  });
+
   it("says when a pupil has nothing in the portfolio to write from", async () => {
     tables.students = [{ ...PEOPLE[0], interests: "", communication_preferences: "", learning_styles: "", notes: "" }];
     const result = await run("asistent_zpetna_vazba", { student_id: "s1", obdobi: "1", rezim: "zpetna_vazba", pro_koho: "zak", pokyny: null });

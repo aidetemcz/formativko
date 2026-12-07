@@ -204,7 +204,9 @@ export function ProposalCard({
       : proposal.type === "lesson_flow"
         ? { label: "Průběh hodiny do lekce", name: proposal.lesson_title, href: `/lekce/${proposal.lesson_id}` }
       : proposal.type === "lesson_create"
-        ? { label: "Nová lekce v plánu", name: proposal.plan_name, href: `/plany/${proposal.plan_id}` }
+        ? proposal.plan_id
+          ? { label: "Nová lekce v plánu", name: proposal.plan_name, href: `/plany/${proposal.plan_id}` }
+          : { label: "Nová lekce do knihovny", name: "Lekce", href: "/lekce" }
         : { label: "Úprava plánu", name: proposal.plan_name, href: `/plany/${proposal.plan_id}` };
 
   return (
@@ -224,6 +226,21 @@ export function ProposalCard({
 
       {proposal.type === "lesson_update" && <LessonDiff before={proposal.before} after={proposal.after} />}
       {proposal.type === "lesson_create" && <NewLesson lesson={proposal.after} />}
+      {proposal.type === "lesson_create" && proposal.flow && (
+        <div className="mt-2">
+          <p className="mb-1 text-xs font-medium text-muted-foreground">Průběh hodiny ({proposal.flow.minutes} min)</p>
+          <ol className="space-y-1 text-sm">
+            {proposal.flow.phases.map((phase, i) => (
+              <li key={i} className="rounded-lg border bg-card px-2.5 py-1.5">
+                <span className="font-medium">
+                  {phase.name} · {phase.minutes} min
+                </span>
+                <span className="text-muted-foreground"> · {phase.method}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
       {proposal.type === "lesson_flow" && (
         <ol className="space-y-1.5 text-sm">
           {proposal.flow.phases.map((phase, i) => (

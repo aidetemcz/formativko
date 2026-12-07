@@ -48,7 +48,17 @@ export type Proposal =
       before: LessonSnapshot;
       after: LessonSnapshot;
     }
-  | { id: string; type: "lesson_create"; status: ProposalStatus; summary: string; plan_id: string; plan_name: string; after: LessonSnapshot }
+  | {
+      id: string;
+      type: "lesson_create";
+      status: ProposalStatus;
+      summary: string;
+      /** null: into the library, in no class. */
+      plan_id: string | null;
+      plan_name: string;
+      after: LessonSnapshot;
+      flow?: LessonFlow;
+    }
   | {
       id: string;
       type: "plan_update";
