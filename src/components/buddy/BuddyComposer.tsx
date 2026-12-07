@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUp, Loader2, Mic, MicOff, Search, X } from "lucide-react";
 import { HitList } from "@/components/buddy/HitList";
 import { Button } from "@/components/ui/button";
@@ -33,6 +33,7 @@ export function BuddyComposer({
   placeholder = "Zeptejte se Buddyho nebo hledejte…",
   value: controlled,
   onValueChange,
+  minRows = 2,
 }: {
   onSend: (text: string) => void;
   sending?: boolean;
@@ -45,11 +46,21 @@ export function BuddyComposer({
   placeholder?: string;
   value?: string;
   onValueChange?: (value: string) => void;
+  /** Height of the empty field in lines; it grows with the text up to half the screen. */
+  minRows?: number;
 }) {
   const [own, setOwn] = useState("");
   const value = controlled ?? own;
   const setValue = onValueChange ?? setOwn;
   const [focused, setFocused] = useState(false);
+  const field = useRef<HTMLTextAreaElement>(null);
+  // The field grows with the text, so a longer question stays readable.
+  useLayoutEffect(() => {
+    const el = field.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value]);
   const query = useDebounced(withSearch ? value : "", 250);
   const { data: hits = [], isFetching } = useSearchEverything(query);
   const speech = useSpeechRecognition((text) => setValue(value ? `${value} ${text}` : text));
@@ -95,9 +106,10 @@ export function BuddyComposer({
           <Textarea
             aria-label="Dotaz pro Buddyho"
             autoFocus={autoFocus}
-            rows={1}
+            ref={field}
+            rows={minRows}
             placeholder={placeholder}
-            className="max-h-40 min-h-[2.5rem] flex-1 resize-none border-0 bg-transparent p-1.5 shadow-none focus-visible:ring-0"
+            className="max-h-[50vh] min-h-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent p-1.5 text-base leading-relaxed shadow-none focus-visible:ring-0"
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onFocus={() => setFocused(true)}
