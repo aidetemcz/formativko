@@ -796,6 +796,7 @@ export type Database = {
           student_id: string
           support_notes: string
           teacher_id: string
+          teacher_note: string
           updated_at: string
         }
         Insert: {
@@ -811,6 +812,7 @@ export type Database = {
           student_id: string
           support_notes?: string
           teacher_id: string
+          teacher_note?: string
           updated_at?: string
         }
         Update: {
@@ -826,6 +828,7 @@ export type Database = {
           student_id?: string
           support_notes?: string
           teacher_id?: string
+          teacher_note?: string
           updated_at?: string
         }
         Relationships: [

@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Camera, CheckCircle2, ClipboardList, Copy, FileText, Plus, QrCode, ScanLine, Trash2, Upload, Users, X } from "lucide-react";
+import { Camera, CheckCircle2, ClipboardList, Copy, Plus, QrCode, ScanLine, Ticket, Trash2, Upload, Users, X, type LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { AssignClassDialog } from "@/components/library/AssignClassDialog";
 import {
@@ -10,16 +10,17 @@ import {
   useSetLessonClassStatus,
 } from "@/hooks/useLessonLibrary";
 import { sharedClassesSentence } from "@/lib/library";
-import { cn } from "@/lib/utils";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ListSkeleton } from "@/components/shared/ListSkeleton";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GoalEditor } from "@/components/lesson/GoalEditor";
 import { CriteriaEditor } from "@/components/lesson/CriteriaEditor";
 import { LessonFlowCard } from "@/components/lesson/LessonFlowCard";
-import { LessonIndividualizations } from "@/components/lesson/LessonIndividualizations";
+import { LessonClassPupils } from "@/components/lesson/LessonIndividualizations";
+import { LessonFold, LessonSection } from "@/components/lesson/LessonSection";
+import { FLOW_MODEL_LABELS, flowFromMaterials } from "@/lib/lessonFlow";
+import { gradeFromClassName } from "@/constants/schoolYear";
 import { LessonConcepts, MAP_SUBJECT } from "@/components/lesson/LessonConcepts";
 import { LessonInfoEditor } from "@/components/lesson/LessonInfoEditor";
 import { LessonLevelsOverview } from "@/components/lesson/LessonLevelsOverview";
@@ -30,6 +31,18 @@ import { QrDialog } from "@/components/lesson/QrDialog";
 import { useToast } from "@/hooks/use-toast";
 import { useDeleteLesson, useLessonDetail } from "@/hooks/usePlanLessons";
 import { usePageTitle } from "@/hooks/usePageTitle";
+
+/** One of the three things to make for the lesson: icon, name, one line and its button. */
+function MakeCard({ icon: Icon, title, text, children }: { icon: LucideIcon; title: string; text: string; children: ReactNode }) {
+  return (
+    <article className="flex flex-col gap-3 rounded-xl border p-5">
+      <Icon className="h-7 w-7 text-brand-strong" aria-hidden="true" />
+      <h3 className="font-semibold">{title}</h3>
+      <p className="flex-1 text-sm leading-relaxed text-muted-foreground">{text}</p>
+      {children}
+    </article>
+  );
+}
 
 /**
  * Lesson detail (zadání kap. 4.3): description and hours, the one goal, three
@@ -126,9 +139,22 @@ export default function LessonDetail() {
     navigate(plan ? `/plany/${plan.id}` : "/lekce");
   };
 
+  const flow = flowFromMaterials(lesson.materials);
+  const grade = gradeFromClassName(active?.classes?.name ?? lesson.courses?.classes?.name);
+  const chips = [
+    subject?.name,
+    grade,
+    flow ? `${flow.minutes} minut` : lesson.hours != null ? `${lesson.hours} h` : null,
+    flow ? FLOW_MODEL_LABELS[flow.model] : null,
+    lesson.month,
+  ].filter(Boolean) as string[];
+  const canPrint = ready && !!classId;
+  const needs = !ready ? "Nejdřív doplňte cíl a kritérium (dole na stránce)." : !classId ? "Nejdřív přiřaďte lekci třídě." : null;
+  const printLink = (path: string) => (canPrint ? `/lekce/${lesson.id}/tisk/${path}${classQuery}` : "#");
+
   return (
     <AppLayout>
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-5xl">
         <PageHeader
           breadcrumbs={[
             { label: "Lekce", href: "/lekce" },
@@ -137,7 +163,7 @@ export default function LessonDetail() {
             { label: lesson.title },
           ]}
           title={lesson.title}
-          help="Jedna lekce: cíl podle Nové taxonomie, kritérium pro učitele i pro žáky se škálou, průběh hodiny a individualizace pro žáky s podpůrnými opatřeními. Odtud tisknete propustky a arch, spouštíte QR pro žáky a nahráváte vyplněné papíry."
+          help="Nahoře je průběh hodiny. Pak lekci přiřadíte třídě, uvidíte žáky s podpůrnými opatřeními nebo nadáním a necháte Buddyho navrhnout úpravy. Nakonec si vygenerujete arch, propustky a QR. Cíl a kritérium jsou schované dole."
           actions={
             active ? (
               <Button variant={done ? "secondary" : "outline"} onClick={toggleDone} disabled={setStatus.isPending}>
@@ -146,195 +172,149 @@ export default function LessonDetail() {
               </Button>
             ) : undefined
           }
-          description={[lesson.month, lesson.hours != null ? `${lesson.hours} h` : null, active?.classes?.name]
-            .filter(Boolean)
-            .join(" · ")}
         />
+        <div className="-mt-4 mb-6 space-y-3">
+          {lesson.goal && <p className="max-w-3xl text-lg leading-relaxed">{lesson.goal.pupil_text || lesson.goal.title}</p>}
+          {chips.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {chips.map((c) => (
+                <Badge key={c} variant="secondary" className="rounded-full px-3 py-1 font-normal">
+                  {c}
+                </Badge>
+              ))}
+            </div>
+          )}
+        </div>
 
-        <div className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Třídy</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {placements.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Lekce je zatím jen v knihovně. Přiřaďte ji třídě, ve které ji budete učit.</p>
-              ) : (
-                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Třída">
-                  {placements.map((p) => (
-                    <Button
-                      key={p.class_id}
-                      size="sm"
-                      role="radio"
-                      aria-checked={p.class_id === classId}
-                      variant={p.class_id === classId ? "default" : "outline"}
-                      onClick={() => pickClass(p.class_id)}
-                    >
-                      {p.classes?.name}
-                      {p.status === "taught" && (
-                        <Badge variant="secondary" className={cn("ml-1 px-1.5", "bg-ready text-ready-foreground")}>
-                          probráno
-                        </Badge>
-                      )}
-                    </Button>
-                  ))}
+        <div className="space-y-5">
+          <LessonSection id="prubeh" title="Průběh hodiny">
+            <LessonFlowCard lesson={lesson} />
+          </LessonSection>
+
+          <LessonSection
+            id="trida"
+            title="Přiřadit třídě"
+            hint={placements.length === 0 ? "Vyberte třídu. Ukážou se žáci a návrhy úprav podle jejich profilu." : shared || undefined}
+          >
+            <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Třída">
+              {placements.map((p) => (
+                <Button
+                  key={p.class_id}
+                  role="radio"
+                  aria-checked={p.class_id === classId}
+                  variant={p.class_id === classId ? "default" : "outline"}
+                  onClick={() => pickClass(p.class_id)}
+                >
+                  {p.classes?.name}
+                  {p.status === "taught" && (
+                    <Badge variant="secondary" className="ml-1 bg-ready px-1.5 text-ready-foreground">
+                      probráno
+                    </Badge>
+                  )}
+                </Button>
+              ))}
+              <Button variant={placements.length === 0 ? "default" : "ghost"} onClick={() => setAssignOpen(true)}>
+                <Plus />
+                {placements.length === 0 ? "Přiřadit třídě" : "Další třída"}
+              </Button>
+            </div>
+            {classId ? (
+              <LessonClassPupils lesson={lesson} classId={classId} />
+            ) : (
+              <p className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">Lekce zatím není v žádné třídě.</p>
+            )}
+            {placements.length > 1 && active && (
+              <div className="flex flex-wrap gap-2 border-t pt-3">
+                <Button size="sm" variant="ghost" onClick={separateCopy} disabled={copy.isPending}>
+                  <Copy />
+                  Samostatná kopie pro {active.classes?.name}
+                </Button>
+                <Button size="sm" variant="ghost" onClick={takeOutOfClass} disabled={removeFromClass.isPending}>
+                  <X />
+                  Odebrat z {active.classes?.name}
+                </Button>
+              </div>
+            )}
+          </LessonSection>
+
+          <LessonSection
+            id="vygenerovat"
+            title="Vygenerovat do hodiny"
+            hint={needs ?? `Pro třídu ${active?.classes?.name}, s přezdívkami a QR kódy žáků.`}
+          >
+            <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))]">
+              <MakeCard icon={ClipboardList} title="Záznamový arch" text="Tabulka žáků se škálou pro zápis během hodiny.">
+                <Button asChild variant="outline" className="w-full">
+                  <Link to={printLink("arch")} target="_blank" aria-disabled={!canPrint} className={!canPrint ? "pointer-events-none opacity-50" : undefined}>
+                    Vytisknout arch
+                  </Link>
+                </Button>
+              </MakeCard>
+              <MakeCard icon={Ticket} title="Propustky" text="Papírové propustky s přezdívkou a QR, i upravené verze pro žáky s úpravou.">
+                <Button asChild variant="outline" className="w-full">
+                  <Link to={printLink("propustky")} target="_blank" aria-disabled={!canPrint} className={!canPrint ? "pointer-events-none opacity-50" : undefined}>
+                    Vytisknout propustky
+                  </Link>
+                </Button>
+              </MakeCard>
+              <MakeCard icon={QrCode} title="Sebehodnoticí škála (QR)" text="Žáci naskenují QR a ohodnotí se na mobilu. Výsledky přijdou sem.">
+                <Button variant="outline" className="w-full" disabled={!canPrint} onClick={() => setQrOpen(true)}>
+                  Ukázat QR
+                </Button>
+              </MakeCard>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 border-t pt-4">
+              <span className="mr-1 text-sm text-muted-foreground">V hodině a po ní:</span>
+              <Button asChild size="sm" variant="ghost">
+                <Link to={`/lekce/${lesson.id}/zaznam${classQuery}`}>
+                  <Users />
+                  Zaznamenat důkazy
+                </Link>
+              </Button>
+              <Button size="sm" variant="ghost" disabled={!ready} onClick={() => setPaperOpen(true)}>
+                <Upload />
+                Nahrát vyplněné propustky
+              </Button>
+              <Button size="sm" variant="ghost" disabled={!classId} onClick={() => setPhotoQrOpen(true)}>
+                <Camera />
+                QR na fotky prací
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setScanOpen(true)}>
+                <ScanLine />
+                Nahrát sken práce
+              </Button>
+            </div>
+          </LessonSection>
+
+          {classId && (
+            <LessonFold title="Kdo je kde" hint={`Úrovně žáků ${active?.classes?.name ?? ""} u kritéria`}>
+              <LessonLevelsOverview lesson={lesson} classId={classId} />
+            </LessonFold>
+          )}
+          <LessonFold title="Vyplněné propustky" hint="Co žáci napsali a jak se ohodnotili">
+            <LessonExitTickets lessonId={lesson.id} criteria={lesson.criteria} />
+          </LessonFold>
+          <LessonFold title="Cíl a kritérium hodnocení" hint="Pro učitele, s úrovní Nové taxonomie a škálou pro žáky" defaultOpen={!ready}>
+            <div className="space-y-8">
+              <GoalEditor lesson={lesson} />
+              <div className="space-y-3 border-t pt-6">
+                <h3 className="font-semibold">Kritérium hodnocení</h3>
+                <CriteriaEditor lesson={lesson} />
+              </div>
+              {(MAP_SUBJECT.test(lesson.courses?.subjects?.name ?? "") || (lesson.concept_ids?.length ?? 0) > 0) && (
+                <div className="space-y-3 border-t pt-6">
+                  <h3 className="font-semibold">Koncepty z mapy</h3>
+                  <LessonConcepts lesson={lesson} />
                 </div>
               )}
-              {shared && (
-                <p className="text-sm text-muted-foreground">
-                  {shared}. Úpravy cíle a kritérií se projeví ve všech; „probráno“, QR a úrovně žáků má každá třída své.
-                </p>
-              )}
-              <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" onClick={() => setAssignOpen(true)}>
-                  <Plus />
-                  Přiřadit třídě
-                </Button>
-                {placements.length > 1 && active && (
-                  <Button size="sm" variant="outline" onClick={separateCopy} disabled={copy.isPending}>
-                    <Copy />
-                    Udělat samostatnou kopii pro tuto třídu
-                  </Button>
-                )}
-                {placements.length > 1 && active && (
-                  <Button size="sm" variant="ghost" onClick={takeOutOfClass} disabled={removeFromClass.isPending}>
-                    <X />
-                    Odebrat z {active.classes?.name}
-                  </Button>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>O lekci</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <LessonInfoEditor lesson={lesson} />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Výukový cíl</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <GoalEditor lesson={lesson} />
-            </CardContent>
-          </Card>
-
-          {(MAP_SUBJECT.test(lesson.courses?.subjects?.name ?? "") || (lesson.concept_ids?.length ?? 0) > 0) && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Koncepty z mapy</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <LessonConcepts lesson={lesson} />
-              </CardContent>
-            </Card>
-          )}
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Kritéria hodnocení</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <CriteriaEditor lesson={lesson} />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Individualizace</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <LessonIndividualizations lesson={lesson} classIds={placements.map((p) => p.class_id)} />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Průběh hodiny</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <LessonFlowCard lesson={lesson} />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Do hodiny</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {!ready && (
-                <p className="mb-3 text-sm text-muted-foreground">Arch a propustky připravíte, až bude mít lekce cíl a kritéria.</p>
-              )}
-              <div className="flex flex-wrap gap-2">
-                <Button asChild variant="outline" disabled={!ready}>
-                  <Link to={ready ? `/lekce/${lesson.id}/tisk/arch${classQuery}` : "#"} target="_blank" aria-disabled={!ready} className={!ready ? "pointer-events-none opacity-50" : undefined}>
-                    <ClipboardList />
-                    Hodnoticí arch
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" disabled={!ready}>
-                  <Link to={ready ? `/lekce/${lesson.id}/tisk/propustky${classQuery}` : "#"} target="_blank" aria-disabled={!ready} className={!ready ? "pointer-events-none opacity-50" : undefined}>
-                    <FileText />
-                    Propustky
-                  </Link>
-                </Button>
-                <Button variant="outline" disabled={!ready || !classId} onClick={() => setQrOpen(true)}>
-                  <QrCode />
-                  QR pro žáky
-                </Button>
-                <Button asChild>
-                  <Link to={`/lekce/${lesson.id}/zaznam${classQuery}`}>
-                    <Users />
-                    Zaznamenat důkazy v hodině
-                  </Link>
-                </Button>
-                <Button variant="outline" disabled={!ready} onClick={() => setPaperOpen(true)}>
-                  <Upload />
-                  Nahrát vyplněné propustky
-                </Button>
-                <Button variant="outline" disabled={!classId} onClick={() => setPhotoQrOpen(true)}>
-                  <Camera />
-                  QR na fotky prací
-                </Button>
-                <Button variant="outline" onClick={() => setScanOpen(true)}>
-                  <ScanLine />
-                  Nahrát sken práce
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Propustky</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <LessonExitTickets lessonId={lesson.id} criteria={lesson.criteria} />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Kdo je kde</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <LessonLevelsOverview lesson={lesson} classId={classId} />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Historie změn</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <LessonHistory lessonId={lesson.id} />
-            </CardContent>
-          </Card>
+            </div>
+          </LessonFold>
+          <LessonFold title="O lekci" hint="Název, popis, téma, výstup RVP a učebnice">
+            <LessonInfoEditor lesson={lesson} />
+          </LessonFold>
+          <LessonFold title="Historie změn">
+            <LessonHistory lessonId={lesson.id} />
+          </LessonFold>
 
           <div className="flex justify-end">
             <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={deleteLesson}>

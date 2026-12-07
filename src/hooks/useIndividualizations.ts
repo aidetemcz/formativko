@@ -28,6 +28,8 @@ export interface Individualization extends IndividualDraft {
   student_id: string;
   approved_at: string | null;
   ai_draft: IndividualDraft | null;
+  /** The teacher's own note on the pupil for this lesson; a row may hold only this. */
+  teacher_note: string;
   students: { id: string; first_name: string; last_name: string; nickname: string; support_groups: string[]; gifted: boolean } | null;
 }
 
@@ -70,7 +72,7 @@ export function useIndividualizations(lessonId: string | undefined) {
       const { data, error } = await supabase
         .from("lesson_individualizations")
         .select(
-          "id, lesson_id, student_id, goal_teacher, goal_pupil, criteria, support_notes, catalog_cards, ai_draft, approved_at, students(id, first_name, last_name, nickname, support_groups, gifted)",
+          "id, lesson_id, student_id, goal_teacher, goal_pupil, criteria, support_notes, catalog_cards, ai_draft, approved_at, teacher_note, students(id, first_name, last_name, nickname, support_groups, gifted)",
         )
         .eq("lesson_id", lessonId!);
       if (error) throw error;
@@ -125,6 +127,44 @@ export function useSaveIndividualization() {
       if (error) throw error;
     },
     onSuccess: (_, v) => queryClient.invalidateQueries({ queryKey: ["individualizations", v.lessonId] }),
+  });
+}
+
+/** A row holds a draft once the assistant wrote one (or the teacher edited it); a note alone is no draft. */
+export function hasDraft(item: Pick<Individualization, "ai_draft" | "criteria" | "goal_teacher" | "support_notes">): boolean {
+  return !!item.ai_draft || item.criteria.length > 0 || !!item.goal_teacher || !!item.support_notes;
+}
+
+/**
+ * The teacher's note on a pupil for this lesson. Upserts only the note, so a
+ * draft written later (or earlier) keeps it; the assistant reads it with
+ * names swapped for nicknames.
+ */
+export function useSaveTeacherNote() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ lessonId, studentId, note }: { lessonId: string; studentId: string; note: string }) => {
+      const { error } = await supabase
+        .from("lesson_individualizations")
+        .upsert({ teacher_id: user!.id, lesson_id: lessonId, student_id: studentId, teacher_note: note.trim() }, { onConflict: "lesson_id,student_id" });
+      if (error) throw error;
+    },
+    onSuccess: (_, v) => queryClient.invalidateQueries({ queryKey: ["individualizations", v.lessonId] }),
+  });
+}
+
+/** How many pupils a class has, for "Dalších N žáků pracuje podle společného zadání". */
+export function useClassSize(classId: string | null) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["class_size", classId],
+    queryFn: async () => {
+      const { count, error } = await supabase.from("class_students").select("student_id", { count: "exact", head: true }).eq("class_id", classId!);
+      if (error) throw error;
+      return count ?? 0;
+    },
+    enabled: !!user && !!classId,
   });
 }
 

@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
 import { Check, Loader2, Pencil, Sparkles, Trash2, X } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { invokeAi } from "@/lib/ai";
 import { gradeFromClassName } from "@/constants/schoolYear";
-import { MK_LEVEL_LABELS } from "@/lib/taxonomy";
 import {
   FLOW_MODEL_LABELS,
   flowFromMaterials,
@@ -59,6 +57,13 @@ function PhaseEditor({ phase, onChange }: { phase: FlowPhase; onChange: (p: Flow
  * by phase, with where the teacher collects evidence for each criterion.
  * Stored in `lessons.materials.lesson_flow`; the teacher can edit every phase.
  */
+/** Soft tints for the phases, in order (tokens `phase-1…3`, repeated for 5E). */
+const PHASE_TINTS = [
+  { box: "bg-phase-1", text: "text-phase-1-foreground" },
+  { box: "bg-phase-2", text: "text-phase-2-foreground" },
+  { box: "bg-phase-3", text: "text-phase-3-foreground" },
+];
+
 export function LessonFlowCard({ lesson }: { lesson: LessonDetail }) {
   const { toast } = useToast();
   const save = useSaveLessonFlow();
@@ -115,7 +120,7 @@ export function LessonFlowCard({ lesson }: { lesson: LessonDetail }) {
   };
 
   if (!ready) {
-    return <p className="text-sm text-muted-foreground">Průběh hodiny navrhnete, až bude mít lekce cíl a kritéria.</p>;
+    return <p className="text-sm text-muted-foreground">Průběh hodiny navrhnete, až bude mít lekce cíl a kritérium. Najdete je dole v části „Cíl a kritérium hodnocení“.</p>;
   }
 
   const controls = (
@@ -152,53 +157,42 @@ export function LessonFlowCard({ lesson }: { lesson: LessonDetail }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge variant="secondary">{FLOW_MODEL_LABELS[flow.model] ?? flow.model}</Badge>
-        <span className="text-sm text-muted-foreground">{flow.why}</span>
-      </div>
-
-      <ol className="space-y-3">
-        {flow.phases.map((p, i) => (
-          <li key={i} className="rounded-lg border p-3">
-            {editing ? (
+      {editing ? (
+        <ol className="space-y-3">
+          {flow.phases.map((p, i) => (
+            <li key={i} className="rounded-xl border p-3">
               <PhaseEditor phase={p} onChange={(np) => setPhase(i, np)} />
-            ) : (
-              <>
-                <div className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="font-medium">{p.name}</span>
-                  <span className="text-sm text-muted-foreground">{p.minutes} min</span>
-                  {p.method && <span className="text-sm">· {p.method}</span>}
-                  {p.level && (
-                    <Badge variant="outline" className="ml-auto">
-                      {p.level} {MK_LEVEL_LABELS[p.level]}
-                    </Badge>
-                  )}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <ol className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))]">
+          {flow.phases.map((p, i) => {
+            const tint = PHASE_TINTS[i % PHASE_TINTS.length];
+            return (
+              <li key={i} className={cn("flex flex-col gap-2 rounded-2xl p-5", tint.box)}>
+                <div className={cn("flex items-baseline justify-between gap-2 text-xs font-semibold uppercase tracking-wider", tint.text)}>
+                  <span>{p.name}</span>
+                  <span className="normal-case tracking-normal">{p.minutes} min</span>
                 </div>
-                <dl className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
-                  <div>
-                    <dt className="text-xs font-medium text-muted-foreground">Učitel</dt>
-                    <dd>{p.teacher}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs font-medium text-muted-foreground">Žáci</dt>
-                    <dd>{p.pupils}</dd>
-                  </div>
-                </dl>
+                {p.method && <h3 className="font-semibold leading-snug">{p.method}</h3>}
+                {p.pupils && <p className="text-sm leading-relaxed">{p.pupils}</p>}
+                {p.teacher && <p className="text-sm leading-relaxed text-muted-foreground">Učitel: {p.teacher}</p>}
                 {p.evidence.length > 0 && (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Důkaz:{" "}
-                    {p.evidence.map((e, j) => (
-                      <span key={j}>
-                        {j > 0 && "; "}K{e.criterion} – {e.technique}
-                      </span>
-                    ))}
+                  <p className="mt-auto pt-1 text-xs text-muted-foreground">
+                    Důkaz: {p.evidence.map((e) => e.technique).join("; ")}
                   </p>
                 )}
-              </>
-            )}
-          </li>
-        ))}
-      </ol>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      {flow.why && !editing && (
+        <p className="text-sm text-muted-foreground">
+          {FLOW_MODEL_LABELS[flow.model] ?? flow.model}: {flow.why}
+        </p>
+      )}
       <p className={cn("text-xs", sum === flow.minutes ? "text-muted-foreground" : "text-foreground")}>
         Celkem {sum} min{sum !== flow.minutes ? ` z ${flow.minutes} – upravte minuty fází` : ""}.
       </p>
