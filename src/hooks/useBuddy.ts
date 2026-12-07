@@ -139,10 +139,17 @@ export async function applyLessonSnapshot(
   if (error) throw error;
 }
 
-async function createLessonFromSnapshot(teacherId: string, planId: string, target: LessonSnapshot, summary: string): Promise<string> {
-  const { data: plan, error: planErr } = await supabase.from("courses").select("id, class_id, subject_id").eq("id", planId).single();
-  if (planErr) throw planErr;
-  const { count } = await supabase.from("lessons").select("id", { count: "exact", head: true }).eq("course_id", planId);
+async function createLessonFromSnapshot(teacherId: string, planId: string | null, target: LessonSnapshot, summary: string): Promise<string> {
+  // Without a plan the lesson goes into the library, in no class (v3 kap. 5.3).
+  let plan: { id: string | null; class_id: string | null; subject_id: string | null } = { id: null, class_id: null, subject_id: null };
+  if (planId) {
+    const { data, error: planErr } = await supabase.from("courses").select("id, class_id, subject_id").eq("id", planId).single();
+    if (planErr) throw planErr;
+    plan = data;
+  }
+  const { count } = planId
+    ? await supabase.from("lessons").select("id", { count: "exact", head: true }).eq("course_id", planId)
+    : { count: 0 };
   const { data: lesson, error } = await supabase
     .from("lessons")
     .insert({
@@ -216,6 +223,7 @@ export function useSaveProposal() {
         lessonId = proposal.lesson_id;
       } else if (proposal.type === "lesson_create") {
         lessonId = await createLessonFromSnapshot(user!.id, proposal.plan_id, proposal.after, proposal.summary);
+        if (proposal.flow) await saveLessonFlow(lessonId, proposal.flow);
       } else if (proposal.type === "lesson_flow") {
         await saveLessonFlow(proposal.lesson_id, proposal.flow);
         lessonId = proposal.lesson_id;

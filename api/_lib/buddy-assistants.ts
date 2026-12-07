@@ -42,6 +42,15 @@ export interface AssistantHelpers {
   loadLesson(lessonId: string): Promise<Row>;
   teacherScale(): Promise<ScaleCode>;
   onFlowProposal(proposal: { lesson_id: string; lesson_title: string; summary: string; flow: LessonFlowOutput & { minutes: number } }): void;
+  /** A whole new lesson (goal, criteria with the scale, course of the lesson) to save into a plan or the library. */
+  onLessonProposal(proposal: {
+    plan_id: string | null;
+    plan_name: string;
+    summary: string;
+    lesson: { title: string; description: string; goal: { teacher: string; pupil: string }; criteria: { teacher: string; pupil: string; scale: Record<string, string> }[]; level_scale: ScaleCode };
+    flow: LessonFlowOutput & { minutes: number };
+  }): void;
+  loadPlan(planId: string): Promise<Row>;
   db: Row;
   teacherId: string;
   today: Date;
@@ -66,6 +75,21 @@ function tool(name: string, description: string, properties: Record<string, unkn
 }
 
 export const ASSISTANT_TOOLS: ToolDefinition[] = [
+  tool(
+    "asistent_lekce",
+    "Navrhne celou lekci podle metodiky: asistent 01 cíl (Nová taxonomie), asistenti 02 a 03 tři kritéria se škálou pro žáky, asistent 06 průběh hodiny. Použij vždy, když učitel chce lekci nebo hodinu. Výsledek se učiteli nabídne k uložení do plánu nebo knihovny.",
+    {
+      plan_id: { ...nullableStr, description: "Tematický plán třídy z list_plans, pokud učitel uvedl třídu a předmět. Jinak null (lekce se uloží do knihovny)." },
+      nazev: { ...nullableStr, description: "Krátký název lekce, pokud ho učitel uvedl." },
+      predmet: nullableStr,
+      rocnik: nullableStr,
+      vystup_rvp: { ...nullableStr, description: "Výstup z RVP nebo ŠVP doslova (z get_rvp), pokud ho učitel uvedl." },
+      tema: { ...nullableStr, description: "Co se žáci učí." },
+      napad_ucitele: { ...nullableStr, description: "Činnost, materiál nebo situace, kterou učitel navrhl. Patří do kontextu učení a průběhu hodiny, ne do cíle." },
+      kompetence: nullableStr,
+      minuty: { type: "integer", enum: [45, 90] },
+    },
+  ),
   tool(
     "asistent_cil",
     "Asistent 01 Formulace vzdělávacích cílů (Nová taxonomie). rezim: jeden = cíl pro hodinu (až tři varianty), sada = šest cílů na úrovně 1–6 pro tematický celek, kontrola = posoudí cíl učitele, rozbor = cíle k výstupu z RVP nebo ŠVP. U lekce stačí lesson_id.",
@@ -163,7 +187,99 @@ function goalVariants(out: GoalOutput) {
     });
 }
 
+/** Assistant 01 → 02 + 03 → 06 in a row, the way the lesson generator does it, for one lesson. */
+async function designLesson(args: Row, h: AssistantHelpers) {
+  const plan = args.plan_id ? await h.loadPlan(String(args.plan_id)) : null;
+  const subject = String(args.predmet ?? "") || plan?.subjects?.name || "";
+  const grade = String(args.rocnik ?? "") ? gradeFromClassName(String(args.rocnik)) || String(args.rocnik) : gradeFromClassName(plan?.classes?.name);
+  const idea = String(args.napad_ucitele ?? "").trim();
+  const topic = String(args.tema ?? "").trim();
+  const rvpOutcome = String(args.vystup_rvp ?? "").trim();
+  if (!topic && !rvpOutcome && !idea) throw new AssistantError("Chybí téma lekce nebo výstup z RVP.");
+
+  // 01: the teacher's idea is a learning context, never part of the goal.
+  const { system: gs, user: gu } = goalPrompt({
+    subject,
+    grade,
+    rvpOutcome,
+    context: [
+      topic && `Téma: ${topic}`,
+      idea && `Kontext učení, který navrhl učitel (patří do kontextu učení a do průběhu hodiny, ne do formulace cíle): ${idea}`,
+    ]
+      .filter(Boolean)
+      .join("\n") || rvpOutcome,
+    competences: String(args.kompetence ?? ""),
+  });
+  const variants = goalVariants(await structuredCompletion<GoalOutput>({ system: gs, user: gu, schema: GOAL_SCHEMA }));
+  const goal = variants[0];
+  if (!goal) throw new AssistantError("Cíl se nepodařilo formulovat.");
+
+  // 02 + 03: criteria with the scale of the teacher's model.
+  const scale = await h.teacherScale();
+  const { system: cs, user: cu } = criteriaPrompt({
+    goal: goal.cil_pro_ucitele,
+    grade,
+    subject,
+    notes: idea ? `Lekce proběhne v kontextu: ${idea}` : "",
+    svpNeeds: [],
+    level: goal.uroven,
+    process: goal.proces,
+    dimension: goal.dimenze,
+    successCriterion: goal.kriterium_splneni,
+    scale,
+  });
+  const crit = await structuredCompletion<CriteriaOutput>({ system: cs, user: cu, schema: scale === "eduvia" ? criteriaSchema("eduvia") : CRITERIA_SCHEMA });
+  const codes = levelCodes(scale);
+  const criteria = (crit.criteria ?? [])
+    .filter((c) => c.teacher?.trim())
+    .slice(0, 3)
+    .map((c) => ({ teacher: c.teacher, pupil: c.pupil, scale: Object.fromEntries(codes.map((code) => [code, c.scale?.[code] ?? ""])) }));
+  if (!criteria.length) throw new AssistantError("Kritéria se nepodařilo vytvořit.");
+
+  // 06: the course of the lesson towards that goal and those criteria.
+  const minutes = args.minuty === 90 ? 90 : 45;
+  const { system: fs, user: fu } = lessonFlowPrompt({
+    goal: goal.cil_pro_ucitele,
+    level: goal.uroven,
+    process: goal.proces,
+    dimension: goal.dimenze,
+    contexts: goal.kontext_uceni,
+    criteria: criteria.map((c) => c.teacher),
+    subject,
+    grade,
+    minutes,
+    notes: idea ? `Učitel chce v hodině: ${idea}` : "",
+  });
+  const flow = await structuredCompletion<LessonFlowOutput>({ system: fs, user: fu, schema: LESSON_FLOW_SCHEMA });
+
+  const title = String(args.nazev ?? "").trim() || topic || goal.cil_pro_ucitele.replace(/^Žák\s+/, "").replace(/\.$/, "");
+  h.onLessonProposal({
+    plan_id: plan?.id ?? null,
+    plan_name: plan?.name ?? "Knihovna lekcí",
+    summary: `Nová lekce: ${title}`,
+    lesson: {
+      title,
+      description: [rvpOutcome && `Výstup: ${rvpOutcome}`, idea && `Kontext: ${idea}`].filter(Boolean).join("\n"),
+      goal: { teacher: goal.cil_pro_ucitele, pupil: goal.cil_pro_zaky },
+      criteria,
+      level_scale: scale,
+    },
+    flow: { ...flow, minutes },
+  });
+  return {
+    asistenti: "01 cíl → 02 + 03 kritéria a škála → 06 průběh hodiny",
+    ulozeni: plan ? `Učitel vidí návrh s tlačítkem Uložit do plánu ${plan.name}.` : "Učitel vidí návrh s tlačítkem Uložit do knihovny lekcí.",
+    cil: goal,
+    dalsi_varianty_cile: variants.slice(1).map((v) => v.cil_pro_ucitele),
+    skala: scale === "eduvia" ? "Eduvia (D, C, B−, B+, A, Z)" : "JČTÚ",
+    varovani_ke_kriteriim: crit.warnings ?? [],
+    kriteria: criteria.map((c) => ({ pro_ucitele: c.teacher, pro_zaky: c.pupil, skala_pro_zaky: codes.map((code) => c.scale[code]) })),
+    prubeh: { model: flow.model, proc: flow.why, faze: flow.phases, materialy: flow.materials, miskoncepce: flow.watch_out, propustka: flow.exit_ticket },
+  };
+}
+
 export async function runAssistantTool(name: string, args: Row, h: AssistantHelpers): Promise<unknown> {
+  if (name === "asistent_lekce") return designLesson(args, h);
   const lesson = args.lesson_id ? await h.loadLesson(args.lesson_id) : null;
   const facts = lesson ? lessonFacts(lesson) : null;
   const subject = String(args.predmet ?? "") || facts?.subject || "";
