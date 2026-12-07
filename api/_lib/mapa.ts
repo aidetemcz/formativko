@@ -481,7 +481,7 @@ export interface RvpCategory {
 }
 
 interface RvpIndex {
-  oblasti: { kod: string; nazev: string; obory: { kod: string; nazev: string }[] }[];
+  oblasti: { kod: string; nazev: string; obory: { kod: string; nazev: string; okruhy?: { kod: number; nazev: string }[] }[] }[];
   kk: { kod: string; nazev: string; slozky?: { kod: string; nazev: string }[] }[];
   zg: { kod: string; nazev: string; slozky?: { kod: string; nazev: string }[] }[];
   pt: { kod: string; nazev: string; slozky?: { kod: string; nazev: string }[] }[];
@@ -495,6 +495,8 @@ export interface Rvp {
   categories(kind: "kk" | "zg" | "pt"): RvpCategory[];
   /** Subjects (obory) with their area, e.g. INF Informatika. */
   subjects(): { code: string; name: string; area: string }[];
+  /** Thematic areas (okruhy / tematické oblasti) of a subject, e.g. 3 Informační systémy. */
+  strands(obor: string): { number: number; name: string }[];
 }
 
 function buildRvp(index: RvpIndex, source: "live" | "snapshot"): Rvp {
@@ -516,6 +518,11 @@ function buildRvp(index: RvpIndex, source: "live" | "snapshot"): Rvp {
         (o) => (!f.kind || o.kind === f.kind) && (!f.obor || o.obor === f.obor) && (!f.stage || o.stage === f.stage),
       ),
     subjects: () => (index.oblasti ?? []).flatMap((a) => a.obory.map((o) => ({ code: o.kod, name: o.nazev, area: a.nazev }))),
+    strands: (obor) =>
+      (index.oblasti ?? [])
+        .flatMap((a) => a.obory)
+        .find((o) => o.kod === obor)
+        ?.okruhy?.map((k) => ({ number: Number(k.kod), name: k.nazev })) ?? [],
     categories: (kind) =>
       (index[kind] ?? []).map((c) => ({
         code: c.kod,
@@ -568,37 +575,102 @@ export function rvpSubjectCode(rvp: Pick<Rvp, "subjects">, subject: string | nul
 export interface RvpSearchResult {
   source: "live" | "snapshot";
   subject: { code: string; name: string } | null;
-  outcomes: { code: string; text: string; stage: string }[];
+  /** The thematic area the question named, when one matched: then every outcome of it is listed. */
+  strand: string | null;
+  strands: string[];
+  outcomes: { code: string; text: string; stage: string; strand: string | null }[];
+}
+
+/** "7. ročník", "sedmička", "2. stupeň" → the RVP stage ("1" or "2"); RVP ZV 2025 sets outcomes for the end of grades 3, 5 and 9. */
+export function rvpStageOf(text: string | null | undefined): "1" | "2" | null {
+  const s = fold(text ?? "");
+  if (/\b2\.? ?stup|druh\w* stup/.test(s)) return "2";
+  if (/\b1\.? ?stup|prv\w* stup/.test(s)) return "1";
+  const grade = Number(s.match(/\b([1-9])\.? ?(roc|tr|trid)/)?.[1] ?? s.match(/\b([1-9])\.[a-z]\b/)?.[1] ?? NaN);
+  if (grade >= 1 && grade <= 9) return grade <= 5 ? "1" : "2";
+  return null;
 }
 
 /**
  * Expected learning outcomes of RVP ZV 2025 for TinyBuddy (verbatim, with
- * codes): one subject, the 1st stage (ZV3, ZV5) or the 2nd (ZV9), ranked by
- * the words of the question; without words the subject's whole list.
+ * codes): one subject and stage. When the question names a thematic area
+ * ("Informační systémy"), all outcomes of that area are listed in order;
+ * otherwise they are ranked by the words of the question, the area's name
+ * counting as part of every outcome. Without words the subject's whole list.
  */
 export async function searchRvp(opts: { subject?: string | null; stage?: "1" | "2" | null; query?: string | null; limit?: number }): Promise<RvpSearchResult> {
   const rvp = await loadRvp();
   const code = rvpSubjectCode(rvp, opts.subject);
   const subject = code ? rvp.subjects().find((o) => o.code === code) ?? null : null;
   const stages = opts.stage === "1" ? ["ZV3", "ZV5"] : opts.stage === "2" ? ["ZV9"] : null;
+  const strandsOf = (obor: string | null) => (obor ? rvp.strands(obor) : []);
+  const strandName = (o: RvpOutcome) => strandsOf(o.obor).find((k) => k.number === Number(o.strand))?.name ?? null;
   const pool = rvp
     .outcomes(code ? { kind: "obor", obor: code } : { kind: "obor" })
     .filter((o) => !stages || stages.includes(o.stage));
+  const byCode = (a: RvpOutcome, b: RvpOutcome) => a.code.localeCompare(b.code, "cs", { numeric: true });
+  const shape = (o: RvpOutcome) => ({ code: o.code, text: o.text, stage: o.stage, strand: strandName(o) });
   const words = [...stems(opts.query ?? "")].map((w) => w.slice(0, 5));
-  const limit = opts.limit ?? (words.length ? 8 : 30);
+
+  // A thematic area named in the question: its whole list, nothing else.
+  const strands = strandsOf(code);
+  const named = code
+    ? strands
+        .map((k) => {
+          const own = [...stems(k.name)].map((w) => w.slice(0, 5));
+          return { k, hits: own.filter((w) => words.includes(w)).length, size: own.length };
+        })
+        .filter((x) => x.hits > 0 && x.hits >= Math.min(2, x.size))
+        .sort((a, b) => b.hits - a.hits)[0]?.k ?? null
+    : null;
+  if (named) {
+    return {
+      source: rvp.source,
+      subject: subject ? { code: subject.code, name: subject.name } : null,
+      strand: named.name,
+      strands: strands.map((k) => k.name),
+      outcomes: pool.filter((o) => Number(o.strand) === named.number).sort(byCode).map(shape),
+    };
+  }
+
+  const limit = opts.limit ?? (words.length ? 10 : 40);
   let scored = pool
     .map((o) => {
-      const own = [...stems(o.text)].map((w) => w.slice(0, 5));
+      const own = [...stems(`${o.text} ${strandName(o) ?? ""}`)].map((w) => w.slice(0, 5));
       return { o, score: words.filter((w) => own.includes(w)).length };
     })
     .filter((x) => !words.length || x.score > 0)
-    .sort((a, b) => b.score - a.score || a.o.code.localeCompare(b.o.code));
+    .sort((a, b) => b.score - a.score || byCode(a.o, b.o));
   // No word matched within a known subject: the subject's whole list is still the honest answer.
-  if (!scored.length && code) scored = pool.map((o) => ({ o, score: 0 })).sort((a, b) => a.o.code.localeCompare(b.o.code));
+  if (!scored.length && code) scored = pool.map((o) => ({ o, score: 0 })).sort((a, b) => byCode(a.o, b.o));
   return {
     source: rvp.source,
     subject: subject ? { code: subject.code, name: subject.name } : null,
-    outcomes: scored.slice(0, limit).map(({ o }) => ({ code: o.code, text: o.text, stage: o.stage })),
+    strand: null,
+    strands: strands.map((k) => k.name),
+    outcomes: scored.slice(0, limit).map(({ o }) => shape(o)),
+  };
+}
+
+/** One outcome with the levels of the RVP methodological support (Minimální doporučená úroveň, Na začátku, Na cestě, Splněno…). */
+export async function rvpOutcomeDetail(code: string): Promise<{ outcome: RvpOutcome; strand: string | null; levels: { name: string; text: string[] }[] } | null> {
+  const c = code.trim().toUpperCase();
+  const rvp = await loadRvp();
+  const outcome = rvp.outcome(c);
+  if (!outcome) return null;
+  const file = outcome.kind === "obor" ? (outcome.obor ? `obory/${outcome.obor}` : null) : outcome.kind;
+  const detail = file
+    ? await cached<LevelDetail>(
+        `rvp:${file}`,
+        async () => JSON.parse(await fetchText(`${mapaConfig().baseUrl}rvp/${file}.json`)) as LevelDetail,
+        () => (snapshotLevels ??= JSON.parse(MAPA_SNAPSHOT.rvpLevels) as LevelDetail),
+      )
+    : {};
+  const strand = outcome.obor ? rvp.strands(outcome.obor).find((k) => k.number === Number(outcome.strand))?.name ?? null : null;
+  return {
+    outcome,
+    strand,
+    levels: (detail[c]?.urovne ?? []).map((u) => ({ name: u.nazev, text: (u.bloky ?? []).map((b) => b.x).filter(Boolean) })),
   };
 }
 

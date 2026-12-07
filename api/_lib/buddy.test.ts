@@ -262,15 +262,24 @@ describe("methodology", () => {
 });
 
 describe("RVP for Buddy", () => {
-  it("finds the RVP ZV 2025 outcome on information systems for the 2nd stage, verbatim with its code", async () => {
+  it("lists all outcomes of a named thematic area, in order, and nothing from other areas", async () => {
     const { searchRvp } = await import("./mapa.js");
-    const found = await searchRvp({ subject: "informatika", stage: "2", query: "informační systémy" });
+    const found = await searchRvp({ subject: "informatika", stage: "2", query: "OVU pro 7. ročník v oblasti informační systémy" });
     expect(found.subject).toEqual({ code: "INF", name: "Informatika" });
-    expect(found.outcomes.every((o) => o.stage === "ZV9")).toBe(true);
-    expect(found.outcomes[0]).toMatchObject({
-      code: "INF-INF-003-ZV9-009",
-      text: "Posoudí účel a užitečnost vybraného informačního systému, popíše jeho vnitřní fungování.",
-    });
+    expect(found.strand).toBe("Informační systémy");
+    expect(found.outcomes.map((o) => o.code)).toEqual(["INF-INF-003-ZV9-009", "INF-INF-003-ZV9-010", "INF-INF-003-ZV9-011"]);
+    expect(found.outcomes[1].text).toBe("Pro řešení problému vytvoří tabulku evidence dat a stanoví pravidla pro práci se záznamy.");
+  });
+
+  it("reads the stage from a grade and gives an outcome with its levels by code", async () => {
+    const { rvpStageOf, rvpOutcomeDetail } = await import("./mapa.js");
+    expect(rvpStageOf("7. ročník")).toBe("2");
+    expect(rvpStageOf("3.A")).toBe("1");
+    expect(rvpStageOf("druhý stupeň")).toBe("2");
+    expect(rvpStageOf("informatika")).toBeNull();
+    const d = await rvpOutcomeDetail("inf-inf-003-zv9-009");
+    expect(d?.strand).toBe("Informační systémy");
+    expect(d?.levels[0]).toMatchObject({ name: "Minimální doporučená úroveň" });
   });
 
   it("knows subjects by the names teachers use and lists them whole without words", async () => {
@@ -288,12 +297,16 @@ describe("RVP for Buddy", () => {
     const prompt = buddySystemPrompt(null, new Date("2026-12-07"));
     expect(prompt).toContain("jen z nástroje get_rvp");
     expect(prompt).toContain("nikdy ji nevydávej za text RVP");
-    const result = (await runTool("get_rvp", JSON.stringify({ subject: "Informatika", stage: "2", query: "informační systém" }), {} as never)) as {
-      zdroj: string;
-      vysledky: { kod: string; zneni: string }[];
-    };
+    const result = (await runTool(
+      "get_rvp",
+      JSON.stringify({ subject: "Informatika", stage: null, grade: "7. ročník", query: "informační systémy", code: null }),
+      {} as never,
+    )) as { zdroj: string; tematicka_oblast: string; vsechny_vysledky_oblasti: boolean; vysledky: { kod: string; konec: string }[] };
     expect(result.zdroj).toBe("RVP ZV 2025 (data mapy znalostí)");
-    expect(result.vysledky[0].kod).toBe("INF-INF-003-ZV9-009");
+    expect(result.tematicka_oblast).toBe("Informační systémy");
+    expect(result.vsechny_vysledky_oblasti).toBe(true);
+    expect(result.vysledky.map((v) => v.kod)).toEqual(["INF-INF-003-ZV9-009", "INF-INF-003-ZV9-010", "INF-INF-003-ZV9-011"]);
+    expect(result.vysledky[0].konec).toBe("9. ročníku");
   });
 });
 
