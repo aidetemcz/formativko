@@ -16,7 +16,7 @@ import {
  * Assistant 01 (metodologie/asistenti/01): the lesson goal by the New
  * Taxonomy. Two modes:
  * - default: up to three variants, each with the goal for the teacher and for
- *   the pupils („Učím se…“), level, process and dimension, two learning
+ *   the pupils (1st person, observable verb, never „Učím se…“), level, process and dimension, two learning
  *   contexts, a success criterion and the competences it develops;
  * - `mode: "check"`: the teacher's own goal is placed on the taxonomy and,
  *   if needed, rewritten by the Key's checklist.

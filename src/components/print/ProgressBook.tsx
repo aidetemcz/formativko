@@ -52,7 +52,7 @@ function LessonBlock({ entry }: { entry: BookEntry }) {
         </p>
       </div>
       <p className="mt-1 text-sm">
-        <span className="text-muted-foreground">Dnes se učím: </span>
+        <span className="text-muted-foreground">Můj cíl: </span>
         {entry.template.goal}
       </p>
       <ul className="mt-2 space-y-1.5">

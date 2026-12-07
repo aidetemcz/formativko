@@ -8,7 +8,7 @@ import { pupilTemplate, withIds } from "@/lib/print";
 const lesson = {
   id: "l1",
   title: "Části rostliny",
-  goal: { id: "g1", title: "Žák popíše části rostliny.", pupil_text: "Dnes se učím popsat části rostliny." },
+  goal: { id: "g1", title: "Žák popíše části rostliny.", pupil_text: "Popíšu části rostliny." },
   criteria: [
     {
       id: "c1",
@@ -59,7 +59,7 @@ describe("exit ticket", () => {
   const template = templateFrom(lesson);
 
   it("takes the goal and criteria in the pupil's words, general sentences where missing", () => {
-    expect(template.goal).toBe("Dnes se učím popsat části rostliny.");
+    expect(template.goal).toBe("Popíšu části rostliny.");
     expect(template.criteria[0].pupil).toBe("Pojmenuji části rostliny.");
     expect(template.criteria[0].scale.U).toBe("Úplně to umím sám/sama.");
   });
