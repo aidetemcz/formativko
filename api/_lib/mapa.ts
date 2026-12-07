@@ -493,6 +493,8 @@ export interface Rvp {
   outcome(code: string): RvpOutcome | null;
   outcomes(filter?: { kind?: RvpKind; obor?: string; stage?: string }): RvpOutcome[];
   categories(kind: "kk" | "zg" | "pt"): RvpCategory[];
+  /** Subjects (obory) with their area, e.g. INF Informatika. */
+  subjects(): { code: string; name: string; area: string }[];
 }
 
 function buildRvp(index: RvpIndex, source: "live" | "snapshot"): Rvp {
@@ -513,6 +515,7 @@ function buildRvp(index: RvpIndex, source: "live" | "snapshot"): Rvp {
       all.filter(
         (o) => (!f.kind || o.kind === f.kind) && (!f.obor || o.obor === f.obor) && (!f.stage || o.stage === f.stage),
       ),
+    subjects: () => (index.oblasti ?? []).flatMap((a) => a.obory.map((o) => ({ code: o.kod, name: o.nazev, area: a.nazev }))),
     categories: (kind) =>
       (index[kind] ?? []).map((c) => ({
         code: c.kod,
@@ -529,6 +532,74 @@ export function loadRvp(): Promise<Rvp> {
     async () => buildRvp(JSON.parse(await fetchText(`${mapaConfig().baseUrl}rvp/index.json`)) as RvpIndex, "live"),
     () => buildRvp(JSON.parse(MAPA_SNAPSHOT.rvpIndex) as RvpIndex, "snapshot"),
   );
+}
+
+/** School subject names teachers use → the RVP ZV 2025 subject (obor) code. */
+const SUBJECT_ALIASES: [RegExp, string][] = [
+  [/\b(prvouk|vlastiv|prirodov|clovek a jeho svet)/, "CJS"],
+  [/\b(cestin|cesky jazyk|cj\b|literat)/, "CJL"],
+  [/\b(anglic|aj\b)/, "AJA"],
+  [/\b(nemcin|nemec|francouz|spanel|rustin|dalsi cizi)/, "DCJ"],
+  [/\b(matemat|matik)/, "MAT"],
+  [/\b(informat|ict|ikt)/, "INF"],
+  [/\b(dejepis)/, "DEJ"],
+  [/\b(obcan|vychova k obcanstvi)/, "VKO"],
+  [/\b(zemepis|geograf)/, "GEO"],
+  [/\b(fyzik)/, "FYZ"],
+  [/\b(chemi)/, "CHE"],
+  [/\b(prirodopis|biologi)/, "PRI"],
+  [/\b(vytvarn)/, "VFV"],
+  [/\b(hudebn)/, "HTD"],
+  [/\b(telesn|telocvik)/, "TEV"],
+  [/\b(vychova ke zdravi)/, "VZB"],
+  [/\b(pracovni|polytechn|prakticke cinnosti)/, "TCH"],
+  [/\b(osobnostni a socialni)/, "OSV"],
+];
+
+export function rvpSubjectCode(rvp: Pick<Rvp, "subjects">, subject: string | null | undefined): string | null {
+  const s = fold(subject ?? "").trim();
+  if (!s) return null;
+  const byCode = rvp.subjects().find((o) => fold(o.code) === s);
+  if (byCode) return byCode.code;
+  for (const [re, code] of SUBJECT_ALIASES) if (re.test(s)) return code;
+  return rvp.subjects().find((o) => fold(o.name).startsWith(s) || s.startsWith(fold(o.name)))?.code ?? null;
+}
+
+export interface RvpSearchResult {
+  source: "live" | "snapshot";
+  subject: { code: string; name: string } | null;
+  outcomes: { code: string; text: string; stage: string }[];
+}
+
+/**
+ * Expected learning outcomes of RVP ZV 2025 for TinyBuddy (verbatim, with
+ * codes): one subject, the 1st stage (ZV3, ZV5) or the 2nd (ZV9), ranked by
+ * the words of the question; without words the subject's whole list.
+ */
+export async function searchRvp(opts: { subject?: string | null; stage?: "1" | "2" | null; query?: string | null; limit?: number }): Promise<RvpSearchResult> {
+  const rvp = await loadRvp();
+  const code = rvpSubjectCode(rvp, opts.subject);
+  const subject = code ? rvp.subjects().find((o) => o.code === code) ?? null : null;
+  const stages = opts.stage === "1" ? ["ZV3", "ZV5"] : opts.stage === "2" ? ["ZV9"] : null;
+  const pool = rvp
+    .outcomes(code ? { kind: "obor", obor: code } : { kind: "obor" })
+    .filter((o) => !stages || stages.includes(o.stage));
+  const words = [...stems(opts.query ?? "")].map((w) => w.slice(0, 5));
+  const limit = opts.limit ?? (words.length ? 8 : 30);
+  let scored = pool
+    .map((o) => {
+      const own = [...stems(o.text)].map((w) => w.slice(0, 5));
+      return { o, score: words.filter((w) => own.includes(w)).length };
+    })
+    .filter((x) => !words.length || x.score > 0)
+    .sort((a, b) => b.score - a.score || a.o.code.localeCompare(b.o.code));
+  // No word matched within a known subject: the subject's whole list is still the honest answer.
+  if (!scored.length && code) scored = pool.map((o) => ({ o, score: 0 })).sort((a, b) => a.o.code.localeCompare(b.o.code));
+  return {
+    source: rvp.source,
+    subject: subject ? { code: subject.code, name: subject.name } : null,
+    outcomes: scored.slice(0, limit).map(({ o }) => ({ code: o.code, text: o.text, stage: o.stage })),
+  };
 }
 
 /** Key competences, cross-curricular themes or basic literacies, as a short list. */

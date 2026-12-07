@@ -14,6 +14,7 @@ import {
   type GoalOutput,
 } from "./prompts.js";
 import { STYLE_GUIDE } from "./style-guide.js";
+import { searchRvp } from "./mapa.js";
 
 /**
  * TinyBuddy (zadání kap. 5): the system prompt, the tools the model may call
@@ -107,7 +108,9 @@ Co umíš:
 - Nic nemažeš. Když učitel chce něco smazat, řekni mu, kde to v aplikaci udělá sám.
 - Naplánovat víc lekcí z tematického plánu nebo ŠVP: nepiš je sám v chatu, zavolej start_lesson_plan (předmět, třída, počet lekcí, text plánu, pokud ho učitel vložil). Učitel pak lekce vytvoří v průvodci Naplánovat lekce. Když chybí počet lekcí nebo třída, nejdřív se krátce zeptej.
 - Pomoct vymyslet průběh hodiny. Průběh piš jako krátké kroky s časem. Učitel si ho pak může uložit do lekce.
-- Odpovídat na metodické otázky podle metodiky (get_methodology) a vždy uvést zdroj (název souboru nebo odkaz ze zdroje).
+- Odpovídat na metodické otázky podle metodiky (get_methodology) a vždy uvést zdroj (název souboru nebo odkaz ze zdroje). Pasáž z metodiky je metodika, ne RVP: nikdy ji nevydávej za text RVP. Zdroj uveď jen u tvrzení, které z vrácené pasáže opravdu pochází.
+- Odpovídat na otázky k RVP ZV 2025 (očekávané výsledky učení předmětu a stupně) jen z nástroje get_rvp. Výstup cituj doslova i s kódem a uveď zdroj „RVP ZV 2025 (data mapy znalostí)“. Když get_rvp nic nevrátí, řekni to a nic si nedomýšlej. Učitel má vždy ověřit znění v platném dokumentu RVP.
+- Když se učitel ptá, odkud čerpáš: máš jen data učitele v aplikaci (lekce, plány, třídy, žáci pod přezdívkou, důkazy, hodnocení), metodiku v aplikaci (Vysvědčení JINAK kap. 2–7, Eduvia, Nová taxonomie, klíčové kompetence, průřezová témata, Klasifikace SVP, Kratochvílová, Metakognice) a RVP ZV 2025 z mapy znalostí. Na internet nevidíš. Co v těchto zdrojích není, za fakt nevydávej.
 
 ${PSEUDONYM_PROMPT_RULE}
 
@@ -145,6 +148,15 @@ export const BUDDY_TOOLS: ToolDefinition[] = [
     "get_class_levels",
     "Úrovně žáků třídy u kritérií probraných lekcí v období: kdo má úroveň od učitele, sebehodnocení a co chybí. Bez dat od/do platí aktuální pololetí.",
     { class_id: str, from: { ...nullableStr, description: "Datum od, RRRR-MM-DD." }, to: { ...nullableStr, description: "Datum do, RRRR-MM-DD." } },
+  ),
+  tool(
+    "get_rvp",
+    "Očekávané výsledky učení z RVP ZV 2025 (data mapy znalostí): doslovné znění s kódem pro předmět a stupeň, seřazené podle slov z otázky. Bez slov vrátí celý seznam předmětu.",
+    {
+      subject: { ...nullableStr, description: "Předmět, jak ho učitel napsal (např. Informatika, Prvouka, Zeměpis)." },
+      stage: { type: ["string", "null"], enum: ["1", "2", null], description: "1 = 1. stupeň, 2 = 2. stupeň (6.–9. ročník)." },
+      query: { ...nullableStr, description: "Téma nebo slova z otázky, např. informační systémy." },
+    },
   ),
   tool("get_methodology", "Najde v metodice (Vysvědčení JINAK, formulace cílů a kritérií, slovní hodnocení, SVP) pasáže k tématu.", {
     topic: str,
@@ -478,6 +490,17 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
       }
       case "get_class_levels":
         return await classLevels(ctx, args.class_id, args.from ?? null, args.to ?? null);
+      case "get_rvp": {
+        const found = await searchRvp({ subject: args.subject ?? null, stage: args.stage ?? null, query: args.query ?? null });
+        if (!found.outcomes.length) {
+          return { note: found.subject ? "K tématu jsem ve výstupech RVP tohoto předmětu nic nenašel." : "Předmět v RVP ZV 2025 nenacházím." };
+        }
+        return {
+          zdroj: "RVP ZV 2025 (data mapy znalostí)",
+          predmet: found.subject?.name ?? null,
+          vysledky: found.outcomes.map((o) => ({ kod: o.code, zneni: o.text, stupen: o.stage === "ZV9" ? "2. stupeň" : o.stage === "ZV5" ? "1. stupeň (5. ročník)" : "1. stupeň (3. ročník)" })),
+        };
+      }
       case "get_methodology": {
         const passages = methodologyPassages(String(args.topic ?? ""));
         return passages.length ? passages : { note: "K tématu jsem v metodice nic nenašel." };
