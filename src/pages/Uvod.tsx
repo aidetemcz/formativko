@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { AlertCircle, BookmarkPlus, Loader2, MessageSquare, Plus, Sparkles, Trash2 } from "lucide-react";
+import { AlertCircle, BookmarkPlus, CalendarRange, Inbox, Lightbulb, ListChecks, Loader2, MessageSquare, Plus, Trash2, type LucideIcon } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { BuddyComposer } from "@/components/buddy/BuddyComposer";
 import { BuddyText } from "@/components/buddy/BuddyText";
@@ -26,15 +26,23 @@ import { CONTEXT_LABELS, type BuddyContext, type BuddyMessageData, type Proposal
 import { greeting, vocative } from "@/lib/greeting";
 import { depseudonymizeAll } from "@/lib/pseudonym";
 
-/** Quick suggestions under the field (zadání v3 kap. 5.6); the first opens the generator. */
-const PLAN_SUGGESTION = "Naplánovat lekce z TP";
-const SUGGESTIONS = [
-  PLAN_SUGGESTION,
-  "Najít žáka",
-  "Kdo mi chybí k hodnocení?",
-  "Vytisknout propustky na zítra",
-  "Co čeká na schválení?",
+/** Quick starts under the field (zadání v3 kap. 5.6): open a page, ask Buddy, or start a question. */
+interface QuickStart {
+  icon: LucideIcon;
+  title: string;
+  text: string;
+  to?: string;
+  ask?: string;
+  prefill?: string;
+}
+const QUICK_STARTS: QuickStart[] = [
+  { icon: CalendarRange, title: "Naplánovat lekce z TP", text: "Nahrajte tematický plán nebo ŠVP a Buddy z něj připraví lekce.", to: "/lekce/novy-plan" },
+  { icon: Lightbulb, title: "Navrhnout lekci", text: "Cíl a průběh hodiny k výstupu RVP. Kritéria až po uložení.", prefill: "Navrhni mi lekci na 45 minut pro " },
+  { icon: ListChecks, title: "Kdo mi chybí k hodnocení?", text: "Žáci a kritéria probraných lekcí, kde ještě chybí vaše úroveň.", ask: "Kdo mi chybí k hodnocení?" },
+  { icon: Inbox, title: "Co čeká na schválení?", text: "Propustky, skeny, hlasové poznámky a fotky od žáků.", ask: "Co čeká na schválení?" },
 ];
+const RECENT_COUNT = 5;
+const FIELD_ID = "buddy-field";
 
 const TOOL_LABELS: Record<string, string> = {
   search: "Hledám v aplikaci…",
@@ -101,6 +109,7 @@ export default function Uvod() {
   const [savingId, setSavingId] = useState<string | null>(null);
   const [saveToLesson, setSaveToLesson] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  const [showAll, setShowAll] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
 
   const people = chat.students;
@@ -167,87 +176,121 @@ export default function Uvod() {
   // ─── Home ──────────────────────────────────────────────────────────────────
   if (!conversationId) {
     const hello = greeting(new Date().getHours());
+    const recent = showAll ? conversations : conversations.slice(0, RECENT_COUNT);
+    const quick = (q: QuickStart) => {
+      if (q.to) return navigate(q.to);
+      if (q.ask) return send(q.ask);
+      setDraft(q.prefill ?? "");
+      requestAnimationFrame(() => {
+        const el = document.getElementById(FIELD_ID) as HTMLTextAreaElement | null;
+        el?.focus();
+        el?.setSelectionRange(el.value.length, el.value.length);
+      });
+    };
     return (
       <AppLayout>
-        <div className="mx-auto max-w-3xl pt-6">
-          <h1 className="text-3xl font-medium">
-            {hello}
-            {displayName ? `, ${vocative(displayName)}` : ""}.
-          </h1>
-
-          <div className="mt-6">
-            <BuddyComposer
-              minRows={4}
-              withSearch
-              hitsPlacement="below"
-              autoFocus
-              sending={chat.sending}
-              context={context}
-              onRemoveContext={() => setContext(null)}
-              value={draft}
-              onValueChange={setDraft}
-              onSend={send}
-            />
-          </div>
-
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <AttachPlanButton reading={plan.reading} onFile={plan.attach} />
-          </div>
-          {plan.attached && (
-            <div className="mt-3">
-              <PlanAttachmentCard fileName={plan.attached.fileName} source={plan.attached.source} onClose={plan.clear} />
+        <div className="-mx-4 -mb-10 min-h-[calc(100vh-3.5rem)] bg-[radial-gradient(ellipse_at_90%_100%,hsl(var(--glow))_0%,transparent_55%),radial-gradient(ellipse_at_5%_60%,hsl(var(--brand-soft)/0.7)_0%,transparent_45%)] px-4 pb-16 md:-mx-10 md:px-10">
+          <div className="mx-auto max-w-3xl pt-8 md:pt-16">
+            <div className="flex justify-center">
+              <span className="rounded-full border bg-card/80 px-3 py-1 text-xs text-muted-foreground">
+                TinyBuddy · žáky vidí jen pod přezdívkou
+              </span>
             </div>
-          )}
+            <h1 className="mt-5 text-center text-4xl font-medium tracking-tight md:text-5xl">
+              {hello}
+              {displayName ? `, ${vocative(displayName)}` : ""}
+            </h1>
 
-          <div className="mt-3 flex flex-wrap gap-2">
-            {SUGGESTIONS.map((s) => (
-              <Button
-                key={s}
-                variant="outline"
-                size="sm"
-                className="rounded-full"
-                onClick={() => (s === PLAN_SUGGESTION ? navigate("/lekce/novy-plan") : send(s))}
-                disabled={chat.sending}
-              >
-                <Sparkles className="text-brand" />
-                {s}
-              </Button>
-            ))}
-          </div>
+            <div className="mt-8">
+              <BuddyComposer
+                id={FIELD_ID}
+                minRows={2}
+                withSearch
+                hitsPlacement="below"
+                autoFocus
+                sending={chat.sending}
+                context={context}
+                onRemoveContext={() => setContext(null)}
+                value={draft}
+                onValueChange={setDraft}
+                onSend={send}
+                placeholder="S čím vám mám pomoct? Nebo hledejte žáka, lekci, třídu…"
+                tools={<AttachPlanButton reading={plan.reading} onFile={plan.attach} />}
+              />
+            </div>
+            {plan.attached && (
+              <div className="mt-3">
+                <PlanAttachmentCard fileName={plan.attached.fileName} source={plan.attached.source} onClose={plan.clear} />
+              </div>
+            )}
 
-          {conversations.length > 0 && (
-            <section className="mt-10">
-              <h2 className="mb-2 text-sm font-medium text-muted-foreground">Předešlé konverzace</h2>
-              <ul className="divide-y rounded-xl border bg-card">
-                {conversations.map((c) => (
-                  <li key={c.id} className="group flex items-center gap-2 pr-2">
-                    <Link to={`/?konverzace=${c.id}`} className="flex min-w-0 flex-1 items-center gap-3 px-4 py-2.5 text-sm hover:bg-accent/40">
-                      <MessageSquare className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      <span className="min-w-0 flex-1 truncate">
-                        {show(c.title) || "Konverzace"}
-                        {"kind" in c.context && (
-                          <span className="text-muted-foreground">
-                            {" "}
-                            · {CONTEXT_LABELS[c.context.kind]} {show(c.context.label)}
-                          </span>
-                        )}
-                      </span>
-                      <span className="shrink-0 text-xs text-muted-foreground">{when(c.updated_at)}</span>
-                    </Link>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 opacity-0 group-hover:opacity-100 focus:opacity-100"
-                      title="Smazat konverzaci"
-                      onClick={() => removeConversation.mutate(c.id)}
-                    >
-                      <Trash2 />
-                    </Button>
-                  </li>
+            <section aria-labelledby="rychly-start" className="mt-10">
+              <h2 id="rychly-start" className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Rychlý start
+              </h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {QUICK_STARTS.map((q) => (
+                  <button
+                    key={q.title}
+                    type="button"
+                    onClick={() => quick(q)}
+                    disabled={chat.sending}
+                    className="flex items-start gap-3 rounded-2xl border bg-card/80 p-4 text-left transition-colors hover:bg-card disabled:opacity-60"
+                  >
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-strong">
+                      <q.icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span className="space-y-0.5">
+                      <span className="block text-sm font-medium">{q.title}</span>
+                      <span className="block text-sm leading-snug text-muted-foreground">{q.text}</span>
+                    </span>
+                  </button>
                 ))}
-              </ul>
+              </div>
             </section>
-          )}
+
+            {conversations.length > 0 && (
+              <section aria-labelledby="nedavne" className="mt-10">
+                <h2 id="nedavne" className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Nedávné konverzace
+                </h2>
+                <ul className="divide-y rounded-2xl border bg-card/80">
+                  {recent.map((c) => (
+                    <li key={c.id} className="group flex items-center gap-2 pr-2">
+                      <Link to={`/?konverzace=${c.id}`} className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-sm hover:bg-accent/40">
+                        <MessageSquare className="h-4 w-4 shrink-0 text-muted-foreground" />
+                        <span className="min-w-0 flex-1 truncate">
+                          {show(c.title) || "Konverzace"}
+                          {"kind" in c.context && (
+                            <span className="text-muted-foreground">
+                              {" "}
+                              · {CONTEXT_LABELS[c.context.kind]} {show(c.context.label)}
+                            </span>
+                          )}
+                        </span>
+                        <span className="shrink-0 text-xs text-muted-foreground">{when(c.updated_at)}</span>
+                      </Link>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 opacity-0 group-hover:opacity-100 focus:opacity-100"
+                        title="Smazat konverzaci"
+                        aria-label="Smazat konverzaci"
+                        onClick={() => removeConversation.mutate(c.id)}
+                      >
+                        <Trash2 />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+                {conversations.length > RECENT_COUNT && (
+                  <Button variant="ghost" size="sm" className="mt-2 text-muted-foreground" onClick={() => setShowAll((v) => !v)}>
+                    {showAll ? "Zobrazit méně" : `Zobrazit všechny (${conversations.length})`}
+                  </Button>
+                )}
+              </section>
+            )}
+          </div>
         </div>
       </AppLayout>
     );

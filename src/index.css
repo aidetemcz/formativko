@@ -53,6 +53,9 @@
     --brand-soft: 269 100% 95%;
     --brand-foreground: 0 0% 100%;
 
+    /* Warm glow behind the welcome page. */
+    --glow: 24 85% 90%;
+
     /* The Tiny wordmark. */
     --logo: 250 35% 24%;
 

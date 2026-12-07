@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUp, Loader2, Mic, MicOff, Search, X } from "lucide-react";
 import { HitList } from "@/components/buddy/HitList";
 import { Button } from "@/components/ui/button";
@@ -34,6 +34,8 @@ export function BuddyComposer({
   value: controlled,
   onValueChange,
   minRows = 2,
+  tools,
+  id,
 }: {
   onSend: (text: string) => void;
   sending?: boolean;
@@ -48,6 +50,10 @@ export function BuddyComposer({
   onValueChange?: (value: string) => void;
   /** Height of the empty field in lines; it grows with the text up to half the screen. */
   minRows?: number;
+  /** Extra buttons on the left of the field's bottom row (e.g. attaching a plan). */
+  tools?: ReactNode;
+  /** Id of the text field, so a quick start can focus it. */
+  id?: string;
 }) {
   const [own, setOwn] = useState("");
   const value = controlled ?? own;
@@ -89,7 +95,7 @@ export function BuddyComposer({
           <HitList hits={hits} />
         </div>
       )}
-      <div className="rounded-2xl border bg-card px-3 py-2.5 shadow-sm focus-within:ring-2 focus-within:ring-ring/30">
+      <div className="rounded-3xl border bg-card px-4 pb-3 pt-3 shadow-lg shadow-foreground/5 focus-within:ring-2 focus-within:ring-ring/30">
         {context && (
           <span className="mb-2 inline-flex max-w-full items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs text-brand-strong">
             <span className="truncate">
@@ -102,38 +108,49 @@ export function BuddyComposer({
             )}
           </span>
         )}
-        <div className="flex items-end gap-2">
-          <Textarea
-            aria-label="Dotaz pro Buddyho"
-            autoFocus={autoFocus}
-            ref={field}
-            rows={minRows}
-            placeholder={placeholder}
-            className="max-h-[50vh] min-h-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent p-1.5 text-base leading-relaxed shadow-none focus-visible:ring-0"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setTimeout(() => setFocused(false), 150)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                submit();
-              }
-            }}
-          />
+        <Textarea
+          id={id}
+          aria-label="Dotaz pro Buddyho"
+          autoFocus={autoFocus}
+          ref={field}
+          rows={minRows}
+          placeholder={placeholder}
+          className="max-h-[50vh] min-h-0 w-full resize-none overflow-y-auto border-0 bg-transparent p-1 text-base leading-relaxed shadow-none focus-visible:ring-0"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setTimeout(() => setFocused(false), 150)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              submit();
+            }
+          }}
+        />
+        <div className="mt-1 flex items-center gap-1">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1 text-muted-foreground">{tools}</div>
           {speech.supported && (
             <Button
               type="button"
               variant="ghost"
               size="icon"
               title={speech.listening ? "Zastavit diktování" : "Diktovat"}
-              className={cn(speech.listening && "text-brand")}
+              aria-label={speech.listening ? "Zastavit diktování" : "Diktovat"}
+              className={cn("rounded-full text-muted-foreground", speech.listening && "text-brand")}
               onClick={speech.listening ? speech.stop : speech.start}
             >
               {speech.listening ? <MicOff /> : <Mic />}
             </Button>
           )}
-          <Button type="button" size="icon" title="Zeptat se Buddyho" disabled={!value.trim() || sending} onClick={submit}>
+          <Button
+            type="button"
+            size="icon"
+            className="rounded-full"
+            title="Zeptat se Buddyho"
+            aria-label="Zeptat se Buddyho"
+            disabled={!value.trim() || sending}
+            onClick={submit}
+          >
             {sending ? <Loader2 className="animate-spin" /> : <ArrowUp />}
           </Button>
         </div>

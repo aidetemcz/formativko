@@ -7,7 +7,7 @@ import type { WizardPrefill, WizardSource } from "@/pages/LessonPlanWizard";
 
 export function AttachPlanButton({ reading, onFile }: { reading: boolean; onFile: (f: File) => void }) {
   return (
-    <Button asChild variant="ghost" size="sm" disabled={reading}>
+    <Button asChild variant="ghost" size="sm" disabled={reading} className="rounded-full text-muted-foreground">
       <label className="cursor-pointer">
         {reading ? <Loader2 className="animate-spin" /> : <Paperclip />}
         {reading ? "Čtu soubor…" : "Přiložit plán nebo ŠVP"}

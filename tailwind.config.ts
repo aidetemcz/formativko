@@ -62,6 +62,7 @@ export default {
         partial: { DEFAULT: "hsl(var(--partial))", foreground: "hsl(var(--partial-foreground))" },
         missing: { DEFAULT: "hsl(var(--missing))", foreground: "hsl(var(--missing-foreground))" },
         logo: "hsl(var(--logo))",
+        glow: "hsl(var(--glow))",
         phase: {
           1: { DEFAULT: "hsl(var(--phase-1))", foreground: "hsl(var(--phase-1-foreground))" },
           2: { DEFAULT: "hsl(var(--phase-2))", foreground: "hsl(var(--phase-2-foreground))" },
