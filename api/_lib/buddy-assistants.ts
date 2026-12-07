@@ -1,0 +1,330 @@
+import { structuredCompletion, type ToolDefinition } from "./llm.js";
+import {
+  CRITERIA_SCHEMA,
+  EVALUATION_SCHEMA,
+  GOAL_CHECK_SCHEMA,
+  GOAL_SCHEMA,
+  LESSON_FLOW_SCHEMA,
+  cleanTaxonomy,
+  criteriaPrompt,
+  criteriaSchema,
+  evaluationPrompt,
+  goalCheckPrompt,
+  goalPrompt,
+  gradeFromClassName,
+  lessonFlowPrompt,
+  type CriteriaOutput,
+  type EvaluationOutput,
+  type GoalCheckOutput,
+  type GoalOutput,
+  type LessonFlowOutput,
+} from "./prompts.js";
+import { runReview } from "./review.js";
+import { buildEvaluationInput } from "./evaluation-input.js";
+import { schoolPeriods } from "../../src/constants/schoolYear.js";
+import { levelCodes, type ScaleCode } from "../../src/constants/scales.js";
+
+/**
+ * The formative loop as TinyBuddy's tools (metodika „Využití chatbotů pro
+ * podporu formativního přístupu“, phases 1–4, and prompt 06): each tool runs
+ * the same assistant the rest of the app uses — 01 goal, 02 + 03 criteria
+ * with the scale, 06 course of the lesson, 04 feedback from the pupil's
+ * portfolio, 05 the Rádce — with strict JSON, so Buddy relays a result
+ * instead of improvising one. Nothing here saves; the course of a lesson
+ * comes back as a proposal the teacher saves with a click.
+ */
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Row = any;
+
+/** What the assistants need from Buddy's tool runner. */
+export interface AssistantHelpers {
+  loadLesson(lessonId: string): Promise<Row>;
+  teacherScale(): Promise<ScaleCode>;
+  onFlowProposal(proposal: { lesson_id: string; lesson_title: string; summary: string; flow: LessonFlowOutput & { minutes: number } }): void;
+  db: Row;
+  teacherId: string;
+  today: Date;
+}
+
+export class AssistantError extends Error {}
+
+const str = { type: "string" };
+const nullableStr = { type: ["string", "null"] };
+const nullableInt = { type: ["integer", "null"] };
+
+function tool(name: string, description: string, properties: Record<string, unknown>): ToolDefinition {
+  return {
+    type: "function",
+    function: {
+      name,
+      description,
+      strict: true,
+      parameters: { type: "object", properties, required: Object.keys(properties), additionalProperties: false },
+    },
+  };
+}
+
+export const ASSISTANT_TOOLS: ToolDefinition[] = [
+  tool(
+    "asistent_cil",
+    "Asistent 01 Formulace vzdělávacích cílů (Nová taxonomie). rezim: jeden = cíl pro hodinu (až tři varianty), sada = šest cílů na úrovně 1–6 pro tematický celek, kontrola = posoudí cíl učitele, rozbor = cíle k výstupu z RVP nebo ŠVP. U lekce stačí lesson_id.",
+    {
+      rezim: { type: "string", enum: ["jeden", "sada", "kontrola", "rozbor"] },
+      lesson_id: { ...nullableStr, description: "Lekce, ke které cíl patří; doplní předmět, ročník a výstup z RVP." },
+      predmet: nullableStr,
+      rocnik: { ...nullableStr, description: "Např. „7. ročník“ nebo název třídy." },
+      tema: { ...nullableStr, description: "Co se žáci učí: pojem, princip, postup nebo dovednost." },
+      vystup_rvp: { ...nullableStr, description: "Znění výstupu z RVP nebo ŠVP (doslova, z get_rvp), pokud je." },
+      kompetence: nullableStr,
+      cinnost: { ...nullableStr, description: "Co mají žáci se znalostí dělat, pokud to učitel ví." },
+      uroven: { ...nullableInt, description: "Úroveň 1–6, pokud ji učitel chce." },
+      cil_ucitele: { ...nullableStr, description: "U režimu kontrola: cíl, který učitel napsal." },
+    },
+  ),
+  tool(
+    "asistent_kriteria",
+    "Asistenti 02 a 03: tři kritéria hodnocení k cíli (pro učitele a pro žáky) a znění každého kroku škály pro žáky (JČTÚ, u rámce Eduvia jeho škála), varování a varianty pro žáky s potřebami. U lekce stačí lesson_id.",
+    {
+      lesson_id: nullableStr,
+      cil: { ...nullableStr, description: "Cíl pro učitele, když lekce není nebo jde o jiný cíl." },
+      predmet: nullableStr,
+      rocnik: nullableStr,
+      poznamky: { ...nullableStr, description: "Přání učitele ke kritériím." },
+      potreby: { type: "array", items: str, description: "Potřeby žáků bez jmen, jen když je učitel uvedl (např. „dyslexie: kratší zápis“)." },
+    },
+  ),
+  tool(
+    "asistent_prubeh_hodiny",
+    "Asistent 06 Průběh hodiny: E-U-R (výchozí), 5E nebo Merrillovy principy; fáze s minutami, metodou, činností učitele a žáků, úrovní taxonomie a důkazem ke každému kritériu, materiály, miskoncepce, propustka. S lesson_id připraví návrh k uložení do lekce.",
+    {
+      lesson_id: nullableStr,
+      cil: nullableStr,
+      kriteria: { type: "array", items: str, description: "Kritéria pro učitele, když lekce není." },
+      predmet: nullableStr,
+      rocnik: nullableStr,
+      minuty: { type: "integer", enum: [45, 90] },
+      poznamky: { ...nullableStr, description: "Přání učitele (model E-U-R/5E/Merrill, metody, pomůcky)." },
+    },
+  ),
+  tool(
+    "asistent_zpetna_vazba",
+    "Asistent 04: návrh slovní zpětné vazby nebo hodnocení na vysvědčení pro jednoho žáka z jeho portfolia (úrovně u kritérií a důkazy o učení v období). Žák jen pod přezdívkou. Nic neukládá.",
+    {
+      student_id: { ...str, description: "Id žáka z search nebo get_class_levels." },
+      obdobi: { type: "string", enum: ["1", "2", "rok"], description: "1. pololetí, 2. pololetí, celý rok." },
+      rezim: { type: "string", enum: ["zpetna_vazba", "vysvedceni"] },
+      pro_koho: { type: "string", enum: ["zak", "rodice"] },
+      pokyny: { ...nullableStr, description: "Přání učitele (délka, na co se zaměřit)." },
+    },
+  ),
+  tool("asistent_radce", "Asistent 05 Rádce: zpětná vazba k textu slovního hodnocení podle Vysvědčení JINAK; nic nepřepisuje.", {
+    text: str,
+    rocnik: nullableStr,
+    rezim: { type: "string", enum: ["zpetna_vazba", "vysvedceni"] },
+  }),
+];
+
+export const ASSISTANT_TOOL_NAMES = new Set(ASSISTANT_TOOLS.map((t) => t.function.name));
+
+function byPosition(a: Row, b: Row) {
+  return (a.position ?? a.sort_order + 1) - (b.position ?? b.sort_order + 1);
+}
+
+/** Subject, grade, RVP outcome, goal and criteria of a lesson, for any assistant. */
+function lessonFacts(lesson: Row) {
+  const goal = lesson.lesson_goals?.[0]?.educational_goals ?? null;
+  return {
+    subject: lesson.courses?.subjects?.name ?? "",
+    grade: gradeFromClassName(lesson.courses?.classes?.name ?? lesson.lesson_classes?.[0]?.classes?.name),
+    rvp: lesson.rvp_outcome ?? "",
+    title: lesson.title as string,
+    goal: goal?.title ?? "",
+    criteria: [...(goal?.evaluation_criteria ?? [])].sort(byPosition) as Row[],
+  };
+}
+
+function goalVariants(out: GoalOutput) {
+  return (out.goals ?? [])
+    .filter((g) => g.teacher?.trim())
+    .map((g) => {
+      const t = cleanTaxonomy(g.level, g.process, g.dimension);
+      return {
+        cil_pro_ucitele: g.teacher,
+        cil_pro_zaky: g.pupil,
+        uroven: t.level,
+        proces: t.process,
+        dimenze: t.dimension,
+        kontext_uceni: g.contexts ?? [],
+        kriterium_splneni: g.success_criterion,
+        kompetence: g.competences ?? [],
+        proc: g.why,
+      };
+    });
+}
+
+export async function runAssistantTool(name: string, args: Row, h: AssistantHelpers): Promise<unknown> {
+  const lesson = args.lesson_id ? await h.loadLesson(args.lesson_id) : null;
+  const facts = lesson ? lessonFacts(lesson) : null;
+  const subject = String(args.predmet ?? "") || facts?.subject || "";
+  const grade = String(args.rocnik ?? "") ? gradeFromClassName(String(args.rocnik)) || String(args.rocnik) : facts?.grade || "";
+
+  switch (name) {
+    case "asistent_cil": {
+      const mode = args.rezim;
+      if (mode === "kontrola") {
+        const goal = String(args.cil_ucitele ?? "").trim() || facts?.goal || "";
+        if (!goal) throw new AssistantError("Chybí cíl ke kontrole.");
+        const { system, user } = goalCheckPrompt({ goal, subject, grade });
+        const r = await structuredCompletion<GoalCheckOutput>({ system, user, schema: GOAL_CHECK_SCHEMA, temperature: 0.2 });
+        const t = cleanTaxonomy(r.level, r.process, r.dimension);
+        return {
+          asistent: "01 Formulace vzdělávacích cílů – kontrola",
+          cil: goal,
+          uroven: t.level,
+          proces: t.process,
+          dimenze: t.dimension,
+          odhad: r.estimate,
+          verdikt: r.verdict,
+          co_upravit: r.issues ?? [],
+          navrhy: (r.suggestions ?? []).map((s) => ({ cil_pro_ucitele: s.teacher, cil_pro_zaky: s.pupil, ...cleanTaxonomy(s.level, s.process, s.dimension) })),
+          poznamka: r.note,
+        };
+      }
+      const base = {
+        subject,
+        grade,
+        rvpOutcome: String(args.vystup_rvp ?? "") || facts?.rvp || "",
+        context: [String(args.tema ?? ""), facts ? `Lekce: ${facts.title}` : ""].filter(Boolean).join("\n") || facts?.title || "",
+        competences: String(args.kompetence ?? ""),
+        action: String(args.cinnost ?? "") || undefined,
+      };
+      if (!base.context && !base.rvpOutcome) throw new AssistantError("Chybí téma nebo výstup z RVP.");
+      if (mode === "sada") {
+        // One goal per level 1–6, as assistant 01 does for a thematic plan.
+        const levels = [1, 2, 3, 4, 5, 6];
+        const outs = await Promise.all(
+          levels.map(async (level) => {
+            const { system, user } = goalPrompt({ ...base, level });
+            return goalVariants(await structuredCompletion<GoalOutput>({ system, user, schema: GOAL_SCHEMA }))[0] ?? null;
+          }),
+        );
+        return { asistent: "01 Formulace vzdělávacích cílů – sada pro tematický celek", cile: outs.filter(Boolean) };
+      }
+      const { system, user } = goalPrompt({
+        ...base,
+        level: typeof args.uroven === "number" && args.uroven >= 1 && args.uroven <= 6 ? args.uroven : null,
+        ...(mode === "rozbor" ? { action: [base.action, "Nejdřív rozlož výstup na výkony (dimenze, úroveň, proces), cíle navrhni k nim."].filter(Boolean).join(" ") } : {}),
+      });
+      const variants = goalVariants(await structuredCompletion<GoalOutput>({ system, user, schema: GOAL_SCHEMA }));
+      if (!variants.length) throw new AssistantError("Cíl se nepodařilo formulovat.");
+      return { asistent: mode === "rozbor" ? "01 – rozbor výstupu" : "01 Formulace vzdělávacích cílů", varianty: variants };
+    }
+
+    case "asistent_kriteria": {
+      const goal = String(args.cil ?? "").trim() || facts?.goal || "";
+      if (!goal) throw new AssistantError("Chybí cíl, ke kterému mají kritéria být. Nejdřív ho formulujte (asistent_cil).");
+      const scale: ScaleCode = facts?.criteria[0]?.level_scale ?? (await h.teacherScale());
+      const { system, user } = criteriaPrompt({
+        goal,
+        grade,
+        subject,
+        notes: String(args.poznamky ?? ""),
+        svpNeeds: Array.isArray(args.potreby) ? args.potreby.map(String).slice(0, 5) : [],
+        scale,
+      });
+      const r = await structuredCompletion<CriteriaOutput>({ system, user, schema: scale === "eduvia" ? criteriaSchema("eduvia") : CRITERIA_SCHEMA });
+      const codes = levelCodes(scale);
+      return {
+        asistent: "02 Formulace kritérií + 03 Gradace škály",
+        skala: scale === "eduvia" ? "Eduvia (D, C, B−, B+, A, Z)" : "JČTÚ",
+        cil: goal,
+        varovani: r.warnings ?? [],
+        kriteria: (r.criteria ?? [])
+          .filter((c) => c.teacher?.trim())
+          .slice(0, 3)
+          .map((c) => ({
+            pro_ucitele: c.teacher,
+            pro_zaky: c.pupil,
+            // Lowest step first, as propose_lesson_update takes them back.
+            skala_pro_zaky: codes.map((code) => c.scale?.[code] ?? ""),
+            chovani: c.behaviour,
+            varianty_pro_potreby: c.svp_variants ?? [],
+          })),
+      };
+    }
+
+    case "asistent_prubeh_hodiny": {
+      const goal = String(args.cil ?? "").trim() || facts?.goal || "";
+      const criteria = facts?.criteria.length
+        ? facts.criteria.map((c: Row) => c.teacher_text || c.description)
+        : (Array.isArray(args.kriteria) ? args.kriteria : []).map(String).filter(Boolean);
+      if (!goal || criteria.length === 0) throw new AssistantError("Průběh hodiny potřebuje cíl a kritéria lekce.");
+      const minutes = args.minuty === 90 ? 90 : 45;
+      const { system, user } = lessonFlowPrompt({ goal, criteria, subject, grade, minutes, notes: String(args.poznamky ?? "") });
+      const flow = await structuredCompletion<LessonFlowOutput>({ system, user, schema: LESSON_FLOW_SCHEMA });
+      if (lesson) {
+        h.onFlowProposal({ lesson_id: lesson.id, lesson_title: lesson.title, summary: `Průběh hodiny (${flow.model}) pro lekci ${lesson.title}`, flow: { ...flow, minutes } });
+      }
+      return {
+        asistent: "06 Průběh hodiny",
+        ...(lesson ? { ulozeni: "Učitel vidí návrh s tlačítkem Uložit do lekce." } : {}),
+        model: flow.model,
+        proc: flow.why,
+        faze: flow.phases,
+        materialy: flow.materials,
+        miskoncepce: flow.watch_out,
+        propustka: flow.exit_ticket,
+      };
+    }
+
+    case "asistent_zpetna_vazba": {
+      const period = schoolPeriods(h.today).find((p) => p.id === args.obdobi) ?? schoolPeriods(h.today)[0];
+      const mode = args.rezim === "vysvedceni" ? "certificate" : "feedback";
+      const { data: profile } = await h.db.from("profiles").select("evaluation_defaults").eq("id", h.teacherId).maybeSingle();
+      const defaults = (profile?.evaluation_defaults ?? {}) as { tone?: string; length?: string };
+      const material = await buildEvaluationInput(
+        h.db,
+        h.teacherId,
+        {
+          studentId: args.student_id,
+          dateFrom: period.from,
+          dateTo: period.to,
+          preferences: args.pokyny ?? "",
+          tone: defaults.tone,
+          length: defaults.length,
+          audience: args.pro_koho,
+        },
+        mode,
+      );
+      if (!material) return { asistent: "04 Slovní hodnocení", poznamka: `Žák nemá v období ${period.label} žádné důkazy ani úrovně, z čeho psát.` };
+      const { system, user } = evaluationPrompt(material.input);
+      const r = await structuredCompletion<EvaluationOutput>({ system, user, schema: EVALUATION_SCHEMA });
+      return {
+        asistent: "04 Generování slovního hodnocení",
+        obdobi: period.label,
+        zak: material.pupil.nickname,
+        podklady: { dukazy: material.input.proofs.length, urovne: material.input.levels.length },
+        text: (r.sentences ?? []).map((s) => s.text?.trim()).filter(Boolean).join(" "),
+        k_overeni: r.to_verify ?? [],
+        doporuceni_mimo_text: r.recommendations_outside ?? [],
+        ulozeni: "Uložit a schválit jde v Hodnocení (Nové hodnocení).",
+      };
+    }
+
+    case "asistent_radce": {
+      const text = String(args.text ?? "").trim().slice(0, 8000);
+      if (!text) throw new AssistantError("Chybí text ke kontrole.");
+      const r = await runReview({ text, grade, mode: args.rezim === "vysvedceni" ? "certificate" : "feedback" });
+      return {
+        asistent: "05 Rádce pro formulace slovního hodnocení",
+        co_se_povedlo: r.went_well,
+        pripominky: r.comments,
+        jazykove_chyby: r.language_errors,
+        styl: r.style_issues,
+        nabidka: r.offers,
+      };
+    }
+  }
+  throw new AssistantError("Neznámý asistent.");
+}

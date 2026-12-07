@@ -201,6 +201,8 @@ export function ProposalCard({
   const heading =
     proposal.type === "lesson_update"
       ? { label: "Úprava lekce", name: proposal.lesson_title, href: `/lekce/${proposal.lesson_id}` }
+      : proposal.type === "lesson_flow"
+        ? { label: "Průběh hodiny do lekce", name: proposal.lesson_title, href: `/lekce/${proposal.lesson_id}` }
       : proposal.type === "lesson_create"
         ? { label: "Nová lekce v plánu", name: proposal.plan_name, href: `/plany/${proposal.plan_id}` }
         : { label: "Úprava plánu", name: proposal.plan_name, href: `/plany/${proposal.plan_id}` };
@@ -222,6 +224,18 @@ export function ProposalCard({
 
       {proposal.type === "lesson_update" && <LessonDiff before={proposal.before} after={proposal.after} />}
       {proposal.type === "lesson_create" && <NewLesson lesson={proposal.after} />}
+      {proposal.type === "lesson_flow" && (
+        <ol className="space-y-1.5 text-sm">
+          {proposal.flow.phases.map((phase, i) => (
+            <li key={i} className="rounded-lg border bg-card px-2.5 py-1.5">
+              <span className="font-medium">
+                {phase.name} · {phase.minutes} min
+              </span>
+              <span className="text-muted-foreground"> · {phase.method}</span>
+            </li>
+          ))}
+        </ol>
+      )}
       {proposal.type === "plan_update" && (
         <ul className="space-y-1.5 text-sm">
           {proposal.items.map((item) => (

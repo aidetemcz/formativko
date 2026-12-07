@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import type { Json } from "@/integrations/supabase/types";
-import { fetchLessonDetail, lessonScale, saveLessonCriteria, saveLessonGoal } from "@/hooks/usePlanLessons";
+import { fetchLessonDetail, lessonScale, saveLessonCriteria, saveLessonFlow, saveLessonGoal } from "@/hooks/usePlanLessons";
 import {
   snapshotChanges,
   snapshotOf,
@@ -216,6 +216,9 @@ export function useSaveProposal() {
         lessonId = proposal.lesson_id;
       } else if (proposal.type === "lesson_create") {
         lessonId = await createLessonFromSnapshot(user!.id, proposal.plan_id, proposal.after, proposal.summary);
+      } else if (proposal.type === "lesson_flow") {
+        await saveLessonFlow(proposal.lesson_id, proposal.flow);
+        lessonId = proposal.lesson_id;
       } else if (proposal.type === "plan_update") {
         for (const item of proposal.items) {
           const current = snapshotOf(await fetchLessonDetail(item.lesson_id));

@@ -24,9 +24,10 @@ import { chatRound, type ChatMessage } from "./_lib/llm.js";
  * the answer; this endpoint pseudonymises again as a safety net, and stores
  * the conversation pseudonymised.
  */
-export const config = { maxDuration: 60 };
+// Several assistants in one answer (goal → criteria → course of the lesson) take longer than one call.
+export const config = { maxDuration: 300 };
 
-const MAX_ROUNDS = 5;
+const MAX_ROUNDS = 8;
 const HISTORY = 16;
 const CONTEXT_KINDS = ["lesson", "plan", "class", "student"];
 

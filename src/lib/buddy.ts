@@ -1,4 +1,5 @@
 import type { ScaleCode } from "@/constants/scales";
+import type { LessonFlow } from "@/lib/lessonFlow";
 import type { LessonDetail } from "@/hooks/usePlanLessons";
 
 /**
@@ -56,6 +57,15 @@ export type Proposal =
       plan_id: string;
       plan_name: string;
       items: { lesson_id: string; before: { title: string; month: string | null }; after: { title: string; month: string | null } }[];
+    }
+  | {
+      id: string;
+      type: "lesson_flow";
+      status: ProposalStatus;
+      summary: string;
+      lesson_id: string;
+      lesson_title: string;
+      flow: LessonFlow;
     }
   | {
       id: string;

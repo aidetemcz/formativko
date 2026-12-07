@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { PSEUDONYM_PROMPT_RULE, pseudonymize, type PseudonymPerson } from "../../src/lib/pseudonym.js";
 import { SCHOOL_MONTHS, monthsInPeriod, schoolPeriods } from "../../src/constants/schoolYear.js";
-import { scaleForModel, type ScaleCode } from "../../src/constants/scales.js";
+import { levelCodes, scaleForModel, type ScaleCode } from "../../src/constants/scales.js";
 import { KNOWLEDGE, type KnowledgeFile } from "./knowledge.generated.js";
 import { structuredCompletion, type ToolDefinition } from "./llm.js";
 import {
@@ -15,6 +15,8 @@ import {
 } from "./prompts.js";
 import { STYLE_GUIDE } from "./style-guide.js";
 import { searchRvp } from "./mapa.js";
+import { ASSISTANT_TOOLS, ASSISTANT_TOOL_NAMES, AssistantError, runAssistantTool } from "./buddy-assistants.js";
+import type { LessonFlowOutput } from "./prompts.js";
 
 /**
  * TinyBuddy (zadání kap. 5): the system prompt, the tools the model may call
@@ -66,6 +68,15 @@ export type Proposal =
     }
   | {
       id: string;
+      type: "lesson_flow";
+      status: "pending";
+      summary: string;
+      lesson_id: string;
+      lesson_title: string;
+      flow: LessonFlowOutput & { minutes: number };
+    }
+  | {
+      id: string;
       type: "lesson_plan";
       status: "pending";
       summary: string;
@@ -108,6 +119,12 @@ Co umíš:
 - Nic nemažeš. Když učitel chce něco smazat, řekni mu, kde to v aplikaci udělá sám.
 - Naplánovat víc lekcí z tematického plánu nebo ŠVP: nepiš je sám v chatu, zavolej start_lesson_plan (předmět, třída, počet lekcí, text plánu, pokud ho učitel vložil). Učitel pak lekce vytvoří v průvodci Naplánovat lekce. Když chybí počet lekcí nebo třída, nejdřív se krátce zeptej.
 - Pomoct vymyslet průběh hodiny. Průběh piš jako krátké kroky s časem. Učitel si ho pak může uložit do lekce.
+- Vést učitele formativní smyčkou podle metodiky AI dětem („Využití chatbotů pro podporu formativního přístupu“) a jejích asistentů. Na tyto kroky nikdy neodpovídej sám, vždy zavolej asistenta a jeho výsledek předej věrně, s úrovní Nové taxonomie a zdrojem „asistent 01“ apod.:
+  1. Výukový cíl → asistent_cil (jeden cíl, sada cílů na úrovně 1–6, kontrola cíle učitele, rozbor výstupu RVP; výstup RVP nejdřív najdi přes get_rvp).
+  2. Kritéria hodnocení a 3. škála pro žáky (JČTÚ, u rámce Eduvia jeho škála) → asistent_kriteria.
+  Lekce: průběh hodiny → asistent_prubeh_hodiny (výchozí E-U-R; 5E u přírodovědných jevů, Merrill u postupů a dovedností).
+  4. Slovní hodnocení nebo zpětná vazba z portfolia žáka → asistent_zpetna_vazba; kontrola textu → asistent_radce.
+  Po každém kroku nabídni v číslovaném seznamu další krok smyčky (po cíli kritéria, po kritériích průběh hodiny a tisk propustek). Když chce učitel výsledek uložit do lekce, zavolej propose_lesson_update s goal_teacher, goal_pupil nebo criteria zkopírovanými doslova z výsledku asistenta (nic nepřeformuluj). Průběh hodiny s lesson_id se nabídne k uložení sám. Připomeň, že jde o návrh a rozhoduje učitel.
 - Odpovídat na metodické otázky podle metodiky (get_methodology) a vždy uvést zdroj (název souboru nebo odkaz ze zdroje). Pasáž z metodiky je metodika, ne RVP: nikdy ji nevydávej za text RVP. Zdroj uveď jen u tvrzení, které z vrácené pasáže opravdu pochází.
 - Odpovídat na otázky k RVP ZV 2025 (očekávané výsledky učení předmětu a stupně) jen z nástroje get_rvp. Výstup cituj doslova i s kódem a uveď zdroj „RVP ZV 2025 (data mapy znalostí)“. Když get_rvp nic nevrátí, řekni to a nic si nedomýšlej. Učitel má vždy ověřit znění v platném dokumentu RVP.
 - Když se učitel ptá, odkud čerpáš: máš jen data učitele v aplikaci (lekce, plány, třídy, žáci pod přezdívkou, důkazy, hodnocení), metodiku v aplikaci (Vysvědčení JINAK kap. 2–7, Eduvia, Nová taxonomie, klíčové kompetence, průřezová témata, Klasifikace SVP, Kratochvílová, Metakognice) a RVP ZV 2025 z mapy znalostí. Na internet nevidíš. Co v těchto zdrojích není, za fakt nevydávej.
@@ -137,6 +154,7 @@ function tool(name: string, description: string, properties: Record<string, unkn
 }
 
 export const BUDDY_TOOLS: ToolDefinition[] = [
+  ...ASSISTANT_TOOLS,
   tool("search", "Hledá v lekcích, plánech, žácích, třídách, důkazech a hodnoceních učitele. Vrací nejvýš pár výsledků z každého druhu.", {
     query: { ...str, description: "Hledané slovo nebo krátká fráze." },
   }),
@@ -174,6 +192,18 @@ export const BUDDY_TOOLS: ToolDefinition[] = [
       planned_activities: { ...nullableStr, description: "Průběh hodiny." },
       goal_instruction: { ...nullableStr, description: "Jak má vypadat nový cíl, např. „jednodušeji pro žáky“. Cíl pak přeformuluje metodika." },
       criteria_instruction: { ...nullableStr, description: "Jak mají vypadat nová kritéria. Kritéria a škálu pak vytvoří metodika." },
+      goal_teacher: { ...nullableStr, description: "Hotový cíl pro učitele doslova z asistent_cil. Jinak null." },
+      goal_pupil: { ...nullableStr, description: "Hotový cíl pro žáky doslova z asistent_cil. Jinak null." },
+      criteria: {
+        type: ["array", "null"],
+        description: "Hotová kritéria doslova z asistent_kriteria (pro_ucitele, pro_zaky, skala_pro_zaky). Jinak null.",
+        items: {
+          type: "object",
+          properties: { pro_ucitele: str, pro_zaky: str, skala_pro_zaky: { type: "array", items: str } },
+          required: ["pro_ucitele", "pro_zaky", "skala_pro_zaky"],
+          additionalProperties: false,
+        },
+      },
     },
   ),
   tool("propose_lesson_create", "Připraví návrh nové lekce v tematickém plánu jako náhled. Nic neukládá.", {
@@ -513,8 +543,21 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
           if (args[key] !== null && args[key] !== undefined) after[key] = args[key];
         }
         if (args.hours !== null && args.hours !== undefined) after.hours = args.hours;
-        if (args.goal_instruction) after.goal = await newGoal(lesson, args.goal_instruction, before);
-        if (args.criteria_instruction || (args.goal_instruction && before.criteria.length)) {
+        // Results of the assistants, taken over word for word.
+        if (args.goal_teacher) after.goal = { teacher: String(args.goal_teacher), pupil: String(args.goal_pupil ?? before.goal?.pupil ?? "") };
+        if (Array.isArray(args.criteria) && args.criteria.length) {
+          const scale = before.level_scale ?? (await teacherScale(ctx));
+          const codes = levelCodes(scale);
+          after.criteria = args.criteria.slice(0, 3).map((c: Row, i: number) => ({
+            id: before.criteria[i]?.id ?? null,
+            teacher: String(c.pro_ucitele ?? ""),
+            pupil: String(c.pro_zaky ?? ""),
+            scale: Object.fromEntries(codes.map((code, j) => [code, String(c.skala_pro_zaky?.[j] ?? "")])),
+          }));
+          after.level_scale = scale;
+        }
+        if (!args.goal_teacher && args.goal_instruction) after.goal = await newGoal(lesson, args.goal_instruction, before);
+        if (!(Array.isArray(args.criteria) && args.criteria.length) && (args.criteria_instruction || (args.goal_instruction && !args.goal_teacher && before.criteria.length))) {
           const goal = after.goal?.teacher;
           if (!goal) throw new ToolError("Lekce nemá cíl, ke kterému by šla kritéria vytvořit.");
           const scale = before.level_scale ?? (await teacherScale(ctx));
@@ -634,10 +677,20 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
         return { result: PREVIEW_NOTE, changes: items.length };
       }
       default:
+        if (ASSISTANT_TOOL_NAMES.has(name)) {
+          return await runAssistantTool(name, args, {
+            loadLesson: (id) => loadLesson(ctx, id),
+            teacherScale: () => teacherScale(ctx),
+            onFlowProposal: (p) => ctx.onProposal({ id: newId(), type: "lesson_flow", status: "pending", ...p }),
+            db: ctx.db,
+            teacherId: ctx.teacherId,
+            today: ctx.today,
+          });
+        }
         return { error: `Neznámý nástroj ${name}.` };
     }
   } catch (e) {
-    if (e instanceof ToolError) return { error: e.message };
+    if (e instanceof ToolError || e instanceof AssistantError) return { error: e.message };
     console.error(`Buddy tool ${name} failed:`, e);
     return { error: "Nástroj selhal." };
   }
@@ -645,5 +698,5 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
 
 /** A tool result as the model sees it: JSON with every pupil's name swapped for the nickname. */
 export function toolResultForModel(result: unknown, people: PseudonymPerson[]): string {
-  return pseudonymize(JSON.stringify(result), people).slice(0, 12000);
+  return pseudonymize(JSON.stringify(result), people).slice(0, 24000);
 }
