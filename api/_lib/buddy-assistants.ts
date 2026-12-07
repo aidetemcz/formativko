@@ -42,14 +42,8 @@ export interface AssistantHelpers {
   loadLesson(lessonId: string): Promise<Row>;
   teacherScale(): Promise<ScaleCode>;
   onFlowProposal(proposal: { lesson_id: string; lesson_title: string; summary: string; flow: LessonFlowOutput & { minutes: number } }): void;
-  /** A whole new lesson (goal, criteria with the scale, course of the lesson) to save into a plan or the library. */
-  onLessonProposal(proposal: {
-    plan_id: string | null;
-    plan_name: string;
-    summary: string;
-    lesson: { title: string; description: string; goal: { teacher: string; pupil: string }; criteria: { teacher: string; pupil: string; scale: Record<string, string> }[]; level_scale: ScaleCode };
-    flow: LessonFlowOutput & { minutes: number };
-  }): void;
+  /** A new lesson drafted in the chat (goal and course of the lesson); criteria come only once the teacher saves it. */
+  onLessonProposal(proposal: LessonDraftProposal): void;
   loadPlan(planId: string): Promise<Row>;
   db: Row;
   teacherId: string;
@@ -57,6 +51,43 @@ export interface AssistantHelpers {
 }
 
 export class AssistantError extends Error {}
+
+/** What the chat hands the client to save a drafted lesson and to write its criteria afterwards. */
+export interface LessonDraftProposal {
+  plan_id: string | null;
+  plan_name: string;
+  summary: string;
+  lesson: {
+    title: string;
+    description: string;
+    topic: string;
+    rvp_outcome: string;
+    subject_name: string;
+    goal: { teacher: string; pupil: string };
+    goal_details: {
+      mk_level: number | null;
+      mk_process: string | null;
+      mk_dimension: string | null;
+      learning_contexts: string[];
+      success_criterion: string;
+      competences: { name: string; evidence: string }[];
+    };
+    level_scale: ScaleCode;
+  };
+  flow: LessonFlowOutput & { minutes: number };
+  /** Assistants 02 + 03 run on "Uložit lekci" with these inputs. */
+  criteria_request: {
+    goal: string;
+    subject: string;
+    grade: string;
+    level: number | null;
+    process: string | null;
+    dimension: string | null;
+    successCriterion: string;
+    notes: string;
+    scale: ScaleCode;
+  };
+}
 
 const str = { type: "string" };
 const nullableStr = { type: ["string", "null"] };
@@ -77,7 +108,7 @@ function tool(name: string, description: string, properties: Record<string, unkn
 export const ASSISTANT_TOOLS: ToolDefinition[] = [
   tool(
     "asistent_lekce",
-    "Navrhne celou lekci podle metodiky: asistent 01 cíl (Nová taxonomie), asistenti 02 a 03 tři kritéria se škálou pro žáky, asistent 06 průběh hodiny. Použij vždy, když učitel chce lekci nebo hodinu. Výsledek se učiteli nabídne k uložení do plánu nebo knihovny.",
+    "Navrhne lekci podle metodiky: asistent 01 cíl (Nová taxonomie) a asistent 06 průběh hodiny. Použij vždy, když učitel chce lekci nebo hodinu. Pod odpovědí se objeví tlačítko Uložit lekci; kritéria a škálu napíšou asistenti 02 a 03 až po uložení.",
     {
       plan_id: { ...nullableStr, description: "Tematický plán třídy z list_plans, pokud učitel uvedl třídu a předmět. Jinak null (lekce se uloží do knihovny)." },
       nazev: { ...nullableStr, description: "Krátký název lekce, pokud ho učitel uvedl." },
@@ -187,7 +218,12 @@ function goalVariants(out: GoalOutput) {
     });
 }
 
-/** Assistant 01 → 02 + 03 → 06 in a row, the way the lesson generator does it, for one lesson. */
+/**
+ * A lesson drafted in the chat: assistant 01 (goal) and 06 (course of the
+ * lesson, with the goal's success criterion as its one criterion for now).
+ * Criteria and the pupils' scale (02 + 03) are written only when the teacher
+ * saves the lesson, so brainstorming several drafts stays cheap.
+ */
 async function designLesson(args: Row, h: AssistantHelpers) {
   const plan = args.plan_id ? await h.loadPlan(String(args.plan_id)) : null;
   const subject = String(args.predmet ?? "") || plan?.subjects?.name || "";
@@ -202,41 +238,20 @@ async function designLesson(args: Row, h: AssistantHelpers) {
     subject,
     grade,
     rvpOutcome,
-    context: [
-      topic && `Téma: ${topic}`,
-      idea && `Kontext učení, který navrhl učitel (patří do kontextu učení a do průběhu hodiny, ne do formulace cíle): ${idea}`,
-    ]
-      .filter(Boolean)
-      .join("\n") || rvpOutcome,
+    context:
+      [
+        topic && `Téma: ${topic}`,
+        idea && `Kontext učení, který navrhl učitel (patří do kontextu učení a do průběhu hodiny, ne do formulace cíle): ${idea}`,
+      ]
+        .filter(Boolean)
+        .join("\n") || rvpOutcome,
     competences: String(args.kompetence ?? ""),
   });
   const variants = goalVariants(await structuredCompletion<GoalOutput>({ system: gs, user: gu, schema: GOAL_SCHEMA }));
   const goal = variants[0];
   if (!goal) throw new AssistantError("Cíl se nepodařilo formulovat.");
 
-  // 02 + 03: criteria with the scale of the teacher's model.
-  const scale = await h.teacherScale();
-  const { system: cs, user: cu } = criteriaPrompt({
-    goal: goal.cil_pro_ucitele,
-    grade,
-    subject,
-    notes: idea ? `Lekce proběhne v kontextu: ${idea}` : "",
-    svpNeeds: [],
-    level: goal.uroven,
-    process: goal.proces,
-    dimension: goal.dimenze,
-    successCriterion: goal.kriterium_splneni,
-    scale,
-  });
-  const crit = await structuredCompletion<CriteriaOutput>({ system: cs, user: cu, schema: scale === "eduvia" ? criteriaSchema("eduvia") : CRITERIA_SCHEMA });
-  const codes = levelCodes(scale);
-  const criteria = (crit.criteria ?? [])
-    .filter((c) => c.teacher?.trim())
-    .slice(0, 3)
-    .map((c) => ({ teacher: c.teacher, pupil: c.pupil, scale: Object.fromEntries(codes.map((code) => [code, c.scale?.[code] ?? ""])) }));
-  if (!criteria.length) throw new AssistantError("Kritéria se nepodařilo vytvořit.");
-
-  // 06: the course of the lesson towards that goal and those criteria.
+  // 06: the course of the lesson towards the goal; evidence follows its success criterion.
   const minutes = args.minuty === 90 ? 90 : 45;
   const { system: fs, user: fu } = lessonFlowPrompt({
     goal: goal.cil_pro_ucitele,
@@ -244,7 +259,7 @@ async function designLesson(args: Row, h: AssistantHelpers) {
     process: goal.proces,
     dimension: goal.dimenze,
     contexts: goal.kontext_uceni,
-    criteria: criteria.map((c) => c.teacher),
+    criteria: [goal.kriterium_splneni || goal.cil_pro_ucitele],
     subject,
     grade,
     minutes,
@@ -252,6 +267,7 @@ async function designLesson(args: Row, h: AssistantHelpers) {
   });
   const flow = await structuredCompletion<LessonFlowOutput>({ system: fs, user: fu, schema: LESSON_FLOW_SCHEMA });
 
+  const scale = await h.teacherScale();
   const title = String(args.nazev ?? "").trim() || topic || goal.cil_pro_ucitele.replace(/^Žák\s+/, "").replace(/\.$/, "");
   h.onLessonProposal({
     plan_id: plan?.id ?? null,
@@ -259,21 +275,41 @@ async function designLesson(args: Row, h: AssistantHelpers) {
     summary: `Nová lekce: ${title}`,
     lesson: {
       title,
-      description: [rvpOutcome && `Výstup: ${rvpOutcome}`, idea && `Kontext: ${idea}`].filter(Boolean).join("\n"),
+      description: idea ? `Kontext: ${idea}` : "",
+      topic,
+      rvp_outcome: rvpOutcome,
+      subject_name: subject,
       goal: { teacher: goal.cil_pro_ucitele, pupil: goal.cil_pro_zaky },
-      criteria,
+      goal_details: {
+        mk_level: goal.uroven,
+        mk_process: goal.proces,
+        mk_dimension: goal.dimenze,
+        learning_contexts: goal.kontext_uceni,
+        success_criterion: goal.kriterium_splneni,
+        competences: goal.kompetence,
+      },
       level_scale: scale,
     },
     flow: { ...flow, minutes },
+    criteria_request: {
+      goal: goal.cil_pro_ucitele,
+      subject,
+      grade,
+      level: goal.uroven,
+      process: goal.proces,
+      dimension: goal.dimenze,
+      successCriterion: goal.kriterium_splneni,
+      notes: idea ? `Lekce proběhne v kontextu: ${idea}` : "",
+      scale,
+    },
   });
   return {
-    asistenti: "01 cíl → 02 + 03 kritéria a škála → 06 průběh hodiny",
-    ulozeni: plan ? `Učitel vidí návrh s tlačítkem Uložit do plánu ${plan.name}.` : "Učitel vidí návrh s tlačítkem Uložit do knihovny lekcí.",
+    asistenti: "01 cíl → 06 průběh hodiny",
+    ulozeni: `Pod odpovědí je tlačítko Uložit lekci (${plan ? `do plánu ${plan.name}` : "do knihovny lekcí"}). Kritéria hodnocení a škálu pro žáky napíšou asistenti 02 a 03 až po uložení.`,
+    jak_odpovedet:
+      "Návrh představ stručně v textu: cíl pro učitele, cíl pro žáky, úroveň a proces Nové taxonomie, kontext učení, kritérium splnění a fáze průběhu hodiny (název, minuty, metoda, co dělají žáci). Kritéria ani škálu nepiš.",
     cil: goal,
     dalsi_varianty_cile: variants.slice(1).map((v) => v.cil_pro_ucitele),
-    skala: scale === "eduvia" ? "Eduvia (D, C, B−, B+, A, Z)" : "JČTÚ",
-    varovani_ke_kriteriim: crit.warnings ?? [],
-    kriteria: criteria.map((c) => ({ pro_ucitele: c.teacher, pro_zaky: c.pupil, skala_pro_zaky: codes.map((code) => c.scale[code]) })),
     prubeh: { model: flow.model, proc: flow.why, faze: flow.phases, materialy: flow.materials, miskoncepce: flow.watch_out, propustka: flow.exit_ticket },
   };
 }

@@ -19,6 +19,7 @@ import {
   useSaveProposal,
 } from "@/hooks/useBuddy";
 import { useBuddyChat } from "@/hooks/useBuddyChat";
+import { CriteriaLaterError } from "@/hooks/useBuddy";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useProfile } from "@/hooks/useProfile";
 import { CONTEXT_LABELS, type BuddyContext, type BuddyMessageData, type Proposal } from "@/lib/buddy";
@@ -126,10 +127,21 @@ export default function Uvod() {
     try {
       const lessonId = await saveProposal.mutateAsync({ messageId, proposal });
       toast({
-        title: "Uloženo",
-        description: lessonId ? "Změnu najdete v lekci a vrátíte ji v historii změn." : undefined,
+        title: proposal.type === "lesson_draft" ? "Lekce uložena" : "Uloženo",
+        description:
+          proposal.type === "lesson_draft"
+            ? "Cíl, průběh hodiny, kritéria a škálu pro žáky najdete v lekci."
+            : lessonId
+              ? "Změnu najdete v lekci a vrátíte ji v historii změn."
+              : undefined,
       });
+      if (proposal.type === "lesson_draft" && lessonId) navigate(`/lekce/${lessonId}`);
     } catch (e) {
+      if (e instanceof CriteriaLaterError) {
+        toast({ title: "Lekce uložena", description: e.message });
+        navigate(`/lekce/${e.lessonId}`);
+        return;
+      }
       toast({ title: "Nepodařilo se uložit", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
     } finally {
       setSavingId(null);
