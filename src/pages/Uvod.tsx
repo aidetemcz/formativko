@@ -24,6 +24,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useProfile } from "@/hooks/useProfile";
 import { CONTEXT_LABELS, type BuddyContext, type BuddyMessageData, type Proposal } from "@/lib/buddy";
 import { greeting, vocative } from "@/lib/greeting";
+import eliImage from "@/assets/Eli.svg";
 import { depseudonymizeAll } from "@/lib/pseudonym";
 
 /** Quick starts under the field (zadání v3 kap. 5.6): open a page, ask Buddy, or start a question. */
@@ -189,43 +190,44 @@ export default function Uvod() {
     };
     return (
       <AppLayout>
-        <div className="-mx-4 -mb-10 min-h-[calc(100vh-3.5rem)] bg-[radial-gradient(ellipse_at_90%_100%,hsl(var(--glow))_0%,transparent_55%),radial-gradient(ellipse_at_5%_60%,hsl(var(--brand-soft)/0.7)_0%,transparent_45%)] px-4 pb-16 md:-mx-10 md:px-10">
-          <div className="mx-auto max-w-3xl pt-8 md:pt-16">
-            <div className="flex justify-center">
-              <span className="rounded-full border bg-card/80 px-3 py-1 text-xs text-muted-foreground">
-                TinyBuddy · žáky vidí jen pod přezdívkou
-              </span>
-            </div>
-            <h1 className="mt-5 text-center text-4xl font-medium tracking-tight md:text-5xl">
-              {hello}
-              {displayName ? `, ${vocative(displayName)}` : ""}
-            </h1>
-
-            <div className="mt-8">
-              <BuddyComposer
-                id={FIELD_ID}
-                minRows={2}
-                withSearch
-                hitsPlacement="below"
-                autoFocus
-                sending={chat.sending}
-                context={context}
-                onRemoveContext={() => setContext(null)}
-                value={draft}
-                onValueChange={setDraft}
-                onSend={send}
-                placeholder="S čím vám mám pomoct? Nebo hledejte žáka, lekci, třídu…"
-                tools={<AttachPlanButton reading={plan.reading} onFile={plan.attach} />}
-              />
-            </div>
-            {plan.attached && (
-              <div className="mt-3">
-                <PlanAttachmentCard fileName={plan.attached.fileName} source={plan.attached.source} onClose={plan.clear} />
+        <div className="mx-auto max-w-5xl space-y-8 pb-6">
+          <section className="grid items-center gap-6 rounded-3xl bg-card p-6 shadow-sm shadow-foreground/[0.03] md:grid-cols-[1fr_auto] md:p-8">
+            <div className="min-w-0">
+              <h1 className="text-2xl font-extrabold tracking-tight md:text-3xl">
+                {hello}
+                {displayName ? `, ${vocative(displayName)}` : ""}!
+              </h1>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Zeptejte se Buddyho na lekci, třídu nebo žáka, nebo rovnou hledejte. Žáky vidí jen pod přezdívkou.
+              </p>
+              <div className="mt-5">
+                <BuddyComposer
+                  id={FIELD_ID}
+                  minRows={2}
+                  withSearch
+                  hitsPlacement="below"
+                  autoFocus
+                  sending={chat.sending}
+                  context={context}
+                  onRemoveContext={() => setContext(null)}
+                  value={draft}
+                  onValueChange={setDraft}
+                  onSend={send}
+                  placeholder="S čím vám mám pomoct? Nebo hledejte žáka, lekci, třídu…"
+                  tools={<AttachPlanButton reading={plan.reading} onFile={plan.attach} />}
+                />
               </div>
-            )}
+              {plan.attached && (
+                <div className="mt-3">
+                  <PlanAttachmentCard fileName={plan.attached.fileName} source={plan.attached.source} onClose={plan.clear} />
+                </div>
+              )}
+            </div>
+            <img src={eliImage} alt="" className="hidden h-36 w-auto md:block" />
+          </section>
 
-            <section aria-labelledby="rychly-start" className="mt-10">
-              <h2 id="rychly-start" className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <section aria-labelledby="rychly-start">
+              <h2 id="rychly-start" className="mb-3 text-lg font-bold">
                 Rychlý start
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -235,13 +237,13 @@ export default function Uvod() {
                     type="button"
                     onClick={() => quick(q)}
                     disabled={chat.sending}
-                    className="flex items-start gap-3 rounded-2xl border bg-card/80 p-4 text-left transition-colors hover:bg-card disabled:opacity-60"
+                    className="flex items-start gap-3 rounded-2xl bg-card p-5 text-left shadow-sm shadow-foreground/[0.03] transition-transform hover:-translate-y-0.5 disabled:opacity-60"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-strong">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
                       <q.icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span className="space-y-0.5">
-                      <span className="block text-sm font-medium">{q.title}</span>
+                      <span className="block text-sm font-bold">{q.title}</span>
                       <span className="block text-sm leading-snug text-muted-foreground">{q.text}</span>
                     </span>
                   </button>
@@ -250,11 +252,11 @@ export default function Uvod() {
             </section>
 
             {conversations.length > 0 && (
-              <section aria-labelledby="nedavne" className="mt-10">
-                <h2 id="nedavne" className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <section aria-labelledby="nedavne">
+                <h2 id="nedavne" className="mb-3 text-lg font-bold">
                   Nedávné konverzace
                 </h2>
-                <ul className="divide-y rounded-2xl border bg-card/80">
+                <ul className="divide-y divide-border/70 overflow-hidden rounded-2xl bg-card shadow-sm shadow-foreground/[0.03]">
                   {recent.map((c) => (
                     <li key={c.id} className="group flex items-center gap-2 pr-2">
                       <Link to={`/?konverzace=${c.id}`} className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-sm hover:bg-accent/40">
@@ -290,7 +292,6 @@ export default function Uvod() {
                 )}
               </section>
             )}
-          </div>
         </div>
       </AppLayout>
     );

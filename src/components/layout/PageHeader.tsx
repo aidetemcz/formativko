@@ -18,7 +18,7 @@ export function PageHeader({ title, breadcrumbs, help, actions, description }: P
     <header className="mb-7">
       {breadcrumbs && <AppBreadcrumb items={breadcrumbs} />}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="flex flex-wrap items-center text-2xl font-medium leading-10">
+        <h1 className="flex flex-wrap items-center text-2xl font-extrabold leading-10 tracking-tight">
           {title}
           {help && <PageHelp text={help} />}
         </h1>

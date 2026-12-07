@@ -62,7 +62,14 @@ export default {
         partial: { DEFAULT: "hsl(var(--partial))", foreground: "hsl(var(--partial-foreground))" },
         missing: { DEFAULT: "hsl(var(--missing))", foreground: "hsl(var(--missing-foreground))" },
         logo: "hsl(var(--logo))",
-        glow: "hsl(var(--glow))",
+        tile: {
+          "1-from": "hsl(var(--tile-1-from))",
+          "1-to": "hsl(var(--tile-1-to))",
+          "2-from": "hsl(var(--tile-2-from))",
+          "2-to": "hsl(var(--tile-2-to))",
+          "3-from": "hsl(var(--tile-3-from))",
+          "3-to": "hsl(var(--tile-3-to))",
+        },
         phase: {
           1: { DEFAULT: "hsl(var(--phase-1))", foreground: "hsl(var(--phase-1-foreground))" },
           2: { DEFAULT: "hsl(var(--phase-2))", foreground: "hsl(var(--phase-2-foreground))" },
@@ -108,9 +115,10 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"Inter Variable"', "Inter", "system-ui", "-apple-system", "sans-serif"],
+        sans: ['"Mulish Variable"', "Mulish", "system-ui", "-apple-system", "sans-serif"],
       },
       borderRadius: {
+        "3xl": "calc(var(--radius) + 16px)",
         "2xl": "calc(var(--radius) + 10px)",
         xl: "calc(var(--radius) + 4px)",
         lg: "var(--radius)",
