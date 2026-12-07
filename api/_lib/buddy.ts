@@ -14,7 +14,7 @@ import {
   type GoalOutput,
 } from "./prompts.js";
 import { STYLE_GUIDE } from "./style-guide.js";
-import { searchRvp } from "./mapa.js";
+import { rvpOutcomeDetail, rvpStageOf, searchRvp } from "./mapa.js";
 import { ASSISTANT_TOOLS, ASSISTANT_TOOL_NAMES, AssistantError, runAssistantTool } from "./buddy-assistants.js";
 import type { LessonFlowOutput } from "./prompts.js";
 
@@ -126,7 +126,7 @@ Co umíš:
   4. Slovní hodnocení nebo zpětná vazba z portfolia žáka → asistent_zpetna_vazba; kontrola textu → asistent_radce.
   Po každém kroku nabídni v číslovaném seznamu další krok smyčky (po cíli kritéria, po kritériích průběh hodiny a tisk propustek). Když chce učitel výsledek uložit do lekce, zavolej propose_lesson_update s goal_teacher, goal_pupil nebo criteria zkopírovanými doslova z výsledku asistenta (nic nepřeformuluj). Průběh hodiny s lesson_id se nabídne k uložení sám. Připomeň, že jde o návrh a rozhoduje učitel.
 - Odpovídat na metodické otázky podle metodiky (get_methodology) a vždy uvést zdroj (název souboru nebo odkaz ze zdroje). Pasáž z metodiky je metodika, ne RVP: nikdy ji nevydávej za text RVP. Zdroj uveď jen u tvrzení, které z vrácené pasáže opravdu pochází.
-- Odpovídat na otázky k RVP ZV 2025 (očekávané výsledky učení předmětu a stupně) jen z nástroje get_rvp. Výstup cituj doslova i s kódem a uveď zdroj „RVP ZV 2025 (data mapy znalostí)“. Když get_rvp nic nevrátí, řekni to a nic si nedomýšlej. Učitel má vždy ověřit znění v platném dokumentu RVP.
+- Odpovídat na otázky k RVP ZV 2025 (očekávané výsledky učení předmětu a stupně) jen z nástroje get_rvp. Výstup cituj doslova i s kódem a uveď zdroj „RVP ZV 2025 (data mapy znalostí)“. U tematické oblasti vyjmenuj všechny výsledky, které nástroj vrátil, nic nepřidávej z jiných oblastí. Řekni, že RVP stanoví výsledky na konec 3., 5. a 9. ročníku a do ročníků je rozkládá ŠVP. Na úrovně (od minimální po splněno) se ptej nástroje s kódem. Když get_rvp nic nevrátí, řekni to a nic si nedomýšlej. Učitel má vždy ověřit znění v platném dokumentu RVP.
 - Když se učitel ptá, odkud čerpáš: máš jen data učitele v aplikaci (lekce, plány, třídy, žáci pod přezdívkou, důkazy, hodnocení), metodiku v aplikaci (Vysvědčení JINAK kap. 2–7, Eduvia, Nová taxonomie, klíčové kompetence, průřezová témata, Klasifikace SVP, Kratochvílová, Metakognice) a RVP ZV 2025 z mapy znalostí. Na internet nevidíš. Co v těchto zdrojích není, za fakt nevydávej.
 
 ${PSEUDONYM_PROMPT_RULE}
@@ -169,11 +169,13 @@ export const BUDDY_TOOLS: ToolDefinition[] = [
   ),
   tool(
     "get_rvp",
-    "Očekávané výsledky učení z RVP ZV 2025 (data mapy znalostí): doslovné znění s kódem pro předmět a stupeň, seřazené podle slov z otázky. Bez slov vrátí celý seznam předmětu.",
+    "RVP ZV 2025 (data mapy znalostí): očekávané výsledky učení předmětu doslova s kódem. Když dotaz jmenuje tematickou oblast (např. Informační systémy), vrátí všechny výsledky té oblasti v pořadí. S kódem vrátí jeden výsledek i s úrovněmi z metodické podpory RVP.",
     {
       subject: { ...nullableStr, description: "Předmět, jak ho učitel napsal (např. Informatika, Prvouka, Zeměpis)." },
       stage: { type: ["string", "null"], enum: ["1", "2", null], description: "1 = 1. stupeň, 2 = 2. stupeň (6.–9. ročník)." },
-      query: { ...nullableStr, description: "Téma nebo slova z otázky, např. informační systémy." },
+      grade: { ...nullableStr, description: "Ročník nebo třída, jak je učitel napsal (např. 7. ročník), když stage nevíš." },
+      query: { ...nullableStr, description: "Tematická oblast nebo slova z otázky, např. informační systémy." },
+      code: { ...nullableStr, description: "Kód výsledku (např. INF-INF-003-ZV9-009), když učitel chce jeho úrovně." },
     },
   ),
   tool("get_methodology", "Najde v metodice (Vysvědčení JINAK, formulace cílů a kritérií, slovní hodnocení, SVP) pasáže k tématu.", {
@@ -521,14 +523,37 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
       case "get_class_levels":
         return await classLevels(ctx, args.class_id, args.from ?? null, args.to ?? null);
       case "get_rvp": {
-        const found = await searchRvp({ subject: args.subject ?? null, stage: args.stage ?? null, query: args.query ?? null });
+        const zdroj = "RVP ZV 2025 (data mapy znalostí)";
+        if (args.code) {
+          const d = await rvpOutcomeDetail(String(args.code));
+          if (!d) return { note: "Výsledek s tímto kódem v RVP ZV 2025 nenacházím." };
+          return {
+            zdroj,
+            kod: d.outcome.code,
+            zneni: d.outcome.text,
+            tematicka_oblast: d.strand,
+            urovne_z_metodicke_podpory: d.levels.length ? d.levels : "Úrovně k tomuto výsledku v datech nejsou.",
+          };
+        }
+        const stage = args.stage ?? rvpStageOf(args.grade) ?? rvpStageOf(args.query);
+        const found = await searchRvp({ subject: args.subject ?? null, stage, query: args.query ?? null });
         if (!found.outcomes.length) {
           return { note: found.subject ? "K tématu jsem ve výstupech RVP tohoto předmětu nic nenašel." : "Předmět v RVP ZV 2025 nenacházím." };
         }
         return {
-          zdroj: "RVP ZV 2025 (data mapy znalostí)",
+          zdroj,
           predmet: found.subject?.name ?? null,
-          vysledky: found.outcomes.map((o) => ({ kod: o.code, zneni: o.text, stupen: o.stage === "ZV9" ? "2. stupeň" : o.stage === "ZV5" ? "1. stupeň (5. ročník)" : "1. stupeň (3. ročník)" })),
+          tematicka_oblast: found.strand,
+          vsechny_vysledky_oblasti: !!found.strand,
+          tematicke_oblasti_predmetu: found.strands,
+          poznamka:
+            "RVP ZV 2025 stanoví výsledky na konec 3., 5. a 9. ročníku; do jednotlivých ročníků je rozkládá ŠVP školy. Výsledky cituj doslova a všechny, které vrátil nástroj u tematické oblasti.",
+          vysledky: found.outcomes.map((o) => ({
+            kod: o.code,
+            zneni: o.text,
+            tematicka_oblast: o.strand,
+            konec: o.stage === "ZV9" ? "9. ročníku" : o.stage === "ZV5" ? "5. ročníku" : "3. ročníku",
+          })),
         };
       }
       case "get_methodology": {

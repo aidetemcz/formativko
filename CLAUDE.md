@@ -126,7 +126,10 @@ npm run test:watch   # Vitest watch mode
   `knowledge.generated.ts` (`get_methodology`, keyword passages — never to be
   presented as RVP) and RVP ZV 2025 outcomes from the concept map's RVP data
   (`get_rvp` → `searchRvp` in `api/_lib/mapa.ts`, verbatim with codes,
-  subject names via `rvpSubjectCode`). It has no web access; the system
+  subject names via `rvpSubjectCode`, stage from a grade via `rvpStageOf`;
+  a thematic area named in the question — the index's `okruhy` — returns
+  that area's whole list; `code` returns one outcome with the levels of the
+  RVP methodological support, `rvpOutcomeDetail`). It has no web access; the system
   prompt tells it to say so rather than invent.
   Buddy is the agent of the formative loop: `api/_lib/buddy-assistants.ts`
   exposes the assistants as tools (`asistent_cil` 01: one goal, a set for
