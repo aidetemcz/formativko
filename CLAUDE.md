@@ -327,8 +327,9 @@ npm run test:watch   # Vitest watch mode
   (`src/components/shared/LevelChip.tsx`), proof types. Font is Inter
   (`@fontsource-variable/inter`). No hex values or pixel sizes in screens.
 - **Lessons (new)**: live inside thematic plans — `/plany/:id` lists them by
-  month, `/lekce/:id` edits one (goal for teacher and pupil, three criteria
-  with a scale, levels overview), `/lekce/:id/tisk/arch|propustky` prints the
+  month, `/lekce/:id` edits one (goal for teacher and pupil, one criterion
+  with its scale — prompt 02 writes exactly one and the editor allows one,
+  teacher's decision 7. 12. 2026; older lessons keep theirs — levels overview), `/lekce/:id/tisk/arch|propustky` prints the
   sheet and propustky through the browser's print dialog (`?trida=` picks
   the class; the old `exitky` path still prints propustky). Hooks in
   `src/hooks/usePlanLessons.ts`. Criteria are edited in place

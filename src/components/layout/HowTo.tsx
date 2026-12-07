@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 const CYCLE = [
   {
     title: "Kam žák směřuje",
-    text: "Ke každé lekci patří jeden výukový cíl a tři kritéria hodnocení. Žák je dostane ve své verzi i se škálou (J, Č, T, Ú, na střední škole Eduvia), aby věděl, jak vypadá dobrý výsledek.",
+    text: "Ke každé lekci patří jeden výukový cíl a jedno kritérium hodnocení. Žák ho dostane ve své verzi i se škálou (J, Č, T, Ú, na střední škole Eduvia), aby věděl, jak vypadá dobrý výsledek.",
   },
   {
     title: "Kde je teď",
@@ -28,7 +28,7 @@ const CYCLE = [
 const PATH: { title: string; text: string; to: string; link: string }[] = [
   {
     title: "Naplánujte lekce",
-    text: "Nahrajte tematický plán nebo svou část ŠVP a řekněte, kolik lekcí chcete. Buddy navrhne cíle podle Nové taxonomie, tři kritéria se škálou a průběh hodiny.",
+    text: "Nahrajte tematický plán nebo svou část ŠVP a řekněte, kolik lekcí chcete. Buddy navrhne cíle podle Nové taxonomie, ke každému jedno kritérium se škálou a průběh hodiny.",
     to: "/lekce/novy-plan",
     link: "Naplánovat lekce",
   },

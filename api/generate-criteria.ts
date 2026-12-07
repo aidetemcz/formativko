@@ -48,7 +48,8 @@ export default webHandler(async (req: Request): Promise<Response> => {
 
     const criteria = (result.criteria ?? [])
       .filter((c) => c.teacher?.trim())
-      .slice(0, 3)
+      // One lesson, one criterion with one scale (teacher's decision 7. 12. 2026).
+      .slice(0, 1)
       .map((c) => ({
         ...c,
         // Only the steps of this scale, so the database check always holds.

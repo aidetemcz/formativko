@@ -183,7 +183,7 @@ export default function PlanDetail() {
             { label: course?.name ?? "…" },
           ]}
           title={course?.name ?? "Plán"}
-          help="Tematický plán třídy po měsících. Každá lekce má jeden výukový cíl a tři kritéria hodnocení ve verzi pro učitele i pro žáky. Přes Tisk vytisknete knihu pokroku a mapu ostrůvků."
+          help="Tematický plán třídy po měsících. Každá lekce má jeden výukový cíl a jedno kritérium hodnocení ve verzi pro učitele i pro žáky. Přes Tisk vytisknete knihu pokroku a mapu ostrůvků."
           actions={
             <>
               <Button asChild variant="ghost">

@@ -320,7 +320,7 @@ export default function LessonPlanWizard() {
         <PageHeader
           breadcrumbs={[{ label: "Lekce", href: "/lekce" }, { label: "Naplánovat lekce" }]}
           title="Naplánovat lekce"
-          help="Z tematického plánu nebo své části ŠVP navrhne Buddy lekce: cíl podle Nové taxonomie, tři kritéria se škálou a průběh hodiny. U matematiky a informatiky se opře o mapu konceptů. Všechno pak upravíte."
+          help="Z tematického plánu nebo své části ŠVP navrhne Buddy lekce: cíl podle Nové taxonomie, jedno kritérium se škálou a průběh hodiny. U matematiky a informatiky se opře o mapu konceptů. Všechno pak upravíte."
         />
         <Steps step={step} />
 
@@ -622,7 +622,7 @@ export default function LessonPlanWizard() {
             <CardContent className="space-y-3">
               <p className="text-sm text-muted-foreground">
                 {generating
-                  ? `Připravuji lekce po jedné: cíl, kritéria se škálou a průběh hodiny. Hotovo ${done} z ${created.length}. Stránku nezavírejte.`
+                  ? `Připravuji lekce po jedné: cíl, kritérium se škálou a průběh hodiny. Hotovo ${done} z ${created.length}. Stránku nezavírejte.`
                   : `Hotovo ${done} z ${created.length}. Klikem lekci otevřete a upravíte. Lekce jsou zatím návrhy; uložením je přidáte do knihovny.`}
               </p>
               <ol className="divide-y rounded-lg border">

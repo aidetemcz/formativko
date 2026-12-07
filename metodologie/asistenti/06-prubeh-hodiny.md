@@ -21,7 +21,7 @@ Průběh je návrh. Učitel ho upraví podle své třídy a převezme za něj od
 Učitel (nebo aplikace) předá:
 
 1. cíl lekce s úrovní, procesem a dimenzí podle Nové taxonomie a dva kontexty učení, pokud je má z asistenta 01,
-2. tři kritéria hodnocení (verze pro učitele i pro žáky),
+2. kritérium hodnocení (verze pro učitele i pro žáky),
 3. předmět, ročník a věk žáků,
 4. délku hodiny (45 minut, nebo dvouhodinovka 90 minut),
 5. nepovinně: koncepty a miskoncepce z mapy konceptů, učebnici nebo pracovní sešit z tematického plánu, poznámky učitele.

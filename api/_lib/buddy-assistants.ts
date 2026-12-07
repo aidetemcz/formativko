@@ -139,7 +139,7 @@ export const ASSISTANT_TOOLS: ToolDefinition[] = [
   ),
   tool(
     "asistent_kriteria",
-    "Asistenti 02 a 03: tři kritéria hodnocení k cíli (pro učitele a pro žáky) a znění každého kroku škály pro žáky (JČTÚ, u rámce Eduvia jeho škála), varování a varianty pro žáky s potřebami. U lekce stačí lesson_id.",
+    "Asistenti 02 a 03: jedno kritérium hodnocení k cíli (pro učitele a pro žáky) a znění každého kroku jeho škály pro žáky (JČTÚ, u rámce Eduvia jeho škála), varování a varianty pro žáky s potřebami. U lekce stačí lesson_id.",
     {
       lesson_id: nullableStr,
       cil: { ...nullableStr, description: "Cíl pro učitele, když lekce není nebo jde o jiný cíl." },
@@ -394,7 +394,7 @@ export async function runAssistantTool(name: string, args: Row, h: AssistantHelp
         varovani: r.warnings ?? [],
         kriteria: (r.criteria ?? [])
           .filter((c) => c.teacher?.trim())
-          .slice(0, 3)
+          .slice(0, 1)
           .map((c) => ({
             pro_ucitele: c.teacher,
             pro_zaky: c.pupil,
