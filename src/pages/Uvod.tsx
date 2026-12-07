@@ -45,7 +45,7 @@ const TOOL_LABELS: Record<string, string> = {
   get_class_levels: "Dívám se na úrovně třídy…",
   get_methodology: "Hledám v metodice…",
   get_rvp: "Hledám v RVP…",
-  asistent_lekce: "Asistenti připravují lekci: cíl, kritéria se škálou a průběh hodiny. Může to trvat i minutu…",
+  asistent_lekce: "Asistenti připravují návrh lekce: cíl a průběh hodiny. Kritéria a škálu napíšou až po uložení…",
   asistent_cil: "Asistent 01 formuluje cíl…",
   asistent_kriteria: "Asistenti 02 a 03 píšou kritéria a škálu…",
   asistent_prubeh_hodiny: "Asistent 06 plánuje průběh hodiny…",
