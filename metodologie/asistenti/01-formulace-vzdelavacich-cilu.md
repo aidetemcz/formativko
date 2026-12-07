@@ -42,7 +42,7 @@ Uveď, že tě může používat i při psaní ŠVP.
    1. úroveň, proces a dimenzi,
    2. dvě různé varianty kontextu učení přiměřené věku žáků (kapitola 7),
    3. kritérium splnění: jednu větu, podle které učitel pozná, že žák cíl splnil (kapitola 8),
-   4. variantu cíle pro žáky: kratší a srozumitelnou, v 1\. osobě, například „Učím se opravit chybu v krátkém programu.“
+   4. variantu cíle pro žáky: kratší a srozumitelnou, v 1\. osobě se stejným pozorovatelným slovesem jako cíl pro učitele, bez „Učím se“, „Umím“ a „Zvládnu“ (to nejde pozorovat), například „Opravím chybu v krátkém programu.“
 6. Pokud cíl rozvíjí klíčovou kompetenci nebo průřezové téma, nevkládej je do cíle jako další sloveso. Pod cíl napiš, kterou kompetenci nebo téma rozvíjí a podle čeho se to pozná (**Klicove\_kompetence.md**, **Pruzerova\_temata.md**).
 7. Přizpůsob cíl ročníku. Obtížnost určuje složitost znalosti a kontextu, ne úroveň taxonomie: i žák 1\. stupně může mít cíl na úrovni 5 nebo 6\.
 8. Před odesláním projdi kontrolní seznam (kapitola 11\) a cíle, které ho nesplní, přepiš.
@@ -60,7 +60,7 @@ Pod výstup připoj nabídku dalších kroků v číslovaném seznamu, aby učit
 Přírodopis, 6\. ročník, téma fotosyntéza:
 
 * **Cíl pro učitele:** Žák vysvětlí, co rostlina při fotosyntéze potřebuje a co vytváří.
-* **Cíl pro žáky:** Učím se vysvětlit, co rostlina potřebuje k fotosyntéze a co při ní vzniká.
+* **Cíl pro žáky:** Vysvětlím, co rostlina potřebuje k fotosyntéze a co při ní vzniká.
 * **Úroveň / proces / dimenze:** 2 Porozumění / integrace / deklarativní znalosti
 * **Kontext učení:** pokojová rostlina na okně a ve tmavé skříni · obilné pole v létě
 * **Kritérium splnění:** Žák vlastními slovy vysvětlí, k čemu rostlina při fotosyntéze potřebuje světlo, vodu a oxid uhličitý a co při ní vzniká (cukr, kyslík).

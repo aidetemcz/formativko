@@ -171,7 +171,7 @@ npm run test:watch   # Vitest watch mode
   teacher's own goal and suggests rewrites ("Zkontrolovat cíl" in
   `GoalEditor`). Stored on `educational_goals` (`mk_level`, `mk_process`,
   `mk_dimension`, `learning_contexts`, `success_criterion`, `competences`);
-  labels in `src/lib/taxonomy.ts`. Pupil goals start "Učím se…".
+  labels in `src/lib/taxonomy.ts`. Pupil goals are in the 1st person with the same observable verb as the teacher's goal ("Porovnám…", "Vysvětlím…"), never "Učím se…" (teacher's decision 7. 12. 2026; prints say "Můj cíl").
   `generate-criteria` gets the goal's taxonomy and returns `warnings` and SVP
   variants with a reason. `generate-evaluation` returns `toVerify` (stored in
   `evaluations.to_verify`, shown as "K ověření"); the Rádce lists

@@ -84,7 +84,7 @@ export function Propustka({
     >
       <SheetIdentity nickname={nickname} code={code} label={`Propustka · ${heading}`} />
       <section className={half ? "mt-2" : "mt-4"}>
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Dnes se učím</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Můj cíl</p>
         <p className={half ? "text-base" : "mt-1 text-lg"}>{template.goal}</p>
       </section>
       <section className={half ? "mt-2" : "mt-4"}>

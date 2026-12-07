@@ -347,7 +347,7 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
         </div>
         <div>
           <Label htmlFor="goal-pupil">Cíl pro žáky</Label>
-          <Textarea id="goal-pupil" className="mt-1.5 min-h-[50px]" placeholder="Učím se…" value={pupil} onChange={(e) => setPupil(e.target.value)} />
+          <Textarea id="goal-pupil" className="mt-1.5 min-h-[50px]" placeholder="Např. Porovnám dvě rostliny podle tří znaků." value={pupil} onChange={(e) => setPupil(e.target.value)} />
         </div>
         {check && <GoalCheckResult check={check} onUse={useSuggestion} />}
         <div className="flex flex-wrap gap-2">

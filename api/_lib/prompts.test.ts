@@ -65,7 +65,8 @@ describe("01 · goal", () => {
     for (const k of ["Klíč pro tvorbu vzdělávacích cílů podle Nové taxonomie", "Klíčové kompetence", "Průřezová témata"]) {
       expect(system).toContain(`Podklad: ${k}`);
     }
-    expect(system).toContain("„Učím se…“");
+    expect(system).toContain("bez „Učím se“");
+    expect(system).toContain("„Opravím chybu v krátkém programu.“");
     expect(system).toContain("Nepoužívej Bloomovu taxonomii");
     // The knowledge comes first, so the shared start of the prompt is cached.
     expect(system.indexOf("# Podklady")).toBe(0);

@@ -42,7 +42,7 @@ describe.skipIf(!live)("methodology prompts on the live model", () => {
     expect(out.goals.length).toBeGreaterThanOrEqual(3);
     for (const g of out.goals) {
       expect(g.teacher).toMatch(/^Žák /);
-      expect(g.pupil).toMatch(/^Učím se/);
+      expect(g.pupil).not.toMatch(/^(Učím se|Dnes se učím|Umím|Zvládnu)/);
       expect(cleanTaxonomy(g.level, g.process, g.dimension).process).not.toBeNull();
       expect(g.contexts).toHaveLength(2);
       expect(g.success_criterion.length).toBeGreaterThan(10);

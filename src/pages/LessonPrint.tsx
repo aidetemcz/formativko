@@ -181,7 +181,7 @@ export default function LessonPrint() {
                 Úpravy platí jen pro tento tisk, lekce zůstane beze změny. Žáci se schválenou individualizací dostanou svou verzi.
               </p>
               <div>
-                <Label htmlFor="print-goal">Dnes se učím</Label>
+                <Label htmlFor="print-goal">Můj cíl (cíl pro žáky)</Label>
                 <Textarea
                   id="print-goal"
                   className="mt-1.5 min-h-[50px]"

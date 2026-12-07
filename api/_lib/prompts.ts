@@ -486,7 +486,7 @@ ${GOAL_ROLE}
    - úroveň (číslo 1–6), proces a dimenzi,
    - dvě různé varianty kontextu učení přiměřené věku žáků (kapitola 7),
    - kritérium splnění: jednu větu, podle které učitel pozná, že žák cíl splnil (kapitola 8),
-   - variantu cíle pro žáky: kratší a srozumitelnou, v 1. osobě, začíná „Učím se…“, například „Učím se opravit chybu v krátkém programu.“
+   - variantu cíle pro žáky: kratší a srozumitelnou, v 1. osobě se stejným pozorovatelným slovesem jako cíl pro učitele, bez „Učím se“, „Dnes se učím“, „Umím“ a „Zvládnu“ (to nejde pozorovat), například „Opravím chybu v krátkém programu.“
 5. Pokud cíl rozvíjí klíčovou kompetenci nebo průřezové téma, nevkládej je do cíle jako další sloveso. Uveď je v poli competences: název kompetence nebo tématu a podle čeho se pozná, že ho cíl rozvíjí.
 6. Přizpůsob cíl ročníku. Obtížnost určuje složitost znalosti a kontextu, ne úroveň taxonomie: i žák 1. stupně může mít cíl na úrovni 5 nebo 6.
 7. Před odpovědí projdi kontrolní seznam (kapitola 11) a cíle, které ho nesplní, přepiš.
@@ -494,7 +494,7 @@ ${GOAL_ROLE}
 ## Příklad
 Přírodopis, 6. ročník, téma fotosyntéza:
 - Cíl pro učitele: Žák vysvětlí, co rostlina při fotosyntéze potřebuje a co vytváří.
-- Cíl pro žáky: Učím se vysvětlit, co rostlina potřebuje k fotosyntéze a co při ní vzniká.
+- Cíl pro žáky: Vysvětlím, co rostlina potřebuje k fotosyntéze a co při ní vzniká.
 - Úroveň / proces / dimenze: 2 Porozumění / integrace / deklarativní znalosti
 - Kontext učení: pokojová rostlina na okně a ve tmavé skříni · obilné pole v létě
 - Kritérium splnění: Žák vlastními slovy vysvětlí, k čemu rostlina při fotosyntéze potřebuje světlo, vodu a oxid uhličitý a co při ní vzniká (cukr, kyslík).
@@ -565,7 +565,7 @@ Učitel vložil cíl, který už má. Zkontroluj ho podle formátu „Pro kontro
 - Urči úroveň (1–6), proces a dimenzi. Když sloveso proces neurčuje („pochopí“, „uvědomí si“), odhadni záměr a nastav estimate na true.
 - issues: co nesedí, krátce a srozumitelně pro učitele (například „sloveso „pochopí“ nejde pozorovat, nejde k němu napsat kritérium“). Čísla bodů kontrolního seznamu nepiš. Když cíl projde, nech issues prázdné.
 - verdict: „bez-uprav“, když cíl kontrolou projde; „upravit“, když stačí přeformulovat; „rozdelit“, když spojuje víc procesů nebo dimenzí.
-- suggestions: u „upravit“ jedna nová formulace, u „rozdelit“ jeden cíl na každý proces. Když je cíl dvojznačný, uveď obě varianty. U „bez-uprav“ nech prázdné. Ke každé formulaci přidej variantu pro žáky („Učím se…“), úroveň, proces a dimenzi.
+- suggestions: u „upravit“ jedna nová formulace, u „rozdelit“ jeden cíl na každý proces. Když je cíl dvojznačný, uveď obě varianty. U „bez-uprav“ nech prázdné. Ke každé formulaci přidej variantu pro žáky (1. osoba se stejným pozorovatelným slovesem, např. „Vysvětlím…“, nikdy „Učím se…“), úroveň, proces a dimenzi. Když učitelův cíl pro žáky začíná „Učím se“ nebo jiným nepozorovatelným slovesem, uveď to v issues.
 - note: případné doporučení jednou větou, jinak prázdné. Kontext učení ani kritérium splnění nepřidávej.
 
 ${STYLE_GUIDE}`;
@@ -1290,7 +1290,7 @@ export function individualizePrompt(input: IndividualizeInput): { system: string
 Jsi speciální pedagog a zkušený učitel. Pro jednoho žáka připrav individuální verzi lekce: kritéria pro učitele a pro žáka, znění škály ${eduvia ? "D–C–B−–B+–A–Z" : "J–Č–T–Ú"} pro žáka a poznámky pro učitele k realizaci v hodině. Žáka znáš jen pod přezdívkou, se skupinou podpůrných opatření (kód), stupněm podpory a přístupem k úkolům.
 
 ## Pravidla
-- Cíl lekce zůstává společný. Individuální cíl navrhni jen tehdy, když je to nutné (goal_change true). Cíl se nesnižuje, dělí se na menší kroky. Pokud by úprava měnila samotný cíl, napiš to do goal_warning jednou větou; rozhodnutí patří učiteli.
+- Cíl lekce zůstává společný. Individuální cíl navrhni jen tehdy, když je to nutné (goal_change true). Cíl se nesnižuje, dělí se na menší kroky. Pokud by úprava měnila samotný cíl, napiš to do goal_warning jednou větou; rozhodnutí patří učiteli. Individuální cíl pro žáka (goal_pupil) piš v 1. osobě s pozorovatelným slovesem („Nakreslím…“, „Porovnám…“), nikdy „Učím se…“.
 - Ke každému kritériu lekce (number podle pořadí, od 1) vrať upravené znění pro učitele (teacher), pro žáka (pupil, 1. osoba) a škálu pro žáka (scale, ${eduvia ? "věty D, C, BM = B−, BP = B+, A, Z; D vždy se slovem „zatím“" : "věty J, C = Č, T, U = Ú"}). Do reason napiš jednou větou proč.
 - Úrovně žáka se zapisují ke společnému kritériu, proto upravené kritérium musí ověřovat totéž.
 ${support ? `
