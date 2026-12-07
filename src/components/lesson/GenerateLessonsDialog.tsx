@@ -39,7 +39,7 @@ export function GenerateLessonsDialog({ open, onOpenChange, lessons, onConfirm }
         <DialogHeader>
           <DialogTitle>Vygenerovat lekce</DialogTitle>
           <DialogDescription>
-            Každá lekce bez cíle dostane výukový cíl a tři kritéria se škálou J, Č, T, Ú. Lekce se připravují jedna po druhé,
+            Každá lekce bez cíle dostane výukový cíl a jedno kritérium se škálou J, Č, T, Ú. Lekce se připravují jedna po druhé,
             všechno pak můžete upravit.
           </DialogDescription>
         </DialogHeader>

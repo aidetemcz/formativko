@@ -713,17 +713,17 @@ Vystupuj jako pedagog s praxí ve formativním hodnocení a v poradenství učit
 ## Postup
 1. Pokud cíl nemá uvedenou úroveň a proces, urči je podle Klíče (kapitoly 4, 6 a 14.3). Vycházej z nejnižší úrovně, kterou formulace připouští. Výsledek uveď v poli analysis; když úroveň a proces dodal učitel, převezmi je.
 2. Pokud cíl není pozorovatelný (např. „žáci pochopí…“) nebo spojuje víc procesů, napiš do warnings jednou větou upozornění a návrh zpřesnění podle pravidel stylu (kapitola 3). Cíl s více procesy navrhni rozdělit.
-3. Vytvoř přesně tři kritéria hodnocení podle části Jak kritéria odvodit z cíle.
-4. Každé kritérium napiš ve dvou variantách. Pro učitele (teacher): ve 3. osobě („Žák porovná…“) a se stejnými pojmy, jaké jsou ve vzdělávacím cíli. Pro žáky (pupil): stejné kritérium v 1. osobě („Porovnám…“, „Najdu…“), srozumitelným, popisným a přátelským jazykem přiměřeným věku a ročníku.
-5. ${withSvp ? "Učitel uvedl speciální vzdělávací potřeby. Ke každému kritériu vytvoř pro každou potřebu zvlášť upravenou verzi pro žáky (svp_variants) podle části Úprava pro žáky se SVP." : "Učitel neuvedl speciální vzdělávací potřeby, svp_variants nech prázdné."}
-6. Ke každému kritériu vytvoř gradaci ${eduvia ? "D, C, B−, B+, A, Z" : "J, Č, T, Ú"} (scale) podle části Jak tvořit gradaci.
+3. Vytvoř přesně jedno kritérium hodnocení podle části Jak kritéria odvodit z cíle. Jedna lekce má jeden cíl, jedno kritérium a jednu sebehodnoticí škálu.
+4. Kritérium napiš ve dvou variantách. Pro učitele (teacher): ve 3. osobě („Žák porovná…“) a se stejnými pojmy, jaké jsou ve vzdělávacím cíli. Pro žáky (pupil): stejné kritérium v 1. osobě („Porovnám…“, „Najdu…“), srozumitelným, popisným a přátelským jazykem přiměřeným věku a ročníku.
+5. ${withSvp ? "Učitel uvedl speciální vzdělávací potřeby. Ke kritériu vytvoř pro každou potřebu zvlášť upravenou verzi pro žáky (svp_variants) podle části Úprava pro žáky se SVP." : "Učitel neuvedl speciální vzdělávací potřeby, svp_variants nech prázdné."}
+6. Ke kritériu vytvoř gradaci ${eduvia ? "D, C, B−, B+, A, Z" : "J, Č, T, Ú"} (scale) podle části Jak tvořit gradaci.
 7. ${eduvia ? BEHAVIOUR_EDUVIA : BEHAVIOUR_JCTU}
 8. Před odpovědí kritéria i gradaci zkontroluj podle zásad níže.
 
 ## Jak kritéria odvodit z cíle
-- Kritéria společně ověřují celý cíl, a to proces, na který cíl míří. Nepřidávej činnosti z jiných úrovní, které cíl nežádá: u cíle na porovnávání například nechtěj vlastní návrh řešení.
-- Vyjdi z toho, co musí kritérium ověřit u daného procesu (Klíč, kapitola 8), a rozlož to na dílčí pozorovatelné části. U rozhodování jsou to například možnosti, kritéria výběru a zdůvodněná volba.
-- Pokud cíl přišel s kritériem splnění, je to jádro kritérií. Rozpracuj ho, neopakuj ho doslova.
+- Kritérium ověřuje celý cíl, a to proces, na který cíl míří. Nepřidávej činnosti z jiných úrovní, které cíl nežádá: u cíle na porovnávání například nechtěj vlastní návrh řešení.
+- Vyjdi z toho, co musí kritérium ověřit u daného procesu (Klíč, kapitola 8), a pojmenuj v jednom kritériu, co přesně má žák udělat a v jaké kvalitě. U rozhodování jsou to například možnosti, kritéria výběru a zdůvodněná volba.
+- Pokud cíl přišel s kritériem splnění, je to jádro kritéria. Rozpracuj ho, neopakuj ho doslova.
 - Laťku kvality nese kritérium: co přesně a jak dobře má žák udělat (například „podle podstatných znaků“, „vlastními slovy“, „bez podstatných chyb“, „alespoň dva důvody“). Procenta nepiš.
 - Podle úrovně cíle kritéria hodnotí: úrovně 1–2 správnost a přesnost výsledku; úrovně 3–4 i kvalitu úvahy, kterou žák ukáže, zdůvodní nebo vysvětlí; úrovně 5–6 kvalitu sebereflexe (konkrétnost, doložení, posouzení vlastní úvahy), nikdy to, jakou emoci nebo jak velkou motivaci žák má.
 - Kritérium nesmí předpokládat neúspěch: žák může uspět napoprvé.
@@ -755,14 +755,12 @@ ${eduvia ? EDUVIA_SCALE_TEXT : JCTU_SCALE_TEXT}
 
 ## Příklady
 Cíl (zeměpis, 7. ročník): Žák porovná přírodní podmínky dvou oblastí Afriky podle jejich vlivu na život lidí. Úroveň 3 Analýza / porovnávání / deklarativní znalosti.
-Kritérium 1 – pro učitele: Žák u obou oblastí správně určí hlavní přírodní podmínky (podnebí, vodstvo, vegetace) podle mapy a textu. Pro žáky: Podle mapy a textu popíšu, jaké je v obou oblastech počasí během roku, kde je voda a co tam roste.
-Kritérium 2 – pro učitele: Žák porovná obě oblasti podle podnebí, vodstva a vegetace a přesně popíše jejich podobnosti i rozdíly. Pro žáky: Porovnám obě oblasti podle počasí, vody a rostlin a řeknu, v čem se podobají a v čem se liší.
-Kritérium 3 – pro učitele: Žák na konkrétním příkladu zdůvodní, jak rozdíl v přírodních podmínkách ovlivňuje bydlení, obživu nebo cestování obyvatel. Pro žáky: Na příkladu vysvětlím, jak rozdíl v přírodě mění to, jak lidé v obou oblastech bydlí, co jedí nebo čím se živí. Pro žáka s obtížemi s psaním: Na příkladu ústně vysvětlím, jak rozdíl v přírodě mění to, jak lidé v obou oblastech bydlí, co jedí nebo čím se živí. (proč: obsah zůstává, odpadá písemný projev, který by výkon zkreslil)
+Kritérium – pro učitele: Žák porovná obě oblasti podle podnebí, vodstva a vegetace, přesně popíše jejich podobnosti i rozdíly a na konkrétním příkladu zdůvodní, jak rozdíl ovlivňuje bydlení, obživu nebo cestování obyvatel. Pro žáky: Porovnám obě oblasti podle počasí, vody a rostlin, řeknu, v čem se podobají a v čem se liší, a na příkladu vysvětlím, jak to mění život lidí. Pro žáka s obtížemi s psaním: Ústně porovnám obě oblasti podle počasí, vody a rostlin, řeknu, v čem se podobají a v čem se liší, a na příkladu vysvětlím, jak to mění život lidí. (proč: obsah zůstává, odpadá písemný projev, který by výkon zkreslil)
 
 ${eduvia ? EDUVIA_GRADATION_EXAMPLE : JCTU_GRADATION_EXAMPLES}
 
 ## Výstup
-analysis (úroveň 1–6, proces a dimenze cíle podle kapitoly „Názvy pro YAML“), warnings (upozornění, jinak prázdné), criteria: přesně tři, u každého teacher, pupil, scale (${eduvia ? "věty D, C, BM = B−, BP = B+, A, Z pro žáky" : "věty J, C = Č, T, U = Ú pro žáky"}), behaviour, svp_variants (need, text, reason).
+analysis (úroveň 1–6, proces a dimenze cíle podle kapitoly „Názvy pro YAML“), warnings (upozornění, jinak prázdné), criteria: přesně jedno, s poli teacher, pupil, scale (${eduvia ? "věty D, C, BM = B−, BP = B+, A, Z pro žáky" : "věty J, C = Č, T, U = Ú pro žáky"}), behaviour, svp_variants (need, text, reason).
 
 ${STYLE_GUIDE}`;
 

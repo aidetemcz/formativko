@@ -440,7 +440,7 @@ async function newCriteria(lesson: Row, goal: string, instruction: string, curre
     svpNeeds: [],
   });
   const result = await structuredCompletion<CriteriaOutput>({ system, user, schema: criteriaSchema(scale) });
-  const criteria = (result.criteria ?? []).filter((c) => c.teacher?.trim()).slice(0, 3);
+  const criteria = (result.criteria ?? []).filter((c) => c.teacher?.trim()).slice(0, 1);
   if (criteria.length === 0) throw new ToolError("Kritéria se nepodařilo vytvořit.");
   // Keep the ids by position, so pupils' levels stay with their criterion.
   return criteria.map((c, i) => ({ id: current.criteria[i]?.id ?? null, teacher: c.teacher, pupil: c.pupil, scale: c.scale }));

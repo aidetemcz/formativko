@@ -260,7 +260,7 @@ async function saveLessonDraft(teacherId: string, draft: LessonDraft): Promise<{
     "generate-criteria",
     { body: draft.criteria_request },
   );
-  const criteria = (generated?.criteria ?? []).filter((c) => c.teacher?.trim()).slice(0, 3);
+  const criteria = (generated?.criteria ?? []).filter((c) => c.teacher?.trim()).slice(0, 1);
   if (aiError || criteria.length === 0) return { lessonId: lesson.id, criteria: false };
   await saveLessonCriteria({
     goalId,

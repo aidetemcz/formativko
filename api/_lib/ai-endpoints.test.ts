@@ -180,14 +180,15 @@ describe("generate-criteria", () => {
   };
   const analysis = { level: 1, process: "rozpoznani", dimension: "deklarativni-znalosti" };
 
-  it("returns three criteria with their scales and drops unasked SVP variants", async () => {
+  it("returns one criterion with its scale and drops unasked SVP variants", async () => {
     answers.kriteria_hodnoceni = { analysis, warnings: ["Cíl spojuje dva procesy."], criteria: [criterion, criterion, criterion, criterion] };
     const { body } = await call("generate-criteria", { goal: "Rozliší měkké hlásky." });
-    expect(body.criteria).toHaveLength(3);
+    expect(body.criteria).toHaveLength(1);
     expect(body.criteria[0].scale).toEqual({ J: "j", C: "č", T: "t", U: "ú" });
     expect(body.analysis).toEqual(analysis);
     expect(body.warnings).toEqual(["Cíl spojuje dva procesy."]);
     expect(body.criteria[0].svp_variants).toEqual([]);
+    expect(sent[0].system).toContain("přesně jedno kritérium");
   });
 
   it("keeps SVP variants when the teacher ticked a need", async () => {

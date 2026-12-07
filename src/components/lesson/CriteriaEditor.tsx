@@ -13,8 +13,8 @@ import { useProfile } from "@/hooks/useProfile";
 import { gradeFromClassName } from "@/constants/schoolYear";
 import { lessonScale, useSaveLessonCriteria, type CriterionDraft, type LessonDetail } from "@/hooks/usePlanLessons";
 
-/** The brief asks for three criteria per lesson. */
-export const MAX_CRITERIA = 3;
+/** One lesson, one criterion with one scale (teacher's decision 7. 12. 2026); older lessons keep theirs. */
+export const MAX_CRITERIA = 1;
 
 function draftsFrom(lesson: LessonDetail): CriterionDraft[] {
   return lesson.criteria.map((c) => ({
@@ -71,7 +71,7 @@ export function CriteriaEditor({ lesson }: { lesson: LessonDetail }) {
 
   const suggest = async () => {
     if (!goal) return;
-    if (drafts.some((d) => d.teacher.trim()) && !window.confirm("Nahradit současná kritéria novým návrhem?")) return;
+    if (drafts.some((d) => d.teacher.trim()) && !window.confirm("Nahradit současné kritérium novým návrhem?")) return;
     setAsking(true);
     const { data, error } = await invokeAi<{ criteria: GeneratedCriterion[]; warnings?: string[] }>("generate-criteria", {
       body: {
@@ -146,7 +146,7 @@ export function CriteriaEditor({ lesson }: { lesson: LessonDetail }) {
         <div className="sm:col-span-2">
           <Button variant="brand" onClick={suggest} disabled={asking}>
             {asking ? <Loader2 className="animate-spin" /> : <Sparkles />}
-            {drafts.length > 0 ? "Navrhnout znovu" : "Navrhnout kritéria"}
+            {drafts.length > 0 ? "Navrhnout znovu" : "Navrhnout kritérium"}
           </Button>
         </div>
       </div>
@@ -243,7 +243,7 @@ export function CriteriaEditor({ lesson }: { lesson: LessonDetail }) {
         {dirty && (
           <Button onClick={persist} disabled={save.isPending}>
             {save.isPending ? <Loader2 className="animate-spin" /> : <Check />}
-            Uložit kritéria
+            {drafts.length > 1 ? "Uložit kritéria" : "Uložit kritérium"}
           </Button>
         )}
       </div>
