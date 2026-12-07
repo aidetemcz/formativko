@@ -197,6 +197,30 @@ export function ProposalCard({
   saving?: boolean;
 }) {
   if (proposal.type === "lesson_plan") return <LessonPlanCard proposal={proposal} onDiscard={onDiscard} />;
+  // A lesson drafted in the chat: the text above is the draft, here only the button.
+  if (proposal.type === "lesson_draft") {
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        {proposal.status === "pending" ? (
+          <>
+            <Button size="sm" onClick={onSave} disabled={saving}>
+              {saving ? <Loader2 className="animate-spin" /> : <Check />}
+              {saving ? "Ukládám a píšu kritéria…" : "Uložit lekci"}
+            </Button>
+            <span className="text-xs text-muted-foreground">
+              {proposal.plan_id ? `Do plánu ${proposal.plan_name}.` : "Do knihovny lekcí."} Kritéria a škálu pro žáky napíšou asistenti po uložení.
+            </span>
+          </>
+        ) : proposal.status === "saved" ? (
+          <span className="flex items-center gap-1.5 text-sm">
+            <Check className="h-4 w-4" /> Lekce uložena.
+          </span>
+        ) : (
+          <span className="text-sm text-muted-foreground">Zahozeno</span>
+        )}
+      </div>
+    );
+  }
 
   const heading =
     proposal.type === "lesson_update"

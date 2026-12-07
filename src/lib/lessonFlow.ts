@@ -64,3 +64,10 @@ export function lessonFlowRequest(input: {
     textbook: input.textbook ?? "",
   };
 }
+
+/** The course of the lesson as plain text for the lesson's "Průběh hodiny" field. */
+export function flowAsText(flow: Pick<LessonFlow, "phases">): string {
+  return flow.phases
+    .map((p) => [`${p.name} (${p.minutes} min): ${p.method}`, p.pupils && `Žáci: ${p.pupils}`, p.teacher && `Učitel: ${p.teacher}`].filter(Boolean).join("\n"))
+    .join("\n\n");
+}

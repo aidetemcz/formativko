@@ -1,5 +1,6 @@
 import type { ScaleCode } from "@/constants/scales";
 import type { LessonFlow } from "@/lib/lessonFlow";
+import type { GoalDetails } from "@/lib/taxonomy";
 import type { LessonDetail } from "@/hooks/usePlanLessons";
 
 /**
@@ -67,6 +68,27 @@ export type Proposal =
       plan_id: string;
       plan_name: string;
       items: { lesson_id: string; before: { title: string; month: string | null }; after: { title: string; month: string | null } }[];
+    }
+  | {
+      id: string;
+      type: "lesson_draft";
+      status: ProposalStatus;
+      summary: string;
+      plan_id: string | null;
+      plan_name: string;
+      lesson: {
+        title: string;
+        description: string;
+        topic: string;
+        rvp_outcome: string;
+        subject_name: string;
+        goal: { teacher: string; pupil: string };
+        goal_details: GoalDetails;
+        level_scale: ScaleCode;
+      };
+      flow: LessonFlow;
+      /** Inputs for assistants 02 + 03, run only when the teacher saves the lesson. */
+      criteria_request: Record<string, unknown>;
     }
   | {
       id: string;

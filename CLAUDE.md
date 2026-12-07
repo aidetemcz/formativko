@@ -132,11 +132,15 @@ npm run test:watch   # Vitest watch mode
   RVP methodological support, `rvpOutcomeDetail`). It has no web access; the system
   prompt tells it to say so rather than invent.
   Buddy is the agent of the formative loop: `api/_lib/buddy-assistants.ts`
-  exposes the assistants as tools (`asistent_lekce` runs 01 → 02 + 03 → 06
-  in a row on the server for "navrhni lekci" — the teacher's idea goes to 01
-  as a learning context, never into the goal — and emits a `lesson_create`
-  proposal with the course of the lesson, saved into a plan or, with
-  `plan_id` null, into the library; `asistent_cil` 01: one goal, a set for
+  exposes the assistants as tools (`asistent_lekce` runs only 01 → 06 on the
+  server for "navrhni lekci" — the teacher's idea goes to 01 as a learning
+  context, never into the goal — Buddy presents the draft in text and a
+  `lesson_draft` proposal shows only "Uložit lekci"; `saveLessonDraft`
+  (`useBuddy.ts`) stores the lesson (topic, subject, RVP outcome, goal with
+  taxonomy, course as `planned_activities` and `lesson_flow`) in the plan or,
+  with `plan_id` null, the library, and only then calls `generate-criteria`
+  (02 + 03) with the draft's `criteria_request`, so brainstormed drafts cost
+  no criteria; `asistent_cil` 01: one goal, a set for
   levels 1–6, check, analysis of an RVP outcome; `asistent_kriteria` 02 + 03;
   `asistent_prubeh_hodiny` 06, which with a lesson emits a `lesson_flow`
   proposal saved by `saveLessonFlow`; `asistent_zpetna_vazba` 04 from the

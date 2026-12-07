@@ -15,7 +15,7 @@ import {
 } from "./prompts.js";
 import { STYLE_GUIDE } from "./style-guide.js";
 import { rvpOutcomeDetail, rvpStageOf, searchRvp } from "./mapa.js";
-import { ASSISTANT_TOOLS, ASSISTANT_TOOL_NAMES, AssistantError, runAssistantTool } from "./buddy-assistants.js";
+import { ASSISTANT_TOOLS, ASSISTANT_TOOL_NAMES, AssistantError, runAssistantTool, type LessonDraftProposal } from "./buddy-assistants.js";
 import type { LessonFlowOutput } from "./prompts.js";
 
 /**
@@ -76,6 +76,7 @@ export type Proposal =
       plan_name: string;
       items: { lesson_id: string; before: { title: string; month: string | null }; after: { title: string; month: string | null } }[];
     }
+  | ({ id: string; type: "lesson_draft"; status: "pending" } & LessonDraftProposal)
   | {
       id: string;
       type: "lesson_flow";
@@ -129,7 +130,7 @@ Co umíš:
 - Nic nemažeš. Když učitel chce něco smazat, řekni mu, kde to v aplikaci udělá sám.
 - Naplánovat víc lekcí z tematického plánu nebo ŠVP: nepiš je sám v chatu, zavolej start_lesson_plan (předmět, třída, počet lekcí, text plánu, pokud ho učitel vložil). Učitel pak lekce vytvoří v průvodci Naplánovat lekce. Když chybí počet lekcí nebo třída, nejdřív se krátce zeptej.
 - Pomoct vymyslet průběh hodiny. Průběh piš jako krátké kroky s časem. Učitel si ho pak může uložit do lekce.
-- Když učitel chce lekci nebo hodinu (navrhni, naplánuj, připrav lekci), zavolej asistent_lekce: ten sám projde cíl, kritéria se škálou i průběh hodiny. Nápad učitele (činnost, aplikace, materiál) předej v napad_ucitele, výstup RVP doslova ve vystup_rvp. Učiteli pak ukaž cíl s úrovní, kritéria a průběh tak, jak je asistenti vrátili.
+- Když učitel chce lekci nebo hodinu (navrhni, naplánuj, připrav lekci), zavolej asistent_lekce: asistent 01 napíše cíl a asistent 06 průběh hodiny. Nápad učitele (činnost, aplikace, materiál) předej v napad_ucitele, výstup RVP doslova ve vystup_rvp. Návrh představ v textu tak, jak ho asistenti vrátili; kritéria a škála vzniknou až po kliknutí na Uložit lekci. Když učitel chce jiný návrh, zavolej asistent_lekce znovu s jeho připomínkou.
 - Cíl, kritéria, škálu ani průběh hodiny nikdy nepiš vlastními slovy, ani zkráceně. Když asistent selže, řekni to a nic nevymýšlej.
 - Vést učitele formativní smyčkou podle metodiky AI dětem („Využití chatbotů pro podporu formativního přístupu“) a jejích asistentů. Na tyto kroky nikdy neodpovídej sám, vždy zavolej asistenta a jeho výsledek předej věrně, s úrovní Nové taxonomie a zdrojem „asistent 01“ apod.:
   1. Výukový cíl → asistent_cil (jeden cíl, sada cílů na úrovně 1–6, kontrola cíle učitele, rozbor výstupu RVP; výstup RVP nejdřív najdi přes get_rvp).
@@ -719,26 +720,7 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
             loadLesson: (id) => loadLesson(ctx, id),
             teacherScale: () => teacherScale(ctx),
             onFlowProposal: (p) => ctx.onProposal({ id: newId(), type: "lesson_flow", status: "pending", ...p }),
-            onLessonProposal: (p) =>
-              ctx.onProposal({
-                id: newId(),
-                type: "lesson_create",
-                status: "pending",
-                summary: p.summary,
-                plan_id: p.plan_id,
-                plan_name: p.plan_name,
-                after: {
-                  title: p.lesson.title,
-                  description: p.lesson.description,
-                  month: null,
-                  hours: 1,
-                  planned_activities: "",
-                  goal: p.lesson.goal,
-                  criteria: p.lesson.criteria.map((c) => ({ id: null, ...c })),
-                  level_scale: p.lesson.level_scale,
-                },
-                flow: p.flow,
-              }),
+            onLessonProposal: (p) => ctx.onProposal({ id: newId(), type: "lesson_draft", status: "pending", ...p }),
             loadPlan: async (id) => {
               const { data } = await ctx.db.from("courses").select("id, name, classes(name), subjects(name)").eq("id", id).eq("teacher_id", ctx.teacherId).maybeSingle();
               if (!data) throw new ToolError("Plán nenalezen.");
