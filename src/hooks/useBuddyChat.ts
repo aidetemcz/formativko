@@ -7,6 +7,8 @@ import { pseudonymize } from "@/lib/pseudonym";
 
 export interface PendingExchange {
   question: string;
+  /** The question as it went to the server (nicknames), to recognise it once it is stored. */
+  sent: string;
   answer: string;
   data: BuddyMessageData;
   error: string | null;
@@ -29,7 +31,8 @@ export function useBuddyChat({ onConversation }: { onConversation: (id: string) 
       const text = message.trim();
       if (!text || sending) return;
       setSending(true);
-      setPending({ question: text, answer: "", data: { results: [], proposals: [], tools: [] }, error: null });
+      const sent = pseudonymize(text, students);
+      setPending({ question: text, sent, answer: "", data: { results: [], proposals: [], tools: [] }, error: null });
       const controller = new AbortController();
       abort.current = controller;
       let conversation = conversationId;
@@ -37,7 +40,7 @@ export function useBuddyChat({ onConversation }: { onConversation: (id: string) 
       try {
         await streamAi(
           "buddy-chat",
-          { conversationId, message: pseudonymize(text, students), context: conversationId ? null : context },
+          { conversationId, message: sent, context: conversationId ? null : context },
           (event) => {
             switch (event.type) {
               case "conversation":

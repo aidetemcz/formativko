@@ -43,6 +43,14 @@ const TOOL_LABELS: Record<string, string> = {
   get_lesson: "Čtu lekci…",
   get_class_levels: "Dívám se na úrovně třídy…",
   get_methodology: "Hledám v metodice…",
+  get_rvp: "Hledám v RVP…",
+  asistent_lekce: "Asistenti připravují lekci: cíl, kritéria se škálou a průběh hodiny. Může to trvat i minutu…",
+  asistent_cil: "Asistent 01 formuluje cíl…",
+  asistent_kriteria: "Asistenti 02 a 03 píšou kritéria a škálu…",
+  asistent_prubeh_hodiny: "Asistent 06 plánuje průběh hodiny…",
+  asistent_zpetna_vazba: "Asistent 04 píše zpětnou vazbu z portfolia…",
+  asistent_radce: "Rádce čte text…",
+  start_lesson_plan: "Připravuji generátor lekcí…",
   propose_lesson_update: "Připravuji návrh úpravy…",
   propose_lesson_create: "Připravuji návrh lekce…",
   propose_plan_update: "Připravuji návrh plánu…",
@@ -157,6 +165,7 @@ export default function Uvod() {
 
           <div className="mt-6">
             <BuddyComposer
+              minRows={4}
               withSearch
               hitsPlacement="below"
               autoFocus
@@ -277,7 +286,8 @@ export default function Uvod() {
 
           {pending && (
             <>
-              {!(pending.error && messages[messages.length - 1]?.role === "user") && (
+              {/* Once the conversation reloads, the question is already among the stored messages. */}
+              {!messages.some((m) => m.role === "user" && m.content.trim() === pending.sent.trim()) && (
                 <div className="ml-auto max-w-[85%] rounded-2xl bg-secondary px-4 py-2.5 text-[0.9375rem]">{pending.question}</div>
               )}
               <div>
@@ -305,7 +315,7 @@ export default function Uvod() {
         </div>
 
         <div className="sticky bottom-0 mt-6 bg-background pb-2 pt-2">
-          <BuddyComposer sending={chat.sending} onSend={send} placeholder="Napište Buddymu…" />
+          <BuddyComposer minRows={3} sending={chat.sending} onSend={send} placeholder="Napište Buddymu…" />
           <p className="mt-1.5 text-center text-xs text-muted-foreground">
             Buddy vidí žáky jen pod přezdívkou. Změny ukáže jako návrh a uloží je, až je potvrdíte.
           </p>
