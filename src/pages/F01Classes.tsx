@@ -8,20 +8,23 @@ import { Button } from "@/components/ui/button";
 import { Plus, Users } from "lucide-react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { ListSkeleton } from "@/components/shared/ListSkeleton";
+import { classTile } from "@/constants/classTiles";
+import { cn } from "@/lib/utils";
 
-function ClassCard({ cls, studentCount }: { cls: { id: string; name: string }; studentCount: number }) {
+function ClassCard({ cls, studentCount, index }: { cls: { id: string; name: string }; studentCount: number; index: number }) {
   return (
     <Link
       to={`/tridy/${cls.id}`}
-      className="block p-4 rounded-xl bg-card border border-border hover:border-primary/30 hover:shadow-sm transition-all"
+      className={cn(
+        "flex min-h-[8.5rem] flex-col justify-between rounded-2xl p-5 text-white shadow-md shadow-primary/10 transition-transform hover:-translate-y-0.5",
+        classTile(index),
+      )}
     >
-      <div className="flex items-center justify-between">
-        <span className="font-medium text-foreground">{cls.name}</span>
-        <span className="flex items-center gap-1 text-xs text-muted-foreground">
-          <Users className="h-4 w-4" />
-          {studentCount} {studentCount === 1 ? "žák" : studentCount < 5 ? "žáci" : "žáků"}
-        </span>
-      </div>
+      <span className="text-lg font-bold">{cls.name}</span>
+      <span className="flex items-center gap-1.5 text-sm font-semibold text-white/90">
+        <Users className="h-4 w-4" />
+        {studentCount} {studentCount === 1 ? "žák" : studentCount > 1 && studentCount < 5 ? "žáci" : "žáků"}
+      </span>
     </Link>
   );
 }
@@ -87,9 +90,9 @@ export default function F01Classes() {
             )}
           </div>
         ) : (
-          <div className="space-y-2">
-            {filtered.map((cls) => (
-              <ClassCard key={cls.id} cls={cls} studentCount={countMap[cls.id] || 0} />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((cls, i) => (
+              <ClassCard key={cls.id} cls={cls} studentCount={countMap[cls.id] || 0} index={i} />
             ))}
           </div>
         )}

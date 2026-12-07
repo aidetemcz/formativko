@@ -18,7 +18,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         <div className="flex min-h-screen w-full">
           <AppSidebar />
           <main className="min-w-0 flex-1 overflow-auto">
-            <div className="flex h-14 items-center justify-between px-4 md:px-8">
+            <div className="flex h-20 items-center gap-3 px-4 md:px-10">
               {/* On a phone the menu slides in from here. */}
               <SidebarTrigger className="md:hidden" />
               <Link
@@ -35,7 +35,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                 }}
                 title="TinyBuddy"
                 aria-label="Otevřít TinyBuddyho"
-                className="ml-auto flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-brand-soft hover:text-brand-strong"
+                className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card text-primary shadow-sm transition-colors hover:bg-secondary"
               >
                 <MessageCircle className="h-5 w-5" />
               </Link>

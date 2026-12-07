@@ -1,51 +1,51 @@
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/mulish";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /*
- * Design tokens. The look follows Veronika's prototype (branch
- * claude/prototype-v1-figma-uoe3kh, tiny/): Inter, calm grey surfaces, white
- * cards, one black primary button, and coloured chips for subjects and for the
- * JČTÚ steps. Every colour a screen uses comes from here — no hex values or
+ * Design tokens. The look (7. 12. 2026) follows the teacher's reference
+ * dashboard in Tiny violet: Mulish, a soft lavender-grey page, white cards
+ * with large radii and no hard lines, pill buttons in violet, gradient class
+ * tiles, and coloured chips for subjects and for the JČTÚ steps. Every colour a screen uses comes from here — no hex values or
  * pixel sizes in the screens themselves.
  */
 @layer base {
   :root {
-    --background: 240 11% 96%;
-    --foreground: 0 0% 4%;
+    --background: 245 24% 94%;
+    --foreground: 250 32% 19%;
 
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 4%;
+    --card-foreground: 250 32% 19%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 4%;
+    --popover-foreground: 250 32% 19%;
 
-    /* One black primary button per screen. */
-    --primary: 0 0% 4%;
+    /* One violet pill per screen for the main action. */
+    --primary: 252 34% 48%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 12% 93%;
-    --secondary-foreground: 0 0% 4%;
+    --secondary: 246 30% 95%;
+    --secondary-foreground: 250 32% 19%;
 
-    --muted: 240 12% 93%;
-    --muted-foreground: 240 7% 48%;
+    --muted: 246 30% 95%;
+    --muted-foreground: 246 12% 44%;
     /* Quieter still: section labels, placeholders, inactive icons. */
-    --subtle: 240 10% 72%;
+    --subtle: 246 14% 66%;
 
-    --accent: 240 12% 93%;
-    --accent-foreground: 0 0% 4%;
+    --accent: 246 34% 95%;
+    --accent-foreground: 250 32% 19%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 240 6% 90%;
-    --input: 240 6% 85%;
-    --ring: 265 46% 52%;
+    --border: 246 24% 91%;
+    --input: 246 20% 87%;
+    --ring: 252 34% 48%;
 
-    /* 10px: buttons and inputs. Cards use xl (14px), dialogs 2xl (20px). */
-    --radius: 0.625rem;
+    /* 12px: inputs. Cards use xl (16px), page cards and dialogs 2xl (22px); buttons are pills. */
+    --radius: 0.75rem;
 
     /* Buddy and anything the AI touches. */
     --brand: 265 46% 52%;
@@ -53,8 +53,16 @@
     --brand-soft: 269 100% 95%;
     --brand-foreground: 0 0% 100%;
 
-    /* Warm glow behind the welcome page. */
-    --glow: 24 85% 90%;
+    /*
+     * Class tiles: gradients from the Tiny violet to a soft pink, white text.
+     * Picked per class by `classTile` (src/constants/classTiles.ts).
+     */
+    --tile-1-from: 250 36% 28%;
+    --tile-1-to: 253 32% 48%;
+    --tile-2-from: 252 34% 46%;
+    --tile-2-to: 262 30% 60%;
+    --tile-3-from: 262 28% 52%;
+    --tile-3-to: 345 62% 66%;
 
     /* The Tiny wordmark. */
     --logo: 250 35% 24%;
@@ -68,13 +76,13 @@
     --phase-3-foreground: 24 68% 29%;
 
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 240 7% 48%;
-    --sidebar-primary: 0 0% 4%;
+    --sidebar-foreground: 246 12% 50%;
+    --sidebar-primary: 250 35% 24%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 12% 93%;
-    --sidebar-accent-foreground: 0 0% 4%;
-    --sidebar-border: 240 6% 90%;
-    --sidebar-ring: 265 46% 52%;
+    --sidebar-accent: 246 34% 96%;
+    --sidebar-accent-foreground: 250 35% 24%;
+    --sidebar-border: 246 24% 93%;
+    --sidebar-ring: 252 34% 48%;
 
     /* Proof types */
     --proof-text: 265 35% 45%;
@@ -150,7 +158,7 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
+    font-family: "Mulish Variable", "Mulish", system-ui, -apple-system, sans-serif;
   }
 }
 

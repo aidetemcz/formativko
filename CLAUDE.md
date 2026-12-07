@@ -26,7 +26,7 @@ npm run test:watch   # Vitest watch mode
   - **B** series: pupils (list, profile, proof detail, add proof)
   - **E02**: capture tool (`/lekce/:id/zaznam`, `/capture/:courseId`)
   - **F01** classes, **H** subjects, **K02** creating/editing a plan
-- `src/components/ui/` — shadcn/ui primitives (50+ components). Their look comes from the design tokens; button, card, badge, input, textarea, select, dialog, alert-dialog and table were restyled once to match Veronika's prototype. Do not restyle them per screen.
+- `src/components/ui/` — shadcn/ui primitives (50+ components). Their look comes from the design tokens; button (pills), card, badge, input, textarea, select, dialog, alert-dialog and table were restyled to match the reference dashboard (7. 12. 2026). Do not restyle them per screen.
 - `src/components/layout/` — AppLayout (menu + chat icon to the welcome page), AppSidebar (menu of zadání kap. 4.1), PageHeader (breadcrumbs, title, "?" help, main action), PageHelp, HowTo ("Jak na to" dialog)
 - `src/components/shared/` — Reusable domain components (StudentChip, SearchBar, DateField, LevelChip)
 - `src/hooks/` — Data fetching hooks wrapping Supabase + React Query (useStudents, useClasses, useEvaluations, useProofs, usePlanLessons)
@@ -107,11 +107,10 @@ npm run test:watch   # Vitest watch mode
   `review` and `recommendations_outside`; status goes draft → approved, and
   only approved texts are copied or exported. `generate-evaluation` takes an
   optional `subjectId` that limits proofs and levels to that subject.
-- **TinyBuddy**: the welcome page `/` is Buddy (layout of 7. 12. 2026:
-  greeting in the middle on a soft `glow`/`brand-soft` background, the field
-  with its tools row — attach a plan, dictate, send — four `QUICK_STARTS`
-  cards that open a page, ask Buddy or prefill the field, and the five most
-  recent conversations) — the field shows
+- **TinyBuddy**: the welcome page `/` is Buddy (a white banner with the
+  greeting, the field with its tools row — attach a plan, dictate, send — and
+  Eli; four `QUICK_STARTS` cards that open a page, ask Buddy or prefill the
+  field; the five most recent conversations) — the field shows
   direct hits from `search_everything()` (SQL function, accent-insensitive,
   runs with the caller's rights) while typing, Enter asks Buddy, and
   `/?konverzace=<id>` shows a conversation. `api/buddy-chat` streams NDJSON
@@ -329,12 +328,16 @@ npm run test:watch   # Vitest watch mode
 - **Forms**: React Hook Form + Zod validation
 - **Routing**: React Router DOM v6
 - **TypeScript**: Lenient config (noImplicitAny: false, strictNullChecks: false) — this is intentional for Lovable compatibility
-- **Theming**: every colour is a token in `src/index.css`, exposed through
-  `tailwind.config.ts` — neutral surfaces, black primary, `brand` (Buddy/AI),
-  `logo` (the Tiny wordmark, `TinyLogo` in the sidebar and on sign-in),
+- **Theming** (look of 7. 12. 2026, after the teacher's reference dashboard
+  in Tiny violet): every colour is a token in `src/index.css`, exposed through
+  `tailwind.config.ts` — a lavender-grey page, white cards with large radii
+  and soft shadows, violet `primary` pill buttons, `brand` (Buddy/AI),
+  `tile-1…3` gradients for class tiles (`classTile` in
+  `src/constants/classTiles.ts`), `logo` (the Tiny wordmark, `TinyLogo` in the
+  sidebar and on sign-in; the sidebar ends with a "Jak na to" card with Eli),
   `subject-*` chips (`src/constants/subjectColors.ts`), `jctu-*` steps
-  (`src/components/shared/LevelChip.tsx`), proof types. Font is Inter
-  (`@fontsource-variable/inter`). No hex values or pixel sizes in screens.
+  (`src/components/shared/LevelChip.tsx`), proof types. Font is Mulish
+  (`@fontsource-variable/mulish`). No hex values or pixel sizes in screens.
 - **Lessons (new)**: live inside thematic plans — `/plany/:id` lists them by
   month, `/lekce/:id` (layout of 7. 12. 2026, designed on a Claude Design canvas:
   title, pupil goal and chips; "Průběh hodiny" as tinted phase boxes
