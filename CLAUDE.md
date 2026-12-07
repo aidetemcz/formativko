@@ -107,7 +107,11 @@ npm run test:watch   # Vitest watch mode
   `review` and `recommendations_outside`; status goes draft → approved, and
   only approved texts are copied or exported. `generate-evaluation` takes an
   optional `subjectId` that limits proofs and levels to that subject.
-- **TinyBuddy**: the welcome page `/` is Buddy — the field shows
+- **TinyBuddy**: the welcome page `/` is Buddy (layout of 7. 12. 2026:
+  greeting in the middle on a soft `glow`/`brand-soft` background, the field
+  with its tools row — attach a plan, dictate, send — four `QUICK_STARTS`
+  cards that open a page, ask Buddy or prefill the field, and the five most
+  recent conversations) — the field shows
   direct hits from `search_everything()` (SQL function, accent-insensitive,
   runs with the caller's rights) while typing, Enter asks Buddy, and
   `/?konverzace=<id>` shows a conversation. `api/buddy-chat` streams NDJSON
