@@ -128,6 +128,17 @@ npm run test:watch   # Vitest watch mode
   (`get_rvp` → `searchRvp` in `api/_lib/mapa.ts`, verbatim with codes,
   subject names via `rvpSubjectCode`). It has no web access; the system
   prompt tells it to say so rather than invent.
+  Buddy is the agent of the formative loop: `api/_lib/buddy-assistants.ts`
+  exposes the assistants as tools (`asistent_cil` 01: one goal, a set for
+  levels 1–6, check, analysis of an RVP outcome; `asistent_kriteria` 02 + 03;
+  `asistent_prubeh_hodiny` 06, which with a lesson emits a `lesson_flow`
+  proposal saved by `saveLessonFlow`; `asistent_zpetna_vazba` 04 from the
+  pupil's portfolio via `buildEvaluationInput` in
+  `api/_lib/evaluation-input.ts`, shared with `api/generate-evaluation`;
+  `asistent_radce` 05). The system prompt makes it call them instead of
+  answering itself; `propose_lesson_update` takes `goal_teacher`,
+  `goal_pupil` and `criteria` word for word from them. Up to 8 tool rounds,
+  `maxDuration` 300.
 - **AI and the methodology**: `metodologie/` is the source of truth (v3:
   `metodologie/asistenti/01–05`, knowledge in `metodologie/data/`, `eduvia/`,
   `vysvedceni-jinak/`; v2 material sits unused in `_archiv/`). Prompts

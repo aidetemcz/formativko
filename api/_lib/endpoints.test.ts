@@ -11,7 +11,8 @@ describe("every AI endpoint is a loadable Vercel function", () => {
     expect(typeof mod.default).toBe("function");
     // Vercel reads maxDuration from the exported config; these call OpenAI and
     // routinely need far more than the 10s default.
-    expect(mod.config?.maxDuration).toBe(60);
+    // Buddy chains several assistants in one answer.
+    expect(mod.config?.maxDuration).toBe(name === "buddy-chat" ? 300 : 60);
   });
 
   it("matches the function names the client can call", async () => {

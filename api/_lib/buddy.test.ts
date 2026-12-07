@@ -46,6 +46,8 @@ const PEOPLE = [
 ];
 
 /** Each model round: text deltas and/or tool calls, streamed like OpenAI does. */
+/** Answers of structured calls by schema name, for the assistants' tools. */
+let structured: Record<string, unknown> = {};
 let rounds: { text?: string; tools?: { name: string; args: unknown }[] }[] = [];
 let requests: { messages: { role: string; content: unknown }[] }[] = [];
 
@@ -70,16 +72,17 @@ beforeEach(() => {
   updated = {};
   rpcCalls = [];
   requests = [];
+  structured = {};
   vi.stubGlobal("fetch", async (_url: string, init: { body: string }) => {
     const body = JSON.parse(init.body);
     requests.push(body);
     if (body.stream) return new Response(sse(rounds.shift() ?? { text: "" }));
     // A structured call from a proposal (goal / criteria prompts).
     const schema = body.response_format.json_schema.name;
-    const answer =
+    const answer = structured[schema] ?? (
       schema === "vyukove_cile"
         ? { goals: [{ teacher: "Žák popíše části rostliny.", pupil: "Dnes se učím popsat rostlinu.", competences: [] }] }
-        : { criteria: [{ teacher: "Pojmenuje kořen.", pupil: "Ukážu kořen.", scale: { J: "j", C: "č", T: "t", U: "ú" }, svp_variants: [] }] };
+        : { criteria: [{ teacher: "Pojmenuje kořen.", pupil: "Ukážu kořen.", scale: { J: "j", C: "č", T: "t", U: "ú" }, svp_variants: [] }] });
     return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(answer) } }] }));
   });
 });
@@ -291,5 +294,113 @@ describe("RVP for Buddy", () => {
     };
     expect(result.zdroj).toBe("RVP ZV 2025 (data mapy znalostí)");
     expect(result.vysledky[0].kod).toBe("INF-INF-003-ZV9-009");
+  });
+});
+
+describe("formative loop in the chat", () => {
+  const LESSON = {
+    id: "l1",
+    title: "Části rostliny",
+    rvp_outcome: "",
+    courses: { id: "c1", name: "Prvouka 3.A", classes: { name: "3.A" }, subjects: { name: "Prvouka" } },
+    lesson_goals: [
+      {
+        educational_goals: {
+          id: "g1",
+          title: "Žák pojmenuje části rostliny.",
+          pupil_text: "Učím se pojmenovat části rostliny.",
+          evaluation_criteria: [
+            { id: "c2", teacher_text: "Ukáže květ.", pupil_text: "Ukážu květ.", description: "", scale: null, level_scale: "jctu", position: 2, sort_order: 1 },
+            { id: "c1", teacher_text: "Pojmenuje kořen.", pupil_text: "Pojmenuji kořen.", description: "", scale: null, level_scale: "jctu", position: 1, sort_order: 0 },
+          ],
+        },
+      },
+    ],
+  };
+  const ctx = (proposals: unknown[] = []) => ({
+    db: (globalThis as { __db?: unknown }).__db,
+    teacherId: TEACHER,
+    people: PEOPLE,
+    today: new Date("2026-12-07"),
+    onResults: () => {},
+    onProposal: (p: unknown) => proposals.push(p),
+  });
+  async function run(name: string, args: unknown, proposals: unknown[] = []) {
+    const { createClient } = await import("@supabase/supabase-js");
+    (globalThis as { __db?: unknown }).__db = createClient("x", "y");
+    const { runTool } = await import("./buddy.js");
+    return (await runTool(name, JSON.stringify(args), ctx(proposals) as never)) as Record<string, unknown>;
+  }
+
+  it("lists the assistants as tools and tells Buddy to use them instead of answering itself", async () => {
+    const { BUDDY_TOOLS, buddySystemPrompt } = await import("./buddy.js");
+    const names = BUDDY_TOOLS.map((t) => t.function.name);
+    for (const n of ["asistent_cil", "asistent_kriteria", "asistent_prubeh_hodiny", "asistent_zpetna_vazba", "asistent_radce"]) expect(names).toContain(n);
+    const prompt = buddySystemPrompt(null, new Date("2026-12-07"));
+    expect(prompt).toContain("nikdy neodpovídej sám, vždy zavolej asistenta");
+    expect(prompt).toContain("doslova z výsledku asistenta");
+  });
+
+  it("writes a set of six goals, one per level of the New Taxonomy", async () => {
+    const result = await run("asistent_cil", {
+      rezim: "sada", lesson_id: null, predmet: "Prvouka", rocnik: "3. ročník", tema: "Rostliny",
+      vystup_rvp: null, kompetence: null, cinnost: null, uroven: null, cil_ucitele: null,
+    });
+    expect((result.cile as unknown[]).length).toBe(6);
+    const levels = requests.map((r) => (r.messages[1].content as string).match(/[Úú]roveň[^0-9]{0,40}([1-6])/)?.[1]).filter(Boolean);
+    expect(new Set(levels).size).toBe(6);
+  });
+
+  it("gives criteria with the pupils' sentences in the order of the scale, from the lesson", async () => {
+    tables.lessons = [LESSON];
+    structured.kriteria_hodnoceni = {
+      analysis: { level: 1, process: "vybaveni", dimension: "deklarativni-znalosti" },
+      warnings: [],
+      criteria: [{ teacher: "Pojmenuje kořen.", pupil: "Pojmenuji kořen.", scale: { J: "1", C: "2", T: "3", U: "4" }, behaviour: false, svp_variants: [] }],
+    };
+    const result = await run("asistent_kriteria", { lesson_id: "l1", cil: null, predmet: null, rocnik: null, poznamky: null, potreby: [] });
+    expect(result.skala).toBe("JČTÚ");
+    expect((result.kriteria as { skala_pro_zaky: string[] }[])[0].skala_pro_zaky).toEqual(["1", "2", "3", "4"]);
+    expect(requests[0].messages[1].content).toContain("Žák pojmenuje části rostliny.");
+  });
+
+  it("plans the course of a lesson and offers it for saving into the lesson", async () => {
+    tables.lessons = [LESSON];
+    structured.prubeh_hodiny = {
+      model: "eur", why: "rámec", phases: [{ name: "Evokace", minutes: 45, method: "V-CH-D", teacher: "", pupils: "", level: 1, evidence: [{ criterion: 1, technique: "pozorování" }] }],
+      materials: [], watch_out: [], exit_ticket: "propustka", merrill_check: [],
+    };
+    const proposals: { type: string; flow: { minutes: number } }[] = [];
+    const result = await run("asistent_prubeh_hodiny", { lesson_id: "l1", cil: null, kriteria: [], predmet: null, rocnik: null, minuty: 45, poznamky: null }, proposals);
+    expect(result.model).toBe("eur");
+    expect(proposals[0]).toMatchObject({ type: "lesson_flow", lesson_id: "l1", flow: { minutes: 45 } });
+    // Criteria go in the lesson's order.
+    expect(requests[0].messages[1].content).toMatch(/Pojmenuje kořen[\s\S]*Ukáže květ/);
+  });
+
+  it("saves the assistants' goal and criteria word for word, without asking the model again", async () => {
+    tables.lessons = [LESSON];
+    tables.profiles = [{ pedagogical_model: "vysvedceni_jinak" }];
+    const proposals: { type: string; after: { goal: unknown; criteria: { id: string | null; scale: Record<string, string> }[] } }[] = [];
+    await run(
+      "propose_lesson_update",
+      {
+        lesson_id: "l1", summary: "Nový cíl a kritéria", title: null, description: null, month: null, hours: null, planned_activities: null,
+        goal_instruction: null, criteria_instruction: null,
+        goal_teacher: "Žák porovná dvě rostliny.", goal_pupil: "Učím se porovnat dvě rostliny.",
+        criteria: [{ pro_ucitele: "Najde dva rozdíly.", pro_zaky: "Najdu dva rozdíly.", skala_pro_zaky: ["a", "b", "c", "d"] }],
+      },
+      proposals,
+    );
+    expect(requests).toHaveLength(0);
+    expect(proposals[0].after.goal).toEqual({ teacher: "Žák porovná dvě rostliny.", pupil: "Učím se porovnat dvě rostliny." });
+    expect(proposals[0].after.criteria).toEqual([{ id: "c1", teacher: "Najde dva rozdíly.", pupil: "Najdu dva rozdíly.", scale: { J: "a", C: "b", T: "c", U: "d" } }]);
+  });
+
+  it("says when a pupil has nothing in the portfolio to write from", async () => {
+    tables.students = [{ ...PEOPLE[0], interests: "", communication_preferences: "", learning_styles: "", notes: "" }];
+    const result = await run("asistent_zpetna_vazba", { student_id: "s1", obdobi: "1", rezim: "zpetna_vazba", pro_koho: "zak", pokyny: null });
+    expect(String(result.poznamka)).toMatch(/žádné důkazy/);
+    expect(requests).toHaveLength(0);
   });
 });
