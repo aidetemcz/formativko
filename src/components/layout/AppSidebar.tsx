@@ -1,5 +1,6 @@
 import { Book, Camera, FileText, GraduationCap, HelpCircle, Lightbulb, Settings } from "lucide-react";
 import { usePendingCount } from "@/hooks/usePendingItems";
+import { TinyLogo } from "@/components/shared/TinyLogo";
 import { Link } from "react-router-dom";
 import { NavLink } from "@/components/NavLink";
 import { TeacherAvatar } from "@/components/shared/TeacherAvatar";
@@ -66,8 +67,8 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className="border-r">
       <SidebarHeader className="h-14 flex-row items-center justify-between border-b px-4">
         {!collapsed && (
-          <Link to="/" className="text-lg font-medium text-foreground" title="Úvod">
-            Tiny
+          <Link to="/" title="Úvod">
+            <TinyLogo className="h-6 w-auto" />
           </Link>
         )}
         <SidebarTrigger className="text-subtle hover:text-foreground" />

@@ -737,6 +737,15 @@ describe("individualize", () => {
     expect(last.user).not.toContain("pomalu");
   });
 
+  it("sends the teacher's note for this lesson with names swapped for nicknames", async () => {
+    tables.lesson_individualizations = [{ teacher_note: "Adam pracuje nejlépe s Adamem Novákem u okna." }];
+    await call("individualize", { lessonId: "l1", studentId: "s1" });
+    const last = sent.at(-1);
+    expect(last.user).toContain("Poznámka učitele k žákovi pro tuto lekci");
+    expect(last.user).toContain("u okna");
+    expect(last.user).not.toMatch(/Adam|Novák/);
+  });
+
   it("refuses a pupil without support measures or giftedness", async () => {
     (tables.students[0] as { support_groups: string[] }).support_groups = [];
     const { status } = await call("individualize", { lessonId: "l1", studentId: "s1" });

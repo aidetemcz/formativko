@@ -48,6 +48,14 @@ export default webHandler(async (req: Request): Promise<Response> => {
         .maybeSingle(),
       db.from("students").select("first_name, last_name, nickname").eq("teacher_id", user.id),
     ]);
+    // The teacher's own note on this pupil for this lesson (lesson page), if any.
+    const { data: own } = await db
+      .from("lesson_individualizations")
+      .select("teacher_note")
+      .eq("lesson_id", lessonId)
+      .eq("student_id", studentId)
+      .eq("teacher_id", user.id)
+      .maybeSingle();
     if (!lesson) throw new BadRequest("Lekce nenalezena.");
     if (!student) throw new BadRequest("Žák nenalezen.");
     const groups: string[] = (student.support_groups ?? []).filter((g: string) => KATALOG[g]);
@@ -79,6 +87,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
       scale,
       catalog: groups.map((g) => ({ group: g, title: KATALOG[g].nazev, overview: KATALOG[g].prehled, cards: KATALOG[g].cards })),
       notes: body.includeNotes === true && student.notes ? anon(student.notes) : undefined,
+      lessonNote: own?.teacher_note ? anon(own.teacher_note) : undefined,
     });
     const r = await structuredCompletion<IndividualizeOutput>({ system, user: prompt, schema: individualizeSchema(scale) });
 

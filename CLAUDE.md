@@ -247,10 +247,14 @@ npm run test:watch   # Vitest watch mode
   pupil masters (`isMastered`) and where to move on, with an AI note from
   `api/journey-summary` stored in `student_journey_notes` (draft → approved);
   map concepts. Teacher only; goals on levels 5–6 speak of reflection quality.
-- **Individualizace** (v3 phase 6): "Individualizovat" on the lesson page
-  (`LessonIndividualizations`, hooks in `src/hooks/useIndividualizations.ts`)
-  offers only pupils of the lesson's classes with a support group or
-  giftedness; `api/individualize` writes one pupil per call (client queue,
+- **Individualizace** (v3 phase 6): on the lesson page, once a class is
+  picked, `LessonClassPupils` (`LessonIndividualizations.tsx`, hooks in
+  `src/hooks/useIndividualizations.ts`) lists that class's pupils with a
+  support group or giftedness, their draft, and the teacher's own note for
+  the lesson (`lesson_individualizations.teacher_note`, saved on blur by
+  `useSaveTeacherNote`; a row may hold only the note, `hasDraft` tells them
+  apart; `api/individualize` sends it pseudonymised as "Poznámka učitele…
+  pro tuto lekci"); `api/individualize` writes one pupil per call (client queue,
   prompt `individualizePrompt` from assistant 02 + Katalog PO cards of that
   group from `api/_data/katalog/snapshot.generated.ts`, refreshed by
   `npm run sync:katalog -- <clone of podpurna-opatreni>`). Drafts land in
@@ -323,11 +327,17 @@ npm run test:watch   # Vitest watch mode
 - **TypeScript**: Lenient config (noImplicitAny: false, strictNullChecks: false) — this is intentional for Lovable compatibility
 - **Theming**: every colour is a token in `src/index.css`, exposed through
   `tailwind.config.ts` — neutral surfaces, black primary, `brand` (Buddy/AI),
+  `logo` (the Tiny wordmark, `TinyLogo` in the sidebar and on sign-in),
   `subject-*` chips (`src/constants/subjectColors.ts`), `jctu-*` steps
   (`src/components/shared/LevelChip.tsx`), proof types. Font is Inter
   (`@fontsource-variable/inter`). No hex values or pixel sizes in screens.
 - **Lessons (new)**: live inside thematic plans — `/plany/:id` lists them by
-  month, `/lekce/:id` edits one (goal for teacher and pupil, one criterion
+  month, `/lekce/:id` (layout of 7. 12. 2026, designed on a Claude Design canvas:
+  title, pupil goal and chips; "Průběh hodiny" as tinted phase boxes
+  (`phase-1…3` tokens); "Přiřadit třídě" with the class's pupils and
+  individualization; "Vygenerovat do hodiny" — arch, propustky, QR; then
+  closed `LessonFold`s for levels, tickets, goal and criterion, info and
+  history, `src/components/lesson/LessonSection.tsx`) edits one (goal for teacher and pupil, one criterion
   with its scale — prompt 02 writes exactly one and the editor allows one,
   teacher's decision 7. 12. 2026; older lessons keep theirs — levels overview), `/lekce/:id/tisk/arch|propustky` prints the
   sheet and propustky through the browser's print dialog (`?trida=` picks

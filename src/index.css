@@ -53,6 +53,17 @@
     --brand-soft: 269 100% 95%;
     --brand-foreground: 0 0% 100%;
 
+    /* The Tiny wordmark. */
+    --logo: 250 35% 24%;
+
+    /* Phases of the course of a lesson (E-U-R, 5E, Merrill): soft tints, never a grade. */
+    --phase-1: 262 80% 96%;
+    --phase-1-foreground: 258 38% 38%;
+    --phase-2: 214 72% 95%;
+    --phase-2-foreground: 214 58% 30%;
+    --phase-3: 28 82% 94%;
+    --phase-3-foreground: 24 68% 29%;
+
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 240 7% 48%;
     --sidebar-primary: 0 0% 4%;

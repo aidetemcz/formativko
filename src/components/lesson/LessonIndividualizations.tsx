@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, Loader2, RotateCcw, Sparkles, Trash2, UserRoundCog } from "lucide-react";
+import { Check, Loader2, RotateCcw, Sparkles, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -16,6 +16,9 @@ import {
   useEligiblePupils,
   useIndividualizations,
   useSaveIndividualization,
+  useSaveTeacherNote,
+  useClassSize,
+  hasDraft,
   type EligiblePupil,
   type Individualization,
 } from "@/hooks/useIndividualizations";
@@ -180,130 +183,224 @@ function IndividualizationEditor({ item, lesson }: { item: Individualization; le
     }
   };
 
-  return (
-    <details className="rounded-lg border p-3" open={!item.approved_at}>
-      <summary className="flex cursor-pointer flex-wrap items-center gap-2">
-        <span className="font-medium">
-          {item.students?.first_name} {item.students?.last_name}
-        </span>
-        <span className="text-sm text-muted-foreground">
-          {[...(item.students?.support_groups ?? []).map(supportGroupLabel), item.students?.gifted ? "nadaný žák" : ""].filter(Boolean).join(" · ")}
-        </span>
-        <Badge variant={item.approved_at ? "secondary" : "outline"} className="ml-auto">
-          {item.approved_at ? "Schváleno" : "Návrh"}
-        </Badge>
-      </summary>
-
-      <div className="mt-3 space-y-4 text-sm">
-        {warning && <p className="rounded-lg bg-muted/60 px-3 py-2">Pozor: {warning}</p>}
-        <div className="grid gap-2 sm:grid-cols-2">
-          <div>
-            <Label className="mb-1 block text-xs text-muted-foreground">Individuální cíl pro učitele (prázdné = společný cíl)</Label>
-            <Textarea value={draft.goal_teacher} onChange={(e) => setDraft({ ...draft, goal_teacher: e.target.value })} className="min-h-[3rem]" />
-          </div>
-          <div>
-            <Label className="mb-1 block text-xs text-muted-foreground">Individuální cíl pro žáka</Label>
-            <Textarea value={draft.goal_pupil} onChange={(e) => setDraft({ ...draft, goal_pupil: e.target.value })} className="min-h-[3rem]" />
-          </div>
-        </div>
-
-        <ol className="space-y-3">
-          {draft.criteria.map((c, i) => {
-            const original = byId.get(c.criterion_id);
-            return (
-              <li key={c.criterion_id} className="space-y-1.5">
-                <p className="text-xs text-muted-foreground">
-                  K{(original?.i ?? i) + 1} společně: {original?.c.teacher_text || original?.c.description}
-                </p>
-                <Input aria-label="Kritérium pro učitele" value={c.teacher_text} onChange={(e) => setCriterion(i, { teacher_text: e.target.value })} />
-                <Input aria-label="Kritérium pro žáka" value={c.pupil_text} onChange={(e) => setCriterion(i, { pupil_text: e.target.value })} />
-                <div className="space-y-1 pl-2">
-                  {scale.levels.map((l) => (
-                    <div key={l.code} className="flex items-center gap-2">
-                      <LevelChip level={l.code} scale={scale.code} />
-                      <Input
-                        aria-label={`${l.label}, kritérium ${i + 1}`}
-                        className="h-8 text-sm"
-                        value={c.scale_texts?.[l.code] ?? ""}
-                        onChange={(e) => setCriterion(i, { scale_texts: { ...c.scale_texts, [l.code]: e.target.value } })}
-                      />
-                    </div>
-                  ))}
-                </div>
-                {c.reason && <p className="text-xs italic text-muted-foreground">Proč: {c.reason}</p>}
-              </li>
-            );
-          })}
-        </ol>
-
+  const body = (
+    <div className="space-y-4 text-sm">
+      {warning && <p className="rounded-lg bg-muted/60 px-3 py-2">Pozor: {warning}</p>}
+      <div className="grid gap-2 sm:grid-cols-2">
         <div>
-          <Label className="mb-1 block text-xs text-muted-foreground">Poznámky pro vás k hodině</Label>
-          <Textarea value={draft.support_notes} onChange={(e) => setDraft({ ...draft, support_notes: e.target.value })} className="min-h-[4rem]" />
+          <Label className="mb-1 block text-xs text-muted-foreground">Individuální cíl pro učitele (prázdné = společný cíl)</Label>
+          <Textarea value={draft.goal_teacher} onChange={(e) => setDraft({ ...draft, goal_teacher: e.target.value })} className="min-h-[3rem]" />
         </div>
-
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" onClick={() => persist(true)} disabled={save.isPending}>
-            <Check />
-            {item.approved_at ? "Uložit" : "Schválit"}
-          </Button>
-          {item.approved_at && (
-            <Button size="sm" variant="outline" onClick={() => persist(false)} disabled={save.isPending}>
-              Vrátit do návrhu
-            </Button>
-          )}
-          <Button size="sm" variant="outline" onClick={redo} disabled={redoing}>
-            {redoing ? <Loader2 className="animate-spin" /> : <RotateCcw />}
-            Navrhnout znovu
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => window.confirm("Smazat individualizaci? Žák uvidí společná kritéria.") && remove.mutate({ id: item.id, lessonId: lesson.id })}
-          >
-            <Trash2 />
-            Smazat
-          </Button>
+        <div>
+          <Label className="mb-1 block text-xs text-muted-foreground">Individuální cíl pro žáka</Label>
+          <Textarea value={draft.goal_pupil} onChange={(e) => setDraft({ ...draft, goal_pupil: e.target.value })} className="min-h-[3rem]" />
         </div>
       </div>
-    </details>
+
+      <ol className="space-y-3">
+        {draft.criteria.map((c, i) => {
+          const original = byId.get(c.criterion_id);
+          return (
+            <li key={c.criterion_id} className="space-y-1.5">
+              <p className="text-xs text-muted-foreground">
+                K{(original?.i ?? i) + 1} společně: {original?.c.teacher_text || original?.c.description}
+              </p>
+              <Input aria-label="Kritérium pro učitele" value={c.teacher_text} onChange={(e) => setCriterion(i, { teacher_text: e.target.value })} />
+              <Input aria-label="Kritérium pro žáka" value={c.pupil_text} onChange={(e) => setCriterion(i, { pupil_text: e.target.value })} />
+              <div className="space-y-1 pl-2">
+                {scale.levels.map((l) => (
+                  <div key={l.code} className="flex items-center gap-2">
+                    <LevelChip level={l.code} scale={scale.code} />
+                    <Input
+                      aria-label={`${l.label}, kritérium ${i + 1}`}
+                      className="h-8 text-sm"
+                      value={c.scale_texts?.[l.code] ?? ""}
+                      onChange={(e) => setCriterion(i, { scale_texts: { ...c.scale_texts, [l.code]: e.target.value } })}
+                    />
+                  </div>
+                ))}
+              </div>
+              {c.reason && <p className="text-xs italic text-muted-foreground">Proč: {c.reason}</p>}
+            </li>
+          );
+        })}
+      </ol>
+
+      <div>
+        <Label className="mb-1 block text-xs text-muted-foreground">Poznámky pro vás k hodině</Label>
+        <Textarea value={draft.support_notes} onChange={(e) => setDraft({ ...draft, support_notes: e.target.value })} className="min-h-[4rem]" />
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" onClick={() => persist(true)} disabled={save.isPending}>
+          <Check />
+          {item.approved_at ? "Uložit" : "Schválit"}
+        </Button>
+        {item.approved_at && (
+          <Button size="sm" variant="outline" onClick={() => persist(false)} disabled={save.isPending}>
+            Vrátit do návrhu
+          </Button>
+        )}
+        <Button size="sm" variant="outline" onClick={redo} disabled={redoing}>
+          {redoing ? <Loader2 className="animate-spin" /> : <RotateCcw />}
+          Navrhnout znovu
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => window.confirm("Smazat individualizaci? Žák uvidí společná kritéria.") && remove.mutate({ id: item.id, lessonId: lesson.id })}
+        >
+          <Trash2 />
+          Smazat
+        </Button>
+      </div>
+    </div>
+  );
+  return body;
+}
+
+function initials(p: Pick<EligiblePupil, "first_name" | "last_name">) {
+  return `${p.first_name?.[0] ?? ""}${p.last_name?.[0] ?? ""}`.toUpperCase();
+}
+
+function needBadges(p: Pick<EligiblePupil, "support_groups" | "gifted">) {
+  return [...p.support_groups.map(supportGroupLabel), ...(p.gifted ? ["Nadání"] : [])];
+}
+
+function NoteField({ lessonId, pupil, saved }: { lessonId: string; pupil: EligiblePupil; saved: string }) {
+  const { toast } = useToast();
+  const save = useSaveTeacherNote();
+  const [value, setValue] = useState(saved);
+  useEffect(() => setValue(saved), [saved]);
+  const persist = () => {
+    if (value.trim() === saved.trim()) return;
+    save.mutate(
+      { lessonId, studentId: pupil.id, note: value },
+      { onError: (e) => toast({ title: "Poznámku se nepodařilo uložit", description: e.message, variant: "destructive" }) },
+    );
+  };
+  return (
+    <div className="space-y-1">
+      <Label htmlFor={`note-${pupil.id}`} className="text-xs text-muted-foreground">
+        Vaše poznámka {save.isSuccess && value.trim() === saved.trim() && <span>· uloženo</span>}
+      </Label>
+      <Input
+        id={`note-${pupil.id}`}
+        value={value}
+        placeholder="Např. pracuje nejlépe ve dvojici"
+        onChange={(e) => setValue(e.target.value)}
+        onBlur={persist}
+        onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()}
+      />
+    </div>
+  );
+}
+
+function PupilRow({ pupil, item, lesson }: { pupil: EligiblePupil; item: Individualization | undefined; lesson: LessonDetail }) {
+  const [open, setOpen] = useState(false);
+  const drafted = !!item && hasDraft(item);
+  return (
+    <li className="space-y-3 rounded-xl border p-4">
+      <div className="flex flex-wrap items-start gap-4">
+        <div className="flex min-w-[12rem] flex-1 items-center gap-3">
+          <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-partial text-sm font-semibold text-partial-foreground">
+            {initials(pupil)}
+          </span>
+          <div className="space-y-1">
+            <p className="font-medium">
+              {pupil.first_name} {pupil.last_name}
+            </p>
+            <div className="flex flex-wrap gap-1">
+              {needBadges(pupil).map((n) => (
+                <Badge key={n} variant="secondary" className="bg-brand-soft font-normal text-brand-strong">
+                  {n}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="min-w-[16rem] flex-[2] space-y-3">
+          {drafted ? (
+            <div className="space-y-1 text-sm">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant={item!.approved_at ? "secondary" : "outline"}>{item!.approved_at ? "Úprava schválena" : "Návrh úpravy"}</Badge>
+                <Button size="sm" variant="ghost" className="h-8" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+                  {open ? "Zavřít" : item!.approved_at ? "Upravit" : "Zkontrolovat a schválit"}
+                </Button>
+              </div>
+              {item!.support_notes && <p className="line-clamp-3 whitespace-pre-line text-muted-foreground">{item!.support_notes}</p>}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Zatím bez úpravy. Návrh vyjde z profilu žáka{pupil.support_level ? ` (stupeň podpory ${pupil.support_level})` : ""} a z vaší poznámky.
+            </p>
+          )}
+          <NoteField lessonId={lesson.id} pupil={pupil} saved={item?.teacher_note ?? ""} />
+        </div>
+      </div>
+      {drafted && open && (
+        <div className="border-t pt-3">
+          <IndividualizationEditor item={item!} lesson={lesson} />
+        </div>
+      )}
+    </li>
   );
 }
 
 /**
- * Individualizace (zadání v3 kap. 5.8): individual goal and criteria on a
- * click, only for pupils with support measures or giftedness in the lesson's
- * classes. The pupil's levels stay on the shared criteria; the individual
- * wording is what the pupil sees online (and later on prints).
+ * Individualizace (zadání v3 kap. 5.8) for the class picked on the lesson
+ * page: pupils with support measures or giftedness, what their profile says,
+ * the teacher's own note for this lesson, and the drafts on a click. The
+ * pupil's levels stay on the shared criteria; only approved wording reaches
+ * the pupil (online and on prints).
  */
-export function LessonIndividualizations({ lesson, classIds }: { lesson: LessonDetail; classIds: string[] }) {
-  const { data: pupils = [] } = useEligiblePupils(classIds);
+export function LessonClassPupils({ lesson, classId }: { lesson: LessonDetail; classId: string }) {
+  const { data: pupils = [], isLoading } = useEligiblePupils([classId]);
   const { data: items = [] } = useIndividualizations(lesson.id);
+  const { data: size } = useClassSize(classId);
   const [open, setOpen] = useState(false);
   const ready = !!lesson.goal && lesson.criteria.length > 0;
+  const byPupil = new Map(items.map((i) => [i.student_id, i]));
+  const drafted = new Set(items.filter(hasDraft).map((i) => i.student_id));
+  // The count needs every pupil of the class; without it the line stays out.
+  const known = size != null && size >= pupils.length;
+  const others = known ? size - pupils.length : null;
+  const toDraft = pupils.filter((p) => !drafted.has(p.id)).length;
 
-  if (!ready) return <p className="text-sm text-muted-foreground">Individualizovat jde lekci, která má cíl a kritéria.</p>;
-  if (classIds.length === 0) return <p className="text-sm text-muted-foreground">Nejdřív lekci přiřaďte třídě.</p>;
+  if (isLoading) return null;
+  if (pupils.length === 0) {
+    return (
+      <p className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">
+        V této třídě zatím nikdo nemá v profilu podpůrná opatření ani nadání. Vyplníte je v profilu žáka.
+      </p>
+    );
+  }
 
   return (
     <div className="space-y-3">
-      {pupils.length === 0 ? (
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="font-medium">Žáci s úpravou v této lekci</p>
         <p className="text-sm text-muted-foreground">
-          Ve třídách lekce zatím nikdo nemá vyplněnou skupinu podpůrných opatření ani nadání. Vyplníte je v profilu žáka.
+          {pupils.length}
+          {known ? ` z ${size}` : ""} {pupils.length === 1 ? "žák" : "žáků"} · podle profilu žáka
         </p>
-      ) : (
-        <Button variant="outline" onClick={() => setOpen(true)}>
-          <UserRoundCog />
-          Individualizovat
+      </div>
+      <ul className="space-y-3">
+        {pupils.map((p) => (
+          <PupilRow key={p.id} pupil={p} item={byPupil.get(p.id)} lesson={lesson} />
+        ))}
+      </ul>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          {others ? `Dalších ${others} ${others === 1 ? "žák pracuje" : "žáků pracuje"} podle společného zadání.` : ""}
+          {!ready && " Úpravy navrhne Buddy, až bude mít lekce cíl a kritérium."}
+        </p>
+        <Button variant="brand" onClick={() => setOpen(true)} disabled={!ready}>
+          <Sparkles />
+          {toDraft > 0 ? `Navrhnout úpravy pro ${toDraft} ${toDraft === 1 ? "žáka" : "žáků"}` : "Navrhnout úpravy znovu"}
         </Button>
-      )}
-      {items.length > 0 && (
-        <div className="space-y-2">
-          {items.map((item) => (
-            <IndividualizationEditor key={item.id} item={item} lesson={lesson} />
-          ))}
-        </div>
-      )}
-      <PickDialog lesson={lesson} pupils={pupils} done={new Set(items.map((i) => i.student_id))} open={open} onOpenChange={setOpen} />
+      </div>
+      {ready && <PickDialog lesson={lesson} pupils={pupils} done={drafted} open={open} onOpenChange={setOpen} />}
     </div>
   );
 }

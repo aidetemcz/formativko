@@ -1226,6 +1226,8 @@ export interface IndividualizeInput {
   catalog: { group: string; title: string; overview: string; cards: { kod: string; nazev: string; text: string }[] }[];
   /** Only when the teacher ticked it for this call. */
   notes?: string;
+  /** What the teacher wrote about the pupil for this lesson; it takes precedence over a general estimate. */
+  lessonNote?: string;
 }
 
 export interface IndividualizeOutput {
@@ -1317,6 +1319,7 @@ ${STYLE_GUIDE}`;
         .join("\n"),
     ],
     ["Poznámky učitele k žákovi", input.notes],
+    ["Poznámka učitele k žákovi pro tuto lekci (ber ji přednostně)", input.lessonNote],
   ]);
   return { system, user };
 }

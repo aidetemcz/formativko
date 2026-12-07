@@ -61,6 +61,12 @@ export default {
         ready: { DEFAULT: "hsl(var(--ready))", foreground: "hsl(var(--ready-foreground))" },
         partial: { DEFAULT: "hsl(var(--partial))", foreground: "hsl(var(--partial-foreground))" },
         missing: { DEFAULT: "hsl(var(--missing))", foreground: "hsl(var(--missing-foreground))" },
+        logo: "hsl(var(--logo))",
+        phase: {
+          1: { DEFAULT: "hsl(var(--phase-1))", foreground: "hsl(var(--phase-1-foreground))" },
+          2: { DEFAULT: "hsl(var(--phase-2))", foreground: "hsl(var(--phase-2-foreground))" },
+          3: { DEFAULT: "hsl(var(--phase-3))", foreground: "hsl(var(--phase-3-foreground))" },
+        },
         brand: {
           DEFAULT: "hsl(var(--brand))",
           strong: "hsl(var(--brand-strong))",
