@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { describeAuthError } from "@/lib/authErrors";
-import { AUTH_BUTTON, AUTH_LINK, AuthField, AuthShell } from "@/components/auth/AuthShell";
+import { AUTH_BUTTON, AUTH_BUTTON_ROW, AUTH_LINK, AuthField, AuthShell } from "@/components/auth/AuthShell";
 
 type Mode = "login" | "signup" | "forgot";
 
@@ -109,13 +109,15 @@ export default function Login() {
               minLength={6}
             />
           )}
-          <Button type="submit" size="lg" className={AUTH_BUTTON} disabled={loading}>
-            {loading ? "Načítání..." : mode === "signup" ? "Registrovat se" : mode === "forgot" ? "Poslat odkaz" : "Přihlásit se"}
-          </Button>
+          <div className={AUTH_BUTTON_ROW}>
+            <Button type="submit" size="lg" className={AUTH_BUTTON} disabled={loading}>
+              {loading ? "Načítání..." : mode === "signup" ? "Registrovat se" : mode === "forgot" ? "Poslat odkaz" : "Přihlásit se"}
+            </Button>
+          </div>
         </form>
       )}
 
-      <div className="space-y-2 text-p text-auth-muted">
+      <div className="space-y-1 text-p text-auth-muted">
         {mode === "login" ? (
           <>
             <p>

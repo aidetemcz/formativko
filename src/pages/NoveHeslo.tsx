@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { AUTH_BUTTON, AUTH_LINK, AuthField, AuthShell } from "@/components/auth/AuthShell";
+import { AUTH_BUTTON, AUTH_BUTTON_ROW, AUTH_LINK, AuthField, AuthShell } from "@/components/auth/AuthShell";
 
 /**
  * The page the reset e-mail leads to. Supabase signs the teacher in from the
@@ -65,9 +65,11 @@ export default function NoveHeslo() {
         <form onSubmit={save} className="space-y-4">
           <AuthField id="new-password" label="Nové heslo" type="password" autoComplete="new-password" value={password} onChange={setPassword} minLength={6} />
           <AuthField id="new-password-again" label="Nové heslo znovu" type="password" autoComplete="new-password" value={again} onChange={setAgain} minLength={6} />
-          <Button type="submit" size="lg" className={AUTH_BUTTON} disabled={saving || ready === null}>
-            {saving ? "Ukládám…" : "Uložit heslo"}
-          </Button>
+          <div className={AUTH_BUTTON_ROW}>
+            <Button type="submit" size="lg" className={AUTH_BUTTON} disabled={saving || ready === null}>
+              {saving ? "Ukládám…" : "Uložit heslo"}
+            </Button>
+          </div>
         </form>
       )}
     </AuthShell>

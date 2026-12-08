@@ -11,7 +11,12 @@ import crewImage from "@/assets/login/tiny-crew.svg";
 export const AUTH_FIELD =
   "h-12 rounded-full border-auth-border bg-transparent px-5 text-p md:text-p text-auth-foreground placeholder:text-auth-foreground/50 focus-visible:border-auth-accent focus-visible:ring-auth-accent/40";
 export const AUTH_LABEL = "text-p font-normal text-auth-muted";
-export const AUTH_BUTTON = "mt-6 h-12 bg-auth-accent px-8 text-p font-medium text-auth-accent-foreground shadow-none hover:bg-auth-accent/90";
+export const AUTH_BUTTON = "h-12 bg-auth-accent px-8 text-p font-medium text-auth-accent-foreground shadow-none hover:bg-auth-accent/90";
+/**
+ * The button sits in this wrapper: the form's `space-y-4` would override a
+ * margin on the button itself, so the extra gap above it is padding here.
+ */
+export const AUTH_BUTTON_ROW = "pt-4";
 export const AUTH_LINK = "text-auth-accent underline-offset-4 hover:underline";
 
 /**
