@@ -13,6 +13,7 @@ import { LegacyRedirect } from "@/components/LegacyRedirect";
 const Login = lazy(() => import("./pages/Login"));
 const NoveHeslo = lazy(() => import("./pages/NoveHeslo"));
 const Uvod = lazy(() => import("./pages/Uvod"));
+const Konverzace = lazy(() => import("./pages/Konverzace"));
 const PredmetPlany = lazy(() => import("./pages/PredmetPlany"));
 const PlanDetail = lazy(() => import("./pages/PlanDetail"));
 const ClassDetail = lazy(() => import("./pages/ClassDetail"));
@@ -98,6 +99,7 @@ const App = () => (
               <Route path="/hodnoceni/nove" element={<ProtectedRoute><HodnoceniNove /></ProtectedRoute>} />
               <Route path="/hodnoceni/nove/nahled" element={<LegacyRedirect to="/hodnoceni" />} />
               <Route path="/hodnoceni/:id" element={<ProtectedRoute><HodnoceniDetail /></ProtectedRoute>} />
+              <Route path="/konverzace" element={<ProtectedRoute><Konverzace /></ProtectedRoute>} />
               <Route path="/nastaveni" element={<ProtectedRoute><Nastaveni /></ProtectedRoute>} />
 
               {/* Old addresses that have a new home. */}

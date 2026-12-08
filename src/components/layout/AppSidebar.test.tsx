@@ -20,7 +20,7 @@ describe("the menu of the new version", () => {
       </MemoryRouter>,
     );
     const links = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
-    expect(links).toEqual(["/", "/lekce", "/tridy", "/dukazy", "/napady", "/hodnoceni", "/?konverzace=k1", "/nastaveni"]);
+    expect(links).toEqual(["/", "/lekce", "/tridy", "/dukazy", "/napady", "/hodnoceni", "/?konverzace=k1", "/konverzace", "/nastaveni"]);
     expect(screen.getByText("Vaše konverzace")).toBeInTheDocument();
     expect(screen.queryByText("Sbalit menu")).not.toBeInTheDocument();
     expect(screen.getByText("Vaše výuka")).toBeInTheDocument();
