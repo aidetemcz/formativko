@@ -1,0 +1,2688 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Vrstva_2" data-name="Vrstva 2" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1231.16 1370.46">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: url(#Nepojmenovaný_přechod_316-6);
+      }
+
+      .cls-2 {
+        fill: url(#Nepojmenovaný_přechod_127-9);
+      }
+
+      .cls-3 {
+        fill: #574652;
+      }
+
+      .cls-4 {
+        fill: #372d5e;
+      }
+
+      .cls-5 {
+        fill: url(#Nepojmenovaný_přechod_298-4);
+      }
+
+      .cls-6 {
+        fill: url(#Nepojmenovaný_přechod_127-13);
+      }
+
+      .cls-7 {
+        fill: #a9e67c;
+      }
+
+      .cls-8 {
+        fill: #faaa8d;
+      }
+
+      .cls-9 {
+        clip-path: url(#clippath-34);
+      }
+
+      .cls-10 {
+        fill: url(#Nepojmenovaný_přechod_271-6);
+      }
+
+      .cls-11 {
+        fill: #ffed61;
+      }
+
+      .cls-12 {
+        fill: #404a8b;
+      }
+
+      .cls-13 {
+        fill: #dc656c;
+      }
+
+      .cls-14 {
+        clip-path: url(#clippath-38);
+      }
+
+      .cls-15 {
+        clip-path: url(#clippath-21);
+      }
+
+      .cls-16 {
+        fill: #433652;
+      }
+
+      .cls-17 {
+        fill: #e28f7c;
+      }
+
+      .cls-18 {
+        fill: url(#Nepojmenovaný_přechod_290-3);
+      }
+
+      .cls-18, .cls-19, .cls-20, .cls-21, .cls-22, .cls-23 {
+        opacity: .3;
+      }
+
+      .cls-24 {
+        fill: url(#Nepojmenovaný_přechod_287-14);
+      }
+
+      .cls-25 {
+        clip-path: url(#clippath-6);
+      }
+
+      .cls-26 {
+        clip-path: url(#clippath-7);
+      }
+
+      .cls-27 {
+        clip-path: url(#clippath-17);
+      }
+
+      .cls-28 {
+        fill: #76c6b1;
+      }
+
+      .cls-29 {
+        fill: url(#Nepojmenovaný_přechod_282-5);
+      }
+
+      .cls-30 {
+        fill: #fdcf5a;
+      }
+
+      .cls-31 {
+        clip-path: url(#clippath-31);
+      }
+
+      .cls-32 {
+        fill: url(#Nepojmenovaný_přechod_271-2);
+      }
+
+      .cls-33 {
+        fill: url(#Nepojmenovaný_přechod_161-14);
+      }
+
+      .cls-34 {
+        fill: #865d67;
+      }
+
+      .cls-35 {
+        fill: url(#Nepojmenovaný_přechod_161-4);
+      }
+
+      .cls-36 {
+        clip-path: url(#clippath-15);
+      }
+
+      .cls-37 {
+        fill: url(#Nepojmenovaný_přechod_298-6);
+      }
+
+      .cls-37, .cls-38, .cls-39, .cls-40, .cls-41, .cls-42, .cls-43, .cls-44, .cls-45, .cls-46, .cls-47 {
+        opacity: .5;
+      }
+
+      .cls-48 {
+        clip-path: url(#clippath-33);
+      }
+
+      .cls-49 {
+        fill: url(#Nepojmenovaný_přechod_287-2);
+      }
+
+      .cls-50 {
+        fill: #c3e974;
+      }
+
+      .cls-51 {
+        fill: #af8ec4;
+      }
+
+      .cls-52 {
+        clip-path: url(#clippath-18);
+      }
+
+      .cls-53 {
+        fill: #b27ca4;
+      }
+
+      .cls-54 {
+        clip-path: url(#clippath-4);
+      }
+
+      .cls-55 {
+        fill: url(#Nepojmenovaný_přechod_196-16);
+      }
+
+      .cls-56 {
+        fill: url(#Nepojmenovaný_přechod_45-13);
+      }
+
+      .cls-57 {
+        fill: #7bd6b8;
+      }
+
+      .cls-58 {
+        fill: #7b598b;
+      }
+
+      .cls-59 {
+        fill: url(#Nepojmenovaný_přechod_196-9);
+      }
+
+      .cls-60 {
+        fill: #494579;
+      }
+
+      .cls-61 {
+        fill: url(#Nepojmenovaný_přechod_316);
+      }
+
+      .cls-62 {
+        clip-path: url(#clippath-22);
+      }
+
+      .cls-63 {
+        fill: url(#Nepojmenovaný_přechod_196-19);
+      }
+
+      .cls-64 {
+        fill: #5a758e;
+      }
+
+      .cls-65 {
+        clip-path: url(#clippath-23);
+      }
+
+      .cls-66 {
+        stroke: url(#Nepojmenovaný_přechod_198);
+      }
+
+      .cls-66, .cls-67, .cls-68, .cls-69, .cls-70, .cls-71, .cls-72, .cls-73, .cls-74, .cls-75, .cls-76, .cls-77, .cls-78, .cls-79, .cls-80, .cls-81, .cls-82 {
+        fill: none;
+      }
+
+      .cls-66, .cls-67, .cls-69, .cls-70, .cls-71, .cls-72, .cls-73, .cls-74, .cls-75, .cls-76, .cls-77, .cls-78, .cls-79, .cls-80, .cls-81, .cls-82 {
+        stroke-miterlimit: 10;
+      }
+
+      .cls-66, .cls-67, .cls-71, .cls-74, .cls-76, .cls-79, .cls-81 {
+        stroke-width: 10px;
+      }
+
+      .cls-38 {
+        fill: url(#Nepojmenovaný_přechod_298-8);
+      }
+
+      .cls-83 {
+        fill: #ea8679;
+      }
+
+      .cls-84 {
+        fill: #fed95c;
+      }
+
+      .cls-85 {
+        fill: url(#Nepojmenovaný_přechod_271-8);
+      }
+
+      .cls-86 {
+        fill: url(#Nepojmenovaný_přechod_196);
+      }
+
+      .cls-87 {
+        fill: #37386e;
+      }
+
+      .cls-88 {
+        fill: url(#Nepojmenovaný_přechod_221-5);
+      }
+
+      .cls-89 {
+        fill: url(#Nepojmenovaný_přechod_287-17);
+      }
+
+      .cls-90 {
+        fill: url(#Nepojmenovaný_přechod_287-18);
+      }
+
+      .cls-91 {
+        fill: #fe8a8e;
+      }
+
+      .cls-92 {
+        fill: #ffe860;
+      }
+
+      .cls-93 {
+        fill: url(#Nepojmenovaný_přechod_45-16);
+      }
+
+      .cls-94 {
+        fill: #77cac4;
+      }
+
+      .cls-95 {
+        fill: url(#Nepojmenovaný_přechod_196-23);
+      }
+
+      .cls-96 {
+        fill: #fee660;
+      }
+
+      .cls-97 {
+        fill: #9f709c;
+      }
+
+      .cls-98 {
+        fill: #a5749f;
+      }
+
+      .cls-99 {
+        fill: url(#Nepojmenovaný_přechod_221-6);
+      }
+
+      .cls-100 {
+        fill: url(#Nepojmenovaný_přechod_127-12);
+      }
+
+      .cls-101 {
+        fill: #513356;
+      }
+
+      .cls-102 {
+        clip-path: url(#clippath-9);
+      }
+
+      .cls-103 {
+        fill: #4b3958;
+      }
+
+      .cls-104 {
+        fill: url(#Nepojmenovaný_přechod_287-19);
+      }
+
+      .cls-105 {
+        fill: url(#Nepojmenovaný_přechod_316-8);
+      }
+
+      .cls-106 {
+        clip-path: url(#clippath-10);
+      }
+
+      .cls-107 {
+        fill: url(#Nepojmenovaný_přechod_45-7);
+      }
+
+      .cls-108 {
+        clip-path: url(#clippath-42);
+      }
+
+      .cls-109 {
+        fill: url(#Nepojmenovaný_přechod_287-7);
+      }
+
+      .cls-110 {
+        fill: #5c457d;
+      }
+
+      .cls-111 {
+        fill: #40326b;
+      }
+
+      .cls-112 {
+        fill: #8f4d72;
+      }
+
+      .cls-113 {
+        fill: url(#Nepojmenovaný_přechod_221-3);
+      }
+
+      .cls-114 {
+        fill: url(#Nepojmenovaný_přechod_161-10);
+      }
+
+      .cls-115 {
+        fill: #694d83;
+      }
+
+      .cls-116 {
+        fill: url(#Nepojmenovaný_přechod_45-14);
+      }
+
+      .cls-67 {
+        stroke: url(#Nepojmenovaný_přechod_184);
+      }
+
+      .cls-117 {
+        fill: url(#Nepojmenovaný_přechod_316-12);
+      }
+
+      .cls-118 {
+        opacity: .3;
+      }
+
+      .cls-119 {
+        fill: #74405c;
+      }
+
+      .cls-120 {
+        clip-path: url(#clippath-43);
+      }
+
+      .cls-121 {
+        fill: #d3a155;
+      }
+
+      .cls-39 {
+        fill: url(#Nepojmenovaný_přechod_271);
+      }
+
+      .cls-122 {
+        fill: url(#Nepojmenovaný_přechod_45-8);
+      }
+
+      .cls-123 {
+        clip-path: url(#clippath-25);
+      }
+
+      .cls-124 {
+        fill: url(#Nepojmenovaný_přechod_316-16);
+      }
+
+      .cls-125 {
+        fill: url(#Nepojmenovaný_přechod_161-9);
+      }
+
+      .cls-40 {
+        fill: url(#Nepojmenovaný_přechod_298-3);
+      }
+
+      .cls-126 {
+        clip-path: url(#clippath-27);
+      }
+
+      .cls-127 {
+        fill: url(#Nepojmenovaný_přechod_45);
+      }
+
+      .cls-128 {
+        fill: #b95866;
+      }
+
+      .cls-129 {
+        fill: #dcec6c;
+      }
+
+      .cls-130 {
+        fill: url(#Nepojmenovaný_přechod_45-10);
+      }
+
+      .cls-131 {
+        fill: #97e481;
+      }
+
+      .cls-132 {
+        fill: #6c5553;
+      }
+
+      .cls-19 {
+        fill: url(#Nepojmenovaný_přechod_282-4);
+      }
+
+      .cls-133 {
+        fill: url(#Nepojmenovaný_přechod_127-10);
+      }
+
+      .cls-134 {
+        fill: url(#Nepojmenovaný_přechod_221-4);
+      }
+
+      .cls-135 {
+        fill: #86e286;
+      }
+
+      .cls-136 {
+        fill: #684d83;
+      }
+
+      .cls-137 {
+        fill: #e68b7a;
+      }
+
+      .cls-138 {
+        fill: url(#Nepojmenovaný_přechod_196-12);
+      }
+
+      .cls-139 {
+        fill: #608595;
+      }
+
+      .cls-140 {
+        fill: #8d6593;
+      }
+
+      .cls-141 {
+        fill: url(#Nepojmenovaný_přechod_127-5);
+      }
+
+      .cls-142 {
+        fill: url(#Nepojmenovaný_přechod_287-12);
+      }
+
+      .cls-143 {
+        fill: #7bd6b8;
+      }
+
+      .cls-144 {
+        fill: url(#Nepojmenovaný_přechod_287-6);
+      }
+
+      .cls-145 {
+        clip-path: url(#clippath-11);
+      }
+
+      .cls-146 {
+        fill: url(#Nepojmenovaný_přechod_127-6);
+      }
+
+      .cls-147 {
+        fill: #aa8354;
+      }
+
+      .cls-148 {
+        fill: #fda2ac;
+      }
+
+      .cls-149 {
+        fill: #443572;
+      }
+
+      .cls-150 {
+        fill: url(#Nepojmenovaný_přechod_161-8);
+      }
+
+      .cls-151 {
+        fill: #6ca7e7;
+      }
+
+      .cls-152 {
+        fill: #d7eb6e;
+      }
+
+      .cls-153 {
+        fill: url(#Nepojmenovaný_přechod_127-3);
+      }
+
+      .cls-154 {
+        fill: url(#Nepojmenovaný_přechod_196-20);
+      }
+
+      .cls-155 {
+        fill: url(#Nepojmenovaný_přechod_45-3);
+      }
+
+      .cls-156 {
+        clip-path: url(#clippath-36);
+      }
+
+      .cls-157 {
+        fill: url(#Nepojmenovaný_přechod_161);
+      }
+
+      .cls-158 {
+        fill: url(#Nepojmenovaný_přechod_316-14);
+      }
+
+      .cls-159 {
+        fill: #fdd45b;
+      }
+
+      .cls-160 {
+        fill: url(#Nepojmenovaný_přechod_161-7);
+      }
+
+      .cls-161 {
+        fill: url(#Nepojmenovaný_přechod_287-9);
+      }
+
+      .cls-162 {
+        clip-path: url(#clippath-35);
+      }
+
+      .cls-163 {
+        fill: url(#Nepojmenovaný_přechod_196-24);
+      }
+
+      .cls-164 {
+        fill: url(#Nepojmenovaný_přechod_161-13);
+      }
+
+      .cls-165 {
+        clip-path: url(#clippath-28);
+      }
+
+      .cls-166 {
+        fill: #5c82e5;
+      }
+
+      .cls-167 {
+        fill: url(#Nepojmenovaný_přechod_45-6);
+      }
+
+      .cls-168 {
+        fill: url(#Nepojmenovaný_přechod_316-3);
+      }
+
+      .cls-169 {
+        fill: #6490ff;
+      }
+
+      .cls-170 {
+        fill: url(#Nepojmenovaný_přechod_287-10);
+      }
+
+      .cls-171 {
+        fill: #9ae480;
+      }
+
+      .cls-172 {
+        fill: url(#Nepojmenovaný_přechod_298-2);
+      }
+
+      .cls-173 {
+        fill: url(#Nepojmenovaný_přechod_316-18);
+      }
+
+      .cls-174 {
+        fill: url(#Nepojmenovaný_přechod_287-23);
+      }
+
+      .cls-175 {
+        fill: url(#Nepojmenovaný_přechod_282-6);
+      }
+
+      .cls-176 {
+        fill: #fbd3e6;
+      }
+
+      .cls-177 {
+        fill: url(#Nepojmenovaný_přechod_282-2);
+      }
+
+      .cls-178 {
+        fill: url(#Nepojmenovaný_přechod_298);
+        opacity: .2;
+      }
+
+      .cls-20 {
+        fill: url(#Nepojmenovaný_přechod_290-5);
+      }
+
+      .cls-179 {
+        clip-path: url(#clippath-1);
+      }
+
+      .cls-180 {
+        fill: #feb4cb;
+      }
+
+      .cls-41 {
+        fill: url(#Nepojmenovaný_přechod_127);
+      }
+
+      .cls-181 {
+        fill: url(#Nepojmenovaný_přechod_196-22);
+      }
+
+      .cls-182 {
+        fill: #f7c69b;
+      }
+
+      .cls-183 {
+        fill: url(#Nepojmenovaný_přechod_196-17);
+      }
+
+      .cls-184 {
+        fill: #2e2751;
+      }
+
+      .cls-185 {
+        fill: #ff906d;
+      }
+
+      .cls-186 {
+        fill: url(#Nepojmenovaný_přechod_271-7);
+      }
+
+      .cls-187 {
+        fill: #546587;
+      }
+
+      .cls-188 {
+        fill: url(#Nepojmenovaný_přechod_287-4);
+      }
+
+      .cls-189 {
+        fill: #5b7fe2;
+      }
+
+      .cls-69 {
+        stroke: url(#Nepojmenovaný_přechod_119-2);
+      }
+
+      .cls-69, .cls-70, .cls-80, .cls-82 {
+        stroke-width: 15px;
+      }
+
+      .cls-190 {
+        fill: #70b3dc;
+      }
+
+      .cls-191 {
+        fill: url(#Nepojmenovaný_přechod_196-3);
+      }
+
+      .cls-192 {
+        clip-path: url(#clippath-40);
+      }
+
+      .cls-193 {
+        fill: #ff7171;
+      }
+
+      .cls-194 {
+        fill: url(#Nepojmenovaný_přechod_221);
+      }
+
+      .cls-195 {
+        fill: #7385dc;
+      }
+
+      .cls-196 {
+        clip-path: url(#clippath-5);
+      }
+
+      .cls-197 {
+        clip-path: url(#clippath-20);
+      }
+
+      .cls-198 {
+        fill: url(#Nepojmenovaný_přechod_287);
+      }
+
+      .cls-199 {
+        fill: url(#Nepojmenovaný_přechod_298-7);
+      }
+
+      .cls-200 {
+        fill: url(#Nepojmenovaný_přechod_316-9);
+      }
+
+      .cls-201 {
+        fill: #ffaf69;
+      }
+
+      .cls-202 {
+        clip-path: url(#clippath-8);
+      }
+
+      .cls-203 {
+        fill: #86e286;
+      }
+
+      .cls-204 {
+        fill: url(#Nepojmenovaný_přechod_287-15);
+      }
+
+      .cls-205 {
+        fill: #fee15e;
+      }
+
+      .cls-206 {
+        fill: url(#Nepojmenovaný_přechod_196-18);
+      }
+
+      .cls-21 {
+        fill: url(#Nepojmenovaný_přechod_290-4);
+      }
+
+      .cls-207 {
+        clip-path: url(#clippath-41);
+      }
+
+      .cls-70 {
+        stroke: url(#Nepojmenovaný_přechod_119);
+      }
+
+      .cls-208 {
+        fill: url(#Nepojmenovaný_přechod_287-11);
+      }
+
+      .cls-209 {
+        fill: url(#Nepojmenovaný_přechod_287-21);
+      }
+
+      .cls-210 {
+        fill: #e8b8ce;
+      }
+
+      .cls-211 {
+        fill: url(#Nepojmenovaný_přechod_108-2);
+      }
+
+      .cls-212 {
+        fill: #f77a74;
+      }
+
+      .cls-213 {
+        fill: url(#Nepojmenovaný_přechod_196-10);
+      }
+
+      .cls-214 {
+        fill: url(#Nepojmenovaný_přechod_287-20);
+      }
+
+      .cls-215 {
+        fill: #fdcae9;
+      }
+
+      .cls-216 {
+        fill: url(#Nepojmenovaný_přechod_196-2);
+      }
+
+      .cls-217 {
+        fill: url(#Nepojmenovaný_přechod_316-4);
+      }
+
+      .cls-218 {
+        fill: #fdc822;
+      }
+
+      .cls-219 {
+        fill: #c488ad;
+      }
+
+      .cls-220 {
+        fill: url(#Nepojmenovaný_přechod_316-7);
+      }
+
+      .cls-221 {
+        fill: #2e2751;
+      }
+
+      .cls-222 {
+        fill: #fcc557;
+      }
+
+      .cls-223 {
+        fill: #495ca8;
+      }
+
+      .cls-224 {
+        fill: #964c61;
+      }
+
+      .cls-225 {
+        fill: #fdd25a;
+      }
+
+      .cls-226 {
+        clip-path: url(#clippath-3);
+      }
+
+      .cls-227 {
+        fill: #fdf30b;
+      }
+
+      .cls-71 {
+        stroke: url(#Nepojmenovaný_přechod_198-2);
+      }
+
+      .cls-228 {
+        fill: url(#Nepojmenovaný_přechod_196-21);
+      }
+
+      .cls-229 {
+        clip-path: url(#clippath-26);
+      }
+
+      .cls-230 {
+        fill: url(#Nepojmenovaný_přechod_316-15);
+      }
+
+      .cls-231 {
+        fill: #b45971;
+      }
+
+      .cls-232 {
+        fill: url(#Nepojmenovaný_přechod_221-8);
+      }
+
+      .cls-72 {
+        stroke: url(#Nepojmenovaný_přechod_69);
+      }
+
+      .cls-72, .cls-73, .cls-75, .cls-77, .cls-78 {
+        stroke-width: 25px;
+      }
+
+      .cls-72, .cls-73, .cls-75, .cls-77, .cls-78, .cls-80, .cls-82 {
+        stroke-linecap: round;
+      }
+
+      .cls-233 {
+        fill: url(#Nepojmenovaný_přechod_290);
+      }
+
+      .cls-234 {
+        fill: #4f5580;
+      }
+
+      .cls-73 {
+        stroke: url(#Nepojmenovaný_přechod_39);
+      }
+
+      .cls-235 {
+        fill: #ffeb61;
+      }
+
+      .cls-236 {
+        clip-path: url(#clippath-12);
+      }
+
+      .cls-237 {
+        fill: #957454;
+      }
+
+      .cls-238 {
+        fill: #fede5e;
+      }
+
+      .cls-239 {
+        fill: url(#Nepojmenovaný_přechod_287-8);
+      }
+
+      .cls-74 {
+        stroke: url(#Nepojmenovaný_přechod_235);
+      }
+
+      .cls-240 {
+        fill: url(#Nepojmenovaný_přechod_196-4);
+      }
+
+      .cls-241 {
+        fill: #694172;
+      }
+
+      .cls-242 {
+        fill: #be9254;
+      }
+
+      .cls-243 {
+        clip-path: url(#clippath-14);
+      }
+
+      .cls-244 {
+        fill: #70b6aa;
+      }
+
+      .cls-42 {
+        fill: url(#Nepojmenovaný_přechod_14-2);
+      }
+
+      .cls-245 {
+        fill: url(#Nepojmenovaný_přechod_196-13);
+      }
+
+      .cls-75 {
+        stroke: url(#Nepojmenovaný_přechod_90);
+      }
+
+      .cls-246 {
+        fill: #65969c;
+      }
+
+      .cls-247 {
+        fill: url(#Nepojmenovaný_přechod_271-3);
+      }
+
+      .cls-76 {
+        stroke: url(#Nepojmenovaný_přechod_235-2);
+      }
+
+      .cls-248 {
+        fill: url(#Nepojmenovaný_přechod_196-14);
+      }
+
+      .cls-249 {
+        fill: #da6571;
+      }
+
+      .cls-250 {
+        fill: #694b60;
+      }
+
+      .cls-251 {
+        fill: #a36f6e;
+      }
+
+      .cls-252 {
+        fill: url(#Nepojmenovaný_přechod_127-11);
+      }
+
+      .cls-253 {
+        fill: #8d6594;
+      }
+
+      .cls-254 {
+        fill: #be84aa;
+      }
+
+      .cls-255 {
+        fill: #de937d;
+      }
+
+      .cls-256 {
+        fill: url(#Nepojmenovaný_přechod_127-8);
+      }
+
+      .cls-257 {
+        clip-path: url(#clippath-30);
+      }
+
+      .cls-258 {
+        fill: url(#Nepojmenovaný_přechod_316-11);
+      }
+
+      .cls-259 {
+        clip-path: url(#clippath-19);
+      }
+
+      .cls-260 {
+        fill: url(#Nepojmenovaný_přechod_282);
+      }
+
+      .cls-261 {
+        fill: #fcc056;
+      }
+
+      .cls-262 {
+        fill: #689cf3;
+      }
+
+      .cls-263 {
+        fill: url(#Nepojmenovaný_přechod_127-2);
+      }
+
+      .cls-264 {
+        fill: #f4e2a9;
+      }
+
+      .cls-265 {
+        fill: #ffce65;
+      }
+
+      .cls-266 {
+        fill: url(#Nepojmenovaný_přechod_161-5);
+      }
+
+      .cls-267 {
+        fill: url(#Nepojmenovaný_přechod_282-7);
+      }
+
+      .cls-268 {
+        fill: url(#Nepojmenovaný_přechod_45-11);
+      }
+
+      .cls-22 {
+        fill: url(#Nepojmenovaný_přechod_282-3);
+      }
+
+      .cls-269 {
+        fill: #806453;
+      }
+
+      .cls-270 {
+        fill: #526dc5;
+      }
+
+      .cls-271 {
+        clip-path: url(#clippath-32);
+      }
+
+      .cls-77 {
+        stroke: url(#Nepojmenovaný_přechod_111);
+      }
+
+      .cls-272 {
+        fill: url(#Nepojmenovaný_přechod_196-6);
+      }
+
+      .cls-273 {
+        fill: url(#Nepojmenovaný_přechod_316-2);
+      }
+
+      .cls-274 {
+        fill: url(#Nepojmenovaný_přechod_161-11);
+      }
+
+      .cls-275 {
+        fill: url(#Nepojmenovaný_přechod_271-4);
+      }
+
+      .cls-276 {
+        fill: url(#Nepojmenovaný_přechod_316-17);
+      }
+
+      .cls-277 {
+        fill: #fe9964;
+      }
+
+      .cls-78 {
+        stroke: url(#Nepojmenovaný_přechod_79);
+      }
+
+      .cls-278 {
+        fill: #73bfd0;
+      }
+
+      .cls-279 {
+        fill: url(#Nepojmenovaný_přechod_196-5);
+      }
+
+      .cls-280 {
+        fill: url(#Nepojmenovaný_přechod_287-16);
+      }
+
+      .cls-281 {
+        fill: #c18176;
+      }
+
+      .cls-282 {
+        fill: #fee35f;
+      }
+
+      .cls-283 {
+        fill: url(#Nepojmenovaný_přechod_316-13);
+      }
+
+      .cls-284 {
+        fill: #8888d4;
+      }
+
+      .cls-285 {
+        fill: #9c8bcc;
+      }
+
+      .cls-43 {
+        fill: url(#Nepojmenovaný_přechod_14);
+      }
+
+      .cls-286 {
+        fill: url(#Nepojmenovaný_přechod_221-2);
+      }
+
+      .cls-287 {
+        fill: url(#Nepojmenovaný_přechod_221-7);
+      }
+
+      .cls-44 {
+        fill: url(#Nepojmenovaný_přechod_45-9);
+      }
+
+      .cls-288 {
+        fill: #aee77a;
+      }
+
+      .cls-79 {
+        stroke: url(#Nepojmenovaný_přechod_158);
+      }
+
+      .cls-289 {
+        fill: #fdca59;
+      }
+
+      .cls-290 {
+        fill: #fc8d7f;
+      }
+
+      .cls-291 {
+        fill: url(#Nepojmenovaný_přechod_161-12);
+      }
+
+      .cls-292 {
+        fill: url(#Nepojmenovaný_přechod_271-5);
+      }
+
+      .cls-293 {
+        fill: url(#Nepojmenovaný_přechod_45-15);
+      }
+
+      .cls-294 {
+        clip-path: url(#clippath-39);
+      }
+
+      .cls-295 {
+        fill: url(#Nepojmenovaný_přechod_45-2);
+      }
+
+      .cls-45 {
+        fill: url(#Nepojmenovaný_přechod_298-9);
+      }
+
+      .cls-296 {
+        fill: #fdcd59;
+      }
+
+      .cls-297 {
+        fill: url(#Nepojmenovaný_přechod_161-6);
+      }
+
+      .cls-80 {
+        stroke: url(#Nepojmenovaný_přechod_146-2);
+      }
+
+      .cls-298 {
+        fill: #fb7573;
+      }
+
+      .cls-299 {
+        fill: url(#Nepojmenovaný_přechod_161-2);
+      }
+
+      .cls-300 {
+        opacity: .6;
+      }
+
+      .cls-301 {
+        fill: url(#Nepojmenovaný_přechod_45-4);
+      }
+
+      .cls-302 {
+        fill: url(#Nepojmenovaný_přechod_196-15);
+      }
+
+      .cls-303 {
+        fill: url(#Nepojmenovaný_přechod_287-5);
+      }
+
+      .cls-304 {
+        fill: #56417a;
+      }
+
+      .cls-305 {
+        clip-path: url(#clippath-16);
+      }
+
+      .cls-306 {
+        clip-path: url(#clippath-2);
+      }
+
+      .cls-307 {
+        fill: #fdd75c;
+      }
+
+      .cls-46 {
+        fill: url(#Nepojmenovaný_přechod_298-5);
+      }
+
+      .cls-308 {
+        clip-path: url(#clippath-29);
+      }
+
+      .cls-309 {
+        fill: #eeee67;
+      }
+
+      .cls-310 {
+        fill: #fff062;
+      }
+
+      .cls-311 {
+        fill: #6ba6a3;
+      }
+
+      .cls-312 {
+        fill: url(#Nepojmenovaný_přechod_287-22);
+      }
+
+      .cls-313 {
+        fill: url(#Nepojmenovaný_přechod_45-17);
+      }
+
+      .cls-314 {
+        fill: #fdb92a;
+      }
+
+      .cls-315 {
+        fill: #443572;
+      }
+
+      .cls-316 {
+        fill: #fdd61a;
+      }
+
+      .cls-317 {
+        fill: url(#Nepojmenovaný_přechod_127-4);
+      }
+
+      .cls-318 {
+        fill: url(#Nepojmenovaný_přechod_287-13);
+      }
+
+      .cls-319 {
+        fill: url(#Nepojmenovaný_přechod_316-5);
+      }
+
+      .cls-320 {
+        clip-path: url(#clippath-37);
+      }
+
+      .cls-321 {
+        fill: url(#Nepojmenovaný_přechod_45-18);
+      }
+
+      .cls-322 {
+        fill: url(#Nepojmenovaný_přechod_196-11);
+      }
+
+      .cls-323 {
+        clip-path: url(#clippath-13);
+      }
+
+      .cls-81 {
+        stroke: url(#Nepojmenovaný_přechod_198-3);
+      }
+
+      .cls-324 {
+        fill: #fedc5d;
+      }
+
+      .cls-325 {
+        fill: url(#Nepojmenovaný_přechod_108);
+      }
+
+      .cls-326 {
+        fill: #fe9ead;
+      }
+
+      .cls-327 {
+        fill: #fde513;
+      }
+
+      .cls-328 {
+        fill: url(#Nepojmenovaný_přechod_196-7);
+      }
+
+      .cls-329 {
+        fill: #e7b155;
+      }
+
+      .cls-330 {
+        fill: #ff878f;
+      }
+
+      .cls-331 {
+        fill: #ffed61;
+      }
+
+      .cls-332 {
+        fill: #ff7171;
+      }
+
+      .cls-333 {
+        fill: #ebee68;
+      }
+
+      .cls-334 {
+        fill: #fcc357;
+      }
+
+      .cls-335 {
+        fill: #bae877;
+      }
+
+      .cls-336 {
+        fill: url(#Nepojmenovaný_přechod_196-25);
+      }
+
+      .cls-337 {
+        fill: #322a58;
+      }
+
+      .cls-338 {
+        fill: #3b2f65;
+      }
+
+      .cls-82 {
+        stroke: url(#Nepojmenovaný_přechod_146);
+      }
+
+      .cls-339 {
+        clip-path: url(#clippath-24);
+      }
+
+      .cls-340 {
+        fill: url(#Nepojmenovaný_přechod_316-10);
+      }
+
+      .cls-341 {
+        fill: #ef8277;
+      }
+
+      .cls-342 {
+        clip-path: url(#clippath);
+      }
+
+      .cls-343 {
+        fill: url(#Nepojmenovaný_přechod_196-26);
+      }
+
+      .cls-344 {
+        fill: #f37e76;
+      }
+
+      .cls-345 {
+        fill: #a5ddf6;
+      }
+
+      .cls-346 {
+        fill: #cbea71;
+      }
+
+      .cls-347 {
+        fill: #fcbbc9;
+      }
+
+      .cls-23 {
+        fill: url(#Nepojmenovaný_přechod_290-2);
+      }
+
+      .cls-348 {
+        fill: url(#Nepojmenovaný_přechod_161-3);
+      }
+
+      .cls-349 {
+        fill: url(#Nepojmenovaný_přechod_287-3);
+      }
+
+      .cls-350 {
+        fill: #d694b5;
+      }
+
+      .cls-351 {
+        fill: url(#Nepojmenovaný_přechod_24);
+      }
+
+      .cls-352 {
+        fill: url(#Nepojmenovaný_přechod_127-7);
+      }
+
+      .cls-353 {
+        fill: url(#Nepojmenovaný_přechod_45-12);
+      }
+
+      .cls-354 {
+        fill: #755588;
+      }
+
+      .cls-355 {
+        fill: url(#Nepojmenovaný_přechod_196-8);
+      }
+
+      .cls-356 {
+        fill: url(#Nepojmenovaný_přechod_45-5);
+      }
+
+      .cls-357 {
+        fill: #fcc858;
+      }
+
+      .cls-358 {
+        fill: #c391bd;
+      }
+    </style>
+    <radialGradient id="Nepojmenovaný_přechod_298" data-name="Nepojmenovaný přechod 298" cx="615.58" cy="754.87" fx="615.58" fy="754.87" r="615.58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fbd3e6"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="Nepojmenovaný_přechod_39" data-name="Nepojmenovaný přechod 39" x1="454.01" y1="691.45" x2="628.08" y2="691.45" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fdb92a"/>
+      <stop offset="1" stop-color="#2e2751"/>
+    </linearGradient>
+    <linearGradient id="Nepojmenovaný_přechod_69" data-name="Nepojmenovaný přechod 69" x1="597.37" y1="623.14" x2="724.08" y2="623.14" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2e2751"/>
+      <stop offset="1" stop-color="#6490ff"/>
+    </linearGradient>
+    <linearGradient id="Nepojmenovaný_přechod_79" data-name="Nepojmenovaný přechod 79" x1="599.98" y1="632.94" x2="854.04" y2="632.94" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2e2751"/>
+      <stop offset="1" stop-color="#ff7171"/>
+    </linearGradient>
+    <linearGradient id="Nepojmenovaný_přechod_90" data-name="Nepojmenovaný přechod 90" x1="604.95" y1="685.46" x2="971.04" y2="685.46" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2e2751"/>
+      <stop offset="1" stop-color="#443572"/>
+    </linearGradient>
+    <linearGradient id="Nepojmenovaný_přechod_111" data-name="Nepojmenovaný přechod 111" x1="613.05" y1="718.53" x2="1043.08" y2="718.53" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2e2751"/>
+      <stop offset="1" stop-color="#d694b5"/>
+    </linearGradient>
+    <linearGradient id="Nepojmenovaný_přechod_119" data-name="Nepojmenovaný přechod 119" x1="1072.46" y1="663.5" x2="1133.34" y2="663.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#443572"/>
+      <stop offset="1" stop-color="#d694b5"/>
+    </linearGradient>
+    <linearGradient id="Nepojmenovaný_přechod_119-2" data-name="Nepojmenovaný přechod 119" x1="1070.88" y1="699.51" x2="1140.45" y2="699.51" xlink:href="#Nepojmenovaný_přechod_119"/>
+    <linearGradient id="Nepojmenovaný_přechod_146" data-name="Nepojmenovaný přechod 146" x1="1015.02" y1="424.19" x2="1061.81" y2="424.19" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff7171"/>
+      <stop offset="1" stop-color="#443572"/>
+    </linearGradient>
+    <linearGradient id="Nepojmenovaný_přechod_146-2" data-name="Nepojmenovaný přechod 146" x1="1014.55" y1="471.99" x2="1090.71" y2="471.99" xlink:href="#Nepojmenovaný_přechod_146"/>
+    <linearGradient id="Nepojmenovaný_přechod_158" data-name="Nepojmenovaný přechod 158" x1="866.47" y1="273.06" x2="931.65" y2="273.06" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f4e2a9"/>
+      <stop offset="1" stop-color="#ff7171"/>
+    </linearGradient>
+    <linearGradient id="Nepojmenovaný_přechod_198" data-name="Nepojmenovaný přechod 198" x1="708.48" y1="207.42" x2="752.03" y2="207.42" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a5ddf6"/>
+      <stop offset="1" stop-color="#6490ff"/>
+    </linearGradient>
+    <linearGradient id="Nepojmenovaný_přechod_184" data-name="Nepojmenovaný přechod 184" x1="668.06" y1="190.12" x2="694.04" y2="190.12" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6490ff"/>
+      <stop offset="1" stop-color="#a5ddf6"/>
+    </linearGradient>
+    <linearGradient id="Nepojmenovaný_přechod_198-2" data-name="Nepojmenovaný přechod 198" x1="-17067.06" y1="244.6" x2="-17006.72" y2="244.6" gradientTransform="translate(-16455.109) scale(-1 1)" xlink:href="#Nepojmenovaný_přechod_198"/>
+    <linearGradient id="Nepojmenovaný_přechod_198-3" data-name="Nepojmenovaný přechod 198" x1="-17085.97" y1="217.85" x2="-17055.63" y2="217.85" gradientTransform="translate(-16455.109) scale(-1 1)" xlink:href="#Nepojmenovaný_přechod_198"/>
+    <linearGradient id="Nepojmenovaný_přechod_235" data-name="Nepojmenovaný přechod 235" x1="390.7" y1="309.25" x2="456.88" y2="309.25" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fed91a"/>
+      <stop offset="1" stop-color="#fe8516"/>
+    </linearGradient>
+    <linearGradient id="Nepojmenovaný_přechod_235-2" data-name="Nepojmenovaný přechod 235" x1="297.84" y1="334.5" x2="412.08" y2="334.5" xlink:href="#Nepojmenovaný_přechod_235"/>
+    <radialGradient id="Nepojmenovaný_přechod_282" data-name="Nepojmenovaný přechod 282" cx="313.33" cy="390.34" fx="313.33" fy="390.34" r="8.18" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff062"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="Nepojmenovaný_přechod_282-2" data-name="Nepojmenovaný přechod 282" cx="426.72" cy="426.02" fx="426.72" fy="426.02" r="90.65" xlink:href="#Nepojmenovaný_přechod_282"/>
+    <radialGradient id="Nepojmenovaný_přechod_282-3" data-name="Nepojmenovaný přechod 282" cx="279.91" cy="119.99" fx="279.91" fy="119.99" r="48.41" xlink:href="#Nepojmenovaný_přechod_282"/>
+    <radialGradient id="Nepojmenovaný_přechod_282-4" data-name="Nepojmenovaný přechod 282" cx="433.04" cy="140.53" fx="433.04" fy="140.53" r="48.41" xlink:href="#Nepojmenovaný_přechod_282"/>
+    <radialGradient id="Nepojmenovaný_přechod_290" data-name="Nepojmenovaný přechod 290" cx="666.06" cy="301.84" fx="666.06" fy="301.84" r="79.44" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b2dffe"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="Nepojmenovaný_přechod_290-2" data-name="Nepojmenovaný přechod 290" cx="542.81" cy="130.97" fx="542.81" fy="130.97" r="50.68" xlink:href="#Nepojmenovaný_přechod_290"/>
+    <radialGradient id="Nepojmenovaný_přechod_290-3" data-name="Nepojmenovaný přechod 290" cx="599.77" cy="62.81" fx="599.77" fy="62.81" r="50.68" xlink:href="#Nepojmenovaný_přechod_290"/>
+    <radialGradient id="Nepojmenovaný_přechod_290-4" data-name="Nepojmenovaný přechod 290" cx="689.4" cy="50.68" fx="689.4" fy="50.68" r="50.68" xlink:href="#Nepojmenovaný_přechod_290"/>
+    <radialGradient id="Nepojmenovaný_přechod_290-5" data-name="Nepojmenovaný přechod 290" cx="780.9" cy="77.75" fx="780.9" fy="77.75" r="50.68" xlink:href="#Nepojmenovaný_přechod_290"/>
+    <radialGradient id="Nepojmenovaný_přechod_298-2" data-name="Nepojmenovaný přechod 298" cx="870.07" cy="332.65" fx="870.07" fy="332.65" r="79.44" xlink:href="#Nepojmenovaný_přechod_298"/>
+    <radialGradient id="Nepojmenovaný_přechod_298-3" data-name="Nepojmenovaný přechod 298" cx="926.09" cy="178.9" fx="926.09" fy="178.9" r="39.32" xlink:href="#Nepojmenovaný_přechod_298"/>
+    <radialGradient id="Nepojmenovaný_přechod_298-4" data-name="Nepojmenovaný přechod 298" cx="993.32" cy="475.19" fx="993.32" fy="475.19" r="79.44" xlink:href="#Nepojmenovaný_přechod_298"/>
+    <radialGradient id="Nepojmenovaný_přechod_298-5" data-name="Nepojmenovaný přechod 298" cx="1053.08" cy="308.06" fx="1053.08" fy="308.06" r="29.2" xlink:href="#Nepojmenovaný_přechod_298"/>
+    <radialGradient id="Nepojmenovaný_přechod_298-6" data-name="Nepojmenovaný přechod 298" cx="1095.38" cy="507.57" fx="1095.38" fy="507.57" r="24.34" xlink:href="#Nepojmenovaný_přechod_298"/>
+    <radialGradient id="Nepojmenovaný_přechod_298-7" data-name="Nepojmenovaný přechod 298" cx="1078.6" cy="646.99" fx="1078.6" fy="646.99" r="79.44" xlink:href="#Nepojmenovaný_přechod_298"/>
+    <radialGradient id="Nepojmenovaný_přechod_298-8" data-name="Nepojmenovaný přechod 298" cx="1147.4" cy="638.14" fx="1147.4" fy="638.14" r="23.67" xlink:href="#Nepojmenovaný_přechod_298"/>
+    <radialGradient id="Nepojmenovaný_přechod_298-9" data-name="Nepojmenovaný přechod 298" cx="1160.6" cy="745.91" fx="1160.6" fy="745.91" r="24.34" xlink:href="#Nepojmenovaný_přechod_298"/>
+    <radialGradient id="Nepojmenovaný_přechod_282-5" data-name="Nepojmenovaný přechod 282" cx="568.28" cy="414.66" fx="568.28" fy="414.66" r="5.6" xlink:href="#Nepojmenovaný_přechod_282"/>
+    <radialGradient id="Nepojmenovaný_přechod_282-6" data-name="Nepojmenovaný přechod 282" cx="339.12" cy="103.83" fx="339.12" fy="103.83" r="5.6" xlink:href="#Nepojmenovaný_přechod_282"/>
+    <radialGradient id="Nepojmenovaný_přechod_282-7" data-name="Nepojmenovaný přechod 282" cx="689.16" cy="667.26" fx="689.16" fy="667.26" r="10.7" xlink:href="#Nepojmenovaný_přechod_282"/>
+    <radialGradient id="Nepojmenovaný_přechod_316" data-name="Nepojmenovaný přechod 316" cx="775.41" cy="210.73" fx="775.41" fy="210.73" r="7.85" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c6e3d0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="Nepojmenovaný_přechod_316-2" data-name="Nepojmenovaný přechod 316" cx="525.62" cy="633.72" fx="525.62" fy="633.72" r="15.85" xlink:href="#Nepojmenovaný_přechod_316"/>
+    <radialGradient id="Nepojmenovaný_přechod_316-3" data-name="Nepojmenovaný přechod 316" cx="1071.71" cy="439.79" fx="1071.71" fy="439.79" r="7.85" xlink:href="#Nepojmenovaný_přechod_316"/>
+    <radialGradient id="Nepojmenovaný_přechod_316-4" data-name="Nepojmenovaný přechod 316" cx="1076.81" cy="722.57" fx="1076.81" fy="722.57" r="6.73" xlink:href="#Nepojmenovaný_přechod_316"/>
+    <radialGradient id="Nepojmenovaný_přechod_316-5" data-name="Nepojmenovaný přechod 316" cx="1160.6" cy="685.59" fx="1160.6" fy="685.59" r="3.9" xlink:href="#Nepojmenovaný_přechod_316"/>
+    <radialGradient id="Nepojmenovaný_přechod_316-6" data-name="Nepojmenovaný přechod 316" cx="1109.58" cy="614.77" fx="1109.58" fy="614.77" r="2.49" xlink:href="#Nepojmenovaný_přechod_316"/>
+    <radialGradient id="Nepojmenovaný_přechod_316-7" data-name="Nepojmenovaný přechod 316" cx="1026.15" cy="559.11" fx="1026.15" fy="559.11" r="2.91" xlink:href="#Nepojmenovaný_přechod_316"/>
+    <radialGradient id="Nepojmenovaný_přechod_316-8" data-name="Nepojmenovaný přechod 316" cx="1139.79" cy="597.16" fx="1139.79" fy="597.16" r="1.69" xlink:href="#Nepojmenovaný_přechod_316"/>
+    <radialGradient id="Nepojmenovaný_přechod_316-9" data-name="Nepojmenovaný přechod 316" cx="1094.38" cy="479.93" fx="1094.38" fy="479.93" r="3.89" xlink:href="#Nepojmenovaný_přechod_316"/>
+    <radialGradient id="Nepojmenovaný_přechod_316-10" data-name="Nepojmenovaný přechod 316" cx="1096.38" cy="463.72" fx="1096.38" fy="463.72" r="2.29" xlink:href="#Nepojmenovaný_přechod_316"/>
+    <radialGradient id="Nepojmenovaný_přechod_316-11" data-name="Nepojmenovaný přechod 316" cx="955.93" cy="406.62" fx="955.93" fy="406.62" r="2.67" xlink:href="#Nepojmenovaný_přechod_316"/>
+    <radialGradient id="Nepojmenovaný_přechod_316-12" data-name="Nepojmenovaný přechod 316" cx="917.43" cy="291.75" fx="917.43" fy="291.75" r="2.67" xlink:href="#Nepojmenovaný_přechod_316"/>
+    <radialGradient id="Nepojmenovaný_přechod_316-13" data-name="Nepojmenovaný přechod 316" cx="882.4" cy="171.09" fx="882.4" fy="171.09" r="2.67" xlink:href="#Nepojmenovaný_přechod_316"/>
+    <radialGradient id="Nepojmenovaný_přechod_316-14" data-name="Nepojmenovaný přechod 316" cx="640.18" cy="66.32" fx="640.18" fy="66.32" r="6.21" xlink:href="#Nepojmenovaný_přechod_316"/>
+    <radialGradient id="Nepojmenovaný_přechod_316-15" data-name="Nepojmenovaný přechod 316" cx="616.61" cy="55.03" fx="616.61" fy="55.03" r="4.12" xlink:href="#Nepojmenovaný_přechod_316"/>
+    <radialGradient id="Nepojmenovaný_přechod_316-16" data-name="Nepojmenovaný přechod 316" cx="785.61" cy="54.1" fx="785.61" fy="54.1" r="4.12" xlink:href="#Nepojmenovaný_přechod_316"/>
+    <radialGradient id="Nepojmenovaný_přechod_316-17" data-name="Nepojmenovaný přechod 316" cx="568.37" cy="192.9" fx="568.37" fy="192.9" r="4.12" xlink:href="#Nepojmenovaný_přechod_316"/>
+    <radialGradient id="Nepojmenovaný_přechod_316-18" data-name="Nepojmenovaný přechod 316" cx="539.03" cy="184.89" fx="539.03" fy="184.89" r="4.66" xlink:href="#Nepojmenovaný_přechod_316"/>
+    <radialGradient id="Nepojmenovaný_přechod_196" data-name="Nepojmenovaný přechod 196" cx="705.32" cy="700.1" fx="705.32" fy="700.1" r="17.44" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fdf30b"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clippath">
+      <path class="cls-86" d="M687.88,700.1c0,9.63,7.81,17.44,17.44,17.44s17.44-7.81,17.44-17.44-7.81-17.44-17.44-17.44-17.44,7.81-17.44,17.44"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_196-2" data-name="Nepojmenovaný přechod 196" cx="-4772.22" cy="9807.53" fx="-4772.22" fy="9807.53" r=".43" gradientTransform="translate(196077.2345 402214.9391) scale(40.9395 -40.9395)" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <radialGradient id="Nepojmenovaný_přechod_196-3" data-name="Nepojmenovaný přechod 196" cx="692.54" cy="686.98" fx="692.54" fy="686.98" r="9.66" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <radialGradient id="Nepojmenovaný_přechod_196-4" data-name="Nepojmenovaný přechod 196" cx="692.54" cy="686.98" fx="692.54" fy="686.98" r="9.66" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <clipPath id="clippath-1">
+      <path class="cls-240" d="M682.88,686.98c0,5.33,4.32,9.66,9.66,9.66s9.66-4.32,9.66-9.66-4.32-9.66-9.66-9.66-9.66,4.32-9.66,9.66"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_196-5" data-name="Nepojmenovaný přechod 196" cx="-4772.53" cy="9807.85" fx="-4772.53" fy="9807.85" r=".24" gradientTransform="translate(196077.2345 402214.9391) scale(40.9395 -40.9395)" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <radialGradient id="Nepojmenovaný_přechod_14" data-name="Nepojmenovaný přechod 14" cx="495.74" cy="585.61" fx="495.74" fy="585.61" r="83.67" gradientTransform="translate(78.61 -12.07) rotate(10.61)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#86e286"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="Nepojmenovaný_přechod_14-2" data-name="Nepojmenovaný přechod 14" cx="384.12" cy="641.16" fx="384.12" fy="641.16" r="83.67" xlink:href="#Nepojmenovaný_přechod_14"/>
+    <clipPath id="clippath-2">
+      <rect class="cls-68" x="412.68" y="621.14" width="59.1" height="74.51" transform="translate(-286.33 971.85) rotate(-79.39)"/>
+    </clipPath>
+    <clipPath id="clippath-3">
+      <rect class="cls-68" x="390.09" y="625.39" width="72.77" height="61.48" transform="translate(-296.95 954.51) rotate(-79.39)"/>
+    </clipPath>
+    <clipPath id="clippath-4">
+      <rect class="cls-68" x="432.06" y="619.41" width="45.9" height="82.77" transform="translate(-278.26 986.36) rotate(-79.39)"/>
+    </clipPath>
+    <clipPath id="clippath-5">
+      <rect class="cls-68" x="322.57" y="657.86" width="70.18" height="64.63" transform="translate(-386.57 914.65) rotate(-79.39)"/>
+    </clipPath>
+    <clipPath id="clippath-6">
+      <rect class="cls-68" x="329.34" y="667.73" width="55.67" height="76.72" transform="translate(-402.61 927.15) rotate(-79.39)"/>
+    </clipPath>
+    <clipPath id="clippath-7">
+      <rect class="cls-68" x="320.32" y="652.98" width="80.3" height="48.78" transform="translate(-371.69 906.96) rotate(-79.39)"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_45" data-name="Nepojmenovaný přechod 45" cx="1039.16" cy="633.09" fx="1039.16" fy="633.09" r="11.32" gradientTransform="translate(-259.42 -26.4) rotate(10.61) scale(.85)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7bd6b8"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clippath-8">
+      <path class="cls-127" d="M504.47,667.24c-.98,5.25,2.48,10.31,7.73,11.29s10.31-2.48,11.29-7.73c.98-5.25-2.48-10.31-7.73-11.29s-10.31,2.48-11.29,7.73"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_45-2" data-name="Nepojmenovaný přechod 45" cx="-4642.03" cy="10001.6" fx="-4642.03" fy="10001.6" r=".65" gradientTransform="translate(-148576.047 69866.0382) rotate(90) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_45"/>
+    <radialGradient id="Nepojmenovaný_přechod_45-3" data-name="Nepojmenovaný přechod 45" cx="1059.05" cy="639.3" fx="1059.05" fy="639.3" r="7.66" xlink:href="#Nepojmenovaný_přechod_45"/>
+    <radialGradient id="Nepojmenovaný_přechod_45-4" data-name="Nepojmenovaný přechod 45" cx="1059.05" cy="639.3" fx="1059.05" fy="639.3" r="7.66" xlink:href="#Nepojmenovaný_přechod_45"/>
+    <clipPath id="clippath-9">
+      <path class="cls-301" d="M523.29,676.16c-.67,3.55,1.68,6.97,5.23,7.64s6.97-1.68,7.64-5.23c.67-3.55-1.68-6.97-5.23-7.64s-6.97,1.68-7.64,5.23"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_45-5" data-name="Nepojmenovaný přechod 45" cx="-4640.89" cy="10001.24" fx="-4640.89" fy="10001.24" r=".44" gradientTransform="translate(-148555.0023 69857.3815) rotate(90) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_45"/>
+    <radialGradient id="Nepojmenovaný_přechod_45-6" data-name="Nepojmenovaný přechod 45" cx="849.23" cy="618.37" fx="849.23" fy="618.37" r="7.66" xlink:href="#Nepojmenovaný_přechod_45"/>
+    <radialGradient id="Nepojmenovaný_přechod_45-7" data-name="Nepojmenovaný přechod 45" cx="849.23" cy="618.37" fx="849.23" fy="618.37" r="7.66" xlink:href="#Nepojmenovaný_přechod_45"/>
+    <clipPath id="clippath-10">
+      <path class="cls-107" d="M350.3,625.56c-.67,3.55,1.68,6.97,5.23,7.64s6.97-1.68,7.64-5.23-1.68-6.97-5.23-7.64-6.97,1.68-7.64,5.23"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_45-8" data-name="Nepojmenovaný přechod 45" cx="-4652.92" cy="10002.44" fx="-4652.92" fy="10002.44" r=".44" gradientTransform="translate(-148745.8734 69986.1218) rotate(90) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_45"/>
+    <radialGradient id="Nepojmenovaný_přechod_196-6" data-name="Nepojmenovaný přechod 196" cx="572.03" cy="789.18" fx="572.03" fy="789.18" r="109.93" gradientTransform="translate(-1.54 33.82) rotate(-3.61)" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <radialGradient id="Nepojmenovaný_přechod_196-7" data-name="Nepojmenovaný přechod 196" cx="572.03" cy="789.18" fx="572.03" fy="789.18" r="109.93" gradientTransform="translate(-1.54 33.82) rotate(-3.61)" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <clipPath id="clippath-11">
+      <path class="cls-328" d="M509.4,792.3c3.83,60.59,56.05,106.61,116.64,102.78,60.59-3.83,106.61-56.05,102.78-116.64s-56.05-106.61-116.64-102.78c-60.59,3.83-106.61,56.05-102.78,116.64"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_196-8" data-name="Nepojmenovaný přechod 196" cx="-4833.36" cy="9637.05" fx="-4833.36" fy="9637.05" r=".36" gradientTransform="translate(1483946.5088 2958335.2641) scale(306.8936 -306.8936)" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <radialGradient id="Nepojmenovaný_přechod_196-9" data-name="Nepojmenovaný přechod 196" cx="473.97" cy="874.47" fx="473.97" fy="874.47" r="9.61" gradientTransform="translate(-1.54 33.82) rotate(-3.61)" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <radialGradient id="Nepojmenovaný_přechod_196-10" data-name="Nepojmenovaný přechod 196" cx="473.97" cy="874.47" fx="473.97" fy="874.47" r="9.61" gradientTransform="translate(-1.54 33.82) rotate(-3.61)" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <clipPath id="clippath-12">
+      <path class="cls-213" d="M517.02,877.28c.33,5.3,4.9,9.32,10.2,8.98s9.32-4.9,8.98-10.2-4.9-9.32-10.2-8.99-9.32,4.9-8.98,10.2"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_196-11" data-name="Nepojmenovaný přechod 196" cx="-4678.88" cy="9812.57" fx="-4678.88" fy="9812.57" r=".36" gradientTransform="translate(126050.8048 264126.6364) scale(26.8278 -26.8278)" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <radialGradient id="Nepojmenovaný_přechod_196-12" data-name="Nepojmenovaný přechod 196" cx="487.1" cy="839.69" fx="487.1" fy="839.69" r="13.13" gradientTransform="translate(-1.54 33.82) rotate(-3.61)" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <radialGradient id="Nepojmenovaný_přechod_196-13" data-name="Nepojmenovaný přechod 196" cx="487.1" cy="839.69" fx="487.1" fy="839.69" r="13.13" gradientTransform="translate(-1.54 33.82) rotate(-3.61)" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <clipPath id="clippath-13">
+      <path class="cls-245" d="M524.42,841.97c.46,7.24,6.7,12.73,13.93,12.28,7.24-.46,12.74-6.7,12.28-13.93-.46-7.24-6.7-12.74-13.93-12.28-7.24.46-12.74,6.7-12.28,13.93"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_196-14" data-name="Nepojmenovaný přechod 196" cx="-4678.39" cy="9813.87" fx="-4678.39" fy="9813.87" r=".49" gradientTransform="translate(126048.5866 264125.8777) scale(26.8278 -26.8278)" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <radialGradient id="Nepojmenovaný_přechod_196-15" data-name="Nepojmenovaný přechod 196" cx="439.22" cy="742.13" fx="439.22" fy="742.13" r="13.13" gradientTransform="translate(-1.54 33.82) rotate(-3.61)" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <radialGradient id="Nepojmenovaný_přechod_196-16" data-name="Nepojmenovaný přechod 196" cx="439.22" cy="742.13" fx="439.22" fy="742.13" r="13.13" gradientTransform="translate(-1.54 33.82) rotate(-3.61)" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <clipPath id="clippath-14">
+      <path class="cls-55" d="M470.48,747.61c.46,7.24,6.7,12.73,13.93,12.28s12.74-6.7,12.28-13.93c-.46-7.24-6.7-12.74-13.93-12.28-7.24.46-12.74,6.7-12.28,13.93"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_196-17" data-name="Nepojmenovaný přechod 196" cx="-4680.18" cy="9817.51" fx="-4680.18" fy="9817.51" r=".49" gradientTransform="translate(126042.531 264129.0901) scale(26.8278 -26.8278)" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <radialGradient id="Nepojmenovaný_přechod_196-18" data-name="Nepojmenovaný přechod 196" cx="639.53" cy="723.14" fx="639.53" fy="723.14" r="13.13" gradientTransform="translate(-1.54 33.82) rotate(-3.61)" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <radialGradient id="Nepojmenovaný_přechod_196-19" data-name="Nepojmenovaný přechod 196" cx="639.53" cy="723.14" fx="639.53" fy="723.14" r="13.13" gradientTransform="translate(-1.54 33.82) rotate(-3.61)" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <clipPath id="clippath-15">
+      <path class="cls-63" d="M669.2,716.04c.46,7.24,6.7,12.73,13.93,12.28s12.74-6.7,12.28-13.93-6.7-12.74-13.93-12.28c-7.24.46-12.74,6.7-12.28,13.93"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_196-20" data-name="Nepojmenovaný přechod 196" cx="-4672.71" cy="9818.21" fx="-4672.71" fy="9818.21" r=".49" gradientTransform="translate(126040.9359 264116.5) scale(26.8278 -26.8278)" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <radialGradient id="Nepojmenovaný_přechod_161" data-name="Nepojmenovaný přechod 161" cx="1777.52" cy="65.04" fx="1777.52" fy="65.04" r="22.79" gradientTransform="translate(-389.95 -161.25) rotate(8.26) scale(.85)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fbd3e6"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clippath-16">
+      <path class="cls-157" d="M1086.35,109.35c-1.55,10.65,5.83,20.53,16.48,22.08,10.65,1.55,20.53-5.83,22.08-16.48,1.55-10.65-5.83-20.53-16.48-22.08-10.65-1.55-20.53,5.83-22.08,16.48"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_161-2" data-name="Nepojmenovaný přechod 161" cx="-4599.7" cy="10034.17" fx="-4599.7" fy="10034.17" r="1.31" gradientTransform="translate(-148469.9419 68678.0523) rotate(90) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_161"/>
+    <radialGradient id="Nepojmenovaný_přechod_161-3" data-name="Nepojmenovaný přechod 161" cx="1777.53" cy="44.64" fx="1777.53" fy="44.64" r="8.77" xlink:href="#Nepojmenovaný_přechod_161"/>
+    <radialGradient id="Nepojmenovaný_přechod_161-4" data-name="Nepojmenovaný přechod 161" cx="1777.53" cy="44.64" fx="1777.53" fy="44.64" r="8.77" xlink:href="#Nepojmenovaný_přechod_161"/>
+    <clipPath id="clippath-17">
+      <path class="cls-35" d="M1100.72,93.82c-.59,4.1,2.24,7.9,6.34,8.49,4.1.59,7.9-2.24,8.49-6.34.59-4.1-2.24-7.9-6.34-8.49s-7.9,2.24-8.49,6.34"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_161-5" data-name="Nepojmenovaný přechod 161" cx="-4599.7" cy="10035.34" fx="-4599.7" fy="10035.34" r=".5" gradientTransform="translate(-148484.874 68660.7919) rotate(90) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_161"/>
+    <radialGradient id="Nepojmenovaný_přechod_287" data-name="Nepojmenovaný přechod 287" cx="1477.53" cy="714.02" fx="1477.53" fy="714.02" r="12.46" gradientTransform="translate(-334.89 48.15) scale(.85)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#443572"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clippath-18">
+      <path class="cls-198" d="M917.39,658.46c0,5.88,4.77,10.65,10.65,10.65s10.65-4.77,10.65-10.65-4.77-10.65-10.65-10.65-10.65,4.77-10.65,10.65"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_287-2" data-name="Nepojmenovaný přechod 287" cx="-4616.9" cy="9996.96" fx="-4616.9" fy="9996.96" r=".71" gradientTransform="translate(69750.3568 149679.315) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <radialGradient id="Nepojmenovaný_přechod_287-3" data-name="Nepojmenovaný přechod 287" cx="1426.5" cy="695.15" fx="1426.5" fy="695.15" r="18.87" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <radialGradient id="Nepojmenovaný_přechod_287-4" data-name="Nepojmenovaný přechod 287" cx="1426.5" cy="695.15" fx="1426.5" fy="695.15" r="18.87" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <clipPath id="clippath-19">
+      <path class="cls-188" d="M868.29,642.33c0,8.91,7.22,16.13,16.13,16.13s16.13-7.22,16.13-16.13-7.22-16.13-16.13-16.13-16.13,7.22-16.13,16.13"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_287-5" data-name="Nepojmenovaný přechod 287" cx="-4619.82" cy="9998.04" fx="-4619.82" fy="9998.04" r="1.08" gradientTransform="translate(69750.3568 149679.315) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <radialGradient id="Nepojmenovaný_přechod_287-6" data-name="Nepojmenovaný přechod 287" cx="1507.1" cy="662.2" fx="1507.1" fy="662.2" r="7.61" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <radialGradient id="Nepojmenovaný_přechod_287-7" data-name="Nepojmenovaný přechod 287" cx="1507.1" cy="662.2" fx="1507.1" fy="662.2" r="7.61" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <clipPath id="clippath-20">
+      <path class="cls-109" d="M946.81,614.17c0,3.59,2.91,6.5,6.5,6.5s6.5-2.91,6.5-6.5-2.91-6.5-6.5-6.5-6.5,2.91-6.5,6.5"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_287-8" data-name="Nepojmenovaný přechod 287" cx="-4615.2" cy="9999.93" fx="-4615.2" fy="9999.93" r=".44" gradientTransform="translate(69750.3568 149679.315) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <radialGradient id="Nepojmenovaný_přechod_221" data-name="Nepojmenovaný přechod 221" cx="1781.13" cy="1180.56" fx="1781.13" fy="1180.56" r="59.69" gradientTransform="translate(-1049.2782 117.3902) scale(1.1139 .5888)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff7171"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clippath-21">
+      <path class="cls-194" d="M868.29,812.55c0,19.41,29.77,35.15,66.49,35.15s66.49-15.74,66.49-35.15-29.77-35.14-66.49-35.14-66.49,15.74-66.49,35.14"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_221-2" data-name="Nepojmenovaný přechod 221" cx="-4599.49" cy="9970.21" fx="-4599.49" fy="9970.21" r="3.42" gradientTransform="translate(90287.2393 103197.6603) scale(19.4266 -10.2691)" xlink:href="#Nepojmenovaný_přechod_221"/>
+    <radialGradient id="Nepojmenovaný_přechod_271" data-name="Nepojmenovaný přechod 271" cx="520.79" cy="832.98" fx="520.79" fy="832.98" r="112.35" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fdcae9"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="Nepojmenovaný_přechod_161-6" data-name="Nepojmenovaný přechod 161" cx="928.74" cy="869.11" fx="928.74" fy="869.11" r="10.06" gradientTransform="translate(-334.89 48.15) scale(.85)" xlink:href="#Nepojmenovaný_přechod_161"/>
+    <radialGradient id="Nepojmenovaný_přechod_161-7" data-name="Nepojmenovaný přechod 161" cx="928.74" cy="869.11" fx="928.74" fy="869.11" r="10.06" gradientTransform="translate(-334.89 48.15) scale(.85)" xlink:href="#Nepojmenovaný_přechod_161"/>
+    <clipPath id="clippath-22">
+      <path class="cls-160" d="M450.36,791.02c0,4.75,3.85,8.6,8.6,8.6s8.6-3.85,8.6-8.6-3.85-8.6-8.6-8.6-8.6,3.85-8.6,8.6"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_161-8" data-name="Nepojmenovaný přechod 161" cx="-4648.36" cy="9988.07" fx="-4648.36" fy="9988.07" r=".58" gradientTransform="translate(69750.3568 149679.315) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_161"/>
+    <radialGradient id="Nepojmenovaný_přechod_161-9" data-name="Nepojmenovaný přechod 161" cx="895.16" cy="824.41" fx="895.16" fy="824.41" r="6.78" gradientTransform="translate(-334.89 48.15) scale(.85)" xlink:href="#Nepojmenovaný_přechod_161"/>
+    <radialGradient id="Nepojmenovaný_přechod_161-10" data-name="Nepojmenovaný přechod 161" cx="895.16" cy="824.41" fx="895.16" fy="824.41" r="6.78" gradientTransform="translate(-334.89 48.15) scale(.85)" xlink:href="#Nepojmenovaný_přechod_161"/>
+    <clipPath id="clippath-23">
+      <path class="cls-114" d="M424.45,752.82c0,3.2,2.6,5.8,5.8,5.8s5.8-2.6,5.8-5.8-2.6-5.8-5.8-5.8-5.8,2.6-5.8,5.8"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_161-11" data-name="Nepojmenovaný přechod 161" cx="-4650.29" cy="9990.63" fx="-4650.29" fy="9990.63" r=".39" gradientTransform="translate(69750.3568 149679.315) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_161"/>
+    <radialGradient id="Nepojmenovaný_přechod_161-12" data-name="Nepojmenovaný přechod 161" cx="867.55" cy="959.25" fx="867.55" fy="959.25" r="6.78" gradientTransform="translate(-334.89 48.15) scale(.85)" xlink:href="#Nepojmenovaný_přechod_161"/>
+    <radialGradient id="Nepojmenovaný_přechod_161-13" data-name="Nepojmenovaný přechod 161" cx="867.55" cy="959.25" fx="867.55" fy="959.25" r="6.78" gradientTransform="translate(-334.89 48.15) scale(.85)" xlink:href="#Nepojmenovaný_přechod_161"/>
+    <clipPath id="clippath-24">
+      <path class="cls-164" d="M400.86,868.07c0,3.2,2.6,5.8,5.8,5.8s5.8-2.6,5.8-5.8-2.6-5.8-5.8-5.8-5.8,2.6-5.8,5.8"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_161-14" data-name="Nepojmenovaný přechod 161" cx="-4651.87" cy="9982.9" fx="-4651.87" fy="9982.9" r=".39" gradientTransform="translate(69750.3568 149679.315) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_161"/>
+    <radialGradient id="Nepojmenovaný_přechod_271-2" data-name="Nepojmenovaný přechod 271" cx="-3080.36" cy="-1058.99" fx="-3080.36" fy="-1058.99" r="28.88" gradientTransform="translate(-374.1623 6063.2185) rotate(90) scale(1.66 .8333)" xlink:href="#Nepojmenovaný_přechod_271"/>
+    <radialGradient id="Nepojmenovaný_přechod_127" data-name="Nepojmenovaný přechod 127" cx="414.79" cy="857.18" fx="414.79" fy="857.18" r="59.04" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5c82e5"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="Nepojmenovaný_přechod_271-3" data-name="Nepojmenovaný přechod 271" cx="-13818.77" cy="-1572.35" fx="-13818.77" fy="-1572.35" r="15.45" gradientTransform="translate(-6769.0123 12794.0943) rotate(115.1543)" xlink:href="#Nepojmenovaný_přechod_271"/>
+    <radialGradient id="Nepojmenovaný_přechod_271-4" data-name="Nepojmenovaný přechod 271" cx="-13818.77" cy="-1572.35" fx="-13818.77" fy="-1572.35" r="15.45" gradientTransform="translate(-6769.0123 12794.0943) rotate(115.1543)" xlink:href="#Nepojmenovaný_přechod_271"/>
+    <clipPath id="clippath-25">
+      <path class="cls-275" d="M534.57,940.16c-7.72-3.63-16.93-.31-20.56,7.42s-.31,16.93,7.42,20.56c7.73,3.63,16.93.31,20.56-7.42,3.63-7.73.31-16.93-7.42-20.56"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_271-5" data-name="Nepojmenovaný přechod 271" cx="-5211.64" cy="9903.78" fx="-5211.64" fy="9903.78" r=".58" gradientTransform="translate(-139288.9333 -264742.6424) scale(-26.8278 26.8278)" xlink:href="#Nepojmenovaný_přechod_271"/>
+    <radialGradient id="Nepojmenovaný_přechod_271-6" data-name="Nepojmenovaný přechod 271" cx="-13823.61" cy="-1581.47" fx="-13823.61" fy="-1581.47" r="9.7" gradientTransform="translate(-6769.0123 12794.0943) rotate(115.1543)" xlink:href="#Nepojmenovaný_přechod_271"/>
+    <radialGradient id="Nepojmenovaný_přechod_271-7" data-name="Nepojmenovaný přechod 271" cx="-13823.61" cy="-1581.47" fx="-13823.61" fy="-1581.47" r="9.7" gradientTransform="translate(-6769.0123 12794.0943) rotate(115.1543)" xlink:href="#Nepojmenovaný_přechod_271"/>
+    <clipPath id="clippath-26">
+      <path class="cls-186" d="M542.43,944.86c-4.85-2.28-10.63-.19-12.91,4.66s-.19,10.63,4.66,12.91c4.85,2.28,10.63.19,12.91-4.66s.19-10.63-4.66-12.91"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_271-8" data-name="Nepojmenovaný přechod 271" cx="-5211.82" cy="9904.12" fx="-5211.82" fy="9904.12" r=".36" gradientTransform="translate(-139283.4639 -264752.2623) scale(-26.8278 26.8278)" xlink:href="#Nepojmenovaný_přechod_271"/>
+    <radialGradient id="Nepojmenovaný_přechod_45-9" data-name="Nepojmenovaný přechod 45" cx="824.15" cy="1266.1" fx="824.15" fy="1266.1" r="104.6" gradientTransform="translate(0 37.85) scale(1 .61)" xlink:href="#Nepojmenovaný_přechod_45"/>
+    <radialGradient id="Nepojmenovaný_přechod_45-10" data-name="Nepojmenovaný přechod 45" cx="1262.01" cy="1000.3" fx="1262.01" fy="1000.3" r="9.72" gradientTransform="translate(-334.89 48.15) scale(.85)" xlink:href="#Nepojmenovaný_přechod_45"/>
+    <radialGradient id="Nepojmenovaný_přechod_45-11" data-name="Nepojmenovaný přechod 45" cx="1262.01" cy="1000.3" fx="1262.01" fy="1000.3" r="9.72" gradientTransform="translate(-334.89 48.15) scale(.85)" xlink:href="#Nepojmenovaný_přechod_45"/>
+    <clipPath id="clippath-27">
+      <path class="cls-268" d="M735.52,903.16c0,4.59,3.72,8.3,8.3,8.3s8.3-3.72,8.3-8.3-3.72-8.3-8.3-8.3-8.3,3.72-8.3,8.3"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_45-12" data-name="Nepojmenovaný přechod 45" cx="-4629.26" cy="9980.54" fx="-4629.26" fy="9980.54" r=".56" gradientTransform="translate(69750.3568 149679.315) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_45"/>
+    <radialGradient id="Nepojmenovaný_přechod_45-13" data-name="Nepojmenovaný přechod 45" cx="1440.91" cy="1033.88" fx="1440.91" fy="1033.88" r="14.79" gradientTransform="translate(-334.89 48.15) scale(.85)" xlink:href="#Nepojmenovaný_přechod_45"/>
+    <radialGradient id="Nepojmenovaný_přechod_45-14" data-name="Nepojmenovaný přechod 45" cx="1440.91" cy="1033.88" fx="1440.91" fy="1033.88" r="14.79" gradientTransform="translate(-334.89 48.15) scale(.85)" xlink:href="#Nepojmenovaný_přechod_45"/>
+    <clipPath id="clippath-28">
+      <path class="cls-116" d="M884.09,931.86c0,6.98,5.66,12.64,12.64,12.64s12.64-5.66,12.64-12.64-5.66-12.64-12.64-12.64-12.64,5.66-12.64,12.64"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_45-15" data-name="Nepojmenovaný přechod 45" cx="-4619" cy="9978.62" fx="-4619" fy="9978.62" r=".85" gradientTransform="translate(69750.3568 149679.315) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_45"/>
+    <radialGradient id="Nepojmenovaný_přechod_45-16" data-name="Nepojmenovaný přechod 45" cx="1370.4" cy="833.01" fx="1370.4" fy="833.01" r="22.92" gradientTransform="translate(-334.89 48.15) scale(.85)" xlink:href="#Nepojmenovaný_přechod_45"/>
+    <radialGradient id="Nepojmenovaný_přechod_45-17" data-name="Nepojmenovaný přechod 45" cx="1370.4" cy="833.01" fx="1370.4" fy="833.01" r="22.92" gradientTransform="translate(-334.89 48.15) scale(.85)" xlink:href="#Nepojmenovaný_přechod_45"/>
+    <clipPath id="clippath-29">
+      <path class="cls-313" d="M816.88,760.17c0,10.82,8.77,19.59,19.59,19.59s19.59-8.77,19.59-19.59-8.77-19.59-19.59-19.59-19.59,8.77-19.59,19.59"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_45-18" data-name="Nepojmenovaný přechod 45" cx="-4623.04" cy="9990.14" fx="-4623.04" fy="9990.14" r="1.31" gradientTransform="translate(69750.3568 149679.315) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_45"/>
+    <radialGradient id="Nepojmenovaný_přechod_287-9" data-name="Nepojmenovaný přechod 287" cx="1769.21" cy="957.24" fx="1769.21" fy="957.24" r="12.92" gradientTransform="translate(-313.31 -39.45) rotate(3.83) scale(.85)" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <radialGradient id="Nepojmenovaný_přechod_287-10" data-name="Nepojmenovaný přechod 287" cx="1769.21" cy="957.24" fx="1769.21" fy="957.24" r="12.92" gradientTransform="translate(-313.31 -39.45) rotate(3.83) scale(.85)" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <clipPath id="clippath-30">
+      <path class="cls-170" d="M1129.82,877.3c-.41,6.09,4.19,11.35,10.28,11.76s11.35-4.19,11.76-10.28-4.19-11.35-10.28-11.76c-6.09-.41-11.35,4.2-11.76,10.28"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_287-11" data-name="Nepojmenovaný přechod 287" cx="-4600.17" cy="9983.01" fx="-4600.17" fy="9983.01" r=".74" gradientTransform="translate(-147672.1236 69451.0432) rotate(90) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <radialGradient id="Nepojmenovaný_přechod_287-12" data-name="Nepojmenovaný přechod 287" cx="1514.47" cy="950.95" fx="1514.47" fy="950.95" r="12.92" gradientTransform="translate(-313.31 -39.45) rotate(3.83) scale(.85)" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <radialGradient id="Nepojmenovaný_přechod_287-13" data-name="Nepojmenovaný přechod 287" cx="1514.47" cy="950.95" fx="1514.47" fy="950.95" r="12.92" gradientTransform="translate(-313.31 -39.45) rotate(3.83) scale(.85)" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <clipPath id="clippath-31">
+      <path class="cls-318" d="M912.93,857.38c-.41,6.09,4.19,11.35,10.28,11.76s11.35-4.19,11.76-10.28-4.19-11.35-10.28-11.76-11.35,4.2-11.76,10.28"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_287-14" data-name="Nepojmenovaný přechod 287" cx="-4614.78" cy="9983.37" fx="-4614.78" fy="9983.37" r=".74" gradientTransform="translate(-147894.3955 69648.8574) rotate(90) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <radialGradient id="Nepojmenovaný_přechod_287-15" data-name="Nepojmenovaný přechod 287" cx="1792.96" cy="950.78" fx="1792.96" fy="950.78" r="6.46" gradientTransform="translate(-313.31 -39.45) rotate(3.83) scale(.85)" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <radialGradient id="Nepojmenovaný_přechod_287-16" data-name="Nepojmenovaný přechod 287" cx="1792.96" cy="950.78" fx="1792.96" fy="950.78" r="6.46" gradientTransform="translate(-313.31 -39.45) rotate(3.83) scale(.85)" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <clipPath id="clippath-32">
+      <path class="cls-280" d="M1155.95,873.52c-.2,3.04,2.1,5.67,5.14,5.88s5.67-2.1,5.88-5.14-2.1-5.67-5.14-5.88-5.67,2.1-5.88,5.14"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_287-17" data-name="Nepojmenovaný přechod 287" cx="-4598.81" cy="9983.38" fx="-4598.81" fy="9983.38" r=".37" gradientTransform="translate(-147657.0248 69426.5944) rotate(90) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <radialGradient id="Nepojmenovaný_přechod_287-18" data-name="Nepojmenovaný přechod 287" cx="1499.59" cy="941.29" fx="1499.59" fy="941.29" r="6.46" gradientTransform="translate(-313.31 -39.45) rotate(3.83) scale(.85)" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <radialGradient id="Nepojmenovaný_přechod_287-19" data-name="Nepojmenovaný přechod 287" cx="1499.59" cy="941.29" fx="1499.59" fy="941.29" r="6.46" gradientTransform="translate(-313.31 -39.45) rotate(3.83) scale(.85)" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <clipPath id="clippath-33">
+      <path class="cls-104" d="M906.3,848.66c-.2,3.04,2.1,5.67,5.14,5.88s5.67-2.1,5.88-5.14-2.1-5.67-5.14-5.88c-3.04-.2-5.67,2.1-5.88,5.14"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_287-20" data-name="Nepojmenovaný přechod 287" cx="-4615.63" cy="9983.93" fx="-4615.63" fy="9983.93" r=".37" gradientTransform="translate(-147914.7914 69652.4864) rotate(90) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <radialGradient id="Nepojmenovaný_přechod_287-21" data-name="Nepojmenovaný přechod 287" cx="1492.35" cy="931.2" fx="1492.35" fy="931.2" r="5.16" gradientTransform="translate(-313.31 -39.45) rotate(3.83) scale(.85)" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <radialGradient id="Nepojmenovaný_přechod_287-22" data-name="Nepojmenovaný přechod 287" cx="1492.35" cy="931.2" fx="1492.35" fy="931.2" r="5.16" gradientTransform="translate(-313.31 -39.45) rotate(3.83) scale(.85)" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <clipPath id="clippath-34">
+      <path class="cls-312" d="M901.8,839.71c-.16,2.43,1.68,4.53,4.11,4.7s4.53-1.68,4.7-4.11-1.68-4.53-4.11-4.7-4.53,1.68-4.7,4.11"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_287-23" data-name="Nepojmenovaný přechod 287" cx="-4616.05" cy="9984.51" fx="-4616.05" fy="9984.51" r=".3" gradientTransform="translate(-147929.0167 69649.6585) rotate(90) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_287"/>
+    <radialGradient id="Nepojmenovaný_přechod_108" data-name="Nepojmenovaný přechod 108" cx="1637.28" cy="1399.59" fx="1637.28" fy="1399.59" r="52.17" gradientTransform="translate(-317.94 29.64) rotate(3.83) scale(.85 .59)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fdb92a"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clippath-35">
+      <path class="cls-325" d="M978.8,942.51c-1.13,16.93,17.87,31.99,42.44,33.64,24.58,1.65,45.42-10.74,46.55-27.67,1.13-16.93-17.87-31.99-42.44-33.63-24.58-1.65-45.42,10.74-46.55,27.67"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_108-2" data-name="Nepojmenovaný přechod 108" cx="-4607.74" cy="9957.65" fx="-4607.74" fy="9957.65" r="2.99" gradientTransform="translate(-101232.8472 69631.267) rotate(90) scale(14.9066 -10.2691)" xlink:href="#Nepojmenovaný_přechod_108"/>
+    <radialGradient id="Nepojmenovaný_přechod_24" data-name="Nepojmenovaný přechod 24" cx="648.49" cy="924.46" fx="648.49" fy="924.46" r="85.87" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fdf30b"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="Nepojmenovaný_přechod_196-21" data-name="Nepojmenovaný přechod 196" cx="766.51" cy="970.75" fx="766.51" fy="970.75" r="15.53" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <radialGradient id="Nepojmenovaný_přechod_196-22" data-name="Nepojmenovaný přechod 196" cx="766.51" cy="970.75" fx="766.51" fy="970.75" r="15.53" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <clipPath id="clippath-36">
+      <path class="cls-181" d="M750.98,970.76c0,8.58,6.95,15.53,15.53,15.53s15.53-6.95,15.53-15.53-6.95-15.53-15.53-15.53-15.53,6.95-15.53,15.53"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_196-23" data-name="Nepojmenovaný přechod 196" cx="-4667.98" cy="9808.98" fx="-4667.98" fy="9808.98" r=".58" gradientTransform="translate(125998.1606 264124.4341) scale(26.8278 -26.8278)" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <radialGradient id="Nepojmenovaný_přechod_221-3" data-name="Nepojmenovaný přechod 221" cx="568.27" cy="970.75" fx="568.27" fy="970.75" r="21.5" gradientTransform="matrix(1,0,0,1,0,0)" xlink:href="#Nepojmenovaný_přechod_221"/>
+    <radialGradient id="Nepojmenovaný_přechod_221-4" data-name="Nepojmenovaný přechod 221" cx="568.27" cy="970.75" fx="568.27" fy="970.75" r="21.5" gradientTransform="matrix(1,0,0,1,0,0)" xlink:href="#Nepojmenovaný_přechod_221"/>
+    <clipPath id="clippath-37">
+      <path class="cls-134" d="M546.77,970.76c0,11.87,9.63,21.5,21.5,21.5s21.5-9.63,21.5-21.5-9.63-21.5-21.5-21.5-21.5,9.63-21.5,21.5"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_221-5" data-name="Nepojmenovaný přechod 221" cx="-4675.37" cy="9808.98" fx="-4675.37" fy="9808.98" r=".8" gradientTransform="translate(125998.1606 264124.4341) scale(26.8278 -26.8278)" xlink:href="#Nepojmenovaný_přechod_221"/>
+    <radialGradient id="Nepojmenovaný_přechod_221-6" data-name="Nepojmenovaný přechod 221" cx="553.63" cy="949.06" fx="553.63" fy="949.06" r="14.64" gradientTransform="matrix(1,0,0,1,0,0)" xlink:href="#Nepojmenovaný_přechod_221"/>
+    <radialGradient id="Nepojmenovaný_přechod_221-7" data-name="Nepojmenovaný přechod 221" cx="553.63" cy="949.06" fx="553.63" fy="949.06" r="14.64" gradientTransform="matrix(1,0,0,1,0,0)" xlink:href="#Nepojmenovaný_přechod_221"/>
+    <clipPath id="clippath-38">
+      <path class="cls-287" d="M538.98,949.06c0,8.09,6.56,14.64,14.64,14.64s14.64-6.56,14.64-14.64-6.56-14.64-14.64-14.64-14.64,6.56-14.64,14.64"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_221-8" data-name="Nepojmenovaný přechod 221" cx="-4675.91" cy="9809.79" fx="-4675.91" fy="9809.79" r=".55" gradientTransform="translate(125998.1606 264124.4341) scale(26.8278 -26.8278)" xlink:href="#Nepojmenovaný_přechod_221"/>
+    <radialGradient id="Nepojmenovaný_přechod_196-24" data-name="Nepojmenovaný přechod 196" cx="777.31" cy="949.06" fx="777.31" fy="949.06" r="10.8" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <radialGradient id="Nepojmenovaný_přechod_196-25" data-name="Nepojmenovaný přechod 196" cx="777.31" cy="949.06" fx="777.31" fy="949.06" r="10.8" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <clipPath id="clippath-39">
+      <path class="cls-336" d="M766.51,949.06c0,5.96,4.83,10.8,10.8,10.8s10.8-4.83,10.8-10.8-4.83-10.8-10.8-10.8-10.8,4.83-10.8,10.8"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_196-26" data-name="Nepojmenovaný přechod 196" cx="-4667.57" cy="9809.79" fx="-4667.57" fy="9809.79" r=".4" gradientTransform="translate(125998.1606 264124.4341) scale(26.8278 -26.8278)" xlink:href="#Nepojmenovaný_přechod_196"/>
+    <radialGradient id="Nepojmenovaný_přechod_127-2" data-name="Nepojmenovaný přechod 127" cx="1547.22" cy="1151.08" fx="1547.22" fy="1151.08" r="14.17" gradientTransform="translate(-334.89 48.15) scale(.85)" xlink:href="#Nepojmenovaný_přechod_127"/>
+    <radialGradient id="Nepojmenovaný_přechod_127-3" data-name="Nepojmenovaný přechod 127" cx="1547.22" cy="1151.08" fx="1547.22" fy="1151.08" r="14.17" gradientTransform="translate(-334.89 48.15) scale(.85)" xlink:href="#Nepojmenovaný_přechod_127"/>
+    <clipPath id="clippath-40">
+      <path class="cls-153" d="M975.49,1032.04c0,6.69,5.42,12.11,12.11,12.11s12.11-5.42,12.11-12.11-5.42-12.11-12.11-12.11-12.11,5.42-12.11,12.11"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_127-4" data-name="Nepojmenovaný přechod 127" cx="-4612.9" cy="9971.9" fx="-4612.9" fy="9971.9" r=".81" gradientTransform="translate(69750.3568 149679.315) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_127"/>
+    <radialGradient id="Nepojmenovaný_přechod_127-5" data-name="Nepojmenovaný přechod 127" cx="1550.56" cy="1079.18" fx="1550.56" fy="1079.18" r="9.37" gradientTransform="translate(-334.89 48.15) scale(.85)" xlink:href="#Nepojmenovaný_přechod_127"/>
+    <radialGradient id="Nepojmenovaný_přechod_127-6" data-name="Nepojmenovaný přechod 127" cx="1550.56" cy="1079.18" fx="1550.56" fy="1079.18" r="9.37" gradientTransform="translate(-334.89 48.15) scale(.85)" xlink:href="#Nepojmenovaný_přechod_127"/>
+    <clipPath id="clippath-41">
+      <path class="cls-146" d="M982.45,970.58c0,4.42,3.59,8.01,8.01,8.01s8.01-3.59,8.01-8.01-3.59-8.01-8.01-8.01-8.01,3.59-8.01,8.01"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_127-7" data-name="Nepojmenovaný přechod 127" cx="-4612.71" cy="9976.02" fx="-4612.71" fy="9976.02" r=".54" gradientTransform="translate(69750.3568 149679.315) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_127"/>
+    <radialGradient id="Nepojmenovaný_přechod_127-8" data-name="Nepojmenovaný přechod 127" cx="1342.81" cy="1111.47" fx="1342.81" fy="1111.47" r="7.95" gradientTransform="translate(-334.89 48.15) scale(.85)" xlink:href="#Nepojmenovaný_přechod_127"/>
+    <radialGradient id="Nepojmenovaný_přechod_127-9" data-name="Nepojmenovaný přechod 127" cx="1342.81" cy="1111.47" fx="1342.81" fy="1111.47" r="7.95" gradientTransform="translate(-334.89 48.15) scale(.85)" xlink:href="#Nepojmenovaný_přechod_127"/>
+    <clipPath id="clippath-42">
+      <path class="cls-2" d="M806.09,998.18c0,3.75,3.04,6.8,6.8,6.8s6.8-3.04,6.8-6.8-3.04-6.8-6.8-6.8-6.8,3.04-6.8,6.8"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_127-10" data-name="Nepojmenovaný přechod 127" cx="-4624.62" cy="9974.17" fx="-4624.62" fy="9974.17" r=".46" gradientTransform="translate(69750.3568 149679.315) scale(14.9066 -14.9066)" xlink:href="#Nepojmenovaný_přechod_127"/>
+    <radialGradient id="Nepojmenovaný_přechod_127-11" data-name="Nepojmenovaný přechod 127" cx="166.51" cy="1478.8" fx="166.51" fy="1478.8" r="59.69" gradientTransform="translate(621.08 117.39) scale(1.67 .59)" xlink:href="#Nepojmenovaný_přechod_127"/>
+    <radialGradient id="Nepojmenovaný_přechod_127-12" data-name="Nepojmenovaný přechod 127" cx="166.51" cy="1478.8" fx="166.51" fy="1478.8" r="59.69" gradientTransform="translate(621.08 117.39) scale(1.67 .59)" xlink:href="#Nepojmenovaný_přechod_127"/>
+    <clipPath id="clippath-43">
+      <path class="cls-100" d="M799.67,988.16c0,19.41,44.68,35.15,99.79,35.15s99.79-15.74,99.79-35.15-44.68-35.14-99.79-35.14-99.79,15.74-99.79,35.14"/>
+    </clipPath>
+    <radialGradient id="Nepojmenovaný_přechod_127-13" data-name="Nepojmenovaný přechod 127" cx="-4692.07" cy="9953.11" fx="-4692.07" fy="9953.11" r="3.42" gradientTransform="translate(137705.0245 103197.6603) scale(29.1567 -10.2691)" xlink:href="#Nepojmenovaný_přechod_127"/>
+  </defs>
+  <g id="Vrstva_1-2" data-name="Vrstva 1">
+    <g>
+      <path class="cls-178" d="M1231.16,754.87c0-339.95-275.63-615.57-615.58-615.57S0,414.92,0,754.87s275.63,615.59,615.58,615.59,615.58-275.63,615.58-615.59"/>
+      <g>
+        <g>
+          <path class="cls-57" d="M553.94,172.74l-31.01-10.92c-1.39-.49-4.17-9.43-3.31-10.62l19.33-26.6,31.01,10.92c1.39.49,4.17,9.43,3.31,10.62l-19.33,26.6Z"/>
+          <path class="cls-278" d="M555.26,174.65l-25.19-7.24c-1.13-.32-3.17-6.88-2.42-7.78l16.63-20.26,25.19,7.24c1.13.32,3.17,6.88,2.42,7.78l-16.63,20.26Z"/>
+          <path class="cls-151" d="M556.58,176.57l-19.37-3.56c-.87-.16-2.16-4.33-1.54-4.95l13.93-13.92,19.37,3.56c.87.16,2.16,4.33,1.54,4.95l-13.93,13.93Z"/>
+          <path class="cls-169" d="M557.9,178.48l-13.55.13c-.61,0-1.16-1.77-.66-2.11l11.23-7.59,13.55-.13c.61,0,1.16,1.77.66,2.11l-11.23,7.59Z"/>
+        </g>
+        <g>
+          <path class="cls-57" d="M603.89,113.17l-27.27-18.36c-1.22-.82-1.67-10.18-.53-11.11l25.39-20.89,27.27,18.36c1.22.82,1.67,10.18.53,11.11l-25.39,20.89Z"/>
+          <path class="cls-278" d="M604.68,122.36l-20.61-13.43c-.92-.6-1.25-7.46-.39-8.14l19.23-15.34,20.61,13.43c.92.6,1.25,7.46.39,8.14l-19.23,15.34Z"/>
+          <path class="cls-151" d="M605.48,131.54l-13.96-8.5c-.62-.38-.83-4.74-.25-5.18l13.08-9.79,13.96,8.49c.62.38.83,4.74.25,5.18l-13.08,9.79Z"/>
+          <path class="cls-169" d="M606.28,140.73l-7.3-3.56c-.33-.16-.42-2.02-.11-2.21l6.92-4.24,7.3,3.56c.33.16.42,2.02.11,2.21l-6.92,4.24Z"/>
+        </g>
+        <g>
+          <path class="cls-57" d="M676.77,106.72l-24.6-27.48c-1.1-1.23.99-11.53,2.48-12.23l33.37-15.72,24.6,27.48c1.1,1.23-.99,11.53-2.48,12.23l-33.37,15.72Z"/>
+          <path class="cls-278" d="M676.97,106.66l-22.63-21.08c-1.01-.94.52-8.49,1.82-8.96l29.06-10.59,22.63,21.08c1.01.94-.52,8.49-1.82,8.96l-29.06,10.59Z"/>
+          <path class="cls-151" d="M677.17,106.59l-20.66-14.67c-.92-.66.05-5.45,1.16-5.7l24.74-5.46,20.66,14.67c.92.66-.05,5.45-1.16,5.7l-24.74,5.46Z"/>
+          <path class="cls-169" d="M677.38,106.53l-18.69-8.27c-.83-.37-.42-2.42.49-2.43l20.43-.33,18.69,8.27c.83.37.42,2.42-.49,2.43l-20.43.33Z"/>
+        </g>
+        <g>
+          <path class="cls-57" d="M752.71,141.06l-6.69-31.47c-.3-1.41,4.72-12.79,5.96-13.52l27.75-16.29,6.69,31.47c.3,1.41-4.72,12.79-5.96,13.52l-27.75,16.29Z"/>
+          <path class="cls-278" d="M750.94,143.99l-7.21-24.08c-.32-1.08,3.36-9.42,4.37-9.91l22.64-10.92,7.21,24.08c.32,1.08-3.36,9.42-4.37,9.91l-22.64,10.92Z"/>
+          <path class="cls-151" d="M749.16,146.92l-7.73-16.7c-.35-.75,1.99-6.05,2.78-6.3l17.54-5.56,7.73,16.7c.35.75-1.99,6.05-2.78,6.3l-17.54,5.56Z"/>
+          <path class="cls-169" d="M747.38,149.85l-8.25-9.31c-.37-.42.63-2.68,1.19-2.69l12.44-.19,8.25,9.31c.37.42-.63,2.68-1.19,2.69l-12.44.19Z"/>
+        </g>
+        <path class="cls-73" d="M610.61,898.13s46.37-211.69-144.1-413.37"/>
+        <path class="cls-72" d="M610.61,898.13s-12.45-224.76,65.05-337.74c77.5-112.98,5.49-212.25,5.49-212.25"/>
+        <path class="cls-78" d="M841.54,370.23s-2.49,33.61-106.44,122c-103.95,88.39-122.62,403.41-122.62,403.41"/>
+        <path class="cls-75" d="M617.45,897.51s25.43-295.61,105.82-371.04c50.42-47.31,89.91-46.91,122-42.95,18.69,2.31,94.59,2.33,113.26-10.12"/>
+        <path class="cls-77" d="M625.55,891.91s29.26-262.11,70.34-308.17c41.08-46.06,102.08-43.57,131.96-29.88,29.88,13.69,95.05,67.99,202.73,81.07"/>
+        <path class="cls-70" d="M1074.26,676.49s39.98-9.89,52.85-29.08"/>
+        <path class="cls-69" d="M1073.06,682.49s42.01,12.8,61.62,36.41"/>
+        <path class="cls-82" d="M1022.52,462.12s33.15-32.45,31.75-75.86"/>
+        <path class="cls-80" d="M1022.05,475.19s56.25,4.44,61.16-7.24"/>
+        <path class="cls-79" d="M869.86,332.57s61.62-56.96,56.49-122.31"/>
+        <path class="cls-66" d="M713.47,270.02s3.27-60.69,34.08-123.25"/>
+        <path class="cls-67" d="M689.19,273.75s-25.21-98.97-12.6-167.6"/>
+        <path class="cls-71" d="M608.9,309.7s-49.02-37.81-52.29-133.98"/>
+        <path class="cls-81" d="M626.17,296.16s-22.41-60.69-20.54-158.26"/>
+        <path class="cls-74" d="M451.57,411s5.6-77.5-30.81-112.98c-36.41-35.48-22.41-89.63-22.41-89.63"/>
+        <path class="cls-76" d="M408.79,462.12s-94.47-82.87-82.8-149.49c8.77-50.08-23.81-107.04-23.81-107.04"/>
+        <g>
+          <path class="cls-314" d="M378.74,177.01s1.12,7.81,4.22,16.33,8.18,17.77,16.09,20.64c7.92,2.87,18.64,1.68,27.39-.22,8.74-1.9,15.51-4.53,15.51-4.53,0,0-15.57-14.41-27.45-8.55-11.87,5.87-13.62-10.46-13.62-10.46,0,0-2.83-8.73-22.14-13.21Z"/>
+          <path class="cls-218" d="M390.46,164.31c-1.19.71-1.45,7.62.17,15.63,1.14,5.61,3.34,11.69,6.25,16.42,1.97,3.21,4.08,5.79,6.25,6.57,5.94,2.15,15.14,1.11,23.02-.98,7.88-2.08,14.43-5.21,15.07-7.23s-11.31-14.64-20.65-11.56c-9.34,3.08-11.24-9.97-11.24-9.97,0,0-3.19-6.23-18.86-8.89Z"/>
+          <path class="cls-316" d="M403.12,151.59c-2.38,1.41-4.17,7.5-3.87,14.92.24,5.85,1.82,12.38,3.96,17.53,1.71,4.1,3.49,7.3,4.93,7.82,3.96,1.43,11.64.54,18.65-1.73s13.35-5.9,14.63-9.93-7.05-14.87-13.85-14.57c-6.8.3-8.86-9.48-8.86-9.48,0,0-3.55-3.74-15.59-4.57Z"/>
+          <path class="cls-327" d="M416.36,139.04c-3.57,2.12-7.03,7.39-7.91,14.22-.78,6.09.19,13.09,1.68,18.64,1.35,5.02,2.89,8.81,3.62,9.07,1.98.72,8.14-.04,14.28-2.48,6.14-2.44,12.27-6.58,14.19-12.63s-2.79-15.11-7.06-17.58-6.48-8.99-6.48-8.99c0,0-3.92-1.24-12.32-.24Z"/>
+          <path class="cls-227" d="M438.68,123.96s-4.28,1.26-9.04,4.08-10.01,7.23-11.95,13.51-1.51,13.8-.61,19.75,2.3,10.32,2.3,10.32c0,0,4.63-.61,9.91-3.23s11.19-7.26,13.75-15.32c2.56-8.06,1.47-15.34-.26-20.6s-4.1-8.5-4.1-8.5Z"/>
+        </g>
+        <g>
+          <path class="cls-314" d="M269.99,189.78s3.43,6.2,8.85,11.96c5.42,5.76,12.82,11.08,20.76,9.31,7.94-1.77,17.1-8.59,24.28-14.97s12.38-12.31,12.38-12.31c0,0-18.35-4.16-27.08,7.35-8.73,11.52-15.38-1.77-15.38-1.77,0,0-5.24-6.08-23.81.42Z"/>
+          <path class="cls-218" d="M326.88,168.55c-.74-2.51-12.77-5.82-21.37-1.77-1.14.54-2.23,1.12-3.28,1.83-1.89,1.28-3.67,1.96-4.73,2.48-4.81,2.34-8.9-3.09-9.49-1.35s-4.97-.58-18.31,6.24c.33,1.08,3.49,6.71,8.14,11.95,2.35,2.65,5.05,5.14,7.88,7.08,4.06,2.8,8.17,4.48,11.44,3.75,3.29-.73,7.66-3.95,11.98-7.98,3.04-2.84,6.03-6.03,8.7-9.13,5.34-6.19,9.43-11.76,9.03-13.1Z"/>
+          <path class="cls-316" d="M317.46,153.91c-1.48-5.02-11.42-8.65-18.78-7.7-1.21.16-2.36.25-3.43.46-2.33.45-4.25.58-4.96.92-3.21,1.56-6.92-.38-8.11,3.11-1.19,3.49-4.7,4.91-12.8,12.05.66,2.16,3.53,7.24,7.44,11.95,2.25,2.7,4.78,5.2,7.34,7.25,4.3,3.45,8.36,5.6,10.53,5.12s6.22-4.28,10.21-9.31c2.42-3.06,4.75-6.51,6.87-9.94,3.6-5.84,6.48-11.22,5.69-13.9Z"/>
+          <path class="cls-327" d="M307.95,140.85c-2.23-7.53-10.27-12.17-16.19-13.62-1.32-.32-2.49-.7-3.58-.92-2.8-.55-4.84-.81-5.19-.64-1.6.78-4.95,2.33-6.73,7.57s-4.43,10.41-7.29,17.87c.99,3.24,3.54,7.79,6.74,11.94,2.13,2.77,4.49,5.3,6.79,7.41,4.51,4.15,8.54,6.72,9.63,6.48s4.89-4.53,8.43-10.65c1.87-3.23,3.58-6.92,5.04-10.75,2.04-5.35,3.53-10.68,2.35-14.69Z"/>
+          <path class="cls-227" d="M275.89,104.44s-2.97,5.04-5.34,12.03c-2.37,6.98-4.16,15.91-1.79,23.68,2.37,7.77,7.62,14.61,12.29,19.51s8.73,7.85,8.73,7.85c0,0,3.7-4.74,6.66-11.99s5.18-17,2.21-27.04c-2.97-10.04-8.66-16.05-13.6-19.55s-9.15-4.49-9.15-4.49Z"/>
+        </g>
+        <g>
+          <path class="cls-260" d="M321.5,390.34c0-4.52-3.66-8.18-8.18-8.18s-8.18,3.66-8.18,8.18,3.66,8.18,8.18,8.18,8.18-3.66,8.18-8.18"/>
+          <path class="cls-310" d="M316.97,390.2c0-1.93-1.57-3.5-3.5-3.5s-3.5,1.57-3.5,3.5,1.57,3.5,3.5,3.5,3.5-1.57,3.5-3.5"/>
+        </g>
+        <path class="cls-177" d="M517.37,426.02c0-50.06-40.59-90.64-90.65-90.64s-90.65,40.59-90.65,90.64,40.59,90.65,90.65,90.65,90.65-40.59,90.65-90.65"/>
+        <path class="cls-22" d="M328.32,119.99c0-26.73-21.68-48.41-48.41-48.41s-48.41,21.67-48.41,48.41,21.67,48.41,48.41,48.41,48.41-21.67,48.41-48.41"/>
+        <path class="cls-19" d="M481.45,140.53c0-26.73-21.68-48.41-48.41-48.41s-48.41,21.67-48.41,48.41,21.67,48.41,48.41,48.41,48.41-21.67,48.41-48.41"/>
+        <path class="cls-233" d="M745.5,301.84c0-43.87-35.57-79.44-79.44-79.44s-79.44,35.57-79.44,79.44,35.57,79.44,79.44,79.44,79.44-35.57,79.44-79.44"/>
+        <path class="cls-23" d="M593.49,130.97c0-27.99-22.69-50.68-50.68-50.68s-50.68,22.69-50.68,50.68,22.69,50.68,50.68,50.68,50.68-22.69,50.68-50.68"/>
+        <path class="cls-18" d="M650.45,62.81c0-27.99-22.69-50.68-50.68-50.68s-50.68,22.69-50.68,50.68,22.69,50.68,50.68,50.68,50.68-22.69,50.68-50.68"/>
+        <path class="cls-21" d="M740.08,50.68c0-27.99-22.69-50.68-50.68-50.68s-50.68,22.69-50.68,50.68,22.69,50.68,50.68,50.68,50.68-22.69,50.68-50.68"/>
+        <path class="cls-20" d="M831.58,77.75c0-27.99-22.69-50.68-50.68-50.68s-50.68,22.69-50.68,50.68,22.69,50.68,50.68,50.68,50.68-22.69,50.68-50.68"/>
+        <path class="cls-172" d="M949.51,332.65c0-43.87-35.57-79.44-79.44-79.44s-79.44,35.57-79.44,79.44,35.57,79.44,79.44,79.44,79.44-35.57,79.44-79.44"/>
+        <path class="cls-40" d="M965.41,178.9c0-21.71-17.6-39.32-39.32-39.32s-39.32,17.6-39.32,39.32,17.6,39.32,39.32,39.32,39.32-17.6,39.32-39.32"/>
+        <path class="cls-5" d="M1072.76,475.19c0-43.87-35.57-79.44-79.44-79.44s-79.44,35.57-79.44,79.44,35.57,79.44,79.44,79.44,79.44-35.57,79.44-79.44"/>
+        <path class="cls-46" d="M1082.28,308.06c0-16.13-13.08-29.2-29.2-29.2s-29.2,13.08-29.2,29.2,13.08,29.2,29.2,29.2,29.2-13.08,29.2-29.2"/>
+        <path class="cls-37" d="M1119.72,507.57c0-13.44-10.9-24.34-24.34-24.34s-24.34,10.9-24.34,24.34,10.9,24.34,24.34,24.34,24.34-10.9,24.34-24.34"/>
+        <path class="cls-199" d="M1158.04,646.99c0-43.87-35.57-79.44-79.44-79.44s-79.44,35.57-79.44,79.44,35.57,79.44,79.44,79.44,79.44-35.57,79.44-79.44"/>
+        <path class="cls-38" d="M1171.07,638.14c0-13.07-10.6-23.67-23.67-23.67s-23.67,10.6-23.67,23.67,10.6,23.67,23.67,23.67,23.67-10.6,23.67-23.67"/>
+        <path class="cls-45" d="M1184.95,745.91c0-13.44-10.9-24.34-24.34-24.34s-24.34,10.9-24.34,24.34,10.9,24.34,24.34,24.34,24.34-10.9,24.34-24.34"/>
+        <g>
+          <path class="cls-29" d="M573.88,414.66c0-3.09-2.51-5.6-5.6-5.6s-5.6,2.51-5.6,5.6,2.51,5.6,5.6,5.6,5.6-2.51,5.6-5.6"/>
+          <path class="cls-310" d="M570.78,414.56c0-1.32-1.07-2.4-2.4-2.4s-2.4,1.07-2.4,2.4,1.07,2.4,2.4,2.4,2.4-1.07,2.4-2.4"/>
+        </g>
+        <g>
+          <path class="cls-175" d="M344.72,103.83c0-3.09-2.51-5.6-5.6-5.6s-5.6,2.51-5.6,5.6,2.51,5.6,5.6,5.6,5.6-2.51,5.6-5.6"/>
+          <path class="cls-310" d="M341.61,103.73c0-1.32-1.07-2.4-2.4-2.4s-2.4,1.07-2.4,2.4,1.07,2.4,2.4,2.4,2.4-1.07,2.4-2.4"/>
+        </g>
+        <g>
+          <path class="cls-267" d="M699.85,667.26c0-5.91-4.79-10.7-10.7-10.7s-10.7,4.79-10.7,10.7,4.79,10.7,10.7,10.7,10.7-4.79,10.7-10.7"/>
+          <path class="cls-310" d="M693.92,667.07c0-2.53-2.05-4.58-4.58-4.58s-4.58,2.05-4.58,4.58,2.05,4.58,4.58,4.58,4.58-2.05,4.58-4.58"/>
+        </g>
+        <g>
+          <path class="cls-61" d="M783.26,210.73c0-4.33-3.51-7.85-7.85-7.85s-7.85,3.51-7.85,7.85,3.51,7.85,7.85,7.85,7.85-3.51,7.85-7.85"/>
+          <path class="cls-345" d="M778.91,210.59c0-1.86-1.51-3.36-3.36-3.36s-3.36,1.51-3.36,3.36,1.51,3.36,3.36,3.36,3.36-1.51,3.36-3.36"/>
+        </g>
+        <g>
+          <path class="cls-273" d="M541.47,633.72c0-8.75-7.1-15.85-15.85-15.85s-15.85,7.1-15.85,15.85,7.1,15.85,15.85,15.85,15.85-7.1,15.85-15.85"/>
+          <path class="cls-345" d="M532.68,633.45c0-3.75-3.04-6.79-6.79-6.79s-6.79,3.04-6.79,6.79,3.04,6.79,6.79,6.79,6.79-3.04,6.79-6.79"/>
+        </g>
+        <g>
+          <path class="cls-168" d="M1079.55,439.79c0-4.33-3.51-7.85-7.85-7.85s-7.85,3.51-7.85,7.85,3.51,7.85,7.85,7.85,7.85-3.51,7.85-7.85"/>
+          <path class="cls-193" d="M1075.2,439.66c0-1.86-1.51-3.36-3.36-3.36s-3.36,1.51-3.36,3.36,1.51,3.36,3.36,3.36,3.36-1.51,3.36-3.36"/>
+        </g>
+        <g>
+          <path class="cls-217" d="M1083.53,722.57c0-3.71-3.01-6.73-6.73-6.73s-6.73,3.01-6.73,6.73,3.01,6.73,6.73,6.73,6.73-3.01,6.73-6.73"/>
+          <path class="cls-215" d="M1079.8,722.46c0-1.59-1.29-2.88-2.88-2.88s-2.88,1.29-2.88,2.88,1.29,2.88,2.88,2.88,2.88-1.29,2.88-2.88"/>
+        </g>
+        <g>
+          <path class="cls-319" d="M1164.5,685.59c0-2.15-1.74-3.9-3.9-3.9s-3.9,1.74-3.9,3.9,1.74,3.9,3.9,3.9,3.9-1.74,3.9-3.9"/>
+          <path class="cls-215" d="M1162.34,685.52c0-.92-.75-1.67-1.67-1.67s-1.67.75-1.67,1.67.75,1.67,1.67,1.67,1.67-.75,1.67-1.67"/>
+        </g>
+        <g>
+          <path class="cls-1" d="M1112.08,614.77c0-1.38-1.12-2.49-2.49-2.49s-2.49,1.12-2.49,2.49,1.12,2.49,2.49,2.49,2.49-1.12,2.49-2.49"/>
+          <path class="cls-215" d="M1110.69,614.73c0-.59-.48-1.07-1.07-1.07s-1.07.48-1.07,1.07.48,1.07,1.07,1.07,1.07-.48,1.07-1.07"/>
+        </g>
+        <g>
+          <path class="cls-220" d="M1029.06,559.11c0-1.61-1.3-2.91-2.91-2.91s-2.91,1.3-2.91,2.91,1.3,2.91,2.91,2.91,2.91-1.3,2.91-2.91"/>
+          <path class="cls-215" d="M1027.44,559.06c0-.69-.56-1.25-1.25-1.25s-1.25.56-1.25,1.25.56,1.25,1.25,1.25,1.25-.56,1.25-1.25"/>
+        </g>
+        <g>
+          <path class="cls-105" d="M1141.49,597.16c0-.93-.76-1.69-1.69-1.69s-1.69.76-1.69,1.69.76,1.69,1.69,1.69,1.69-.76,1.69-1.69"/>
+          <path class="cls-215" d="M1140.55,597.14c0-.4-.32-.72-.72-.72s-.72.32-.72.72.32.72.72.72.72-.32.72-.72"/>
+        </g>
+        <g>
+          <path class="cls-200" d="M1098.27,479.93c0-2.15-1.74-3.89-3.89-3.89s-3.89,1.74-3.89,3.89,1.74,3.89,3.89,3.89,3.89-1.74,3.89-3.89"/>
+          <path class="cls-193" d="M1096.11,479.86c0-.92-.75-1.67-1.67-1.67s-1.67.75-1.67,1.67.75,1.67,1.67,1.67,1.67-.75,1.67-1.67"/>
+        </g>
+        <g>
+          <path class="cls-340" d="M1098.67,463.72c0-1.27-1.03-2.29-2.29-2.29s-2.29,1.03-2.29,2.29,1.03,2.29,2.29,2.29,2.29-1.03,2.29-2.29"/>
+          <path class="cls-193" d="M1097.4,463.68c0-.54-.44-.98-.98-.98s-.98.44-.98.98.44.98.98.98.98-.44.98-.98"/>
+        </g>
+        <g>
+          <path class="cls-258" d="M958.6,406.62c0-1.48-1.2-2.67-2.67-2.67s-2.67,1.2-2.67,2.67,1.2,2.67,2.67,2.67,2.67-1.2,2.67-2.67"/>
+          <path class="cls-193" d="M957.12,406.57c0-.63-.51-1.15-1.15-1.15s-1.15.51-1.15,1.15.51,1.15,1.15,1.15,1.15-.51,1.15-1.15"/>
+        </g>
+        <g>
+          <path class="cls-117" d="M920.11,291.75c0-1.48-1.2-2.67-2.67-2.67s-2.67,1.2-2.67,2.67,1.2,2.67,2.67,2.67,2.67-1.2,2.67-2.67"/>
+          <path class="cls-193" d="M918.63,291.7c0-.63-.51-1.15-1.15-1.15s-1.15.51-1.15,1.15.51,1.15,1.15,1.15,1.15-.51,1.15-1.15"/>
+        </g>
+        <g>
+          <path class="cls-283" d="M885.07,171.09c0-1.48-1.2-2.67-2.67-2.67s-2.67,1.2-2.67,2.67,1.2,2.67,2.67,2.67,2.67-1.2,2.67-2.67"/>
+          <path class="cls-193" d="M883.59,171.05c0-.63-.51-1.15-1.15-1.15s-1.15.51-1.15,1.15.51,1.15,1.15,1.15,1.15-.51,1.15-1.15"/>
+        </g>
+        <g>
+          <path class="cls-158" d="M646.4,66.32c0-3.43-2.78-6.21-6.21-6.21s-6.21,2.78-6.21,6.21,2.78,6.21,6.21,6.21,6.21-2.78,6.21-6.21"/>
+          <path class="cls-345" d="M642.95,66.21c0-1.47-1.19-2.66-2.66-2.66s-2.66,1.19-2.66,2.66,1.19,2.66,2.66,2.66,2.66-1.19,2.66-2.66"/>
+        </g>
+        <g>
+          <path class="cls-230" d="M620.73,55.03c0-2.27-1.84-4.12-4.12-4.12s-4.12,1.84-4.12,4.12,1.84,4.12,4.12,4.12,4.12-1.84,4.12-4.12"/>
+          <path class="cls-345" d="M618.45,54.96c0-.97-.79-1.76-1.76-1.76s-1.76.79-1.76,1.76.79,1.76,1.76,1.76,1.76-.79,1.76-1.76"/>
+        </g>
+        <g>
+          <path class="cls-124" d="M789.73,54.1c0-2.27-1.84-4.12-4.12-4.12s-4.12,1.84-4.12,4.12,1.84,4.12,4.12,4.12,4.12-1.84,4.12-4.12"/>
+          <path class="cls-345" d="M787.45,54.02c0-.97-.79-1.76-1.76-1.76s-1.76.79-1.76,1.76.79,1.76,1.76,1.76,1.76-.79,1.76-1.76"/>
+        </g>
+        <g>
+          <path class="cls-276" d="M572.49,192.9c0-2.27-1.84-4.12-4.12-4.12s-4.12,1.84-4.12,4.12,1.84,4.12,4.12,4.12,4.12-1.84,4.12-4.12"/>
+          <path class="cls-345" d="M570.21,192.83c0-.97-.79-1.76-1.76-1.76s-1.76.79-1.76,1.76.79,1.76,1.76,1.76,1.76-.79,1.76-1.76"/>
+        </g>
+        <g>
+          <path class="cls-173" d="M543.69,184.89c0-2.57-2.09-4.66-4.66-4.66s-4.66,2.09-4.66,4.66,2.09,4.66,4.66,4.66,4.66-2.09,4.66-4.66"/>
+          <path class="cls-345" d="M541.11,184.81c0-1.1-.89-2-2-2s-2,.89-2,2,.89,2,2,2,2-.89,2-2"/>
+        </g>
+        <g>
+          <g>
+            <path class="cls-314" d="M403.35,464.57s9.52,3.4,21.04,4.99c11.52,1.59,25.03,1.36,33.02-5.9s13.05-20.13,16.12-31.18c3.07-11.05,4.14-20.28,4.14-20.28,0,0-25.65,9.04-26.1,26-.45,16.97-20,9.19-20,9.19,0,0-11.58-2.02-28.22,17.19Z"/>
+            <path class="cls-218" d="M395.96,443.68c.09,1.77,7.76,6.2,17.82,9.15,7.04,2.06,15.24,3.2,22.33,2.74,4.83-.31,9.02-1.17,11.2-3.15,5.99-5.45,10.31-16.5,12.66-26.67,2.35-10.17,2.72-19.47.82-21.4s-23.37,4.07-25.45,16.5-18.02,6.78-18.02,6.78c0,0-8.97-.11-21.36,16.06Z"/>
+            <path class="cls-316" d="M389.11,421.73c.18,3.55,6.01,9.21,14.6,13.31,6.77,3.23,15.11,5.34,22.23,5.99,5.68.52,10.37.41,11.82-.91,3.99-3.63,7.57-12.87,9.19-22.17,1.62-9.3,1.3-18.66-2.5-22.52-3.8-3.86-21.08-.9-24.8,6.99-3.72,7.89-16.05,4.38-16.05,4.38,0,0-6.36,1.79-14.5,14.94Z"/>
+            <path class="cls-327" d="M382.8,399.21c.27,5.32,4.18,12.39,11.39,17.47,6.44,4.53,14.95,7.62,22.12,9.24,6.5,1.47,11.72,1.99,12.45,1.32,2-1.82,4.82-9.25,5.73-17.67.9-8.42-.12-17.84-5.82-23.64-5.7-5.79-18.79-5.87-24.15-2.52-5.36,3.35-14.07,1.97-14.07,1.97,0,0-3.75,3.7-7.64,13.82Z"/>
+            <path class="cls-227" d="M379.06,364.9s-1.14,5.6-.78,12.69c.36,7.09,2.2,15.67,8.17,21.62,5.97,5.95,14.74,9.97,22.02,12.5,7.28,2.53,13.07,3.56,13.07,3.56,0,0,2.08-5.62,2.26-13.17.18-7.55-1.54-17.03-9.15-24.75-7.61-7.72-16.5-10.84-23.5-12.02-7-1.18-12.09-.43-12.09-.43Z"/>
+          </g>
+          <g>
+            <path class="cls-314" d="M432.66,447.6s3.75,9.39,10.19,19.07c6.43,9.68,15.55,19.66,26.28,20.84s23.73-3.54,34.04-8.56c10.31-5.02,17.94-10.32,17.94-10.32,0,0-23.75-13.24-36.77-2.35-13.01,10.89-20.12-8.91-20.12-8.91,0,0-6.16-10.02-31.56-9.77Z"/>
+            <path class="cls-218" d="M442.05,431.76c-.13,2.1,3.39,11.45,8.94,20.5,5.56,9.04,13.16,17.78,21.21,18.67s19.19-3.2,28.37-8.17c9.18-4.98,16.39-10.85,16.58-13.55.09-1.35-6.7-5.85-14.21-8.34-4.36-1.45-8.94-2.31-12.95-1.22-.83.23-1.62.53-2.4.88-4.28,1.94-8.05,1.08-10.38-.19-4.11-2.25-7.29-7.72-8.42-6.7-.12.11-.52-.6-1.76-1.15-3.52-1.57-11.29-2.95-24.99-.71Z"/>
+            <path class="cls-316" d="M450.85,416.68c-.26,4.21,3.02,13.52,7.7,21.92,4.68,8.41,10.77,15.91,16.13,16.5s14.66-2.85,22.7-7.79,14.84-11.38,15.22-16.78c.19-2.7-4.78-7.09-10-10.42-3.49-2.23-7.02-4.12-10.29-4.47-.71-.08-1.39-.1-2.06-.11-4.01-.08-7.47-1.7-9.02-2.55-2.74-1.5-6.2-4.38-8.45-2.33-.25.23-.76.05-1.67-.29-4.19,1.03-10.95,2.04-20.26,6.34Z"/>
+            <path class="cls-327" d="M458.49,403.46c-.38,6.31,2.65,15.58,6.46,23.35,3.8,7.77,8.37,14.03,11.06,14.33,2.68.29,10.12-2.51,17.03-7.41,6.91-4.9,13.29-11.9,13.86-20.01.28-4.06-2.73-8.65-5.79-12.5-2.55-3.2-5.1-6.03-7.63-7.73-.6-.4-1.18-.76-1.72-1.1-3.76-2.35-6.89-4.48-7.66-4.9-1.37-.75-5.11-1.03-8.49,2.03-.37.34-.88.49-1.59.56-4.63,2.99-10.62,7.03-15.53,13.39Z"/>
+            <path class="cls-227" d="M486.93,364.05s-4.95,2.86-10.03,7.82-10.28,12.03-10.8,20.44c-.51,8.41,2.29,17.65,5.21,24.78,2.93,7.13,5.98,12.15,5.98,12.15,0,0,5.59-2.16,11.36-7.02,5.78-4.86,11.74-12.43,12.5-23.24.38-5.41-.32-10.29-1.59-14.58s-3.09-7.98-4.96-10.99c-3.75-6.03-7.68-9.35-7.68-9.35Z"/>
+          </g>
+          <g>
+            <path class="cls-314" d="M420.59,529.41s9.94-1.83,20.7-6.23c10.76-4.4,22.34-11.38,25.6-21.67,3.27-10.29,1.2-23.96-1.69-35.06-2.89-11.1-6.59-19.63-6.59-19.63,0,0-17.66,20.68-9.54,35.59,8.12,14.9-12.69,17.98-12.69,17.98,0,0-11.03,4.07-15.79,29.02Z"/>
+            <path class="cls-218" d="M451.65,494.82c2.54-2.4,4.29-5.12,4.44-7.42.14-2.14-.29-5.8-1.25-9.73-1.48-6.1-3.74-12.55-7.43-17.35-3.65-4.75-7.19-7.83-9.78-9.87-2.71-2.14-4.43-3.08-4.43-3.08,0,0-10.73,14.5-6.83,26.82.32,1.02.75,2.03,1.29,3.01,6.56,11.8-8.55,14.77-7.92,15.33.75.68-6.63,4.28-9.16,23.27.77.2,9.03-1.16,17.96-4.36,9.39-3.36,19.48-8.68,23.1-16.62Z"/>
+            <path class="cls-316" d="M434.58,489.96c4.21-2.09,7.22-4.57,7.33-6.11.09-1.43-.61-5.8-2.38-10.66-2.27-6.23-5.78-13.02-11.73-17.17-5.92-4.13-11.35-5.56-15.3-6.12-4.01-.57-6.51-.16-6.51-.16,0,0-6.49,11.45-2.66,21.67.3.81.67,1.61,1.12,2.4,4.99,8.7-4.41,11.56-3.15,12.69,1.51,1.35-2.23,4.5-2.53,17.53,1.55.41,8.13-.46,15.21-2.48,8.05-2.3,16.62-5.98,20.6-11.58Z"/>
+            <path class="cls-327" d="M416.53,487.02c5.89-1.78,10.16-4.02,10.21-4.79.05-.71-.84-5.83-3.51-11.59-2.97-6.41-7.83-13.49-16.03-17-8.19-3.49-15.53-3.33-20.83-2.36-5.32.96-8.6,2.77-8.6,2.77,0,0-2.29,8.41,1.52,16.52.28.6.6,1.19.95,1.79,3.39,5.61-.26,8.35,1.62,10.05,2.26,2.03,2.18,4.71,4.1,11.78,2.32.61,7.26.31,12.47-.61,6.73-1.19,13.76-3.29,18.1-6.54Z"/>
+            <path class="cls-227" d="M349.46,458.44s1.83,5.42,5.69,11.37c3.86,5.96,9.77,12.45,17.91,14.61,8.15,2.16,17.75,1.23,25.32-.23s13.09-3.47,13.09-3.47c0,0-1.02-5.9-4.65-12.52-3.63-6.62-9.87-13.96-20.33-16.83s-19.71-1.1-26.36,1.39-10.68,5.69-10.68,5.69Z"/>
+          </g>
+        </g>
+        <g>
+          <g>
+            <path class="cls-57" d="M630.07,311.54l-43.74,22.51c-1.95,1.01-3.96-1.79-2.38-3.32l35.33-34.23,43.74-22.51c1.95-1.01,3.96,1.79,2.38,3.32l-35.33,34.23Z"/>
+            <path class="cls-94" d="M636.82,320.95l-40.4,20.11c-1.8.9-3.81-1.9-2.38-3.32l31.99-31.83,40.4-20.11c1.8-.9,3.81,1.9,2.38,3.32l-31.99,31.83Z"/>
+            <path class="cls-278" d="M643.57,330.35l-37.05,17.71c-1.65.79-3.66-2-2.38-3.32l28.64-29.43,37.05-17.71c1.65-.79,3.66,2,2.38,3.32l-28.64,29.43Z"/>
+            <path class="cls-190" d="M650.32,339.76l-33.7,15.31c-1.51.68-3.51-2.11-2.38-3.32l25.29-27.03,33.7-15.31c1.51-.68,3.51,2.11,2.38,3.32l-25.29,27.03Z"/>
+            <path class="cls-151" d="M657.07,349.16l-30.36,12.91c-1.36.58-3.36-2.22-2.38-3.32l21.95-24.63,30.36-12.91c1.36-.58,3.36,2.22,2.38,3.32l-21.95,24.63Z"/>
+            <path class="cls-262" d="M663.81,358.57l-27.01,10.5c-1.21.47-3.21-2.33-2.38-3.32l18.6-22.23,27.01-10.5c1.21-.47,3.21,2.33,2.38,3.32l-18.6,22.23Z"/>
+            <path class="cls-169" d="M670.56,367.97l-23.67,8.1c-1.06.36-3.06-2.43-2.38-3.32l15.26-19.83,23.67-8.1c1.06-.36,3.06,2.43,2.38,3.32l-15.26,19.83Z"/>
+          </g>
+          <g>
+            <path class="cls-57" d="M696.86,286.49l-49.14-2.35c-2.19-.1-2.54-3.53-.41-4.06l47.71-12.01,49.14,2.35c2.19.1,2.54,3.53.41,4.06l-47.71,12.01Z"/>
+            <path class="cls-94" d="M698.01,298.01l-45.04-2.75c-2.01-.12-2.35-3.55-.41-4.06l43.61-11.6,45.04,2.75c2.01.12,2.35,3.55.41,4.06l-43.61,11.6Z"/>
+            <path class="cls-278" d="M699.15,309.53l-40.94-3.16c-1.83-.14-2.17-3.56-.41-4.06l39.51-11.19,40.94,3.16c1.83.14,2.17,3.56.41,4.06l-39.51,11.19Z"/>
+            <path class="cls-190" d="M700.3,321.05l-36.84-3.57c-1.65-.16-1.99-3.58-.41-4.06l35.41-10.78,36.84,3.57c1.65.16,1.99,3.58.41,4.06l-35.41,10.78Z"/>
+            <path class="cls-151" d="M701.45,332.56l-32.75-3.98c-1.46-.18-1.8-3.6-.41-4.06l31.31-10.37,32.75,3.98c1.46.18,1.8,3.6.41,4.06l-31.31,10.38Z"/>
+            <path class="cls-262" d="M702.6,344.08l-28.65-4.39c-1.28-.2-1.62-3.62-.41-4.06l27.22-9.97,28.65,4.39c1.28.2,1.62,3.62.41,4.06l-27.22,9.97Z"/>
+            <path class="cls-169" d="M703.75,355.6l-24.55-4.8c-1.1-.21-1.44-3.64-.41-4.06l23.12-9.56,24.55,4.8c1.1.21,1.44,3.64.41,4.06l-23.12,9.56Z"/>
+          </g>
+        </g>
+        <g>
+          <g>
+            <path class="cls-332" d="M834.92,346.33l3.71,30.25c.63,5.11-2.89,8.14-7.85,6.77l-29.37-8.12c-4.96-1.37-9.5-6.63-10.12-11.74l-3.71-30.25c-.63-5.11,2.89-8.14,7.85-6.77l29.37,8.12c4.96,1.37,9.5,6.63,10.12,11.74"/>
+            <path class="cls-290" d="M843.39,346.28l-3.37,28.91c-.57,4.89-4.32,6.85-8.38,4.38l-24.03-14.61c-4.06-2.47-6.89-8.43-6.32-13.32l3.37-28.91c.57-4.89,4.32-6.85,8.38-4.38l24.03,14.61c4.06,2.47,6.89,8.43,6.32,13.32"/>
+            <path class="cls-8" d="M851.86,346.23l-10.45,27.58c-1.77,4.66-5.76,5.55-8.92,1.98l-18.69-21.11c-3.16-3.57-4.29-10.24-2.52-14.9l10.45-27.58c1.77-4.66,5.76-5.55,8.92-1.98l18.69,21.11c3.16,3.57,4.29,10.24,2.52,14.9"/>
+            <path class="cls-182" d="M860.32,346.19l-17.53,26.25c-2.96,4.44-7.19,4.25-9.45-.41l-13.35-27.6c-2.26-4.66-1.68-12.04,1.28-16.48l17.53-26.25c2.96-4.44,7.19-4.25,9.45.41l13.35,27.6c2.26,4.66,1.68,12.04-1.28,16.48"/>
+            <path class="cls-264" d="M868.79,346.14l-24.61,24.91c-4.16,4.21-8.63,2.95-9.98-2.81l-8.01-34.09c-1.35-5.76.92-13.85,5.08-18.06l24.61-24.91c4.16-4.21,8.63-2.95,9.98,2.81l8.01,34.09c1.35,5.76-.92,13.85-5.08,18.06"/>
+          </g>
+          <g>
+            <path class="cls-193" d="M871.23,370.49l-29.49,7.68c-4.98,1.3-6.51,5.68-3.41,9.79l18.36,24.33c3.1,4.11,9.66,6.39,14.64,5.09l29.49-7.68c4.98-1.3,6.51-5.68,3.41-9.79l-18.36-24.32c-3.1-4.11-9.66-6.39-14.64-5.09"/>
+            <path class="cls-290" d="M868.16,362.6l-25.65,13.77c-4.33,2.33-4.77,6.54-.98,9.41l22.43,16.97c3.79,2.87,10.38,3.31,14.71.98l25.65-13.77c4.33-2.33,4.78-6.54.98-9.41l-22.43-16.97c-3.79-2.87-10.38-3.31-14.71-.98"/>
+            <path class="cls-8" d="M865.09,354.71l-21.8,19.86c-3.68,3.36-3.04,7.4,1.44,9.02l26.5,9.61c4.48,1.62,11.1.22,14.78-3.14l21.8-19.86c3.68-3.36,3.04-7.4-1.44-9.02l-26.5-9.61c-4.48-1.62-11.1-.22-14.78,3.14"/>
+            <path class="cls-182" d="M862.02,346.82l-17.96,25.96c-3.03,4.39-1.31,8.25,3.86,8.63l30.58,2.26c5.17.38,11.82-2.87,14.85-7.25l17.96-25.96c3.04-4.39,1.31-8.25-3.86-8.63l-30.57-2.26c-5.17-.38-11.82,2.87-14.85,7.25"/>
+            <path class="cls-264" d="M858.95,338.93l-14.11,32.05c-2.38,5.42.43,9.11,6.28,8.25l34.65-5.1c5.86-.86,12.54-5.95,14.92-11.37l14.11-32.05c2.39-5.42-.43-9.11-6.28-8.25l-34.65,5.1c-5.86.86-12.54,5.95-14.92,11.37"/>
+          </g>
+        </g>
+        <g>
+          <g>
+            <path class="cls-193" d="M1001.91,507.72c4.66,1.89,1.8,11.92-6.38,22.39-8.19,10.47-18.6,17.42-23.26,15.53-4.66-1.89-1.81-11.92,6.38-22.39,8.19-10.47,18.6-17.42,23.26-15.53"/>
+            <path class="cls-249" d="M986.8,501.72c4.79,1.76,3.47,10.57-2.94,19.68-6.41,9.11-15.5,15.06-20.29,13.3-4.79-1.76-3.47-10.57,2.94-19.68,6.41-9.11,15.5-15.06,20.29-13.3"/>
+            <path class="cls-231" d="M971.69,495.73c4.92,1.63,5.14,9.23.5,16.98-4.64,7.74-12.39,12.7-17.31,11.07-4.92-1.63-5.14-9.23-.5-16.97,4.64-7.74,12.39-12.7,17.31-11.07"/>
+            <path class="cls-112" d="M956.57,489.74c5.04,1.5,6.81,7.89,3.93,14.27-2.87,6.38-9.29,10.34-14.33,8.84-5.04-1.5-6.81-7.89-3.93-14.27,2.87-6.38,9.29-10.34,14.33-8.84"/>
+            <path class="cls-241" d="M941.46,483.74c5.17,1.37,8.47,6.55,7.37,11.56-1.1,5.02-6.18,7.98-11.35,6.61-5.17-1.37-8.47-6.55-7.37-11.56,1.1-5.02,6.18-7.98,11.35-6.61"/>
+            <path class="cls-315" d="M926.35,477.75c5.3,1.24,10.14,5.2,10.81,8.86.67,3.65-3.08,5.61-8.38,4.38-5.3-1.24-10.14-5.2-10.81-8.86s3.08-5.61,8.38-4.38"/>
+          </g>
+          <g>
+            <path class="cls-193" d="M985.63,401.37c4.57-3.87,13.55,4.67,20.06,19.07,6.52,14.4,8.1,29.2,3.53,33.07-4.57,3.87-13.55-4.67-20.06-19.07-6.52-14.4-8.1-29.2-3.53-33.07"/>
+            <path class="cls-249" d="M972.58,416.04c4.39-4.15,12.88,1.95,18.96,13.65,6.08,11.69,7.45,24.54,3.05,28.69-4.39,4.15-12.88-1.95-18.96-13.65-6.08-11.69-7.45-24.54-3.05-28.69"/>
+            <path class="cls-231" d="M959.53,430.71c4.22-4.44,12.21-.76,17.86,8.22,5.64,8.98,6.79,19.87,2.58,24.31-4.22,4.44-12.21.76-17.86-8.22-5.64-8.98-6.8-19.87-2.58-24.31"/>
+            <path class="cls-112" d="M946.47,445.37c4.05-4.73,11.55-3.48,16.75,2.8,5.21,6.28,6.14,15.2,2.1,19.93-4.05,4.73-11.55,3.48-16.75-2.8-5.21-6.28-6.15-15.2-2.1-19.93"/>
+            <path class="cls-241" d="M933.42,460.04c3.87-5.02,10.88-6.19,15.65-2.62,4.77,3.57,5.49,10.54,1.62,15.56-3.87,5.02-10.88,6.19-15.65,2.62-4.77-3.57-5.49-10.54-1.62-15.56"/>
+            <path class="cls-315" d="M920.37,474.7c3.7-5.31,10.21-8.91,14.55-8.04,4.33.87,4.84,5.87,1.14,11.18-3.7,5.31-10.21,8.91-14.55,8.04-4.33-.87-4.84-5.87-1.14-11.18"/>
+          </g>
+          <g>
+            <path class="cls-193" d="M1009.59,434.44c9.91-3.49,17.97,12.59,17.99,35.9.02,23.32-8,45.05-17.91,48.54-9.91,3.49-17.97-12.59-17.99-35.9-.02-23.32,7.99-45.05,17.91-48.54"/>
+            <path class="cls-249" d="M992.02,442.82c8.51-3.15,15.7,9.86,16.07,29.06.37,19.19-6.22,37.31-14.73,40.45-8.51,3.15-15.7-9.86-16.07-29.06-.37-19.19,6.22-37.31,14.73-40.45"/>
+            <path class="cls-231" d="M974.46,451.19c7.1-2.81,13.44,7.14,14.16,22.21.72,15.07-4.45,29.57-11.55,32.37-7.1,2.81-13.44-7.14-14.16-22.21-.72-15.07,4.45-29.57,11.55-32.37"/>
+            <path class="cls-112" d="M956.89,459.56c5.69-2.47,11.17,4.41,12.24,15.36,1.07,10.95-2.67,21.82-8.36,24.29-5.69,2.47-11.17-4.41-12.24-15.36-1.07-10.95,2.67-21.82,8.36-24.29"/>
+            <path class="cls-241" d="M939.33,467.94c4.28-2.12,8.91,1.69,10.33,8.51,1.42,6.83-.9,14.08-5.18,16.21-4.28,2.12-8.91-1.69-10.33-8.51-1.42-6.83.9-14.08,5.18-16.21"/>
+            <path class="cls-315" d="M921.76,476.31c2.88-1.78,6.64-1.04,8.41,1.67,1.77,2.7.87,6.34-2,8.12-2.88,1.78-6.64,1.04-8.41-1.67s-.87-6.34,2-8.12"/>
+          </g>
+        </g>
+        <g>
+          <g>
+            <path class="cls-149" d="M1062.42,574.25c-20.9,9.27-32.25,29.39-25.36,44.95,6.9,15.56,29.44,20.66,50.34,11.4,20.9-9.27,21.44-24.6,14.54-40.16-6.9-15.56-18.62-25.46-39.52-16.19"/>
+            <path class="cls-115" d="M1053.98,583.79c20.82-9.23,34.16-2.79,39.81,9.94s1.45,26.94-19.37,36.17c-20.82,9.23-39.61,5.21-45.26-7.52-5.64-12.73,4-29.36,24.82-38.58"/>
+            <path class="cls-253" d="M1045.53,593.33c20.74-9.19,35.7-6.22,40.09,3.68,4.39,9.9-3.45,22.98-24.19,32.18-20.74,9.19-35.78,6.26-40.17-3.64-4.39-9.9,3.54-23.02,24.28-32.22"/>
+            <path class="cls-53" d="M1037.09,602.87c20.65-9.16,37.23-9.65,40.37-2.57,3.14,7.07-8.36,19.03-29.01,28.19-20.65,9.16-31.96,7.31-35.09.23-3.14-7.07,3.08-16.69,23.74-25.85"/>
+            <path class="cls-350" d="M1028.64,612.41c20.57-9.12,38.77-13.07,40.65-8.83,1.88,4.24-13.27,15.08-33.84,24.19-20.57,9.12-28.13,8.35-30.01,4.11-1.88-4.24,2.63-10.36,23.2-19.48"/>
+          </g>
+          <g>
+            <path class="cls-149" d="M1084.83,613.43c-22.59-3.51-43.03,7.27-45.64,24.09-2.62,16.82,13.58,33.3,36.17,36.82,22.59,3.51,31.34-9.09,33.96-25.91,2.62-16.82-1.89-31.48-24.48-35"/>
+            <path class="cls-115" d="M1072.56,616.89c22.5,3.5,30.24,16.13,28.1,29.89-2.14,13.76-13.35,23.44-35.85,19.94-22.5-3.5-36.13-17.05-33.99-30.81,2.14-13.76,19.24-22.53,41.74-19.03"/>
+            <path class="cls-253" d="M1060.3,620.34c22.41,3.49,33.39,14.08,31.72,24.78-1.66,10.7-15.34,17.46-37.75,13.98-22.41-3.49-33.48-14.09-31.82-24.8,1.66-10.7,15.43-17.45,37.84-13.96"/>
+            <path class="cls-53" d="M1048.04,623.8c22.32,3.47,36.53,12.03,35.34,19.67-1.19,7.64-17.33,11.48-39.65,8.01-22.32-3.47-30.83-11.14-29.64-18.79,1.19-7.65,11.62-12.37,33.95-8.9"/>
+            <path class="cls-350" d="M1035.77,627.25c22.23,3.46,39.68,9.98,38.96,14.57-.71,4.59-19.31,5.5-41.55,2.04-22.23-3.46-28.18-8.19-27.46-12.78.71-4.59,7.81-7.29,30.05-3.83"/>
+          </g>
+          <g>
+            <path class="cls-149" d="M1075.57,671.12c-13.16-18.7-35.11-25.91-49.03-16.12-13.92,9.8-14.54,32.9-1.38,51.59,13.16,18.7,28.3,16.24,42.22,6.44,13.92-9.8,21.34-23.22,8.18-41.92"/>
+            <path class="cls-115" d="M1064.56,664.7c13.11,18.62,9.39,32.96-1.99,40.98-11.39,8.02-26.14,6.67-39.25-11.95-13.11-18.62-12.82-37.84-1.44-45.85,11.39-8.02,29.57-1.8,42.68,16.83"/>
+            <path class="cls-253" d="M1053.56,658.27c13.05,18.55,13.05,33.8,4.19,40.04-8.86,6.23-23.22,1.09-36.27-17.46-13.05-18.55-13.11-33.88-4.25-40.11,8.86-6.23,23.27-1.01,36.33,17.54"/>
+            <path class="cls-53" d="M1042.56,651.85c13,18.47,16.71,34.64,10.38,39.09-6.33,4.45-20.29-4.5-33.3-22.97-13-18.47-13.39-29.92-7.06-34.37,6.33-4.45,16.97-.23,29.97,18.25"/>
+            <path class="cls-350" d="M1031.55,645.42c12.95,18.4,20.37,35.48,16.57,38.15s-17.37-10.08-30.32-28.48c-12.95-18.4-13.67-25.96-9.87-28.63s10.67.56,23.62,18.96"/>
+          </g>
+        </g>
+        <g>
+          <path class="cls-193" d="M1027.24,310.34c-1.55-4.59,7.91-8.95,21.14-9.73,13.23-.78,25.21,2.3,26.77,6.89,1.55,4.59-7.91,8.95-21.14,9.73-13.23.78-25.21-2.3-26.77-6.89"/>
+          <path class="cls-249" d="M1031.57,325.61c-1.62-4.24,6.13-8.48,17.29-9.46,11.17-.98,21.53,1.66,23.15,5.9,1.62,4.24-6.13,8.48-17.29,9.46-11.17.98-21.53-1.66-23.15-5.9"/>
+          <path class="cls-231" d="M1035.89,340.87c-1.68-3.89,4.34-8.01,13.45-9.19,9.11-1.18,17.85,1.01,19.53,4.91,1.68,3.89-4.34,8.01-13.45,9.19-9.11,1.18-17.85-1.01-19.53-4.91"/>
+          <path class="cls-112" d="M1040.21,356.14c-1.74-3.55,2.56-7.54,9.6-8.92,7.05-1.38,14.17.37,15.91,3.91,1.74,3.55-2.56,7.54-9.6,8.92-7.05,1.38-14.17-.37-15.91-3.91"/>
+          <path class="cls-241" d="M1044.53,371.41c-1.8-3.2.78-7.07,5.76-8.65,4.98-1.58,10.49-.28,12.29,2.92,1.8,3.2-.78,7.07-5.76,8.65-4.98,1.58-10.49.28-12.29-2.92"/>
+          <path class="cls-315" d="M1048.85,386.67c-1.87-2.85-1.01-6.6,1.92-8.38,2.92-1.78,6.81-.92,8.67,1.93,1.86,2.85,1.01,6.6-1.92,8.38-2.92,1.78-6.81.92-8.67-1.93"/>
+        </g>
+        <g>
+          <path class="cls-193" d="M1079.79,483.18c4.47-3.85,13.42,4.51,20.01,18.68,6.59,14.17,8.3,28.78,3.84,32.63-4.47,3.85-13.42-4.51-20.01-18.68-6.59-14.17-8.3-28.78-3.84-32.63"/>
+          <path class="cls-249" d="M1074.07,490.86c3.81-3.58,11.58,3.1,17.37,14.93,5.79,11.83,7.4,24.32,3.59,27.91-3.81,3.58-11.58-3.1-17.37-14.93-5.79-11.83-7.4-24.32-3.59-27.91"/>
+          <path class="cls-231" d="M1068.35,498.54c3.15-3.31,9.74,1.7,14.74,11.19,4.99,9.49,6.49,19.87,3.34,23.19-3.15,3.31-9.74-1.7-14.74-11.19-4.99-9.49-6.49-19.87-3.34-23.19"/>
+          <path class="cls-112" d="M1062.63,506.23c2.49-3.04,7.9.29,12.1,7.45,4.2,7.15,5.58,15.42,3.09,18.46-2.49,3.04-7.91-.29-12.1-7.45-4.2-7.15-5.58-15.42-3.09-18.46"/>
+          <path class="cls-241" d="M1056.91,513.91c1.83-2.77,6.07-1.11,9.46,3.7,3.4,4.82,4.67,10.97,2.85,13.74-1.83,2.77-6.07,1.11-9.46-3.7-3.4-4.82-4.67-10.97-2.85-13.74"/>
+          <path class="cls-315" d="M1051.19,521.59c1.17-2.5,4.23-2.52,6.83-.04,2.6,2.48,3.77,6.52,2.6,9.02-1.17,2.5-4.23,2.52-6.83.04-2.6-2.48-3.77-6.52-2.6-9.02"/>
+        </g>
+        <g>
+          <g>
+            <path class="cls-332" d="M947.07,213.09l7.28-10.65c1.23-1.8.5-3.64-1.63-4.1l-12.61-2.74c-2.13-.46-4.86.62-6.09,2.42l-7.28,10.65c-1.23,1.8-.5,3.64,1.63,4.1l12.61,2.74c2.13.46,4.86-.62,6.09-2.42"/>
+            <path class="cls-330" d="M942.42,205.03l1.12,4.24c-.13,1.18.91.51,1.61-.45l6-8.45c.7-.96,2.49-4.34,2.62-5.52.92-1.35,1.13-9.71-.47-10.06.13-1.18-7.18-2.84-7.87-1.88l-3.1.1c-1.6-.35-4.57,1.75-5.5,3.1l-7.21,10.41c-.92,1.35-1.1,3.73.5,4.07l1,.59c-.43.59,7.39,3.25,7.1,4.11,1.42.9,3.33.63,4.2-.26"/>
+            <path class="cls-326" d="M937.76,196.96l-.26,12.14c-.26,2.36,1.05,2.15,2.44.23l9.5-13.22c1.39-1.92,3.48-6.49,3.73-8.85.62-.9,1.77-15.79.7-16.02.26-2.36-5.23-3.71-6.62-1.78l-2.71.95c-1.07-.23-4.29,2.89-4.91,3.79l-7.14,10.16c-.62.9-1.7,3.82-.63,4.05l.36.82c-.85,1.18,3.8,4.12,3.23,5.85.7,1.33,1.8,1.87,2.31,1.89"/>
+            <path class="cls-180" d="M933.11,188.9l-1.65,20.04c-.38,3.54,1.19,3.79,3.28.91l12.99-17.99c2.09-2.89,4.47-8.64,4.85-12.18.31-.45,2.4-21.87,1.87-21.98.38-3.54-3.28-4.57-5.37-1.68l-2.32,1.81c-.53-.12-4.01,4.02-4.32,4.47l-7.07,9.92c-.31.45-2.3,3.91-1.77,4.03l-.28,1.05c-1.28,1.76-.19,4.89-.64,7.58-.29,1.74.27,3.12.43,4.05"/>
+            <path class="cls-215" d="M928.45,180.84l-3.03,27.94c-.51,4.72,1.33,5.43,4.12,1.58l16.48-22.77c2.79-3.85,5.46-10.79,5.97-15.52l3.03-27.94c.51-4.72-1.33-5.43-4.12-1.58l-16.48,22.77c-2.79,3.85-5.46,10.79-5.97,15.52"/>
+          </g>
+          <g>
+            <path class="cls-332" d="M905.88,213.42l-7.28-10.65c-1.23-1.8-.5-3.64,1.63-4.1l12.61-2.74c2.13-.46,4.86.62,6.09,2.42l7.28,10.65c1.23,1.8.5,3.64-1.63,4.1l-12.61,2.74c-2.13.46-4.86-.62-6.09-2.42"/>
+            <path class="cls-91" d="M910.53,205.36l-1.12,4.24c.13,1.18-.91.51-1.61-.45l-6-8.45c-.7-.96-2.49-4.34-2.62-5.52-.92-1.35-1.13-9.71.47-10.06-.13-1.18,7.18-2.84,7.87-1.88l3.1.1c1.6-.35,4.57,1.75,5.5,3.1l7.21,10.41c.92,1.35,1.1,3.73-.5,4.07l-1,.59c.43.59-7.39,3.25-7.1,4.11-1.42.9-3.33.63-4.2-.26"/>
+            <path class="cls-148" d="M915.19,197.3l.26,12.14c.26,2.36-1.05,2.15-2.44.23l-9.5-13.22c-1.39-1.92-3.48-6.49-3.73-8.85-.62-.9-1.77-15.79-.7-16.02-.26-2.36,5.23-3.71,6.62-1.78l2.71.95c1.07-.23,4.29,2.89,4.91,3.79l7.14,10.16c.62.9,1.7,3.82.63,4.05l-.36.82c.85,1.18-3.8,4.12-3.23,5.85-.7,1.33-1.8,1.87-2.31,1.89"/>
+            <path class="cls-347" d="M919.84,189.24l1.65,20.04c.38,3.54-1.19,3.79-3.28.91l-12.99-17.99c-2.09-2.89-4.47-8.64-4.85-12.18-.31-.45-2.4-21.87-1.87-21.98-.38-3.54,3.28-4.57,5.37-1.68l2.32,1.81c.53-.12,4.01,4.02,4.32,4.47l7.07,9.92c.31.45,2.3,3.91,1.77,4.03l.28,1.05c1.28,1.76.19,4.89.64,7.58.29,1.74-.27,3.12-.43,4.05"/>
+            <path class="cls-176" d="M924.5,181.17l3.03,27.94c.51,4.72-1.33,5.43-4.12,1.58l-16.48-22.77c-2.79-3.85-5.46-10.79-5.97-15.52l-3.03-27.94c-.51-4.72,1.33-5.43,4.12-1.58l16.48,22.77c2.79,3.85,5.46,10.79,5.97,15.52"/>
+          </g>
+        </g>
+        <g>
+          <path class="cls-149" d="M1123.68,623.74c-9.14,4.05-12.27,17-6.99,28.91,5.28,11.91,16.97,18.29,26.11,14.24,9.14-4.05,7.54-14.9,2.26-26.81-5.28-11.91-12.24-20.38-21.39-16.33"/>
+          <path class="cls-115" d="M1129.58,626.53c13.01-5.77,23.35-1.33,27.47,7.98s.47,19.95-12.54,25.72c-13.01,5.77-23.71,1.49-27.84-7.82-4.12-9.3-.11-20.11,12.9-25.88"/>
+          <path class="cls-253" d="M1135.47,629.32c16.88-7.48,30.6-7.07,33.56-.38,2.97,6.69-5.94,17.14-22.82,24.62-16.88,7.48-26.6,5.3-29.56-1.4-2.97-6.69,1.94-15.36,18.82-22.84"/>
+          <path class="cls-53" d="M1141.37,632.11c20.74-9.2,37.84-12.82,39.65-8.73,1.81,4.08-12.36,14.32-33.1,23.52-20.74,9.2-29.48,9.11-31.29,5.02-1.81-4.08,3.99-10.62,24.73-19.81"/>
+          <path class="cls-350" d="M1147.26,634.89c24.61-10.91,45.09-18.56,45.74-17.09s-18.77,11.51-43.38,22.42c-24.61,10.91-32.36,12.92-33.01,11.44s6.04-5.87,30.65-16.78"/>
+        </g>
+        <g>
+          <path class="cls-149" d="M1164.79,712.57c-6.81-7.32-21.12-5.08-31.97,5.01-10.85,10.09-14.12,24.2-7.31,31.52,6.81,7.32,17.6,1.29,28.44-8.8,10.85-10.09,17.64-20.41,10.83-27.73"/>
+          <path class="cls-115" d="M1162.7,717.47c8.67,9.32,5.93,20.66-2.85,28.83-8.78,8.17-20.29,10.08-28.96.76-8.67-9.32-6.73-21.52,2.05-29.69,8.78-8.17,21.09-9.22,29.76.1"/>
+          <path class="cls-253" d="M1160.62,722.37c10.52,11.32,11.84,23.66,5.12,29.92-6.72,6.25-18.95,4.04-29.47-7.27-10.52-11.32-9.92-21.6-3.2-27.85,6.72-6.25,17.02-6.11,27.55,5.2"/>
+          <path class="cls-53" d="M1158.53,727.27c12.38,13.31,17.76,26.67,13.1,31.01-4.66,4.34-17.6-1.99-29.98-15.3-12.38-13.31-13.11-21.68-8.45-26.02,4.66-4.34,12.96-3,25.34,10.31"/>
+          <path class="cls-350" d="M1156.45,732.17c14.24,15.31,23.67,29.68,21.07,32.1-2.6,2.42-16.26-8.03-30.5-23.34-14.24-15.31-16.31-21.76-13.7-24.18,2.6-2.42,8.89.11,23.13,15.42"/>
+        </g>
+      </g>
+      <g>
+        <g class="cls-47">
+          <path class="cls-86" d="M687.88,700.1c0,9.63,7.81,17.44,17.44,17.44s17.44-7.81,17.44-17.44-7.81-17.44-17.44-17.44-17.44,7.81-17.44,17.44"/>
+          <g class="cls-342">
+            <rect class="cls-216" x="687.88" y="682.66" width="34.88" height="34.88"/>
+          </g>
+        </g>
+        <path class="cls-310" d="M710.47,700.1c0-2.85-2.31-5.16-5.16-5.16s-5.16,2.31-5.16,5.16,2.31,5.16,5.16,5.16,5.16-2.31,5.16-5.16"/>
+        <g class="cls-47">
+          <path class="cls-191" d="M682.88,686.98c0,5.33,4.32,9.66,9.66,9.66s9.66-4.32,9.66-9.66-4.32-9.66-9.66-9.66-9.66,4.32-9.66,9.66"/>
+          <g class="cls-179">
+            <rect class="cls-279" x="682.88" y="677.32" width="19.32" height="19.32"/>
+          </g>
+        </g>
+        <path class="cls-310" d="M695.39,686.98c0-1.58-1.28-2.86-2.86-2.86s-2.86,1.28-2.86,2.86,1.28,2.86,2.86,2.86,2.86-1.28,2.86-2.86"/>
+        <path class="cls-221" d="M749.66,885.27c0,3.84-13.88,6.95-31.01,6.95s-31.01-3.11-31.01-6.95,13.88-6.95,31.01-6.95,31.01,3.11,31.01,6.95"/>
+        <path class="cls-103" d="M758.65,877.78c-.04,3.76-17.99,6.33-40.07,5.73-22.09-.6-39.96-4.13-39.92-7.9.04-3.76,17.99-6.33,40.07-5.73,22.09.6,39.96,4.13,39.92,7.9"/>
+        <path class="cls-250" d="M767.64,870.3c-.09,3.69-22.09,5.7-49.14,4.51-27.05-1.2-48.91-5.16-48.83-8.85.09-3.69,22.09-5.7,49.14-4.51,27.05,1.2,48.91,5.16,48.83,8.85"/>
+        <path class="cls-34" d="M776.62,862.81c-.13,3.61-26.19,5.08-58.21,3.29-32.02-1.8-57.87-6.19-57.74-9.8.13-3.61,26.19-5.08,58.21-3.29,32.02,1.8,57.87,6.19,57.74,9.8"/>
+        <path class="cls-251" d="M785.61,855.33c-.17,3.54-30.29,4.46-67.28,2.07-36.98-2.4-66.82-7.21-66.65-10.75.17-3.54,30.29-4.46,67.28-2.07,36.98,2.4,66.82,7.21,66.65,10.75"/>
+        <path class="cls-281" d="M794.6,847.84c-.22,3.46-34.4,3.84-76.34.85-41.95-3-75.78-8.24-75.56-11.7.22-3.46,34.4-3.84,76.34-.85,41.95,3,75.78,8.24,75.56,11.7"/>
+        <path class="cls-255" d="M803.59,840.36c-.26,3.39-38.5,3.22-85.41-.37-46.91-3.6-84.73-9.26-84.47-12.65.26-3.39,38.5-3.22,85.41.37,46.91,3.6,84.73,9.26,84.47,12.65"/>
+        <path class="cls-17" d="M795.64,829.07c-.23,3.48-34.88,3.74-77.4.6-42.52-3.15-76.81-8.52-76.58-11.99.23-3.48,34.88-3.74,77.4-.6,42.52,3.15,76.81,8.52,76.58,11.99"/>
+        <path class="cls-137" d="M787.69,817.79c-.2,3.56-31.26,4.27-69.39,1.57-38.13-2.7-68.88-7.77-68.69-11.34.2-3.56,31.26-4.27,69.39-1.57,38.13,2.7,68.88,7.77,68.69,11.34"/>
+        <path class="cls-83" d="M779.74,806.51c-.16,3.65-27.65,4.79-61.38,2.54-33.74-2.25-60.96-7.03-60.8-10.68.16-3.65,27.65-4.79,61.39-2.54,33.74,2.25,60.96,7.03,60.8,10.68"/>
+        <path class="cls-341" d="M771.79,795.22c-.13,3.74-24.03,5.31-53.38,3.51-29.35-1.8-53.03-6.29-52.91-10.02.13-3.74,24.03-5.31,53.38-3.51,29.35,1.8,53.03,6.29,52.9,10.02"/>
+        <path class="cls-344" d="M763.84,783.94c-.1,3.82-20.41,5.83-45.37,4.48-24.96-1.35-45.11-5.54-45.01-9.37.1-3.82,20.41-5.83,45.37-4.48,24.96,1.35,45.11,5.54,45.01,9.37"/>
+        <path class="cls-212" d="M755.89,772.66c-.07,3.91-16.79,6.35-37.36,5.45-20.57-.9-37.19-4.8-37.12-8.71.06-3.91,16.79-6.35,37.36-5.45,20.57.9,37.19,4.8,37.12,8.71"/>
+        <path class="cls-298" d="M747.94,761.37c-.03,4-13.17,6.87-29.35,6.42-16.18-.45-29.26-4.05-29.23-8.05.03-4,13.17-6.87,29.35-6.43,16.18.45,29.26,4.06,29.23,8.05"/>
+        <path class="cls-332" d="M739.99,750.09c0,4.08-9.55,7.4-21.34,7.4s-21.34-3.31-21.34-7.4,9.55-7.4,21.34-7.4,21.34,3.31,21.34,7.4"/>
+        <path class="cls-332" d="M734.83,738.74c.82,3.91-6.01,8.28-15.27,9.77-9.26,1.48-17.43-.49-18.25-4.4-.82-3.91,6.01-8.28,15.27-9.77,9.26-1.48,17.43.49,18.25,4.4"/>
+        <path class="cls-332" d="M729.67,727.38c1.65,3.74-2.47,9.17-9.2,12.14-6.73,2.97-13.52,2.34-15.17-1.4-1.65-3.74,2.47-9.17,9.2-12.14,6.73-2.97,13.52-2.34,15.17,1.4"/>
+        <path class="cls-277" d="M724.5,719.82c1.65,3.74-1.22,8.62-6.41,10.91-5.19,2.29-10.73,1.11-12.38-2.63-1.65-3.74,1.22-8.62,6.41-10.91,5.19-2.29,10.73-1.11,12.38,2.63"/>
+        <path class="cls-261" d="M719.32,712.25c1.65,3.74.02,8.07-3.63,9.68-3.65,1.61-7.95-.12-9.59-3.85-1.65-3.74-.02-8.07,3.63-9.68,3.65-1.61,7.95.12,9.59,3.85"/>
+        <path class="cls-221" d="M699.77,849.39c.38-4.92-3.31-9.22-8.23-9.6-4.92-.38-9.22,3.31-9.6,8.23-.38,4.92,3.31,9.22,8.23,9.6,4.92.38,9.22-3.31,9.6-8.23"/>
+        <path class="cls-221" d="M731.94,852.29c.38-4.92-3.31-9.22-8.23-9.6-4.92-.38-9.22,3.31-9.6,8.23-.38,4.92,3.31,9.22,8.23,9.6,4.92.38,9.22-3.31,9.6-8.23"/>
+      </g>
+      <g>
+        <g>
+          <circle class="cls-43" cx="458.05" cy="654.8" r="83.67"/>
+          <circle class="cls-42" cx="338.11" cy="688.85" r="83.67"/>
+          <g class="cls-306">
+            <path class="cls-135" d="M427.91,638.05l-22.75,25.5c-8.33,9.34,2.02,23.43,13.42,18.26l56.92-25.78c11.4-5.16,7.65-22.24-4.87-22.14l-34.17.28c-3.27.03-6.37,1.43-8.55,3.87"/>
+          </g>
+          <g class="cls-226">
+            <path class="cls-135" d="M406.69,641.02l-14.11,31.12c-5.17,11.4,8.92,21.76,18.26,13.43l46.64-41.59c9.34-8.33.66-23.51-11.26-19.67l-32.53,10.46c-3.11,1-5.66,3.27-7.01,6.25"/>
+          </g>
+          <g class="cls-54">
+            <path class="cls-203" d="M447.04,638.92l-29.3,17.59c-10.73,6.44-5.03,22.97,7.39,21.43l62.01-7.7c12.42-1.54,13.91-18.96,1.92-22.58l-32.71-9.89c-3.13-.95-6.51-.53-9.31,1.16"/>
+          </g>
+          <g class="cls-196">
+            <path class="cls-135" d="M339.06,706.71l27.89,19.75c10.22,7.24,23.06-4.63,16.65-15.38l-31.99-53.68c-6.41-10.75-22.96-5.11-21.45,7.32l4.1,33.93c.39,3.24,2.14,6.17,4.81,8.06"/>
+          </g>
+          <g class="cls-25">
+            <path class="cls-135" d="M344.39,727.46l32.51,10.53c11.91,3.86,20.62-11.3,11.3-19.65l-46.55-41.69c-9.33-8.35-23.43,1.97-18.29,13.39l14.04,31.15c1.34,2.98,3.88,5.25,6.99,6.26"/>
+          </g>
+          <g class="cls-26">
+            <path class="cls-135" d="M337.78,687.6l20.76,27.14c7.6,9.94,23.39,2.43,20.47-9.74l-14.6-60.76c-2.92-12.17-20.4-11.7-22.66.62l-6.16,33.61c-.59,3.21.21,6.53,2.19,9.13"/>
+          </g>
+          <path class="cls-310" d="M417.68,693.43l26.08-57.54c4.84-10.68-7.42-20.96-17.09-14.34l-89.16,61.03c-9.67,6.62-4.52,21.77,7.18,21.13l63.08-3.49c4.31-.24,8.13-2.85,9.91-6.78"/>
+          <path class="cls-333" d="M421.77,630.03l-80.3,57.86c-9.03,6.65-4.12,21.02,7.1,20.76l61.63-1.21c5.05.08,9.45-3.51,10.44-8.19l18.67-56.65c3.54-10.3-8.5-19.21-17.53-12.57"/>
+          <path class="cls-152" d="M416.82,638.53l-71.44,54.69c-8.38,6.67-3.72,20.28,7.01,20.39l60.18,1.07c5.8.39,10.76-4.18,10.96-9.6l11.26-55.76c2.24-9.92-9.59-17.46-17.97-10.79"/>
+          <path class="cls-50" d="M408.53,646.42l-62.59,51.52c-7.74,6.7-3.31,19.53,6.92,20.03l58.73,3.35c6.54.7,12.08-4.84,11.49-11.01l3.85-54.87c.94-9.54-10.67-15.71-18.41-9.02"/>
+          <path class="cls-288" d="M399.84,654.27l-53.73,48.35c-7.09,6.72-2.91,18.78,6.83,19.66l57.28,5.63c7.28,1.02,13.39-5.5,12.01-12.42l-3.55-53.97c-.36-9.17-11.75-13.96-18.85-7.24"/>
+          <path class="cls-171" d="M391.12,662.15l-44.87,45.17c-6.45,6.75-2.51,18.03,6.75,19.29l55.83,7.91c8.02,1.33,14.71-6.16,12.54-13.82l-10.96-53.08c-1.66-8.79-12.83-12.21-19.28-5.47"/>
+          <path class="cls-135" d="M382.39,670.06l-36.01,42c-5.8,6.77-2.1,17.28,6.66,18.93l54.38,10.19c8.77,1.64,16.02-6.82,13.06-15.23l-18.37-52.19c-2.96-8.41-13.92-10.46-19.72-3.69"/>
+          <path class="cls-131" d="M381.55,677.78l-30.87,36c-6.27,6.39-2.87,17.3,6.04,18.97l46.61,8.73c8.91,1.67,16.03-7.28,12.5-15.5l-15.75-44.74c-2.96-7.65-13.01-9.53-18.54-3.47"/>
+          <path class="cls-7" d="M380.71,685.51l-25.72,30c-6.73,6.01-3.63,17.32,5.42,19.02l38.85,7.28c9.05,1.7,16.04-7.73,11.94-15.77l-13.12-37.28c-2.97-6.88-12.1-8.59-17.36-3.25"/>
+          <path class="cls-335" d="M379.88,693.24l-20.58,24c-7.2,5.63-4.39,17.34,4.8,19.06l31.08,5.82c9.19,1.72,16.05-8.18,11.38-16.03l-10.5-29.82c-2.97-6.11-11.19-7.65-16.18-3.03"/>
+          <path class="cls-346" d="M379.04,700.97l-15.43,18c-7.66,5.24-5.16,17.36,4.18,19.11l23.31,4.37c9.34,1.75,16.06-8.64,10.81-16.3l-7.87-22.37c-2.98-5.35-10.29-6.72-14.99-2.81"/>
+          <path class="cls-129" d="M378.21,708.69l-10.29,12c-8.12,4.86-5.92,17.38,3.56,19.15l15.54,2.91c9.48,1.78,16.07-9.09,10.25-16.57l-5.25-14.91c-2.98-4.58-9.38-5.78-13.81-2.59"/>
+          <path class="cls-309" d="M377.37,716.42l-5.15,6c-8.59,4.48-6.68,17.4,2.94,19.2l7.77,1.46c9.62,1.8,16.07-9.55,9.69-16.83l-2.62-7.46c-2.98-3.81-8.47-4.84-12.63-2.37"/>
+          <path class="cls-310" d="M376.54,724.15h0c-9.05,4.1-7.45,17.41,2.32,19.24s16.08-10,9.13-17.1c-2.99-3.05-7.56-3.91-11.45-2.14"/>
+          <path class="cls-221" d="M387.72,726.87c-.66,3.52,1.66,6.91,5.18,7.57,3.52.66,6.91-1.66,7.57-5.18s-1.66-6.91-5.18-7.57-6.91,1.66-7.57,5.18"/>
+          <path class="cls-221" d="M359.18,721.53c-.66,3.52,1.66,6.91,5.18,7.57s6.91-1.66,7.57-5.18-1.66-6.91-5.18-7.57c-3.52-.66-6.91,1.66-7.57,5.18"/>
+        </g>
+        <g class="cls-47">
+          <path class="cls-127" d="M504.47,667.24c-.98,5.25,2.48,10.31,7.73,11.29s10.31-2.48,11.29-7.73c.98-5.25-2.48-10.31-7.73-11.29s-10.31,2.48-11.29,7.73"/>
+          <g class="cls-202">
+            <rect class="cls-295" x="504.31" y="659.34" width="19.35" height="19.35" transform="translate(-238.2285 1051.0383) rotate(-79.3904)"/>
+          </g>
+        </g>
+        <path class="cls-143" d="M517.01,669.84c.32-1.69-.8-3.32-2.49-3.64s-3.32.8-3.64,2.49.8,3.32,2.49,3.64,3.32-.8,3.64-2.49"/>
+        <g class="cls-47">
+          <path class="cls-155" d="M523.29,676.16c-.67,3.55,1.68,6.97,5.23,7.64s6.97-1.68,7.64-5.23c.67-3.55-1.68-6.97-5.23-7.64s-6.97,1.68-7.64,5.23"/>
+          <g class="cls-102">
+            <rect class="cls-356" x="523.18" y="670.82" width="13.09" height="13.09" transform="translate(-233.5945 1073.317) rotate(-79.3904)"/>
+          </g>
+        </g>
+        <path class="cls-143" d="M531.77,677.92c.21-1.15-.54-2.25-1.69-2.46s-2.25.54-2.46,1.69.54,2.25,1.69,2.46,2.25-.54,2.46-1.69"/>
+        <g class="cls-47">
+          <path class="cls-167" d="M350.3,625.56c-.67,3.55,1.68,6.97,5.23,7.64s6.97-1.68,7.64-5.23-1.68-6.97-5.23-7.64-6.97,1.68-7.64,5.23"/>
+          <g class="cls-106">
+            <rect class="cls-122" x="350.19" y="620.22" width="13.09" height="13.09" transform="translate(-324.99 862.01) rotate(-79.39)"/>
+          </g>
+        </g>
+        <path class="cls-143" d="M358.78,627.32c.21-1.15-.54-2.25-1.69-2.46s-2.25.54-2.46,1.69.54,2.25,1.69,2.46,2.25-.54,2.46-1.69"/>
+      </g>
+      <g>
+        <g class="cls-47">
+          <path class="cls-272" d="M509.4,792.3c3.83,60.59,56.05,106.61,116.64,102.78,60.59-3.83,106.61-56.05,102.78-116.64s-56.05-106.61-116.64-102.78c-60.59,3.83-106.61,56.05-102.78,116.64"/>
+          <g class="cls-145">
+            <rect class="cls-355" x="509.18" y="675.44" width="219.86" height="219.86" transform="translate(-48.28 40.59) rotate(-3.61)"/>
+          </g>
+        </g>
+        <path class="cls-310" d="M621.86,845.91c27.07-1.71,47.63-25.04,45.92-52.12-1.71-27.07-25.04-47.63-52.12-45.92-27.07,1.71-47.63,25.04-45.92,52.12,1.71,27.07,25.04,47.63,52.12,45.92"/>
+        <path class="cls-331" d="M622.05,848.96c26.58-1.68,46.8-24.08,45.16-50.03-1.64-25.95-24.52-45.63-51.1-43.95-26.58,1.68-46.8,24.08-45.16,50.03,1.64,25.95,24.52,45.63,51.1,43.95"/>
+        <path class="cls-235" d="M622.24,852c26.09-1.65,45.97-23.12,44.4-47.95-1.57-24.83-23.99-43.63-50.08-41.98-26.09,1.65-45.97,23.12-44.4,47.95,1.57,24.83,23.99,43.63,50.08,41.98"/>
+        <path class="cls-92" d="M622.43,855.04c25.6-1.62,45.14-22.15,43.64-45.87-1.5-23.72-23.46-41.63-49.06-40.01-25.6,1.62-45.14,22.15-43.64,45.87,1.5,23.72,23.47,41.63,49.06,40.01"/>
+        <path class="cls-96" d="M622.62,858.09c25.11-1.59,44.31-21.19,42.88-43.79-1.43-22.6-22.94-39.63-48.05-38.04-25.11,1.59-44.31,21.19-42.88,43.79,1.43,22.6,22.94,39.63,48.05,38.04"/>
+        <path class="cls-282" d="M622.82,861.13c24.62-1.56,43.47-20.23,42.12-41.7-1.36-21.48-22.41-37.63-47.03-36.07-24.62,1.56-43.47,20.23-42.12,41.7,1.36,21.48,22.41,37.63,47.03,36.07"/>
+        <path class="cls-205" d="M623.01,864.17c24.13-1.52,42.64-19.26,41.36-39.62-1.29-20.36-21.89-35.63-46.01-34.1-24.13,1.52-42.64,19.26-41.36,39.62,1.29,20.36,21.89,35.63,46.01,34.1"/>
+        <path class="cls-238" d="M623.2,867.22c23.64-1.49,41.81-18.3,40.6-37.54s-21.36-33.63-45-32.13c-23.64,1.49-41.81,18.3-40.6,37.54,1.22,19.24,21.36,33.63,45,32.13"/>
+        <path class="cls-324" d="M623.39,870.26c23.14-1.46,40.98-17.34,39.83-35.46-1.14-18.12-20.83-31.63-43.98-30.16-23.14,1.46-40.98,17.34-39.83,35.46,1.14,18.12,20.83,31.63,43.98,30.16"/>
+        <path class="cls-84" d="M623.59,873.3c22.65-1.43,40.15-16.37,39.07-33.38-1.07-17-20.31-29.62-42.96-28.19-22.65,1.43-40.15,16.37-39.07,33.38,1.07,17,20.31,29.62,42.96,28.19"/>
+        <path class="cls-307" d="M623.78,876.35c22.16-1.4,39.32-15.41,38.31-31.29-1-15.88-19.78-27.62-41.95-26.22-22.16,1.4-39.32,15.41-38.31,31.29,1,15.88,19.78,27.62,41.95,26.22"/>
+        <path class="cls-159" d="M623.97,879.39c21.67-1.37,38.48-14.45,37.55-29.21-.93-14.76-19.26-25.62-40.93-24.25-21.67,1.37-38.48,14.45-37.55,29.21.93,14.76,19.26,25.62,40.93,24.25"/>
+        <path class="cls-225" d="M624.16,882.43c21.18-1.34,37.65-13.48,36.79-27.13-.86-13.65-18.73-23.62-39.91-22.28-21.18,1.34-37.65,13.48-36.79,27.13.86,13.64,18.73,23.62,39.91,22.28"/>
+        <path class="cls-30" d="M624.35,885.48c20.69-1.31,36.82-12.52,36.03-25.05s-18.2-21.62-38.89-20.31-36.82,12.52-36.03,25.05,18.2,21.62,38.89,20.31"/>
+        <path class="cls-296" d="M624.55,888.52c20.2-1.28,35.99-11.56,35.27-22.96s-17.68-19.62-37.88-18.34c-20.2,1.28-35.99,11.56-35.27,22.96.72,11.41,17.68,19.62,37.88,18.34"/>
+        <path class="cls-289" d="M624.74,891.56c19.71-1.24,35.16-10.59,34.51-20.88-.65-10.29-17.15-17.62-36.86-16.37-19.71,1.24-35.16,10.59-34.51,20.88.65,10.29,17.15,17.62,36.86,16.37"/>
+        <path class="cls-357" d="M624.93,894.61c19.22-1.21,34.33-9.63,33.75-18.8-.58-9.17-16.63-15.62-35.84-14.4s-34.33,9.63-33.75,18.8c.58,9.17,16.63,15.62,35.84,14.4"/>
+        <path class="cls-222" d="M625.12,897.65c18.73-1.18,33.49-8.67,32.99-16.72-.51-8.05-16.1-13.62-34.83-12.43-18.73,1.18-33.49,8.67-32.99,16.72.51,8.05,16.1,13.62,34.83,12.43"/>
+        <path class="cls-334" d="M625.32,900.69c18.23-1.15,32.66-7.7,32.22-14.63-.44-6.93-15.57-11.62-33.81-10.46-18.23,1.15-32.66,7.7-32.22,14.64.44,6.93,15.57,11.62,33.81,10.46"/>
+        <path class="cls-261" d="M625.51,903.74c17.74-1.12,31.83-6.74,31.46-12.55-.37-5.81-15.05-9.61-32.79-8.49-17.74,1.12-31.83,6.74-31.46,12.55s15.05,9.61,32.79,8.49"/>
+        <path class="cls-221" d="M607.91,792.8c-.26-4.1-3.79-7.22-7.9-6.96-4.1.26-7.22,3.79-6.96,7.9s3.79,7.22,7.9,6.96,7.22-3.79,6.96-7.9"/>
+        <path class="cls-310" d="M528.66,876.54c-.07-1.13-1.05-2-2.18-1.92s-2,1.05-1.92,2.18,1.05,2,2.18,1.92,2-1.05,1.92-2.18"/>
+        <g class="cls-118">
+          <path class="cls-59" d="M517.02,877.28c.33,5.3,4.9,9.32,10.2,8.98s9.32-4.9,8.98-10.2-4.9-9.32-10.2-8.99-9.32,4.9-8.98,10.2"/>
+          <g class="cls-236">
+            <rect class="cls-322" x="517" y="867.06" width="19.22" height="19.22" transform="translate(-54.22 34.94) rotate(-3.61)"/>
+          </g>
+        </g>
+        <path class="cls-310" d="M540.33,840.96c-.1-1.55-1.43-2.73-2.98-2.63s-2.73,1.43-2.63,2.98,1.43,2.73,2.98,2.63,2.73-1.43,2.63-2.98"/>
+        <g class="cls-118">
+          <path class="cls-138" d="M524.42,841.97c.46,7.24,6.7,12.73,13.93,12.28,7.24-.46,12.74-6.7,12.28-13.93-.46-7.24-6.7-12.74-13.93-12.28-7.24.46-12.74,6.7-12.28,13.93"/>
+          <g class="cls-323">
+            <rect class="cls-248" x="524.39" y="828.01" width="26.26" height="26.26" transform="translate(-51.96 35.56) rotate(-3.61)"/>
+          </g>
+        </g>
+        <g class="cls-118">
+          <path class="cls-302" d="M470.48,747.61c.46,7.24,6.7,12.73,13.93,12.28s12.74-6.7,12.28-13.93c-.46-7.24-6.7-12.74-13.93-12.28-7.24.46-12.74,6.7-12.28,13.93"/>
+          <g class="cls-243">
+            <rect class="cls-183" x="470.46" y="733.65" width="26.26" height="26.26" transform="translate(-46.12 31.97) rotate(-3.61)"/>
+          </g>
+        </g>
+        <path class="cls-221" d="M643.86,790.53c-.26-4.1-3.79-7.22-7.9-6.96s-7.22,3.79-6.96,7.9c.26,4.1,3.79,7.22,7.9,6.96s7.22-3.79,6.96-7.9"/>
+        <path class="cls-310" d="M486.94,746.57c-.12-1.85-1.71-3.26-3.56-3.14s-3.26,1.71-3.14,3.56,1.71,3.26,3.56,3.14,3.26-1.71,3.14-3.56"/>
+        <g class="cls-118">
+          <path class="cls-206" d="M669.2,716.04c.46,7.24,6.7,12.73,13.93,12.28s12.74-6.7,12.28-13.93-6.7-12.74-13.93-12.28c-7.24.46-12.74,6.7-12.28,13.93"/>
+          <g class="cls-36">
+            <rect class="cls-154" x="669.17" y="702.08" width="26.26" height="26.26" transform="translate(-43.73 44.44) rotate(-3.61)"/>
+          </g>
+        </g>
+        <path class="cls-310" d="M686.29,714.96c-.14-2.2-2.04-3.88-4.24-3.74s-3.88,2.04-3.74,4.24,2.04,3.88,4.24,3.74,3.88-2.04,3.74-4.24"/>
+      </g>
+      <g>
+        <g class="cls-47">
+          <path class="cls-157" d="M1086.35,109.35c-1.55,10.65,5.83,20.53,16.48,22.08,10.65,1.55,20.53-5.83,22.08-16.48,1.55-10.65-5.83-20.53-16.48-22.08-10.65-1.55-20.53,5.83-22.08,16.48"/>
+          <g class="cls-305">
+            <rect class="cls-299" x="1086.14" y="92.67" width="38.97" height="38.97" transform="translate(835.721 1190.179) rotate(-81.7361)"/>
+          </g>
+        </g>
+        <g>
+          <path class="cls-149" d="M1149.45,184.43c3.4-23.38-17.67-45.79-47.05-50.06-29.38-4.27-55.95,11.23-59.34,34.61s19.43,33.7,48.8,37.96c29.38,4.27,54.19.87,57.59-22.51"/>
+          <path class="cls-304" d="M1144.32,177.11c-3.2,22.03-25.36,26.23-51.39,22.45-26.03-3.78-46.08-14.12-42.88-36.14,3.2-22.03,26.78-36,52.81-32.22,26.03,3.78,44.66,23.89,41.46,45.91"/>
+          <path class="cls-136" d="M1139.19,169.79c-3,20.67-22.51,25.69-45.19,22.39-22.68-3.29-39.95-13.65-36.95-34.32s23.59-33.13,46.27-29.84c22.68,3.29,38.87,21.1,35.87,41.77"/>
+          <path class="cls-58" d="M1134.06,162.47c-2.81,19.32-19.65,25.14-38.99,22.33-19.33-2.81-33.83-13.18-31.02-32.5s20.4-30.27,39.73-27.46c19.33,2.81,33.08,18.31,30.28,37.63"/>
+          <path class="cls-140" d="M1128.93,155.16c-2.61,17.96-16.8,24.59-32.79,22.27-15.98-2.32-27.7-12.72-25.1-30.68,2.61-17.96,17.21-27.4,33.19-25.07,15.98,2.32,27.3,15.52,24.69,33.48"/>
+          <path class="cls-97" d="M1123.8,147.84c-2.41,16.61-13.95,24.05-26.59,22.21-12.63-1.84-21.58-12.25-19.17-28.86s14.02-24.53,26.66-22.69,21.51,12.73,19.1,29.34"/>
+          <path class="cls-53" d="M1118.68,140.52c-2.22,15.25-11.1,23.5-20.39,22.15-9.29-1.35-15.46-11.78-13.24-27.04,2.22-15.25,10.83-21.66,20.12-20.31s15.72,9.94,13.51,25.19"/>
+          <path class="cls-219" d="M1113.55,133.2c-2.02,13.9-8.25,22.95-14.18,22.09-5.94-.86-9.33-11.32-7.31-25.21,2.02-13.9,7.64-18.79,13.58-17.93s9.94,7.15,7.92,21.05"/>
+          <path class="cls-350" d="M1108.42,125.88c-1.82,12.54-5.4,22.41-7.98,22.03s-3.21-10.85-1.39-23.39c1.82-12.54,4.45-15.92,7.04-15.54s4.15,4.36,2.33,16.9"/>
+          <path class="cls-184" d="M1134.83,183.06c.66-4.52-2.48-8.73-7-9.38s-8.72,2.48-9.38,7c-.66,4.52,2.48,8.73,7,9.38,4.52.66,8.73-2.48,9.38-7"/>
+          <path class="cls-221" d="M1075.24,174.41c.66-4.52-2.48-8.73-7-9.38-4.52-.66-8.72,2.48-9.38,7s2.48,8.73,7,9.38,8.73-2.48,9.38-7"/>
+        </g>
+        <path class="cls-210" d="M1110.29,112.99c.38-2.59-1.42-4.99-4.01-5.37s-4.99,1.42-5.37,4.01,1.42,4.99,4.01,5.37,4.99-1.42,5.37-4.01"/>
+        <g class="cls-47">
+          <path class="cls-348" d="M1100.72,93.82c-.59,4.1,2.24,7.9,6.34,8.49,4.1.59,7.9-2.24,8.49-6.34.59-4.1-2.24-7.9-6.34-8.49s-7.9,2.24-8.49,6.34"/>
+          <g class="cls-27">
+            <rect class="cls-266" x="1100.64" y="87.4" width="14.99" height="14.99" transform="translate(854.9484 1177.8829) rotate(-81.7361)"/>
+          </g>
+        </g>
+        <path class="cls-215" d="M1109.93,95.22c.14-1-.55-1.92-1.54-2.06s-1.92.55-2.06,1.54.55,1.92,1.54,2.06,1.92-.55,2.06-1.54"/>
+      </g>
+      <g>
+        <g>
+          <g class="cls-47">
+            <path class="cls-198" d="M917.39,658.46c0,5.88,4.77,10.65,10.65,10.65s10.65-4.77,10.65-10.65-4.77-10.65-10.65-10.65-10.65,4.77-10.65,10.65"/>
+            <g class="cls-52">
+              <rect class="cls-49" x="917.39" y="647.81" width="21.3" height="21.3"/>
+            </g>
+          </g>
+          <path class="cls-315" d="M931.47,658.74c0-1.9-1.54-3.43-3.43-3.43s-3.43,1.54-3.43,3.43,1.54,3.43,3.43,3.43,3.43-1.54,3.43-3.43"/>
+        </g>
+        <g>
+          <g class="cls-47">
+            <path class="cls-349" d="M868.29,642.33c0,8.91,7.22,16.13,16.13,16.13s16.13-7.22,16.13-16.13-7.22-16.13-16.13-16.13-16.13,7.22-16.13,16.13"/>
+            <g class="cls-259">
+              <rect class="cls-303" x="868.29" y="626.21" width="32.26" height="32.26"/>
+            </g>
+          </g>
+          <path class="cls-315" d="M889.62,642.75c0-2.87-2.33-5.2-5.2-5.2s-5.2,2.33-5.2,5.2,2.33,5.2,5.2,5.2,5.2-2.33,5.2-5.2"/>
+        </g>
+        <g>
+          <g class="cls-47">
+            <path class="cls-144" d="M946.81,614.17c0,3.59,2.91,6.5,6.5,6.5s6.5-2.91,6.5-6.5-2.91-6.5-6.5-6.5-6.5,2.91-6.5,6.5"/>
+            <g class="cls-197">
+              <rect class="cls-239" x="946.81" y="607.67" width="13" height="13"/>
+            </g>
+          </g>
+          <path class="cls-315" d="M955.41,614.34c0-1.16-.94-2.1-2.1-2.1s-2.1.94-2.1,2.1.94,2.1,2.1,2.1,2.1-.94,2.1-2.1"/>
+        </g>
+        <g>
+          <g class="cls-118">
+            <path class="cls-194" d="M868.29,812.55c0,19.41,29.77,35.15,66.49,35.15s66.49-15.74,66.49-35.15-29.77-35.14-66.49-35.14-66.49,15.74-66.49,35.14"/>
+            <g class="cls-15">
+              <rect class="cls-286" x="868.29" y="777.4" width="132.98" height="70.29"/>
+            </g>
+          </g>
+          <g>
+            <path class="cls-332" d="M978.1,778.79l-33.17,33.17c-5.61,5.61-14.7,5.61-20.3,0l-33.17-33.17c-5.61-5.61-5.61-14.7,0-20.3l33.17-33.17c5.61-5.61,14.7-5.61,20.3,0l33.17,33.17c5.61,5.61,5.61,14.7,0,20.3"/>
+            <path class="cls-13" d="M947.15,803.03c-4.67,4.67-20.07,4.67-24.74,0-1.32,0-30.04-28.72-30.04-30.04-4.67-4.67-4.67-20.07,0-24.74,0-1.32,28.72-30.04,30.04-30.04,4.67-4.67,20.06-4.67,24.74,0,1.32,0,30.04,28.72,30.04,30.04,4.67,4.67,4.67,20.06,0,24.74,0,1.32-28.72,30.04-30.04,30.04"/>
+            <path class="cls-128" d="M949.37,794.1c-3.74,3.74-25.43,3.74-29.17,0-2.64,0-26.9-24.26-26.9-26.9-3.74-3.74-3.74-25.43,0-29.17,0-2.64,24.26-26.9,26.9-26.9,3.74-3.74,25.43-3.74,29.17,0,2.64,0,26.9,24.26,26.9,26.9,3.74,3.74,3.74,25.43,0,29.17,0,2.64-24.26,26.9-26.9,26.9"/>
+            <path class="cls-224" d="M951.58,785.18c-2.8,2.8-30.8,2.8-33.61,0-3.96,0-23.76-19.8-23.76-23.76-2.8-2.8-2.8-30.8,0-33.61,0-3.96,19.8-23.76,23.76-23.76,2.8-2.8,30.8-2.8,33.61,0,3.96,0,23.76,19.8,23.76,23.76,2.8,2.8,2.8,30.8,0,33.61,0,3.96-19.8,23.76-23.76,23.76"/>
+            <path class="cls-119" d="M953.8,776.25c-1.87,1.87-36.17,1.87-38.04,0-5.29,0-20.63-15.34-20.63-20.63-1.87-1.87-1.87-36.17,0-38.04,0-5.29,15.34-20.63,20.63-20.63,1.87-1.87,36.17-1.87,38.04,0,5.29,0,20.63,15.34,20.63,20.63,1.87,1.87,1.87,36.17,0,38.04,0,5.29-15.34,20.63-20.63,20.63"/>
+            <path class="cls-101" d="M956.02,767.32c-.93.93-41.54.93-42.48,0-6.61,0-17.49-10.88-17.49-17.49-.93-.93-.93-41.54,0-42.48,0-6.61,10.88-17.49,17.49-17.49.93-.93,41.54-.93,42.48,0,6.61,0,17.49,10.88,17.49,17.49.93.93.93,41.54,0,42.48,0,6.61-10.88,17.49-17.49,17.49"/>
+            <path class="cls-221" d="M958.24,758.39h-46.91c-7.93,0-14.36-6.43-14.36-14.36v-46.91c0-7.93,6.43-14.36,14.36-14.36h46.91c7.93,0,14.36,6.43,14.36,14.36v46.91c0,7.93-6.43,14.36-14.36,14.36"/>
+            <path class="cls-332" d="M926.68,744.89c0-3.44-2.78-6.22-6.22-6.22s-6.22,2.79-6.22,6.22,2.79,6.22,6.22,6.22,6.22-2.79,6.22-6.22"/>
+            <path class="cls-332" d="M956.79,744.89c0-3.44-2.78-6.22-6.22-6.22s-6.22,2.79-6.22,6.22,2.79,6.22,6.22,6.22,6.22-2.79,6.22-6.22"/>
+          </g>
+        </g>
+      </g>
+      <g>
+        <g>
+          <circle class="cls-39" cx="520.79" cy="832.98" r="112.35"/>
+          <g>
+            <path class="cls-315" d="M548.89,923.06c-22.32,0-40.41-5.07-40.41-11.32s18.09-11.32,40.41-11.32,40.41,5.07,40.41,11.32-18.09,11.32-40.41,11.32ZM548.89,884.03c-43.65,0-79.04,12.41-79.04,27.71s35.39,27.71,79.04,27.71,79.04-12.41,79.04-27.71-35.39-27.71-79.04-27.71Z"/>
+            <path class="cls-110" d="M547.52,911.55c-21.17-2.69-37.71-9.68-36.96-15.61.75-5.93,18.52-8.55,39.69-5.86s37.71,9.68,36.96,15.61c-.75,5.93-18.52,8.55-39.69,5.86ZM552.23,874.54c-41.4-5.27-76.45,2.23-78.3,16.75-1.85,14.51,30.22,30.55,71.61,35.81,41.4,5.27,76.45-2.23,78.3-16.75,1.85-14.51-30.22-30.55-71.61-35.81Z"/>
+            <path class="cls-354" d="M546.16,900.05c-20.01-5.38-35.01-14.29-33.51-19.9,1.51-5.6,18.95-5.78,38.97-.4s35.01,14.29,33.51,19.9c-1.51,5.6-18.95,5.78-38.97.4ZM555.57,865.06c-39.14-10.53-73.87-7.94-77.56,5.78-3.69,13.72,25.05,33.39,64.19,43.92,39.14,10.53,73.87,7.94,77.56-5.78,3.69-13.72-25.05-33.39-64.19-43.92Z"/>
+            <path class="cls-140" d="M544.79,888.55c-18.86-8.08-32.32-18.91-30.05-24.19,2.26-5.28,19.38-3.02,38.24,5.06,18.86,8.08,32.32,18.91,30.05,24.19-2.26,5.28-19.38,3.02-38.24-5.06ZM558.91,855.57c-36.89-15.8-71.28-18.12-76.82-5.18-5.54,12.93,19.88,36.22,56.76,52.02,36.89,15.8,71.28,18.12,76.82,5.18s-19.88-36.22-56.76-52.02Z"/>
+            <path class="cls-98" d="M543.43,877.05c-17.71-10.77-29.62-23.52-26.6-28.48,3.02-4.96,19.82-.25,37.52,10.52,17.71,10.77,29.62,23.52,26.6,28.48-3.02,4.96-19.82.25-37.52-10.52ZM562.26,846.09c-34.63-21.06-68.7-28.29-76.08-16.15-7.38,12.14,14.71,39.06,49.34,60.12,34.63,21.06,68.7,28.29,76.08,16.15,7.38-12.14-14.71-39.06-49.34-60.12Z"/>
+            <path class="cls-254" d="M542.06,865.55c-16.55-13.46-26.92-28.13-23.15-32.77s20.25,2.52,36.8,15.98,26.92,28.13,23.15,32.77c-3.77,4.64-20.25-2.52-36.8-15.98ZM565.6,836.6c-32.38-26.33-66.11-38.47-75.34-27.11-9.23,11.35,9.54,41.9,41.91,68.22,32.38,26.33,66.11,38.47,75.34,27.11s-9.54-41.9-41.91-68.22Z"/>
+            <path class="cls-350" d="M540.7,854.05c-15.4-16.15-24.22-32.74-19.7-37.06,4.52-4.31,20.68,5.28,36.08,21.44,15.4,16.15,24.22,32.74,19.7,37.06-4.52,4.31-20.68-5.28-36.08-21.44ZM568.94,827.12c-30.12-31.59-63.52-48.64-74.6-38.08-11.08,10.56,4.37,44.73,34.49,76.33,30.12,31.59,63.52,48.64,74.6,38.08,11.08-10.56-4.37-44.73-34.49-76.33Z"/>
+          </g>
+          <path class="cls-221" d="M598.66,886.6c-2.15-3.26-5.42-5.12-7.29-4.14-1.87.98-1.65,4.42.51,7.68,2.15,3.26,5.42,5.11,7.29,4.14,1.87-.98,1.65-4.42-.51-7.68"/>
+          <path class="cls-221" d="M586.58,890.74c-2.15-3.26-5.42-5.12-7.29-4.14-1.87.98-1.65,4.42.51,7.68,2.15,3.26,5.42,5.11,7.29,4.14,1.87-.98,1.65-4.42-.51-7.68"/>
+        </g>
+        <g class="cls-47">
+          <path class="cls-297" d="M450.36,791.02c0,4.75,3.85,8.6,8.6,8.6s8.6-3.85,8.6-8.6-3.85-8.6-8.6-8.6-8.6,3.85-8.6,8.6"/>
+          <g class="cls-62">
+            <rect class="cls-150" x="450.36" y="782.42" width="17.2" height="17.2"/>
+          </g>
+        </g>
+        <path class="cls-215" d="M461.73,791.24c0-1.53-1.24-2.77-2.77-2.77s-2.77,1.24-2.77,2.77,1.24,2.77,2.77,2.77,2.77-1.24,2.77-2.77"/>
+        <g class="cls-47">
+          <path class="cls-125" d="M424.45,752.82c0,3.2,2.6,5.8,5.8,5.8s5.8-2.6,5.8-5.8-2.6-5.8-5.8-5.8-5.8,2.6-5.8,5.8"/>
+          <g class="cls-65">
+            <rect class="cls-274" x="424.45" y="747.02" width="11.6" height="11.59"/>
+          </g>
+        </g>
+        <path class="cls-215" d="M432.12,752.97c0-1.03-.84-1.87-1.87-1.87s-1.87.84-1.87,1.87.84,1.87,1.87,1.87,1.87-.84,1.87-1.87"/>
+        <g class="cls-47">
+          <path class="cls-291" d="M400.86,868.07c0,3.2,2.6,5.8,5.8,5.8s5.8-2.6,5.8-5.8-2.6-5.8-5.8-5.8-5.8,2.6-5.8,5.8"/>
+          <g class="cls-339">
+            <rect class="cls-33" x="400.86" y="862.28" width="11.6" height="11.59"/>
+          </g>
+        </g>
+        <path class="cls-215" d="M408.53,868.22c0-1.03-.84-1.87-1.87-1.87s-1.87.84-1.87,1.87.84,1.87,1.87,1.87,1.87-.84,1.87-1.87"/>
+      </g>
+      <g>
+        <ellipse class="cls-32" cx="508.28" cy="949.76" rx="24.06" ry="47.94" transform="translate(-504.6697 1316.2514) rotate(-81.7361)"/>
+        <circle class="cls-41" cx="414.79" cy="857.18" r="59.04"/>
+        <g class="cls-118">
+          <path class="cls-247" d="M534.57,940.16c-7.72-3.63-16.93-.31-20.56,7.42s-.31,16.93,7.42,20.56c7.73,3.63,16.93.31,20.56-7.42,3.63-7.73.31-16.93-7.42-20.56"/>
+          <g class="cls-123">
+            <rect class="cls-292" x="512.55" y="938.69" width="30.91" height="30.91" transform="translate(-560.0888 1026.5079) rotate(-64.8457)"/>
+          </g>
+        </g>
+        <path class="cls-215" d="M526.32,957.72c1.97.93,4.33.08,5.26-1.9s.08-4.33-1.9-5.26-4.33-.08-5.26,1.9-.08,4.33,1.9,5.26"/>
+        <g class="cls-118">
+          <path class="cls-10" d="M542.43,944.86c-4.85-2.28-10.63-.19-12.91,4.66s-.19,10.63,4.66,12.91c4.85,2.28,10.63.19,12.91-4.66s.19-10.63-4.66-12.91"/>
+          <g class="cls-229">
+            <rect class="cls-85" x="528.61" y="943.94" width="19.4" height="19.4" transform="translate(-553.706 1035.5476) rotate(-64.8457)"/>
+          </g>
+        </g>
+        <path class="cls-215" d="M537.25,955.89c1.24.58,2.72.05,3.3-1.19s.05-2.72-1.19-3.3-2.72-.05-3.3,1.19-.05,2.72,1.19,3.3"/>
+        <g>
+          <g>
+            <g>
+              <line class="cls-350" x1="437.99" y1="949.76" x2="512.36" y2="949.74"/>
+              <path class="cls-350" d="M424.29,947.64c1.02-6.64,6.76-11.73,13.69-11.73l74.37-.02c7.65,0,13.85,6.2,13.86,13.85,0,7.65-6.2,13.85-13.85,13.86l-74.37.02c-7.65,0-13.85-6.2-13.86-13.85,0-.72.06-1.43.16-2.12Z"/>
+            </g>
+            <g>
+              <line class="cls-358" x1="433.58" y1="933.35" x2="493.22" y2="949.36"/>
+              <path class="cls-358" d="M416.08,948.06c.85-5.54,7.97-25.8,13.74-25.8.19-1.34,64.01-2.64,66.08-2.89,8.45-.25,15.14,5.79,14.94,13.51,0,6.38-7.5,27.56-13.88,27.56-.19,1.34-64.01,2.64-66.08,2.89-8.29.24-14.91-5.67-14.96-13.21,0-.7.05-1.39.15-2.06Z"/>
+            </g>
+            <g>
+              <line class="cls-51" x1="429.17" y1="916.95" x2="474.08" y2="948.97"/>
+              <path class="cls-51" d="M407.87,948.49c.68-4.43,9.17-39.86,13.79-39.86.39-2.68,53.65-5.26,57.79-5.77,9.24-.51,16.42,5.39,16.03,13.16,0,5.1-8.8,41.27-13.9,41.27-.39,2.68-53.65,5.26-57.79,5.77-8.93.47-15.96-5.13-16.06-12.57,0-.67.04-1.34.14-2Z"/>
+            </g>
+            <g>
+              <line class="cls-285" x1="424.76" y1="900.54" x2="454.94" y2="948.59"/>
+              <path class="cls-285" d="M399.66,948.91c.51-3.32,10.38-53.92,13.85-53.92.58-4.01,43.28-7.89,49.5-8.65,10.04-.76,17.7,4.98,17.12,12.82,0,3.83-10.1,54.98-13.93,54.98-.58,4.01-43.28,7.89-49.5,8.65-9.57.7-17.01-4.6-17.17-11.94-.01-.65.03-1.29.13-1.94Z"/>
+            </g>
+            <g>
+              <line class="cls-284" x1="420.35" y1="884.13" x2="435.81" y2="948.2"/>
+              <path class="cls-284" d="M391.45,949.33c.34-2.21,11.59-67.99,13.9-67.99.78-5.35,32.92-10.51,41.2-11.52,10.84-1.01,18.99,4.57,18.21,12.48,0,2.55-11.4,68.69-13.95,68.69-.78,5.35-32.92,10.51-41.2,11.52-10.21.94-18.06-4.07-18.27-11.3-.02-.62.02-1.25.12-1.88Z"/>
+            </g>
+            <g>
+              <line class="cls-195" x1="415.96" y1="867.72" x2="416.68" y2="947.81"/>
+              <path class="cls-195" d="M383.26,949.74c.17-1.11,12.8-82.05,13.95-82.05.97-6.69,22.56-13.14,32.91-14.4,11.63-1.26,20.27,4.17,19.3,12.13,0,1.28-12.71,82.4-13.98,82.4-.97,6.69-22.56,13.14-32.91,14.4-10.85,1.17-19.11-3.54-19.37-10.66-.02-.6.01-1.2.1-1.82Z"/>
+            </g>
+            <g>
+              <line class="cls-166" x1="411.55" y1="851.3" x2="397.54" y2="947.42"/>
+              <path class="cls-166" d="M374.95,951.93c-.03-.57,0-1.16.09-1.76l14.01-96.11c1.17-8.03,12.19-15.76,24.62-17.28,12.43-1.52,21.56,3.76,20.38,11.79l-14.01,96.11c-1.17,8.03-12.19,15.76-24.62,17.28-11.49,1.4-20.16-3.01-20.48-10.02Z"/>
+            </g>
+          </g>
+          <path class="cls-221" d="M421.4,895.45c-.08-3.65-3.11-6.55-6.76-6.47-3.65.08-6.55,3.11-6.47,6.76.08,3.65,3.11,6.55,6.76,6.47,3.65-.08,6.55-3.11,6.47-6.76"/>
+          <path class="cls-221" d="M400.92,895.45c-.08-3.75-3.28-6.71-7.07-6.45-3.36.23-6.07,3.06-6.15,6.43-.09,3.8,3,6.86,6.76,6.78,3.65-.08,6.55-3.11,6.47-6.76"/>
+        </g>
+      </g>
+      <g>
+        <ellipse class="cls-44" cx="824.15" cy="816.32" rx="104.6" ry="64.32"/>
+        <g class="cls-47">
+          <path class="cls-130" d="M735.52,903.16c0,4.59,3.72,8.3,8.3,8.3s8.3-3.72,8.3-8.3-3.72-8.3-8.3-8.3-8.3,3.72-8.3,8.3"/>
+          <g class="cls-126">
+            <rect class="cls-353" x="735.51" y="894.86" width="16.61" height="16.61"/>
+          </g>
+        </g>
+        <path class="cls-143" d="M746.5,903.37c0-1.48-1.2-2.68-2.68-2.68s-2.68,1.2-2.68,2.68,1.2,2.68,2.68,2.68,2.68-1.2,2.68-2.68"/>
+        <g class="cls-47">
+          <path class="cls-56" d="M884.09,931.86c0,6.98,5.66,12.64,12.64,12.64s12.64-5.66,12.64-12.64-5.66-12.64-12.64-12.64-12.64,5.66-12.64,12.64"/>
+          <g class="cls-165">
+            <rect class="cls-293" x="884.09" y="919.22" width="25.29" height="25.29"/>
+          </g>
+        </g>
+        <path class="cls-143" d="M900.81,932.19c0-2.25-1.83-4.08-4.08-4.08s-4.08,1.83-4.08,4.08,1.83,4.08,4.08,4.08,4.08-1.83,4.08-4.08"/>
+        <g class="cls-47">
+          <path class="cls-93" d="M816.88,760.17c0,10.82,8.77,19.59,19.59,19.59s19.59-8.77,19.59-19.59-8.77-19.59-19.59-19.59-19.59,8.77-19.59,19.59"/>
+          <g class="cls-308">
+            <rect class="cls-321" x="816.88" y="740.58" width="39.18" height="39.18"/>
+          </g>
+        </g>
+        <path class="cls-143" d="M842.78,759.91c0-3.49-2.83-6.32-6.32-6.32s-6.32,2.83-6.32,6.32,2.83,6.32,6.32,6.32,6.32-2.83,6.32-6.32"/>
+        <path class="cls-149" d="M824.15,960.16l-41.21-12.88c-1.84-.58-1.84-6.71,0-7.29l41.21-12.88,41.21,12.88c1.84.58,1.84,6.71,0,7.29l-41.21,12.88Z"/>
+        <path class="cls-60" d="M781.34,935.31c-1.91-.58-1.91-6.71,0-7.29l42.81-12.88,42.81,12.88c1.91.58,1.91,6.71,0,7.29l-42.81,12.88-42.81-12.88Z"/>
+        <path class="cls-234" d="M779.74,923.33c-1.98-.58-1.98-6.71,0-7.29l44.41-12.88,44.41,12.88c1.98.58,1.98,6.71,0,7.29l-44.41,12.88-44.41-12.88Z"/>
+        <path class="cls-187" d="M778.15,911.35c-2.06-.58-2.06-6.71,0-7.29l46.01-12.88,46.01,12.88c2.06.58,2.06,6.71,0,7.29l-46.01,12.88-46.01-12.88Z"/>
+        <path class="cls-64" d="M776.55,899.37c-2.13-.58-2.13-6.71,0-7.29l47.61-12.88,47.61,12.88c2.13.58,2.13,6.71,0,7.29l-47.61,12.88-47.61-12.88Z"/>
+        <path class="cls-139" d="M774.95,887.39c-2.2-.58-2.2-6.71,0-7.29l49.2-12.88,49.21,12.88c2.2.58,2.2,6.71,0,7.29l-49.21,12.88-49.2-12.88Z"/>
+        <path class="cls-246" d="M773.35,875.41c-2.27-.58-2.27-6.71,0-7.29l50.8-12.88,50.8,12.88c2.27.58,2.27,6.71,0,7.29l-50.8,12.88-50.8-12.88Z"/>
+        <path class="cls-311" d="M771.75,863.43c-2.34-.58-2.34-6.71,0-7.29l52.4-12.88,52.4,12.88c2.34.58,2.34,6.71,0,7.29l-52.4,12.88-52.4-12.88Z"/>
+        <path class="cls-244" d="M770.16,851.46c-2.41-.58-2.41-6.71,0-7.29l54-12.88,54,12.88c2.41.58,2.41,6.71,0,7.29l-54,12.88-54-12.88Z"/>
+        <path class="cls-28" d="M768.56,839.48c-2.48-.58-2.48-6.71,0-7.29l55.6-12.88,55.6,12.88c2.48.58,2.48,6.71,0,7.29l-55.6,12.88-55.6-12.88Z"/>
+        <path class="cls-57" d="M824.15,840.38l-57.2-12.88c-2.55-.58-2.55-6.71,0-7.29l57.2-12.88,57.2,12.88c2.55.58,2.55,6.71,0,7.29l-57.2,12.88Z"/>
+        <path class="cls-221" d="M813.38,848.5c0-4.49-3.64-8.12-8.12-8.12s-8.12,3.64-8.12,8.12,3.64,8.12,8.12,8.12,8.12-3.64,8.12-8.12"/>
+        <path class="cls-221" d="M852.71,848.5c0-4.49-3.64-8.12-8.12-8.12s-8.12,3.64-8.12,8.12,3.64,8.12,8.12,8.12,8.12-3.64,8.12-8.12"/>
+      </g>
+      <g>
+        <g>
+          <g class="cls-47">
+            <path class="cls-161" d="M1129.82,877.3c-.41,6.09,4.19,11.35,10.28,11.76s11.35-4.19,11.76-10.28-4.19-11.35-10.28-11.76c-6.09-.41-11.35,4.2-11.76,10.28"/>
+            <g class="cls-257">
+              <rect class="cls-208" x="1129.79" y="867" width="22.09" height="22.09" transform="translate(188.4831 1957.6165) rotate(-86.1662)"/>
+            </g>
+          </g>
+          <path class="cls-315" d="M1144.37,878.56c.13-1.96-1.35-3.66-3.31-3.79s-3.66,1.35-3.79,3.31,1.35,3.66,3.31,3.79,3.66-1.35,3.79-3.31"/>
+        </g>
+        <g>
+          <g class="cls-47">
+            <path class="cls-142" d="M912.93,857.38c-.41,6.09,4.19,11.35,10.28,11.76s11.35-4.19,11.76-10.28-4.19-11.35-10.28-11.76-11.35,4.2-11.76,10.28"/>
+            <g class="cls-31">
+              <rect class="cls-24" x="912.9" y="847.07" width="22.09" height="22.09" transform="translate(5.9732 1722.6157) rotate(-86.1662)"/>
+            </g>
+          </g>
+          <path class="cls-315" d="M927.48,858.64c.13-1.96-1.35-3.66-3.31-3.79s-3.66,1.35-3.79,3.31,1.35,3.66,3.31,3.79,3.66-1.35,3.79-3.31"/>
+        </g>
+        <g>
+          <g class="cls-47">
+            <path class="cls-204" d="M1155.95,873.52c-.2,3.04,2.1,5.67,5.14,5.88s5.67-2.1,5.88-5.14-2.1-5.67-5.14-5.88-5.67,2.1-5.88,5.14"/>
+            <g class="cls-271">
+              <rect class="cls-89" x="1155.94" y="868.37" width="11.04" height="11.04" transform="translate(211.8677 1974.3162) rotate(-86.1662)"/>
+            </g>
+          </g>
+          <path class="cls-315" d="M1163.22,874.15c.07-.98-.68-1.83-1.66-1.9s-1.83.68-1.9,1.66.68,1.83,1.66,1.9,1.83-.68,1.9-1.66"/>
+        </g>
+        <g>
+          <g class="cls-47">
+            <path class="cls-90" d="M906.3,848.66c-.2,3.04,2.1,5.67,5.14,5.88s5.67-2.1,5.88-5.14-2.1-5.67-5.14-5.88c-3.04-.2-5.67,2.1-5.88,5.14"/>
+            <g class="cls-48">
+              <rect class="cls-214" x="906.28" y="843.5" width="11.04" height="11.04" transform="translate(3.716 1702.0228) rotate(-86.1662)"/>
+            </g>
+          </g>
+          <path class="cls-315" d="M913.57,849.29c.07-.98-.68-1.83-1.66-1.9s-1.83.68-1.9,1.66.68,1.83,1.66,1.9,1.83-.68,1.9-1.66"/>
+        </g>
+        <g>
+          <g class="cls-47">
+            <path class="cls-209" d="M901.8,839.71c-.16,2.43,1.68,4.53,4.11,4.7s4.53-1.68,4.7-4.11-1.68-4.53-4.11-4.7-4.53,1.68-4.7,4.11"/>
+            <g class="cls-9">
+              <rect class="cls-174" x="901.79" y="835.59" width="8.82" height="8.82" transform="translate(7.4887 1688.0185) rotate(-86.1662)"/>
+            </g>
+          </g>
+          <path class="cls-315" d="M907.62,840.21c.05-.78-.54-1.46-1.32-1.51s-1.46.54-1.51,1.32.54,1.46,1.32,1.51,1.46-.54,1.51-1.32"/>
+        </g>
+        <g>
+          <g class="cls-47">
+            <path class="cls-325" d="M978.8,942.51c-1.13,16.93,17.87,31.99,42.44,33.64,24.58,1.65,45.42-10.74,46.55-27.67,1.13-16.93-17.87-31.99-42.44-33.63-24.58-1.65-45.42,10.74-46.55,27.67"/>
+            <g class="cls-162">
+              <rect class="cls-211" x="992.57" y="900.9" width="61.44" height="89.19" transform="translate(11.4962 1903.2829) rotate(-86.1662)"/>
+            </g>
+          </g>
+          <g>
+            <path class="cls-149" d="M1029.91,940.21l85.29-50.96c9.24-5.52,5.84-19.67-4.9-20.39l-163.02-10.92c-10.74-.72-16,12.84-7.57,19.55l77.73,61.89c3.58,2.85,8.55,3.18,12.47.84"/>
+            <path class="cls-111" d="M962.05,853.49c-8.59-.58-23.42,26.12-16.68,31.48-.94,1.4,62.17,52.81,63.86,52.92,2.86,2.28,25.87,3.82,29.01,1.94,1.69.11,71.1-42.41,70.35-43.93,7.39-4.42-3.73-32.85-12.33-33.42-.75-1.52-133.27-10.4-134.21-8.99"/>
+            <path class="cls-338" d="M976.82,849.05c-6.45-.43-30.84,39.39-25.78,43.41-1.88,2.81,46.62,43.73,49.99,43.96,2.15,1.71,43.18,4.46,45.54,3.05,3.37.23,56.9-33.86,55.41-36.9,5.55-3.31-13.31-46.03-19.76-46.46-1.49-3.04-103.52-9.87-105.4-7.06"/>
+            <path class="cls-4" d="M991.59,844.61c-4.3-.29-38.25,52.66-34.88,55.34-2.82,4.21,31.06,34.66,36.12,35,1.43,1.14,60.5,5.1,62.07,4.16,5.06.34,42.71-25.31,40.47-29.87,3.7-2.21-22.89-59.21-27.19-59.5-2.24-4.55-73.77-9.35-76.6-5.13"/>
+            <path class="cls-337" d="M1006.35,840.17c-2.15-.14-45.67,65.93-43.99,67.27-3.77,5.62,15.51,25.58,22.26,26.04.72.57,77.82,5.74,78.61,5.27,6.75.45,28.51-16.76,25.53-22.83,1.85-1.1-32.47-72.4-34.62-72.54-2.98-6.07-44.02-8.82-47.79-3.2"/>
+            <path class="cls-221" d="M1021.12,835.72l-53.09,79.21c-4.71,7.02-.05,16.51,8.39,17.07l95.14,6.38c8.44.57,14.32-8.21,10.59-15.8l-42.05-85.58c-3.73-7.59-14.27-8.29-18.98-1.27"/>
+            <path class="cls-16" d="M1020.9,844.53l-49.1,72.08c-5.09,6.84-.58,16.69,8.01,17.26l88.14,5.91c8.59.58,14.38-8.58,10.24-16.04l-39.04-77.99c-3.69-7.1-13.65-7.77-18.25-1.22"/>
+            <path class="cls-3" d="M1020.67,853.33l-45.11,64.95c-5.48,6.65-1.11,16.86,7.63,17.45l81.14,5.44c8.74.59,14.43-8.95,9.89-16.28l-36.04-70.39c-3.65-6.61-13.02-7.24-17.52-1.17"/>
+            <path class="cls-132" d="M1020.45,862.13l-41.11,57.83c-5.86,6.47-1.65,17.04,7.25,17.64l74.14,4.97c8.9.6,14.49-9.32,9.54-16.51l-33.03-62.8c-3.61-6.12-12.4-6.71-16.8-1.13"/>
+            <path class="cls-269" d="M1020.22,870.94l-37.12,50.7c-6.25,6.28-2.18,17.22,6.88,17.83l67.14,4.5c9.05.61,14.55-9.69,9.19-16.75l-30.02-55.2c-3.58-5.63-11.77-6.18-16.07-1.08"/>
+            <path class="cls-237" d="M1020,879.74l-33.13,43.58c-6.63,6.1-2.71,17.4,6.5,18.02l60.14,4.03c9.21.62,14.6-10.06,8.84-16.99l-27.02-47.61c-3.54-5.14-11.15-5.65-15.34-1.03"/>
+            <path class="cls-147" d="M1019.77,888.55l-29.13,36.45c-7.02,5.91-3.24,17.58,6.12,18.21l53.14,3.56c9.36.63,14.66-10.43,8.49-17.23l-24.01-40.01c-3.5-4.65-10.52-5.12-14.61-.98"/>
+            <path class="cls-242" d="M1019.55,897.35l-25.14,29.33c-7.41,5.73-3.78,17.76,5.74,18.39l46.14,3.09c9.52.64,14.72-10.8,8.14-17.46l-21-32.42c-3.46-4.16-9.9-4.59-13.88-.93"/>
+            <path class="cls-121" d="M1019.32,906.15l-21.15,22.2c-7.79,5.54-4.31,17.94,5.36,18.58l39.14,2.62c9.67.65,14.78-11.17,7.79-17.7l-18-24.83c-3.42-3.67-9.27-4.06-13.16-.88"/>
+            <path class="cls-329" d="M1019.1,914.96l-17.16,15.08c-8.18,5.36-4.84,18.11,4.98,18.77l32.14,2.15c9.83.66,14.83-11.54,7.44-17.94l-14.99-17.23c-3.39-3.18-8.65-3.53-12.43-.83"/>
+            <path class="cls-261" d="M1018.88,923.76l-13.16,7.95c-8.56,5.17-5.37,18.29,4.61,18.96l25.15,1.69c9.98.67,14.89-11.91,7.09-18.18l-11.98-9.64c-3.35-2.69-8.02-3.01-11.7-.78"/>
+            <path class="cls-221" d="M1041.68,924.31c-.26,3.93,2.71,7.32,6.63,7.59,3.93.26,7.32-2.71,7.59-6.63s-2.71-7.32-6.63-7.59-7.32,2.71-7.59,6.63"/>
+            <path class="cls-221" d="M993.27,921.07c-.26,3.93,2.71,7.32,6.63,7.59s7.32-2.71,7.59-6.63c.26-3.93-2.71-7.32-6.63-7.59-3.93-.26-7.32,2.71-7.59,6.63"/>
+          </g>
+        </g>
+      </g>
+      <g>
+        <g>
+          <circle class="cls-351" cx="648.49" cy="924.46" r="85.87"/>
+          <g>
+            <path class="cls-11" d="M662.69,927.2c-4.91-19.31-2.37-38.77,5.81-55.34.31-.64-.25-1.35-.94-1.19-.42.1-.84.2-1.26.31-20.9,5.31-37.8,18.36-48.39,35.32-10.59,16.95-14.88,37.81-10.59,58.72,4.74,23.09,18.94,41.69,37.6,52.83,18.66,11.14,41.77,14.82,64.34,8.04,20.89-6.27,37.47-20.4,47.29-38.28.34-.62-.2-1.36-.9-1.22-20.73,3.97-41.34-.46-58.09-11.07-16.74-10.61-29.62-27.39-34.89-48.12Z"/>
+            <path class="cls-265" d="M640.31,1019.52c18.76,9.85,41.43,12.4,63.13,4.9,20.98-7.24,36.82-22.59,45.89-41.13.28-.58-.09-1.23-.58-1.24-14.62-.32-29.99-7.42-43.52-18.84-7.24-6.11-13.93-13.49-19.59-21.89-4.85-7.2-8.93-15.05-11.93-23.35-6.11-16.86-7.38-33.18-4.22-46.46.12-.51-.4-1.07-1.02-.98-.39.06-.77.13-1.16.17-.48.06-.93.3-1.16.54-7.86,7.81-16.87,18.18-25.54,29.95-4.09,5.53-8.14,11.32-12.06,17.17-4.61,6.89-8.99,13.91-13.08,20.69-6.93,11.5-12.85,21.75-14.85,30.76-.1.44-.11,1.11.09,1.75.13.42.25.83.38,1.25,6.61,20.92,21.13,37.24,39.24,46.7Z"/>
+            <path class="cls-201" d="M635.7,1021.2c18.86,8.57,41.08,9.94,61.92,1.77,21.05-8.25,36.25-24.72,44.49-43.98.23-.53.02-1.1-.27-1.26-8.6-4.63-18.64-14.35-28.95-26.61-5.45-6.47-10.92-13.72-16.04-21.55-4.42-6.76-8.54-13.74-12.11-20.81-7.31-14.4-12.35-27.42-14.25-37.59-.07-.38-.55-.79-1.11-.77-.36.01-.71.04-1.07.04-.55,0-1.03.38-1.1.75-1.99,11.47-7.93,25.5-15.73,39.63-3.66,6.61-7.81,13.24-12.32,19.62-5.26,7.43-10.96,14.57-17.04,20.92-10.42,10.89-21,17.91-28.24,23.27-.3.22-.48.94-.25,1.57.15.4.3.81.46,1.21,7.87,20.25,23.18,35.48,41.61,43.79Z"/>
+            <path class="cls-185" d="M631.08,1022.87c18.97,7.28,40.72,7.44,60.71-1.37,21.11-9.3,35.82-26.79,43.09-46.82.17-.48.13-.98.05-1.27-2.55-9.15-7.33-21.25-14.39-34.38-3.67-6.82-7.9-13.95-12.49-21.2-3.99-6.31-8.16-12.43-12.3-18.27-8.51-11.95-16.99-21.63-24.27-28.71-.25-.24-.7-.51-1.19-.56-.32-.03-.65-.05-.97-.09-.62-.08-1.15.45-1.03.96,3.55,15.19,1.01,32.82-5.92,49.32-3.24,7.7-7.47,15.17-12.59,22.06-5.91,7.97-12.95,15.22-21,21.14-13.94,10.26-28.76,14.84-41.63,15.78-.49.04-.87.76-.58,1.39.18.39.36.78.54,1.18,9.13,19.57,25.23,33.72,43.98,40.87Z"/>
+            <path class="cls-332" d="M635.44,975.94c-17.46,9.6-36.93,12.04-55.02,8.29-.69-.14-1.25.58-.91,1.21.2.38.41.76.61,1.14,10.39,18.9,27.27,31.97,46.35,37.96,19.07,5.99,40.33,4.9,59.49-4.51,21.15-10.39,35.59-28.81,41.69-49.67s3.84-44.16-8.39-64.3c-11.32-18.64-29.16-31.14-48.94-36.15-.69-.17-1.26.53-.96,1.18,9.05,19.07,9.95,40.13,3.89,59-6.06,18.87-19.06,35.56-37.8,45.86Z"/>
+          </g>
+          <path class="cls-221" d="M703.69,985.2c.36-4.67-3.14-8.74-7.81-9.1-4.67-.36-8.74,3.14-9.1,7.81-.36,4.67,3.14,8.74,7.81,9.1,4.67.36,8.74-3.14,9.1-7.81"/>
+          <path class="cls-221" d="M674.61,985.2c.36-4.67-3.14-8.74-7.81-9.1-4.67-.36-8.74,3.14-9.1,7.81-.36,4.67,3.14,8.74,7.81,9.1,4.67.36,8.74-3.14,9.1-7.81"/>
+        </g>
+        <g>
+          <g class="cls-118">
+            <path class="cls-228" d="M750.98,970.76c0,8.58,6.95,15.53,15.53,15.53s15.53-6.95,15.53-15.53-6.95-15.53-15.53-15.53-15.53,6.95-15.53,15.53"/>
+            <g class="cls-156">
+              <rect class="cls-95" x="750.98" y="955.22" width="31.07" height="31.07"/>
+            </g>
+          </g>
+          <path class="cls-310" d="M770.48,970.75c0-2.19-1.78-3.97-3.97-3.97s-3.97,1.78-3.97,3.97,1.78,3.97,3.97,3.97,3.97-1.78,3.97-3.97"/>
+        </g>
+        <g class="cls-118">
+          <path class="cls-113" d="M546.77,970.76c0,11.87,9.63,21.5,21.5,21.5s21.5-9.63,21.5-21.5-9.63-21.5-21.5-21.5-21.5,9.63-21.5,21.5"/>
+          <g class="cls-320">
+            <rect class="cls-88" x="546.77" y="949.25" width="43" height="43"/>
+          </g>
+        </g>
+        <path class="cls-193" d="M573.77,970.75c0-3.04-2.46-5.5-5.5-5.5s-5.5,2.46-5.5,5.5,2.46,5.5,5.5,5.5,5.5-2.46,5.5-5.5"/>
+        <g class="cls-118">
+          <path class="cls-99" d="M538.98,949.06c0,8.09,6.56,14.64,14.64,14.64s14.64-6.56,14.64-14.64-6.56-14.64-14.64-14.64-14.64,6.56-14.64,14.64"/>
+          <g class="cls-14">
+            <rect class="cls-232" x="538.98" y="934.42" width="29.29" height="29.29"/>
+          </g>
+        </g>
+        <path class="cls-193" d="M557.37,949.06c0-2.07-1.68-3.74-3.74-3.74s-3.74,1.68-3.74,3.74,1.68,3.74,3.74,3.74,3.74-1.68,3.74-3.74"/>
+        <path class="cls-193" d="M552.4,930.85c0-1.3-1.05-2.35-2.35-2.35s-2.35,1.05-2.35,2.35,1.05,2.35,2.35,2.35,2.35-1.05,2.35-2.35"/>
+        <g>
+          <g class="cls-118">
+            <path class="cls-163" d="M766.51,949.06c0,5.96,4.83,10.8,10.8,10.8s10.8-4.83,10.8-10.8-4.83-10.8-10.8-10.8-10.8,4.83-10.8,10.8"/>
+            <g class="cls-294">
+              <rect class="cls-343" x="766.51" y="938.27" width="21.59" height="21.59"/>
+            </g>
+          </g>
+          <path class="cls-310" d="M780.07,949.06c0-1.52-1.24-2.76-2.76-2.76s-2.76,1.24-2.76,2.76,1.24,2.76,2.76,2.76,2.76-1.24,2.76-2.76"/>
+        </g>
+      </g>
+      <g>
+        <g>
+          <g class="cls-47">
+            <path class="cls-263" d="M975.49,1032.04c0,6.69,5.42,12.11,12.11,12.11s12.11-5.42,12.11-12.11-5.42-12.11-12.11-12.11-12.11,5.42-12.11,12.11"/>
+            <g class="cls-192">
+              <rect class="cls-317" x="975.49" y="1019.92" width="24.22" height="24.22"/>
+            </g>
+          </g>
+          <path class="cls-166" d="M991.51,1032.35c0-2.16-1.75-3.91-3.91-3.91s-3.91,1.75-3.91,3.91,1.75,3.91,3.91,3.91,3.91-1.75,3.91-3.91"/>
+        </g>
+        <g>
+          <g class="cls-47">
+            <path class="cls-141" d="M982.45,970.58c0,4.42,3.59,8.01,8.01,8.01s8.01-3.59,8.01-8.01-3.59-8.01-8.01-8.01-8.01,3.59-8.01,8.01"/>
+            <g class="cls-207">
+              <rect class="cls-352" x="982.45" y="962.57" width="16.02" height="16.02"/>
+            </g>
+          </g>
+          <path class="cls-166" d="M993.04,970.78c0-1.43-1.16-2.58-2.58-2.58s-2.58,1.16-2.58,2.58,1.16,2.58,2.58,2.58,2.58-1.16,2.58-2.58"/>
+        </g>
+        <g>
+          <g class="cls-47">
+            <path class="cls-256" d="M806.09,998.18c0,3.75,3.04,6.8,6.8,6.8s6.8-3.04,6.8-6.8-3.04-6.8-6.8-6.8-6.8,3.04-6.8,6.8"/>
+            <g class="cls-108">
+              <rect class="cls-133" x="806.09" y="991.38" width="13.6" height="13.6"/>
+            </g>
+          </g>
+          <path class="cls-166" d="M815.08,998.36c0-1.21-.98-2.19-2.19-2.19s-2.19.98-2.19,2.19.98,2.19,2.19,2.19,2.19-.98,2.19-2.19"/>
+        </g>
+        <g>
+          <g class="cls-300">
+            <path class="cls-252" d="M799.67,988.16c0,19.41,44.68,35.15,99.79,35.15s99.79-15.74,99.79-35.15-44.68-35.14-99.79-35.14-99.79,15.74-99.79,35.14"/>
+            <g class="cls-120">
+              <rect class="cls-6" x="799.67" y="953.01" width="199.58" height="70.29"/>
+            </g>
+          </g>
+          <g>
+            <path class="cls-221" d="M972.08,946.9h-145.24c-8.57,0-15.52-4.77-15.52-10.66,0-3.19,2.08-6.21,5.66-8.23l62.91-35.56c11.37-6.43,27.78-6.43,39.15,0l62.91,35.56c3.58,2.03,5.66,5.05,5.66,8.23,0,5.89-6.95,10.66-15.52,10.66"/>
+            <path class="cls-87" d="M880.15,902.24c11.46-6.32,27.17-6.32,38.63,0l59.8,33.2c3.27,1.83,5.2,4.94,5.2,8.29,0,5.71-6.06,10.34-13.54,10.34h-141.54c-7.48,0-13.54-4.63-13.54-10.34,0-3.35,1.93-6.47,5.2-8.29l59.8-33.2Z"/>
+            <path class="cls-12" d="M880.41,912.04c11.54-6.2,26.56-6.2,38.1,0l56.69,30.85c2.96,1.62,4.75,4.83,4.75,8.35,0,5.54-5.18,10.02-11.56,10.02h-137.84c-6.39,0-11.56-4.49-11.56-10.02,0-3.51,1.79-6.72,4.75-8.35l56.69-30.85Z"/>
+            <path class="cls-223" d="M880.68,921.83c11.63-6.09,25.95-6.09,37.57,0l53.58,28.49c2.64,1.42,4.29,4.73,4.29,8.4,0,5.36-4.29,9.71-9.58,9.71h-134.14c-5.29,0-9.58-4.35-9.58-9.71,0-3.68,1.65-6.98,4.29-8.4l53.58-28.49Z"/>
+            <path class="cls-270" d="M880.94,931.62c11.71-5.98,25.33-5.98,37.04,0l50.47,26.14c2.33,1.22,3.84,4.62,3.84,8.46,0,5.18-3.4,9.39-7.6,9.39h-130.45c-4.2,0-7.6-4.2-7.6-9.39,0-3.84,1.51-7.24,3.84-8.46l50.47-26.14Z"/>
+            <path class="cls-189" d="M881.2,941.42c11.79-5.86,24.72-5.86,36.52,0l47.36,23.78c2.01,1.02,3.38,4.52,3.38,8.52,0,5.01-2.52,9.07-5.62,9.07h-126.75c-3.11,0-5.62-4.06-5.62-9.07,0-4,1.37-7.5,3.38-8.52l47.36-23.78Z"/>
+            <path class="cls-169" d="M960.99,989.96h-123.05c-2.01,0-3.64-3.92-3.64-8.75,0-4.16,1.22-7.75,2.92-8.58l44.25-21.42c11.88-5.75,24.11-5.75,35.99,0l44.25,21.42c1.7.82,2.92,4.41,2.92,8.58,0,4.83-1.63,8.75-3.64,8.75"/>
+            <path class="cls-221" d="M890.54,970.58c0-3.83-3.05-6.94-6.81-6.94s-6.81,3.11-6.81,6.94,3.05,6.94,6.81,6.94,6.81-3.11,6.81-6.94"/>
+            <path class="cls-221" d="M923.5,970.58c0-3.83-3.05-6.94-6.81-6.94s-6.81,3.11-6.81,6.94,3.05,6.94,6.81,6.94,6.81-3.11,6.81-6.94"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

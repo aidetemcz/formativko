@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import crewImage from "@/assets/login/tiny-crew.svg";
 import { describeAuthError } from "@/lib/authErrors";
 
 export default function Login() {
@@ -62,6 +63,13 @@ export default function Login() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-auth text-auth-foreground">
+      {/* Tiny Crew 7.0: the flower with the creatures under it (Figma assets). */}
+      <img
+        src={crewImage}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 right-0 hidden h-[88vh] max-w-[62vw] translate-x-[2%] translate-y-[14%] select-none object-contain object-right-bottom lg:block"
+      />
       {/* Left third, in the middle; the illustration sits at the bottom right. */}
       <div className="relative z-10 flex min-h-screen w-full items-center justify-center p-6 lg:w-1/3">
         <div className="w-full max-w-sm space-y-8">
