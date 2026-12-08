@@ -110,7 +110,7 @@ npm run test:watch   # Vitest watch mode
 - **TinyBuddy**: the welcome page `/` is Buddy (as in the Figma home: the
   "Historická postava" creature on the left — `src/assets/expert.svg`, its
   fireflies drift — with the greeting and "Jak vám mohu dnes pomoci?" beside
-  it, then the full-width field with a light violet outline
+  it, then the full-width field with a yellow outline
   (`BuddyComposer variant="outline"`) and its tools row — a plus in the menu
   text colour for attachments (`AttachPlanButton compact`), dictate, send; four `QUICK_STARTS` cards without icons that open a page, ask Buddy or prefill the
   field; the five most recent conversations) — the field shows
@@ -336,8 +336,12 @@ npm run test:watch   # Vitest watch mode
   `tailwind.config.ts` — deep violet page (#241832), violet cards (#342546)
   with a lavender outline, light lavender text, yellow `primary` pill buttons
   and a yellow `logo` (`TinyLogo`, followed in the menu as on sign-in by the
-  yellow "Formativní modul" pill as tall as the logo's "n"), the sidebar as three floating cards (menu ending under Hodnocení;
-  "Jak na to" with Eli — `Eli-bez-zare.svg`, no glow — rising above it; profile), `brand` (Buddy/AI), `tile-1…3`
+  yellow "Formativní modul" pill as tall as the logo's "n"), the sidebar as three floating cards (menu: logo and pill across the card,
+  Vaše výuka, Hodnocení, "Vaše konverzace" — the last three, "Zobrazit
+  všechny" opens a search dialog near the top, `SidebarConversations.tsx` —
+  and "Sbalit menu" at its foot, the only collapse toggle on desktop;
+  "Potřebujete poradit?" with the advisor creature — `poradce.svg`, no glow or
+  fireflies, cropped to its body — two thirds above the card; profile), `brand` (Buddy/AI), `tile-1…3`
   gradients for class tiles (`classTile` in `src/constants/classTiles.ts`),
   `auth` (sign-in, `AuthShell` in `src/components/auth/` shared by `/login` —
   modes login, signup and forgot (`?zapomenute=1`), `resetPasswordForEmail`

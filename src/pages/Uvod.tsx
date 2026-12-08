@@ -252,11 +252,11 @@ export default function Uvod() {
                 <h2 id="nedavne" className="mb-5 text-small uppercase tracking-[0.12em] text-muted-foreground">
                   Nedávné konverzace
                 </h2>
-                {/* A plain list aligned with its heading, titles in the menu's text colour. */}
+                {/* A plain list aligned with its heading, titles in a quiet violet. */}
                 <ul>
                   {recent.map((c) => (
                     <li key={c.id} className="group flex items-center gap-2">
-                      <Link to={`/?konverzace=${c.id}`} className="flex min-w-0 flex-1 items-center gap-3 py-1 text-[0.9375rem] text-sidebar-foreground hover:text-foreground">
+                      <Link to={`/?konverzace=${c.id}`} className="flex min-w-0 flex-1 items-center gap-3 py-1 text-[0.9375rem] text-subtle hover:text-foreground">
                         <span className="min-w-0 flex-1 truncate">
                           {show(c.title) || "Konverzace"}
                           {"kind" in c.context && (
@@ -282,9 +282,9 @@ export default function Uvod() {
                   ))}
                 </ul>
                 {conversations.length > RECENT_COUNT && (
-                  <Button variant="ghost" size="sm" className="-ml-3 mt-2 text-muted-foreground" onClick={() => setShowAll((v) => !v)}>
+                  <button type="button" className="mt-3 text-sm text-muted-foreground hover:text-foreground" onClick={() => setShowAll((v) => !v)}>
                     {showAll ? "Zobrazit méně" : `Zobrazit všechny (${conversations.length})`}
-                  </Button>
+                  </button>
                 )}
               </section>
             )}
