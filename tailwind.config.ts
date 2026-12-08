@@ -62,6 +62,12 @@ export default {
         partial: { DEFAULT: "hsl(var(--partial))", foreground: "hsl(var(--partial-foreground))" },
         missing: { DEFAULT: "hsl(var(--missing))", foreground: "hsl(var(--missing-foreground))" },
         logo: "hsl(var(--logo))",
+        auth: {
+          DEFAULT: "hsl(var(--auth))",
+          foreground: "hsl(var(--auth-foreground))",
+          accent: "hsl(var(--auth-accent))",
+          "accent-foreground": "hsl(var(--auth-accent-foreground))",
+        },
         tile: {
           "1-from": "hsl(var(--tile-1-from))",
           "1-to": "hsl(var(--tile-1-to))",

@@ -1,8 +1,8 @@
 /** The Tiny wordmark, drawn in the `logo` token. */
-export function TinyLogo({ className }: { className?: string }) {
+export function TinyLogo({ className, fill = "fill-logo" }: { className?: string; fill?: string }) {
   return (
     <svg viewBox="0 0 569.07 259.84" role="img" aria-label="Tiny" className={className}>
-      <g className="fill-logo">
+      <g className={fill}>
         <path d="M181.56,0H0v61.98h58.59c4.25,0,7.69,3.44,7.69,7.69v130.39h61.98V69.67c0-4.24,3.44-7.69,7.69-7.69h45.62c17.11,0,30.99-13.88,30.99-30.99S198.68,0,181.56,0" />
         <path d="M308.44,76.1c-47.08,0-85.38,38.3-85.38,85.38v38.57h61.98v-38.57c0-12.9,10.5-23.4,23.4-23.4s23.4,10.5,23.4,23.4v38.57h61.98v-38.57c0-47.08-38.3-85.38-85.38-85.38" />
         <path d="M177.28,76.1c-17.12,0-30.99,13.87-30.99,30.99v92.97h61.98v-92.97c0-17.12-13.88-30.99-30.99-30.99" />

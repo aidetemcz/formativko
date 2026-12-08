@@ -64,6 +64,12 @@
     --tile-3-from: 262 28% 52%;
     --tile-3-to: 345 62% 66%;
 
+    /* Sign-in page (Figma design 2025, dark): deep Tiny violet and a yellow button. */
+    --auth: 268 35% 15%;
+    --auth-foreground: 0 0% 100%;
+    --auth-accent: 45 96% 58%;
+    --auth-accent-foreground: 268 35% 15%;
+
     /* The Tiny wordmark. */
     --logo: 250 35% 24%;
 
