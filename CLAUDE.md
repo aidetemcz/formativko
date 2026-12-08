@@ -328,19 +328,19 @@ npm run test:watch   # Vitest watch mode
 - **Forms**: React Hook Form + Zod validation
 - **Routing**: React Router DOM v6
 - **TypeScript**: Lenient config (noImplicitAny: false, strictNullChecks: false) — this is intentional for Lovable compatibility
-- **Theming** (look of 7. 12. 2026, after the teacher's reference dashboard
-  in Tiny violet): every colour is a token in `src/index.css`, exposed through
-  `tailwind.config.ts` — a lavender-grey page, white cards with large radii
-  and soft shadows, violet `primary` pill buttons, `brand` (Buddy/AI),
-  `tile-1…3` gradients for class tiles (`classTile` in
-  `src/constants/classTiles.ts`), `logo` (the Tiny wordmark, `TinyLogo` in the
-  sidebar and on sign-in; the sidebar ends with a "Jak na to" card with Eli),
-  `auth` (the sign-in page from the teacher's 2025 Figma, dark: deep violet,
-  form in the left third, yellow `auth-accent` button; illustration bottom
-  right),
-  `subject-*` chips (`src/constants/subjectColors.ts`), `jctu-*` steps
-  (`src/components/shared/LevelChip.tsx`), proof types. Font is Mulish
-  (`@fontsource-variable/mulish`). No hex values or pixel sizes in screens.
+- **Theming** (look of 8. 12. 2026, the teacher's Figma design of 2025,
+  dark): every colour is a token in `src/index.css`, exposed through
+  `tailwind.config.ts` — deep violet page (#241832), violet cards (#342546)
+  with a lavender outline, light lavender text, yellow `primary` pill buttons
+  and a yellow `logo` (`TinyLogo`), the sidebar as a floating rounded card
+  ending with a "Jak na to" card with Eli, `brand` (Buddy/AI), `tile-1…3`
+  gradients for class tiles (`classTile` in `src/constants/classTiles.ts`),
+  `auth` (sign-in: form in the left third, yellow button, Tiny Crew 7.0 bottom
+  right), `subject-*` chips (`src/constants/subjectColors.ts`), `jctu-*` steps
+  (`src/components/shared/LevelChip.tsx`), proof types — chips are dark tints
+  with light text. `.theme-light` (and `@media print`) holds the light set:
+  every print page's root carries it so sheets stay readable on paper. Font
+  is Inter (`@fontsource-variable/inter`), light weights for titles. No hex values or pixel sizes in screens.
 - **Lessons (new)**: live inside thematic plans — `/plany/:id` lists them by
   month, `/lekce/:id` (layout of 7. 12. 2026, designed on a Claude Design canvas:
   title, pupil goal and chips; "Průběh hodiny" as tinted phase boxes

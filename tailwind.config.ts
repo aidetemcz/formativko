@@ -121,7 +121,7 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"Mulish Variable"', "Mulish", "system-ui", "-apple-system", "sans-serif"],
+        sans: ['"Inter Variable"', "Inter", "system-ui", "-apple-system", "sans-serif"],
       },
       borderRadius: {
         "3xl": "calc(var(--radius) + 16px)",

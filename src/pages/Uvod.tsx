@@ -193,7 +193,7 @@ export default function Uvod() {
         <div className="mx-auto max-w-5xl space-y-8 pb-6">
           <section className="grid items-center gap-6 rounded-3xl bg-card p-6 shadow-sm shadow-foreground/[0.03] md:grid-cols-[1fr_auto] md:p-8">
             <div className="min-w-0">
-              <h1 className="text-2xl font-extrabold tracking-tight md:text-3xl">
+              <h1 className="text-3xl font-light md:text-4xl">
                 {hello}
                 {displayName ? `, ${vocative(displayName)}` : ""}!
               </h1>
@@ -227,7 +227,7 @@ export default function Uvod() {
           </section>
 
             <section aria-labelledby="rychly-start">
-              <h2 id="rychly-start" className="mb-3 text-lg font-bold">
+              <h2 id="rychly-start" className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Rychlý start
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -243,7 +243,7 @@ export default function Uvod() {
                       <q.icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span className="space-y-0.5">
-                      <span className="block text-sm font-bold">{q.title}</span>
+                      <span className="block font-normal">{q.title}</span>
                       <span className="block text-sm leading-snug text-muted-foreground">{q.text}</span>
                     </span>
                   </button>
@@ -253,7 +253,7 @@ export default function Uvod() {
 
             {conversations.length > 0 && (
               <section aria-labelledby="nedavne">
-                <h2 id="nedavne" className="mb-3 text-lg font-bold">
+                <h2 id="nedavne" className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Nedávné konverzace
                 </h2>
                 <ul className="divide-y divide-border/70 overflow-hidden rounded-2xl bg-card shadow-sm shadow-foreground/[0.03]">

@@ -81,7 +81,7 @@ export default function IslandMapPrint() {
 
   if (projector) {
     return (
-      <div className="fixed inset-0 z-50 flex flex-col bg-background p-[3vh]">
+      <div className="theme-light fixed inset-0 z-50 flex flex-col bg-background p-[3vh] text-foreground">
         <div className="flex justify-end gap-2">
           <Button variant="ghost" size="sm" onClick={() => document.documentElement.requestFullscreen?.().catch(() => undefined)}>
             <Maximize />
@@ -100,7 +100,7 @@ export default function IslandMapPrint() {
   }
 
   return (
-    <div className="min-h-screen bg-background print:bg-card">
+    <div className="theme-light min-h-screen bg-background text-foreground print:bg-card">
       <PageSize size={format === "a3" ? "A3 landscape" : "A4 portrait"} />
       <div className="mx-auto max-w-4xl space-y-4 p-6 print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-3">
