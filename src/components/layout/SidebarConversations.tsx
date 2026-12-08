@@ -32,8 +32,8 @@ export function SidebarConversations({ labelClassName }: { labelClassName: strin
           </li>
         ))}
       </ul>
-      <Link to="/konverzace" className="mt-2 block px-4 text-sm text-muted-foreground hover:text-foreground">
-        Zobrazit všechny
+      <Link to="/konverzace" className="mt-2 block px-4 text-sm text-subtle hover:text-foreground">
+        Zobrazit víc
       </Link>
     </div>
   );

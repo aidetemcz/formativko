@@ -89,7 +89,7 @@ export function AppSidebar() {
           </SidebarHeader>
         )}
 
-        <SidebarContent className={cn("flex-none gap-0 overflow-visible px-3 pb-3", collapsed && "px-1 pt-2")}>
+        <SidebarContent className={cn("flex-none gap-0 overflow-visible px-3 pb-6", collapsed && "px-1 pt-2")}>
           {NAV_SECTIONS.map((section) => (
             <SidebarGroup key={section.label}>
               <SidebarGroupLabel className={LABEL}>{section.label}</SidebarGroupLabel>
