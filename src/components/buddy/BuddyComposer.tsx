@@ -36,6 +36,7 @@ export function BuddyComposer({
   minRows = 2,
   tools,
   id,
+  variant = "card",
 }: {
   onSend: (text: string) => void;
   sending?: boolean;
@@ -54,6 +55,8 @@ export function BuddyComposer({
   tools?: ReactNode;
   /** Id of the text field, so a quick start can focus it. */
   id?: string;
+  /** "outline": no fill, a light violet outline (the welcome page); "card" elsewhere. */
+  variant?: "card" | "outline";
 }) {
   const [own, setOwn] = useState("");
   const value = controlled ?? own;
@@ -95,7 +98,12 @@ export function BuddyComposer({
           <HitList hits={hits} />
         </div>
       )}
-      <div className="rounded-3xl border bg-card px-4 pb-3 pt-3 shadow-lg shadow-foreground/5 focus-within:ring-2 focus-within:ring-ring/30">
+      <div
+        className={cn(
+          "rounded-3xl border px-4 pb-3 pt-3 focus-within:ring-2 focus-within:ring-ring/30",
+          variant === "outline" ? "border-muted-foreground bg-transparent" : "bg-card shadow-lg shadow-foreground/5",
+        )}
+      >
         {context && (
           <span className="mb-2 inline-flex max-w-full items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs text-brand-strong">
             <span className="truncate">
