@@ -187,9 +187,14 @@ npm run test:watch   # Vitest watch mode
   `evaluations.to_verify`, shown as "K ověření"); the Rádce lists
   `language_errors` apart from its comments.
 - **Lesson library** (v3 phase 3): a lesson lives in the teacher's library
-  (`/lekce`, `src/pages/Lekce.tsx`, grouping and filters in
-  `src/lib/library.ts`, hooks in `src/hooks/useLessonLibrary.ts`) and can be
-  used in several classes. `lesson_classes` holds one row per lesson × class:
+  (`/lekce`, `src/pages/Lekce.tsx`, look of the teacher's design 8. 12. 2026:
+  "Vyhledávat" field, a "Filtrovat" box of chips — Předmět, Třída, Měsíc,
+  Stav, several at once, picked ones yellow, in the URL as
+  `?predmet=a,b&trida=…&mesic=…&stav=…` — and one table, `libraryRows` in
+  `src/lib/library.ts`, sortable by name or date via `?razeni=`; with exactly
+  one class picked a row offers "Probráno v této třídě"; no "Přidat lekci",
+  the yellow button above does that; hooks in
+  `src/hooks/useLessonLibrary.ts`) and can be used in several classes. `lesson_classes` holds one row per lesson × class:
   the class's course (plan), `status` planned | taught ("probráno"),
   `taught_on` and `position`. Everything that needs a class or "probráno" reads
   it from there: plans (`usePlanLessons` lists a course's rows), the semafor

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterLessons, groupLessons, sharedClassesSentence, type LibraryLesson, type LibraryPlacement } from "./library";
+import { filterLessons, groupLessons, libraryRows, sharedClassesSentence, type LibraryLesson, type LibraryPlacement } from "./library";
 
 const place = (cls: string, status: "planned" | "taught" = "planned", position = 1): LibraryPlacement => ({
   id: `p-${cls}`,
@@ -58,6 +58,14 @@ describe("lesson library", () => {
   it("finds a lesson by its goal, without accents", () => {
     expect(filterLessons(lessons, { query: "rostlinu" }).map((l) => l.id)).toEqual(["a", "b", "c"]);
     expect(filterLessons(lessons, { query: "zivocich" }).map((l) => l.id)).toEqual(["b"]);
+  });
+
+  it("filters by several chips at once and builds table rows", () => {
+    expect(filterLessons(lessons, { classIds: ["4a", "4b"] }).map((l) => l.id).sort()).toEqual(["a", "b"]);
+    const rows = libraryRows(lessons, { classIds: ["4b"] });
+    expect(rows.map((r) => r.placement?.class_id)).toEqual(["4b"]);
+    const all = libraryRows(lessons, {}, "-nazev").map((r) => r.lesson.title);
+    expect(all).toEqual([...all].sort((a, b) => b.localeCompare(a, "cs", { numeric: true })));
   });
 
   it("says when a lesson is shared by several classes", () => {
