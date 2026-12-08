@@ -308,7 +308,7 @@ export default function LessonPlanWizard() {
     try {
       await finish.mutateAsync({ lessonIds: created.map((l) => l.id), classId: withClass && cls ? cls.id : null });
       toast({ title: withClass && cls ? `Lekce jsou v knihovně a v plánu třídy ${cls.name}` : "Lekce jsou v knihovně" });
-      navigate(withClass && cls ? `/lekce?trida=${cls.id}` : "/lekce?podle=temata");
+      navigate(withClass && cls ? `/lekce?trida=${cls.id}` : "/lekce");
     } catch (e) {
       toast({ title: "Lekce se nepodařilo uložit", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
     }

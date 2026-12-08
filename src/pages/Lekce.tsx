@@ -1,13 +1,11 @@
 import { useMemo, useState } from "react";
 import { PrintMenu } from "@/components/print/PrintMenu";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { BookOpen, Check, Copy, MoreHorizontal, Plus, Sparkles, Undo2 } from "lucide-react";
+import { BookOpen, Check, ChevronDown, CirclePlus, CircleX, Copy, MoreHorizontal, Plus, Search, Sparkles, Undo2 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ListSkeleton } from "@/components/shared/ListSkeleton";
-import { SearchBar } from "@/components/shared/SearchBar";
-import { ALL, FilterSelect } from "@/components/shared/FilterSelect";
 import { AssignClassDialog } from "@/components/library/AssignClassDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,29 +15,54 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { useClasses } from "@/hooks/useClasses";
 import { useSubjects } from "@/hooks/useSubjects";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useCopyLesson, useLessonLibrary, useSetLessonClassStatus } from "@/hooks/useLessonLibrary";
-import { SCHOOL_MONTHS } from "@/constants/schoolYear";
-import { MK_LEVEL_LABELS } from "@/lib/taxonomy";
-import {
-  GROUPING_LABELS,
-  goalOf,
-  groupLessons,
-  type LessonClassStatus,
-  type LibraryCard,
-  type LibraryGrouping,
-} from "@/lib/library";
+import { monthOrder } from "@/constants/schoolYear";
+import { libraryRows, type LessonClassStatus, type LibraryLesson, type LibraryRow, type LibrarySort } from "@/lib/library";
 import { cn } from "@/lib/utils";
 
 const STATUS_LABELS: Record<LessonClassStatus, string> = { planned: "Naplánováno", taught: "Probráno" };
+const SECTION_LABEL = "mb-3 text-small uppercase tracking-[0.12em] text-muted-foreground";
 
-function LessonCard({ card, onAssign }: { card: LibraryCard; onAssign: (card: LibraryCard) => void }) {
-  const { lesson, placement } = card;
-  const goal = goalOf(lesson);
-  const criteria = goal?.evaluation_criteria?.length ?? 0;
+/** A filter chip as in the design: picked ones yellow with a cross, the others outlined with a plus. */
+function FilterChip({ label, active, onToggle }: { label: string; active: boolean; onToggle: () => void }) {
+  const Icon = active ? CircleX : CirclePlus;
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onToggle}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full border py-1 pl-3.5 pr-1.5 text-sm transition-colors",
+        active ? "border-primary bg-primary text-primary-foreground" : "border-border text-sidebar-foreground hover:border-foreground hover:text-foreground",
+      )}
+    >
+      {label}
+      <Icon className="h-4 w-4" aria-hidden="true" />
+    </button>
+  );
+}
+
+function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
+      <span className="w-20 shrink-0 text-xs font-semibold uppercase tracking-wider text-subtle">{label}</span>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </div>
+  );
+}
+
+function dateLabel(row: LibraryRow) {
+  if (row.taughtOn) return new Date(row.taughtOn).toLocaleDateString("cs-CZ", { day: "numeric", month: "numeric", year: "2-digit" });
+  return row.lesson.month ?? "";
+}
+
+function LessonRow({ row, onAssign }: { row: LibraryRow; onAssign: (lesson: LibraryLesson) => void }) {
+  const { lesson, placement, placements } = row;
   const setStatus = useSetLessonClassStatus();
   const copy = useCopyLesson();
   const { toast } = useToast();
@@ -57,112 +80,129 @@ function LessonCard({ card, onAssign }: { card: LibraryCard; onAssign: (card: Li
   };
 
   return (
-    <li className="flex items-start gap-3 rounded-xl border bg-card p-3">
-      <div className="min-w-0 flex-1">
-        <Link to={href} className="font-medium hover:underline">
+    <TableRow>
+      <TableCell className="min-w-[13rem] pl-0">
+        <Link to={href} className="text-p text-foreground hover:underline">
           {lesson.title}
         </Link>
-        {goal && (
-          <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{goal.pupil_text || goal.title}</p>
-        )}
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
-          {goal?.mk_level && <Badge variant="outline">Úroveň {goal.mk_level} · {MK_LEVEL_LABELS[goal.mk_level]}</Badge>}
-          <span className="text-muted-foreground">
-            {criteria === 0 ? "bez kritérií" : `${criteria} ${criteria === 1 ? "kritérium" : criteria < 5 ? "kritéria" : "kritérií"}`}
-          </span>
-          {lesson.month && <span className="text-muted-foreground">· {lesson.month}</span>}
-          {lesson.status === "draft" && <Badge variant="secondary">Návrh</Badge>}
-          {lesson.lesson_classes.map((p) => (
+        {lesson.status === "draft" && <Badge variant="secondary" className="ml-2">Návrh</Badge>}
+      </TableCell>
+      <TableCell className="text-sidebar-foreground">{lesson.subjects?.name ?? ""}</TableCell>
+      <TableCell>
+        <div className="flex flex-wrap gap-1">
+          {placements.map((p) => (
             <Badge key={p.class_id} variant="secondary" className={cn(p.status === "taught" && "bg-ready text-ready-foreground")}>
               {p.classes?.name}
               {p.status === "taught" && <Check className="ml-1 h-3 w-3" aria-label="probráno" />}
             </Badge>
           ))}
         </div>
-      </div>
-      <div className="flex shrink-0 items-center gap-1">
-        {placement && (
-          <Button
-            size="sm"
-            variant={placement.status === "taught" ? "secondary" : "outline"}
-            disabled={setStatus.isPending}
-            onClick={() =>
-              setStatus.mutate({
-                lessonId: lesson.id,
-                classId: placement.class_id,
-                status: placement.status === "taught" ? "planned" : "taught",
-              })
-            }
-          >
-            {placement.status === "taught" ? <Undo2 /> : <Check />}
-            {placement.status === "taught" ? "Probráno" : "Probráno v této třídě"}
-          </Button>
-        )}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button size="icon" variant="ghost" aria-label={`Akce s lekcí ${lesson.title}`}>
-              <MoreHorizontal />
+      </TableCell>
+      <TableCell className="whitespace-nowrap text-sidebar-foreground">{dateLabel(row)}</TableCell>
+      <TableCell className="pr-0">
+        <div className="flex items-center justify-end gap-1">
+          {placement && (
+            <Button
+              size="sm"
+              variant={placement.status === "taught" ? "secondary" : "outline"}
+              disabled={setStatus.isPending}
+              onClick={() =>
+                setStatus.mutate({ lessonId: lesson.id, classId: placement.class_id, status: placement.status === "taught" ? "planned" : "taught" })
+              }
+            >
+              {placement.status === "taught" ? <Undo2 /> : <Check />}
+              {placement.status === "taught" ? "Probráno" : "Probráno v této třídě"}
             </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={() => onAssign(card)}>
-              <Plus className="h-4 w-4" /> Přiřadit třídě
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={makeCopy}>
-              <Copy className="h-4 w-4" /> Udělat kopii
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </li>
+          )}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="icon" variant="ghost" aria-label={`Akce s lekcí ${lesson.title}`}>
+                <MoreHorizontal />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => onAssign(lesson)}>
+                <Plus className="h-4 w-4" /> Přiřadit třídě
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={makeCopy}>
+                <Copy className="h-4 w-4" /> Udělat kopii
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </TableCell>
+    </TableRow>
   );
 }
 
+function SortHead({ label, value, sort, onSort, className }: { label: string; value: "nazev" | "datum"; sort: LibrarySort; onSort: (s: LibrarySort) => void; className?: string }) {
+  const active = sort.replace("-", "") === value;
+  const desc = sort.startsWith("-");
+  return (
+    <TableHead className={className} aria-sort={active ? (desc ? "descending" : "ascending") : "none"}>
+      <button type="button" onClick={() => onSort(active && !desc ? (`-${value}` as LibrarySort) : value)} className="inline-flex items-center gap-1.5 whitespace-nowrap uppercase tracking-wider hover:text-foreground">
+        {label}
+        <ChevronDown className={cn("h-4 w-4 transition-transform", !active && "opacity-30", active && desc && "rotate-180")} aria-hidden="true" />
+      </button>
+    </TableHead>
+  );
+}
+
+/** Comma-separated chips in the URL (`?predmet=a,b`). */
+const listParam = (params: URLSearchParams, key: string) => (params.get(key) ?? "").split(",").filter(Boolean);
+
 /**
- * Knihovna lekcí (zadání v3 kap. 5.3): all lessons in one place, grouped by
- * class, topic or subject. Filters live in the URL.
+ * Knihovna lekcí (zadání v3 kap. 5.3; look of the teacher's design 8. 12. 2026):
+ * search, a box of filter chips (subject, class, month, state) and every lesson
+ * in one table. Filters and sorting live in the URL.
  */
 export default function Lekce() {
   usePageTitle("Lekce");
   const [params, setParams] = useSearchParams();
-  const grouping = (["tridy", "temata", "predmety"].includes(params.get("podle") ?? "") ? params.get("podle") : "tridy") as LibraryGrouping;
-  const classId = params.get("trida") ?? ALL;
-  const subjectId = params.get("predmet") ?? ALL;
-  const month = params.get("mesic") ?? ALL;
-  const status = params.get("stav") ?? ALL;
+  const subjectIds = listParam(params, "predmet");
+  const classIds = listParam(params, "trida");
+  const months = listParam(params, "mesic");
+  const statuses = listParam(params, "stav") as LessonClassStatus[];
+  const sort = (["nazev", "-nazev", "datum", "-datum"].includes(params.get("razeni") ?? "") ? params.get("razeni") : "nazev") as LibrarySort;
   const [query, setQuery] = useState("");
-  const [assigning, setAssigning] = useState<LibraryCard | null>(null);
+  const [assigning, setAssigning] = useState<LibraryLesson | null>(null);
 
   const { data: lessons = [], isLoading } = useLessonLibrary();
   const { data: classes = [] } = useClasses();
   const { data: subjects = [] } = useSubjects();
 
-  const set = (key: string, value: string) =>
+  const update = (key: string, value: string | null) =>
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev);
-        if (value === ALL || (key === "podle" && value === "tridy")) next.delete(key);
-        else next.set(key, value);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        next.delete("podle");
         return next;
       },
       { replace: true },
     );
+  const toggle = (key: string, list: string[], value: string) => {
+    const next = list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
+    update(key, next.join(",") || null);
+  };
 
-  const groups = useMemo(
-    () =>
-      groupLessons(lessons, grouping, {
-        classId: classId === ALL ? undefined : classId,
-        subjectId: subjectId === ALL ? undefined : subjectId,
-        month: month === ALL ? undefined : month,
-        status: status === ALL ? undefined : (status as LessonClassStatus),
-        query,
-      }),
-    [lessons, grouping, classId, subjectId, month, status, query],
+  // Only months and subjects the library actually has, so the box stays short.
+  const lessonMonths = useMemo(
+    () => [...new Set(lessons.map((l) => l.month?.trim()).filter(Boolean) as string[])].sort((a, b) => monthOrder(a) - monthOrder(b)),
+    [lessons],
+  );
+  const usedSubjects = useMemo(() => subjects.filter((s) => lessons.some((l) => l.subject_id === s.id)), [subjects, lessons]);
+
+  const rows = useMemo(
+    () => libraryRows(lessons, { subjectIds, classIds, months, statuses, query }, sort),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lessons, params, query],
   );
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-4xl pb-12">
+      <div className="mx-auto max-w-5xl pb-12">
         <PageHeader
           title="Lekce"
           help="Všechny vaše lekce na jednom místě. Jednu lekci můžete učit ve více třídách: úpravy se projeví všude, „probráno“, QR a úrovně žáků má každá třída své."
@@ -185,58 +225,6 @@ export default function Lekce() {
           }
         />
 
-        <div className="mb-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Seskupit podle">
-          {(Object.keys(GROUPING_LABELS) as LibraryGrouping[]).map((g) => (
-            <Button
-              key={g}
-              size="sm"
-              role="radio"
-              aria-checked={grouping === g}
-              variant={grouping === g ? "default" : "outline"}
-              onClick={() => set("podle", g)}
-            >
-              {GROUPING_LABELS[g]}
-            </Button>
-          ))}
-        </div>
-
-        <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-          <div className="sm:w-64">
-            <SearchBar placeholder="Hledat lekci nebo cíl…" value={query} onChange={setQuery} />
-          </div>
-          <FilterSelect
-            label="Třída"
-            value={classId}
-            onChange={(v) => set("trida", v)}
-            allLabel="Všechny třídy"
-            options={classes.map((c) => ({ value: c.id, label: c.name }))}
-            className="sm:w-36"
-          />
-          <FilterSelect
-            label="Předmět"
-            value={subjectId}
-            onChange={(v) => set("predmet", v)}
-            allLabel="Všechny předměty"
-            options={subjects.map((s) => ({ value: s.id, label: s.name }))}
-          />
-          <FilterSelect
-            label="Měsíc"
-            value={month}
-            onChange={(v) => set("mesic", v)}
-            allLabel="Všechny měsíce"
-            options={SCHOOL_MONTHS.map((m) => ({ value: m, label: m }))}
-            className="sm:w-44"
-          />
-          <FilterSelect
-            label="Stav"
-            value={status}
-            onChange={(v) => set("stav", v)}
-            allLabel="Naplánováno i probráno"
-            options={(Object.keys(STATUS_LABELS) as LessonClassStatus[]).map((s) => ({ value: s, label: STATUS_LABELS[s] }))}
-            className="sm:w-56"
-          />
-        </div>
-
         {isLoading ? (
           <ListSkeleton />
         ) : lessons.length === 0 ? (
@@ -251,31 +239,87 @@ export default function Lekce() {
           >
             Nahrajte tematický plán nebo svou část ŠVP a Buddy navrhne lekce s cíli, kritérii a průběhem hodiny.
           </EmptyState>
-        ) : groups.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Filtru neodpovídá žádná lekce.</p>
         ) : (
-          <div className="space-y-6">
-            {groups.map((g) => (
-              <section key={g.key || "none"}>
-                <h2 className="mb-2 text-sm font-medium text-muted-foreground">
-                  {g.title} <span className="font-normal">· {g.cards.length}</span>
-                </h2>
-                <ul className="space-y-2">
-                  {g.cards.map((card) => (
-                    <LessonCard key={card.key} card={card} onAssign={setAssigning} />
+          <div className="space-y-10">
+            <section>
+              <h2 className={SECTION_LABEL}>Vyhledávat</h2>
+              <label className="flex items-center gap-3 rounded-2xl border border-border px-5 py-3 focus-within:border-primary">
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Název lekce, téma nebo cíl"
+                  aria-label="Hledat lekci"
+                  className="w-full bg-transparent text-p outline-none placeholder:text-muted-foreground"
+                />
+                <Search className="h-5 w-5 shrink-0 text-sidebar-foreground" aria-hidden="true" />
+              </label>
+            </section>
+
+            <section>
+              <h2 className={SECTION_LABEL}>Filtrovat</h2>
+              <div className="space-y-4 rounded-2xl border border-border p-5">
+                {usedSubjects.length > 0 && (
+                  <FilterRow label="Předmět">
+                    {usedSubjects.map((s) => (
+                      <FilterChip key={s.id} label={s.name} active={subjectIds.includes(s.id)} onToggle={() => toggle("predmet", subjectIds, s.id)} />
+                    ))}
+                  </FilterRow>
+                )}
+                {classes.length > 0 && (
+                  <FilterRow label="Třída">
+                    {classes.map((c) => (
+                      <FilterChip key={c.id} label={c.name} active={classIds.includes(c.id)} onToggle={() => toggle("trida", classIds, c.id)} />
+                    ))}
+                  </FilterRow>
+                )}
+                {lessonMonths.length > 1 && (
+                  <FilterRow label="Měsíc">
+                    {lessonMonths.map((m) => (
+                      <FilterChip key={m} label={m} active={months.includes(m)} onToggle={() => toggle("mesic", months, m)} />
+                    ))}
+                  </FilterRow>
+                )}
+                <FilterRow label="Stav">
+                  {(Object.keys(STATUS_LABELS) as LessonClassStatus[]).map((st) => (
+                    <FilterChip key={st} label={STATUS_LABELS[st]} active={statuses.includes(st)} onToggle={() => toggle("stav", statuses, st)} />
                   ))}
-                </ul>
-              </section>
-            ))}
+                </FilterRow>
+              </div>
+            </section>
+
+            {rows.length === 0 ? (
+              <p className="text-p text-muted-foreground">Filtru neodpovídá žádná lekce.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <SortHead label="Název lekce" value="nazev" sort={sort} onSort={(v) => update("razeni", v === "nazev" ? null : v)} className="pl-0" />
+                      <TableHead>Předmět</TableHead>
+                      <TableHead>Třídy</TableHead>
+                      <SortHead label="Datum" value="datum" sort={sort} onSort={(v) => update("razeni", v)} />
+                      <TableHead className="pr-0">
+                        <span className="sr-only">Akce</span>
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {rows.map((row) => (
+                      <LessonRow key={row.lesson.id} row={row} onAssign={setAssigning} />
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
           </div>
         )}
       </div>
 
       {assigning && (
         <AssignClassDialog
-          lessonId={assigning.lesson.id}
-          lessonTitle={assigning.lesson.title}
-          usedIn={assigning.lesson.lesson_classes.map((p) => p.class_id)}
+          lessonId={assigning.id}
+          lessonTitle={assigning.title}
+          usedIn={assigning.lesson_classes.map((p) => p.class_id)}
           open
           onOpenChange={(o) => !o && setAssigning(null)}
         />
