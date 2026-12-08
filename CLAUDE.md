@@ -27,7 +27,7 @@ npm run test:watch   # Vitest watch mode
   - **E02**: capture tool (`/lekce/:id/zaznam`, `/capture/:courseId`)
   - **F01** classes, **H** subjects, **K02** creating/editing a plan
 - `src/components/ui/` — shadcn/ui primitives (50+ components). Their look comes from the design tokens; button (pills), card, badge, input, textarea, select, dialog, alert-dialog and table were restyled to match the reference dashboard (7. 12. 2026). Do not restyle them per screen.
-- `src/components/layout/` — AppLayout (menu + chat icon to the welcome page), AppSidebar (menu of zadání kap. 4.1), PageHeader (breadcrumbs, title, "?" help, main action), PageHelp, HowTo ("Jak na to" dialog)
+- `src/components/layout/` — AppLayout (menu + round Buddy button fixed at the bottom right, hidden on the welcome page), AppSidebar (menu of zadání kap. 4.1), PageHeader (breadcrumbs, title, "?" help, main action), PageHelp, HowTo ("Jak na to" dialog)
 - `src/components/shared/` — Reusable domain components (StudentChip, SearchBar, DateField, LevelChip)
 - `src/hooks/` — Data fetching hooks wrapping Supabase + React Query (useStudents, useClasses, useEvaluations, useProofs, usePlanLessons)
 - `src/contexts/` — AuthContext (Supabase auth)
@@ -107,9 +107,11 @@ npm run test:watch   # Vitest watch mode
   `review` and `recommendations_outside`; status goes draft → approved, and
   only approved texts are copied or exported. `generate-evaluation` takes an
   optional `subjectId` that limits proofs and levels to that subject.
-- **TinyBuddy**: the welcome page `/` is Buddy (a white banner with the
-  greeting, the field with its tools row — attach a plan, dictate, send — and
-  Eli; four `QUICK_STARTS` cards that open a page, ask Buddy or prefill the
+- **TinyBuddy**: the welcome page `/` is Buddy (a banner with the
+  greeting, the field with its tools row — a plus in a light violet circle for
+  attachments (`AttachPlanButton compact`), dictate, send — and
+  the "Historická postava" creature (`src/assets/expert.svg`, its fireflies
+  drift); four `QUICK_STARTS` cards without icons that open a page, ask Buddy or prefill the
   field; the five most recent conversations) — the field shows
   direct hits from `search_everything()` (SQL function, accent-insensitive,
   runs with the caller's rights) while typing, Enter asks Buddy, and
@@ -332,8 +334,8 @@ npm run test:watch   # Vitest watch mode
   dark): every colour is a token in `src/index.css`, exposed through
   `tailwind.config.ts` — deep violet page (#241832), violet cards (#342546)
   with a lavender outline, light lavender text, yellow `primary` pill buttons
-  and a yellow `logo` (`TinyLogo`), the sidebar as a floating rounded card
-  ending with a "Jak na to" card with Eli, `brand` (Buddy/AI), `tile-1…3`
+  and a yellow `logo` (`TinyLogo`), the sidebar as three floating cards (menu ending under Hodnocení;
+  "Jak na to" with Eli rising a third above it; profile), `brand` (Buddy/AI), `tile-1…3`
   gradients for class tiles (`classTile` in `src/constants/classTiles.ts`),
   `auth` (sign-in, `AuthShell` in `src/components/auth/` shared by `/login` —
   modes login, signup and forgot (`?zapomenute=1`), `resetPasswordForEmail`

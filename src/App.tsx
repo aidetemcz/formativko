@@ -58,7 +58,7 @@ const queryClient = new QueryClient({
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-right" />
+    <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left" />
     <TooltipProvider>
       <Toaster />
       <Sonner />

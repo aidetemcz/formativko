@@ -1,27 +1,50 @@
 import { useNavigate } from "react-router-dom";
-import { Loader2, Paperclip, Sparkles, X } from "lucide-react";
+import { Loader2, Paperclip, Plus, Sparkles, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PLAN_FILE_TYPES } from "@/hooks/usePlanAttachment";
 import type { WizardPrefill, WizardSource } from "@/pages/LessonPlanWizard";
 
-export function AttachPlanButton({ reading, onFile }: { reading: boolean; onFile: (f: File) => void }) {
+/**
+ * Attaching a thematic plan or ŠVP. `compact` (the welcome field) shows only a
+ * plus in a light violet circle; more kinds of attachments will join it.
+ */
+export function AttachPlanButton({ reading, onFile, compact }: { reading: boolean; onFile: (f: File) => void; compact?: boolean }) {
+  const input = (
+    <input
+      type="file"
+      className="hidden"
+      accept={PLAN_FILE_TYPES}
+      aria-label="Přiložit tematický plán nebo ŠVP"
+      onChange={(e) => {
+        const f = e.target.files?.[0];
+        if (f) onFile(f);
+        e.target.value = "";
+      }}
+    />
+  );
+  if (compact) {
+    return (
+      <label
+        title={reading ? "Čtu soubor…" : "Přiložit plán nebo ŠVP"}
+        className={cn(
+          "flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-brand text-brand-foreground transition-opacity hover:opacity-90 focus-within:ring-2 focus-within:ring-ring/40",
+          reading && "pointer-events-none opacity-60",
+        )}
+      >
+        {reading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Plus className="h-5 w-5" aria-hidden="true" />}
+        <span className="sr-only">{reading ? "Čtu soubor…" : "Přiložit plán nebo ŠVP"}</span>
+        {input}
+      </label>
+    );
+  }
   return (
     <Button asChild variant="ghost" size="sm" disabled={reading} className="rounded-full text-muted-foreground">
       <label className="cursor-pointer">
         {reading ? <Loader2 className="animate-spin" /> : <Paperclip />}
         {reading ? "Čtu soubor…" : "Přiložit plán nebo ŠVP"}
-        <input
-          type="file"
-          className="hidden"
-          accept={PLAN_FILE_TYPES}
-          aria-label="Přiložit tematický plán nebo ŠVP"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) onFile(f);
-            e.target.value = "";
-          }}
-        />
+        {input}
       </label>
     </Button>
   );

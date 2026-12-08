@@ -18,9 +18,13 @@ export function AppLayout({ children }: AppLayoutProps) {
         <div className="flex min-h-screen w-full">
           <AppSidebar />
           <main className="min-w-0 flex-1 overflow-auto">
-            <div className="flex h-20 items-center gap-3 px-4 md:px-10">
-              {/* On a phone the menu slides in from here. */}
-              <SidebarTrigger className="md:hidden" />
+            {/* On a phone the menu slides in from here. */}
+            <div className="flex h-14 items-center px-4 md:hidden">
+              <SidebarTrigger />
+            </div>
+            <div className="px-4 pb-24 md:px-10 md:pt-6">{children}</div>
+            {/* Buddy at the bottom right; on the welcome page Buddy is the page itself. */}
+            {location.pathname !== "/" && (
               <Link
                 to="/"
                 // From a lesson, plan, class or pupil the new conversation starts
@@ -35,12 +39,12 @@ export function AppLayout({ children }: AppLayoutProps) {
                 }}
                 title="TinyBuddy"
                 aria-label="Otevřít TinyBuddyho"
-                className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card text-primary shadow-sm transition-colors hover:bg-secondary"
+                className="fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-background/60 transition-transform hover:scale-105"
               >
-                <MessageCircle className="h-5 w-5" />
+                <MessageCircle className="h-6 w-6" />
               </Link>
-            </div>
-            <div className="px-4 pb-10 md:px-10">{children}</div>
+            )}
+
           </main>
         </div>
       </SidebarProvider>
