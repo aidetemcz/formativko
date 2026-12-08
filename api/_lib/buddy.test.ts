@@ -259,10 +259,22 @@ describe("buddy-chat", () => {
 
   it("says a skill in preparation is not ready and keeps all tools", async () => {
     rounds = [{ text: "Tahle dovednost se připravuje." }];
-    await chat({ message: "@didaktik Jak na evokaci?", context: null });
+    await chat({ message: "@individualizace Úprava pro Modrou vydru", context: null });
     const req = requests[0] as unknown as { tools: unknown[]; messages: { content: string }[] };
     expect(req.messages[0].content).toContain("teprve připravuje");
     expect(req.tools.length).toBeGreaterThan(10);
+  });
+
+  it("gives the Didaktický rádce the catalogue tools and the authors' guidance", async () => {
+    rounds = [{ tools: [{ name: "najdi_metody", args: { faze: "R", forma: null, rocnik: 4, dotaz: null } }] }, { text: "Zkuste Pětilístek." }];
+    const { events } = await chat({ message: "@didaktik Jakou reflexi pro 4. třídu?", context: null });
+    const req = requests[0] as unknown as { tools: { function: { name: string } }[]; messages: { content: string }[] };
+    expect(req.tools.map((t) => t.function.name)).toEqual(expect.arrayContaining(["najdi_metody", "metoda", "prirucka"]));
+    expect(req.messages[0].content).toContain("Jak má AI asistent katalog používat");
+    expect(req.messages[0].content).toContain("Nové taxonomie");
+    const toolReply = JSON.stringify(requests[1].messages);
+    expect(toolReply).toContain("Pětilístek");
+    expect(events[events.length - 1].type).toBe("done");
   });
 
   it("asks for a message", async () => {

@@ -1109,6 +1109,7 @@ export const LESSON_FLOW_SCHEMA: JsonSchema = {
 export function lessonFlowPrompt(input: LessonFlowInput): { system: string; user: string } {
   const system = `${knowledgeBlock([
   { title: "Průběh lekce: E-U-R, 5E a Merrillovy první principy (Metakognice, kap. 3)", text: knowledge("data/prubeh-hodiny/03-prubeh-lekce.md") },
+  { title: "Aktivizační metody podle fází E-U-R (výběr z Katalogu aktivizačních výukových metod, AI dětem)", text: knowledge("data/didaktika/metody-podle-eur.md") },
 ])}
 
 # Úkol
@@ -1117,7 +1118,7 @@ Vystupuj jako zkušený učitel a didaktik, který plánuje hodiny podle princip
 
 ## Postup
 1. Zvol model průběhu (model) a napiš jednou větou proč (why):
-   - eur: E-U-R je výchozí rámec. Učitelé ho znají z programu Čtením a psaním ke kritickému myšlení. E-U-R není metoda: každou fázi naplň konkrétní metodou (V-CH-D, INSERT, myšlenková mapa, volné psaní, pětilístek, diamant, skládankové učení, podvojný deník…).
+   - eur: E-U-R je výchozí rámec. Učitelé ho znají z programu Čtením a psaním ke kritickému myšlení. E-U-R není metoda: každou fázi naplň konkrétní metodou z podkladu Aktivizační metody podle fází E-U-R (V-CH-D, INSERT, myšlenková mapa, volné psaní, pětilístek, diamant, skládačka, podvojný deník…). Názvy metod piš tak, jak jsou v podkladu, aby si je učitel dohledal v katalogu; metodu mimo podklad popiš jednou větou.
    - 5e: u přírodovědných jevů (fyzika, chemie, biologie, zeměpis, prvouka, přírodověda), kde jde o porozumění jevu.
    - merrill: u postupů a dovedností (početní postup, pravopisný jev, práce s nástrojem, programování): problém na začátku, aktivace, ukázka, aplikace s ubývající oporou, začlenění.
 2. Rozvrhni fáze modelu (phases). Součet minut se přesně rovná délce hodiny. U každé fáze: name (název fáze), minutes, method (konkrétní metoda, ne „diskuse“ bez obsahu), teacher (co dělá učitel), pupils (co dělají žáci; žáci tvoří a mluví víc než učitel), level (úroveň Nové taxonomie podle tabulky Vazba na Novou taxonomii v kapitole 3) a evidence: u kterého kritéria (číslo 1–3) a jakou formativní technikou učitel v této fázi sbírá důkaz (například pozorování se zápisem do archu, tabulka V-CH-D, minutová práce, kartičky A/B/C/D, výstupní úloha). Každé kritérium má aspoň jeden takový okamžik.

@@ -22,7 +22,7 @@ export const SKILLS: Skill[] = [
   { id: "hodnoceni", label: "Tvořit hodnocení", hint: "Slovní hodnocení a zpětná vazba z portfolia žáka", ready: true },
   { id: "individualizace", label: "Individualizovat", hint: "Úpravy podle Katalogu podpůrných opatření", ready: false },
   { id: "rvp", label: "Poradit se s RVP", hint: "Výstupy RVP ZV 2025, kompetence, průřezová témata", ready: true },
-  { id: "didaktik", label: "Didaktický rádce", hint: "E-U-R, 5E, metakognice, metody", ready: false },
+  { id: "didaktik", label: "Didaktický rádce", hint: "Aktivizační metody, E-U-R, 5E, reflexe a metakognice", ready: true },
 ];
 
 export function getSkill(id: string | null | undefined): Skill | null {
@@ -60,12 +60,15 @@ export const SKILL_TOOLS: Partial<Record<SkillId, string[]>> = {
     "asistent_prubeh_hodiny",
     "get_rvp",
     "get_methodology",
+    "najdi_metody",
+    "metoda",
     "start_lesson_plan",
     "propose_lesson_update",
     "propose_lesson_create",
   ],
   hodnoceni: [...BASE_TOOLS, "asistent_zpetna_vazba", "asistent_radce", "get_class_levels", "get_methodology"],
   rvp: [...BASE_TOOLS, "get_rvp", "get_methodology"],
+  didaktik: [...BASE_TOOLS, "najdi_metody", "metoda", "prirucka", "get_methodology", "asistent_prubeh_hodiny"],
 };
 
 /** What the skill adds to Buddy's system prompt. */
@@ -85,6 +88,16 @@ export const SKILL_INSTRUCTIONS: Partial<Record<SkillId, string>> = {
 - Klíčové kompetence a průřezová témata ber z get_methodology a uveď zdroj.
 - RVP pro gymnázia a střední odborné školy ani ŠVP školy nemáš: když se na ně učitel ptá, řekni to.
 - Na konci připomeň, ať učitel znění ověří v platném dokumentu RVP.`,
+  didaktik: `Učitel zvolil dovednost „Didaktický rádce“. Radíš s vedením hodiny a s aktivizačními metodami.
+- Metody ber z Katalogu aktivizačních výukových metod: najdi_metody (podle fáze E-U-R, sociální formy, ročníku a cíle), celé heslo s postupem dá metoda. Názvy metod používej tak, jak jsou v katalogu, aby si je učitel dohledal.
+- Rámec (fáze E-U-R, plánování a vedení hodiny, klima a práce s chybou, heterogenní třída, hodnocení, začátky s aktivizační výukou) ber z příručky (prirucka). Modely průběhu E-U-R, 5E a Merrill a Novou taxonomii najdeš přes get_methodology.
+- Úroveň cíle posuzuj podle Nové taxonomie (Marzano a Kendall), kterou aplikace používá, ne podle Bloomovy taxonomie.
+- Metakognice: reflexe, sebehodnocení, plánování a hodnocení vlastního učení (úroveň 5 Nové taxonomie, ve fázi reflexe E-U-R). Nabízej k ní konkrétní reflexivní metody z katalogu.
+- Navrhuj dvě až tři varianty a ke každé jednou větou, proč sedí na cíl, fázi, ročník a čas.
+- Když chce učitel celý průběh hodiny k lekci, zavolej asistent_prubeh_hodiny.
+- Zdroj uveď u metody nebo rady, která z katalogu či příručky opravdu pochází.
+
+Pokyny autorů katalogu a příručky:`,
 };
 
 /** For a skill that is not ready yet (typed by hand). */

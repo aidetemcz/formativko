@@ -123,8 +123,15 @@ npm run test:watch   # Vitest watch mode
   it with `parseSkill`, keeps only `SKILL_TOOLS[skill]` and adds
   `SKILL_INSTRUCTIONS[skill]` to the system prompt; the conversation title
   drops the mention. Skills with `ready: false` show as "připravujeme" (phase
-  B individualizace with the full Katalog PO, C tematický plán — prompt 07,
-  D didaktik — prompt 08 and the teacher's catalogue of methods). The field shows
+  B individualizace with the full Katalog PO, C tematický plán — prompt 07).
+  `@didaktik` (Didaktický rádce) works over `metodologie/data/didaktika/`
+  (the teacher's Katalog aktivizačních metod, 87 methods; Příručka
+  aktivizační výuky; the short list by E-U-R phase, which assistant 06 also
+  gets so it names methods as the catalogue does): `api/_lib/didactics.ts`
+  reads the catalogue into method cards (phase, social form, time, age,
+  "Co rozvíjí") and the handbook into sections; Buddy's tools `najdi_metody`,
+  `metoda`, `prirucka`; buddy-chat appends the authors' "Jak má AI asistent…"
+  notes word for word. Levels of goals stay on the New Taxonomy, not Bloom. The field shows
   direct hits from `search_everything()` (SQL function, accent-insensitive,
   runs with the caller's rights) while typing, Enter asks Buddy, and
   `/?konverzace=<id>` shows a conversation. `api/buddy-chat` streams NDJSON
