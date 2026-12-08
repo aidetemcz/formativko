@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { AlertCircle, BookmarkPlus, CalendarRange, Inbox, Lightbulb, ListChecks, Loader2, MessageSquare, Plus, Trash2, type LucideIcon } from "lucide-react";
+import { AlertCircle, BookmarkPlus, Loader2, MessageSquare, Plus, Trash2 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { BuddyComposer } from "@/components/buddy/BuddyComposer";
 import { BuddyText } from "@/components/buddy/BuddyText";
@@ -24,12 +24,11 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useProfile } from "@/hooks/useProfile";
 import { CONTEXT_LABELS, type BuddyContext, type BuddyMessageData, type Proposal } from "@/lib/buddy";
 import { greeting, vocative } from "@/lib/greeting";
-import eliImage from "@/assets/Eli.svg";
+import expertImage from "@/assets/expert.svg";
 import { depseudonymizeAll } from "@/lib/pseudonym";
 
 /** Quick starts under the field (zadání v3 kap. 5.6): open a page, ask Buddy, or start a question. */
 interface QuickStart {
-  icon: LucideIcon;
   title: string;
   text: string;
   to?: string;
@@ -37,10 +36,10 @@ interface QuickStart {
   prefill?: string;
 }
 const QUICK_STARTS: QuickStart[] = [
-  { icon: CalendarRange, title: "Naplánovat lekce z TP", text: "Nahrajte tematický plán nebo ŠVP a Buddy z něj připraví lekce.", to: "/lekce/novy-plan" },
-  { icon: Lightbulb, title: "Navrhnout lekci", text: "Cíl a průběh hodiny k výstupu RVP. Kritéria až po uložení.", prefill: "Navrhni mi lekci na 45 minut pro " },
-  { icon: ListChecks, title: "Kdo mi chybí k hodnocení?", text: "Žáci a kritéria probraných lekcí, kde ještě chybí vaše úroveň.", ask: "Kdo mi chybí k hodnocení?" },
-  { icon: Inbox, title: "Co čeká na schválení?", text: "Propustky, skeny, hlasové poznámky a fotky od žáků.", ask: "Co čeká na schválení?" },
+  { title: "Naplánovat lekce z TP", text: "Nahrajte tematický plán nebo ŠVP a Buddy z něj připraví lekce.", to: "/lekce/novy-plan" },
+  { title: "Navrhnout lekci", text: "Cíl a průběh hodiny k výstupu RVP. Kritéria až po uložení.", prefill: "Navrhni mi lekci na 45 minut pro " },
+  { title: "Kdo mi chybí k hodnocení?", text: "Žáci a kritéria probraných lekcí, kde ještě chybí vaše úroveň.", ask: "Kdo mi chybí k hodnocení?" },
+  { title: "Co čeká na schválení?", text: "Propustky, skeny, hlasové poznámky a fotky od žáků.", ask: "Co čeká na schválení?" },
 ];
 const RECENT_COUNT = 5;
 const FIELD_ID = "buddy-field";
@@ -197,9 +196,6 @@ export default function Uvod() {
                 {hello}
                 {displayName ? `, ${vocative(displayName)}` : ""}!
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Zeptejte se Buddyho na lekci, třídu nebo žáka, nebo rovnou hledejte. Žáky vidí jen pod přezdívkou.
-              </p>
               <div className="mt-5">
                 <BuddyComposer
                   id={FIELD_ID}
@@ -213,8 +209,8 @@ export default function Uvod() {
                   value={draft}
                   onValueChange={setDraft}
                   onSend={send}
-                  placeholder="S čím vám mám pomoct? Nebo hledejte žáka, lekci, třídu…"
-                  tools={<AttachPlanButton reading={plan.reading} onFile={plan.attach} />}
+                  placeholder="Na co se chcete zeptat? Hledejte žáka, lekci nebo třídu, nebo se zeptejte Buddyho. Žáky vidí jen pod přezdívkou."
+                  tools={<AttachPlanButton reading={plan.reading} onFile={plan.attach} compact />}
                 />
               </div>
               {plan.attached && (
@@ -223,7 +219,7 @@ export default function Uvod() {
                 </div>
               )}
             </div>
-            <img src={eliImage} alt="" className="hidden h-36 w-auto md:block" />
+            <img src={expertImage} alt="" className="hidden h-40 w-auto md:block" />
           </section>
 
             <section aria-labelledby="rychly-start">
@@ -239,9 +235,6 @@ export default function Uvod() {
                     disabled={chat.sending}
                     className="flex items-start gap-3 rounded-2xl bg-card p-5 text-left shadow-sm shadow-foreground/[0.03] transition-transform hover:-translate-y-0.5 disabled:opacity-60"
                   >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
-                      <q.icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
                     <span className="space-y-0.5">
                       <span className="block font-normal">{q.title}</span>
                       <span className="block text-sm leading-snug text-muted-foreground">{q.text}</span>

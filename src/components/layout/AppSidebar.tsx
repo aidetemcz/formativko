@@ -3,6 +3,7 @@ import { usePendingCount } from "@/hooks/usePendingItems";
 import { TinyLogo } from "@/components/shared/TinyLogo";
 import eliImage from "@/assets/Eli.svg";
 import { Link } from "react-router-dom";
+import { cn } from "@/lib/utils";
 import { NavLink } from "@/components/NavLink";
 import { TeacherAvatar } from "@/components/shared/TeacherAvatar";
 import { useProfile } from "@/hooks/useProfile";
@@ -52,6 +53,9 @@ const NAV_SECTIONS: { label: string; items: NavItem[] }[] = [
   },
 ];
 
+/** Each part of the menu is its own card on the page background. */
+const BOX = "rounded-2xl bg-sidebar";
+
 const linkClasses =
   "flex h-auto items-center gap-3.5 rounded-xl px-4 py-2.5 text-[0.9375rem] text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
 const activeClasses = "font-medium text-sidebar-primary [&_svg]:text-sidebar-primary";
@@ -65,45 +69,50 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon" variant="floating" className="border-r-0 p-4 pr-0">
-      <SidebarHeader className="h-24 flex-row items-center justify-between px-6">
-        {!collapsed && (
-          <Link to="/" title="Úvod">
-            <TinyLogo className="h-8 w-auto" />
-          </Link>
-        )}
-        <SidebarTrigger className="text-subtle hover:text-foreground" />
-      </SidebarHeader>
+      {/* Three boxes on the page background: the menu (ending under Hodnocení), help, and the profile. */}
+      <div className={BOX}>
+        <SidebarHeader className="h-24 flex-row items-center justify-between px-6">
+          {!collapsed && (
+            <Link to="/" title="Úvod">
+              <TinyLogo className="h-8 w-auto" />
+            </Link>
+          )}
+          <SidebarTrigger className="text-subtle hover:text-foreground" />
+        </SidebarHeader>
 
-      <SidebarContent className="px-3 py-2">
-        {NAV_SECTIONS.map((section) => (
-          <SidebarGroup key={section.label}>
-            <SidebarGroupLabel className="px-4 text-xs font-semibold uppercase tracking-wider text-subtle">{section.label}</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu className="gap-1">
-                {section.items.map((item) => (
-                  <SidebarMenuItem key={item.url}>
-                    <SidebarMenuButton asChild tooltip={item.title} className="h-auto">
-                      <NavLink to={item.url} className={linkClasses} activeClassName={activeClasses}>
-                        <item.icon className="h-5 w-5 shrink-0" />
-                        {!collapsed && <span>{item.title}</span>}
-                        {!collapsed && item.url === "/dukazy" && pending > 0 && (
-                          <span className="ml-auto rounded-full bg-primary px-2 text-xs font-bold text-primary-foreground" aria-label={`${pending} ke schválení`}>
-                            {pending}
-                          </span>
-                        )}
-                      </NavLink>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
-      </SidebarContent>
+        <SidebarContent className="flex-none overflow-visible px-3 pb-4">
+          {NAV_SECTIONS.map((section) => (
+            <SidebarGroup key={section.label}>
+              <SidebarGroupLabel className="px-4 text-xs font-semibold uppercase tracking-wider text-subtle">{section.label}</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu className="gap-1">
+                  {section.items.map((item) => (
+                    <SidebarMenuItem key={item.url}>
+                      <SidebarMenuButton asChild tooltip={item.title} className="h-auto">
+                        <NavLink to={item.url} className={linkClasses} activeClassName={activeClasses}>
+                          <item.icon className="h-5 w-5 shrink-0" />
+                          {!collapsed && <span>{item.title}</span>}
+                          {!collapsed && item.url === "/dukazy" && pending > 0 && (
+                            <span className="ml-auto rounded-full bg-primary px-2 text-xs font-bold text-primary-foreground" aria-label={`${pending} ke schválení`}>
+                              {pending}
+                            </span>
+                          )}
+                        </NavLink>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          ))}
+        </SidebarContent>
+      </div>
 
-      <SidebarFooter className="gap-3 p-4">
+      <div className="flex-1" />
+
+      <SidebarFooter className="gap-3 p-0">
         {collapsed ? (
-          <SidebarMenu>
+          <SidebarMenu className={cn(BOX, "p-1")}>
             <SidebarMenuItem>
               <SidebarMenuButton onClick={openHowTo} tooltip="Jak na to" className={linkClasses}>
                 <HelpCircle className="h-5 w-5 shrink-0" />
@@ -111,16 +120,17 @@ export function AppSidebar() {
             </SidebarMenuItem>
           </SidebarMenu>
         ) : (
-          <div className="rounded-2xl bg-secondary px-4 pb-4 pt-3 text-center">
-            <img src={eliImage} alt="" className="mx-auto h-16 w-auto" />
-            <p className="mt-1 font-bold text-foreground">Potřebujete poradit?</p>
+          // Eli rises a third of its height above the box.
+          <div className={cn(BOX, "mt-16 px-5 pb-5 text-center")}>
+            <img src={eliImage} alt="" className="mx-auto -mt-10 h-28 w-auto" />
+            <p className="mt-1 text-[0.9375rem] text-foreground">Potřebujete poradit?</p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Projděte si cestu aplikací krok za krokem.</p>
-            <button type="button" onClick={openHowTo} className="mt-2 text-sm font-bold text-primary hover:underline">
+            <button type="button" onClick={openHowTo} className="mt-3 text-[0.9375rem] text-primary hover:underline">
               Jak na to
             </button>
           </div>
         )}
-        <SidebarMenu>
+        <SidebarMenu className={cn(BOX, "p-2")}>
           <SidebarMenuItem>
             <SidebarMenuButton asChild tooltip="Profil a nastavení" className="h-auto">
               <NavLink to="/nastaveni" className={`${linkClasses} px-2 py-2`} activeClassName={activeClasses}>
@@ -128,7 +138,7 @@ export function AppSidebar() {
                 {!collapsed && (
                   <>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-bold text-foreground">{fullName || displayName || "Profil"}</span>
+                      <span className="block truncate text-foreground">{fullName || displayName || "Profil"}</span>
                       {profile?.school && <span className="block truncate text-xs text-subtle">{profile.school}</span>}
                     </span>
                     <Settings className="h-4 w-4 shrink-0 text-subtle" />
