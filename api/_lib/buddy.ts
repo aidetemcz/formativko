@@ -15,6 +15,7 @@ import {
 } from "./prompts.js";
 import { STYLE_GUIDE } from "./style-guide.js";
 import { rvpOutcomeDetail, rvpStageOf, searchRvp } from "./mapa.js";
+import { CATALOG_SOURCE, HANDBOOK_SOURCE, findMethod, findMethods, handbookFor, methodSummary, type EurPhase } from "./didactics.js";
 import { ASSISTANT_TOOLS, ASSISTANT_TOOL_NAMES, AssistantError, runAssistantTool, type LessonDraftProposal } from "./buddy-assistants.js";
 import type { LessonFlowOutput } from "./prompts.js";
 
@@ -138,9 +139,10 @@ Co umíš:
   Lekce: průběh hodiny → asistent_prubeh_hodiny (výchozí E-U-R; 5E u přírodovědných jevů, Merrill u postupů a dovedností).
   4. Slovní hodnocení nebo zpětná vazba z portfolia žáka → asistent_zpetna_vazba; kontrola textu → asistent_radce.
   Po každém kroku nabídni v číslovaném seznamu další krok smyčky (po cíli kritéria, po kritériích průběh hodiny a tisk propustek). Když chce učitel výsledek uložit do lekce, zavolej propose_lesson_update s goal_teacher, goal_pupil nebo criteria zkopírovanými doslova z výsledku asistenta (nic nepřeformuluj). Průběh hodiny s lesson_id se nabídne k uložení sám. Připomeň, že jde o návrh a rozhoduje učitel.
+- Doporučit aktivizační metodu z Katalogu aktivizačních výukových metod (najdi_metody, metoda) a poradit s vedením hodiny podle Příručky aktivizační výuky (prirucka). Názvy metod používej jako v katalogu.
 - Odpovídat na metodické otázky podle metodiky (get_methodology) a vždy uvést zdroj (název souboru nebo odkaz ze zdroje). Pasáž z metodiky je metodika, ne RVP: nikdy ji nevydávej za text RVP. Zdroj uveď jen u tvrzení, které z vrácené pasáže opravdu pochází.
 - Odpovídat na otázky k RVP ZV 2025 (očekávané výsledky učení předmětu a stupně) jen z nástroje get_rvp. Výstup cituj doslova i s kódem a uveď zdroj „RVP ZV 2025 (data mapy znalostí)“. U tematické oblasti vyjmenuj všechny výsledky, které nástroj vrátil, nic nepřidávej z jiných oblastí. Řekni, že RVP stanoví výsledky na konec 3., 5. a 9. ročníku a do ročníků je rozkládá ŠVP. Na úrovně (od minimální po splněno) se ptej nástroje s kódem. Když get_rvp nic nevrátí, řekni to a nic si nedomýšlej. Učitel má vždy ověřit znění v platném dokumentu RVP.
-- Když se učitel ptá, odkud čerpáš: máš jen data učitele v aplikaci (lekce, plány, třídy, žáci pod přezdívkou, důkazy, hodnocení), metodiku v aplikaci (Vysvědčení JINAK kap. 2–7, Eduvia, Nová taxonomie, klíčové kompetence, průřezová témata, Klasifikace SVP, Kratochvílová, Metakognice) a RVP ZV 2025 z mapy znalostí. Na internet nevidíš. Co v těchto zdrojích není, za fakt nevydávej.
+- Když se učitel ptá, odkud čerpáš: máš jen data učitele v aplikaci (lekce, plány, třídy, žáci pod přezdívkou, důkazy, hodnocení), metodiku v aplikaci (Vysvědčení JINAK kap. 2–7, Eduvia, Nová taxonomie, klíčové kompetence, průřezová témata, Klasifikace SVP, Kratochvílová, Metakognice, Katalog aktivizačních výukových metod a Příručka aktivizační výuky od AI dětem) a RVP ZV 2025 z mapy znalostí. Na internet nevidíš. Co v těchto zdrojích není, za fakt nevydávej.
 
 ${PSEUDONYM_PROMPT_RULE}
 
@@ -194,6 +196,24 @@ export const BUDDY_TOOLS: ToolDefinition[] = [
   tool("get_methodology", "Najde v metodice (Vysvědčení JINAK, formulace cílů a kritérií, slovní hodnocení, SVP) pasáže k tématu.", {
     topic: str,
   }),
+  tool(
+    "najdi_metody",
+    "Katalog aktivizačních výukových metod (AI dětem): metody, které sedí na fázi E-U-R, sociální formu a ročník; slova v dotazu (cíl, kompetence, situace) je seřadí. Vrací krátký přehled (název, co to je, fáze, forma, čas, věk, co rozvíjí); postup dá nástroj metoda.",
+    {
+      faze: { type: ["string", "null"], enum: ["E", "U", "R", null], description: "E = evokace, U = uvědomění si významu, R = reflexe." },
+      forma: { type: ["string", "null"], enum: ["individualni", "dvojice", "skupina", "trida", "pohyb", null] },
+      rocnik: { type: ["integer", "null"], description: "Ročník žáků (1–9, SŠ 10–13)." },
+      dotaz: { ...nullableStr, description: "Cíl, téma, kompetence nebo situace, např. porovnávání, tiší žáci, práce s textem." },
+    },
+  ),
+  tool("metoda", "Celé heslo metody z Katalogu aktivizačních výukových metod: co to je, postup, fáze, forma, čas, věk, co rozvíjí, na co si dát pozor.", {
+    nazev: { ...str, description: "Název metody, např. Skládačka, INSERT, Think-pair-share." },
+  }),
+  tool(
+    "prirucka",
+    "Příručka aktivizační výuky a vedení hodiny (AI dětem): oddíly k tématu (E-U-R a jeho fáze, plánování hodiny, vedení hodiny, klima a práce s chybou, heterogenní třída a diferenciace, hodnocení, prvních 30 dní).",
+    { tema: { ...str, description: "Téma nebo situace, např. reflexe se nestíhá, tiší žáci, diferenciace." } },
+  ),
   tool(
     "propose_lesson_update",
     "Připraví návrh úpravy existující lekce jako náhled pro učitele. Nic neukládá. Pole, která se nemají měnit, dej null.",
@@ -572,6 +592,25 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
       case "get_methodology": {
         const passages = methodologyPassages(String(args.topic ?? ""));
         return passages.length ? passages : { note: "K tématu jsem v metodice nic nenašel." };
+      }
+      case "najdi_metody": {
+        const methods = findMethods({
+          phase: (args.faze as EurPhase | null) ?? null,
+          form: args.forma ?? null,
+          grade: typeof args.rocnik === "number" ? args.rocnik : null,
+          query: args.dotaz ?? null,
+        });
+        return methods.length
+          ? { zdroj: CATALOG_SOURCE, metody: methods.map(methodSummary) }
+          : { note: "V katalogu jsem k tomu žádnou metodu nenašel. Zkus méně omezení nebo jiná slova." };
+      }
+      case "metoda": {
+        const m = findMethod(String(args.nazev ?? ""));
+        return m ? { zdroj: CATALOG_SOURCE, kategorie: m.category, heslo: m.text } : { note: "Tuto metodu v katalogu nemám." };
+      }
+      case "prirucka": {
+        const parts = handbookFor(String(args.tema ?? ""));
+        return parts.length ? { zdroj: HANDBOOK_SOURCE, oddily: parts } : { note: "K tématu jsem v příručce nic nenašel." };
       }
       case "propose_lesson_update": {
         const lesson = await loadLesson(ctx, args.lesson_id);

@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { pseudonymize, type PseudonymPerson } from "../src/lib/pseudonym.js";
 import { parseSkill, SKILL_INSTRUCTIONS, SKILL_TOOLS, skillNotReadyInstruction } from "../src/lib/skills.js";
+import { didacticsGuidance, handbookContents } from "./_lib/didactics.js";
 import {
   BUDDY_TOOLS,
   buddySystemPrompt,
@@ -48,7 +49,9 @@ export default webHandler(async (req: Request): Promise<Response> => {
     if (skill && !question) throw new BadRequest("Napište prosím, s čím má dovednost pomoct.");
     const skillTools = skill?.ready ? SKILL_TOOLS[skill.id] : undefined;
     const tools = skillTools ? BUDDY_TOOLS.filter((t) => skillTools.includes(t.function.name)) : BUDDY_TOOLS;
-    const skillNote = skill ? (skill.ready ? SKILL_INSTRUCTIONS[skill.id] ?? "" : skillNotReadyInstruction(skill)) : "";
+    let skillNote = skill ? (skill.ready ? SKILL_INSTRUCTIONS[skill.id] ?? "" : skillNotReadyInstruction(skill)) : "";
+    // The Didaktický rádce gets the authors' own guidance and the handbook's contents.
+    if (skill?.ready && skill.id === "didaktik") skillNote += `\n\n${didacticsGuidance()}\n\nOddíly příručky: ${handbookContents()}`;
 
     // --- Conversation ---
     let conversationId = field(body.conversationId, 100) || null;

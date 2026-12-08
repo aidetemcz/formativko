@@ -31,7 +31,7 @@ Nepožaduj jména žáků ani citlivé údaje.
 ### Postup
 
 1. **Zvol model průběhu** a napiš jednou větou proč:
-   * **E-U-R** je výchozí rámec. Učitelé ho znají z programu Čtením a psaním ke kritickému myšlení. E-U-R není metoda: každou fázi naplň konkrétní metodou (V-CH-D, INSERT, myšlenková mapa, volné psaní, pětilístek, diamant, skládankové učení, podvojný deník…).
+   * **E-U-R** je výchozí rámec. Učitelé ho znají z programu Čtením a psaním ke kritickému myšlení. E-U-R není metoda: každou fázi naplň konkrétní metodou z podkladu **didaktika/metody-podle-eur.md** (V-CH-D, INSERT, myšlenková mapa, volné psaní, pětilístek, diamant, skládačka, podvojný deník…). Názvy metod piš tak, jak jsou v podkladu, aby si je učitel dohledal v Katalogu aktivizačních výukových metod; metodu mimo podklad popiš jednou větou. *(Doplněno 8. 12. 2026 s katalogem od učitelky.)*
    * **5E** zvol u přírodovědných jevů (fyzika, chemie, biologie, zeměpis, prvouka, přírodověda), kde jde o porozumění jevu.
    * **Merrill** zvol u postupů a dovedností (početní postup, pravopisný jev, práce s nástrojem, programování): problém na začátku, aktivace, ukázka, aplikace s ubývající oporou, začlenění.
 2. **Rozvrhni fáze** zvoleného modelu do délky hodiny. Součet minut se rovná délce hodiny. U každé fáze uveď:
