@@ -22,7 +22,7 @@ describe("the menu of the new version", () => {
     const links = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
     expect(links).toEqual(["/", "/lekce", "/tridy", "/dukazy", "/napady", "/hodnoceni", "/?konverzace=k1", "/nastaveni"]);
     expect(screen.getByText("Vaše konverzace")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Sbalit menu" })).toBeInTheDocument();
+    expect(screen.queryByText("Sbalit menu")).not.toBeInTheDocument();
     expect(screen.getByText("Vaše výuka")).toBeInTheDocument();
     expect(screen.getByText("Jak na to")).toBeInTheDocument();
     expect(screen.getByText("Jana")).toBeInTheDocument();
