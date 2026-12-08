@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { AlertCircle, BookmarkPlus, Loader2, MessageSquare, Plus, Trash2 } from "lucide-react";
+import { AlertCircle, BookmarkPlus, Loader2, Plus, Trash2 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { BuddyComposer } from "@/components/buddy/BuddyComposer";
 import { BuddyText } from "@/components/buddy/BuddyText";
@@ -209,7 +209,6 @@ export default function Uvod() {
               minRows={2}
               withSearch
               hitsPlacement="below"
-              autoFocus
               sending={chat.sending}
               context={context}
               onRemoveContext={() => setContext(null)}
@@ -253,11 +252,11 @@ export default function Uvod() {
                 <h2 id="nedavne" className="mb-5 text-small uppercase tracking-[0.12em] text-muted-foreground">
                   Nedávné konverzace
                 </h2>
-                <ul className="divide-y divide-border/70 overflow-hidden rounded-2xl bg-card shadow-sm shadow-foreground/[0.03]">
+                {/* A plain list aligned with its heading, titles in the menu's text colour. */}
+                <ul className="space-y-1">
                   {recent.map((c) => (
-                    <li key={c.id} className="group flex items-center gap-2 pr-2">
-                      <Link to={`/?konverzace=${c.id}`} className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-sm hover:bg-accent/40">
-                        <MessageSquare className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <li key={c.id} className="group flex items-center gap-2">
+                      <Link to={`/?konverzace=${c.id}`} className="flex min-w-0 flex-1 items-center gap-3 py-2 text-[0.9375rem] text-sidebar-foreground hover:text-foreground">
                         <span className="min-w-0 flex-1 truncate">
                           {show(c.title) || "Konverzace"}
                           {"kind" in c.context && (
@@ -283,7 +282,7 @@ export default function Uvod() {
                   ))}
                 </ul>
                 {conversations.length > RECENT_COUNT && (
-                  <Button variant="ghost" size="sm" className="mt-2 text-muted-foreground" onClick={() => setShowAll((v) => !v)}>
+                  <Button variant="ghost" size="sm" className="-ml-3 mt-2 text-muted-foreground" onClick={() => setShowAll((v) => !v)}>
                     {showAll ? "Zobrazit méně" : `Zobrazit všechny (${conversations.length})`}
                   </Button>
                 )}

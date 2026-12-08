@@ -67,12 +67,14 @@ export function AppSidebar() {
   const { profile, displayName, fullName } = useProfile();
   const { data: pending = 0 } = usePendingCount();
   const openHowTo = useOpenHowTo();
+  // Collapsed, every icon sits in the middle of its card.
+  const link = cn(linkClasses, collapsed && "justify-center gap-0 px-0");
 
   return (
     <Sidebar collapsible="icon" variant="floating" className="border-r-0 p-4 pr-0">
       {/* Three boxes on the page background: the menu (ending under Hodnocení), help, and the profile. */}
       <div className={BOX}>
-        <SidebarHeader className="h-24 flex-row items-center justify-between px-6">
+        <SidebarHeader className={cn("h-24 flex-row items-center justify-between px-6", collapsed && "h-16 justify-center px-0")}>
           {!collapsed && (
             <Link to="/" title="Úvod">
               <TinyLogo className="h-8 w-auto" />
@@ -81,16 +83,16 @@ export function AppSidebar() {
           <SidebarTrigger className="text-subtle hover:text-foreground" />
         </SidebarHeader>
 
-        <SidebarContent className="flex-none overflow-visible px-3 pb-4">
+        <SidebarContent className={cn("flex-none overflow-visible px-3 pb-4", collapsed && "px-1")}>
           {NAV_SECTIONS.map((section) => (
             <SidebarGroup key={section.label}>
               <SidebarGroupLabel className="px-4 text-xs font-semibold uppercase tracking-wider text-subtle">{section.label}</SidebarGroupLabel>
               <SidebarGroupContent>
-                <SidebarMenu className="gap-1">
+                <SidebarMenu className={cn("gap-1", collapsed && "items-center")}>
                   {section.items.map((item) => (
                     <SidebarMenuItem key={item.url}>
                       <SidebarMenuButton asChild tooltip={item.title} className="h-auto">
-                        <NavLink to={item.url} className={linkClasses} activeClassName={activeClasses}>
+                        <NavLink to={item.url} className={link} activeClassName={activeClasses}>
                           <item.icon className="h-5 w-5 shrink-0" />
                           {!collapsed && <span>{item.title}</span>}
                           {!collapsed && item.url === "/dukazy" && pending > 0 && (
@@ -113,9 +115,9 @@ export function AppSidebar() {
 
       <SidebarFooter className="gap-3 p-0">
         {collapsed ? (
-          <SidebarMenu className={cn(BOX, "p-1")}>
+          <SidebarMenu className={cn(BOX, "items-center p-1")}>
             <SidebarMenuItem>
-              <SidebarMenuButton onClick={openHowTo} tooltip="Jak na to" className={linkClasses}>
+              <SidebarMenuButton onClick={openHowTo} tooltip="Jak na to" className={link}>
                 <HelpCircle className="h-5 w-5 shrink-0" />
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -131,10 +133,10 @@ export function AppSidebar() {
             </button>
           </div>
         )}
-        <SidebarMenu className={cn(BOX, "p-2")}>
+        <SidebarMenu className={cn(BOX, collapsed ? "items-center p-1" : "p-2")}>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip="Profil a nastavení" className="h-auto">
-              <NavLink to="/nastaveni" className={`${linkClasses} px-2 py-2`} activeClassName={activeClasses}>
+            <SidebarMenuButton asChild tooltip="Profil a nastavení" className="h-auto group-data-[collapsible=icon]:!size-9 group-data-[collapsible=icon]:!p-0">
+              <NavLink to="/nastaveni" className={cn(link, collapsed ? "py-1" : "px-2 py-2")} activeClassName={activeClasses}>
                 <TeacherAvatar name={fullName || displayName} path={profile?.avatar_path} />
                 {!collapsed && (
                   <>
