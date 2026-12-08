@@ -76,8 +76,12 @@ export function AppSidebar() {
       <div className={BOX}>
         <SidebarHeader className={cn("h-24 flex-row items-center justify-between px-6", collapsed && "h-16 justify-center px-0")}>
           {!collapsed && (
-            <Link to="/" title="Úvod">
+            <Link to="/" title="Úvod" className="flex items-start gap-2">
               <TinyLogo className="h-8 w-auto" />
+              {/* As on the sign-in page: as tall as the logo's "n" (y 76.1–200.05 of 259.84 in a 2rem logo). */}
+              <span className="mt-[0.586rem] flex h-[0.954rem] items-center whitespace-nowrap rounded-full bg-primary px-2 text-[0.6875rem] leading-none text-primary-foreground">
+                Formativní modul
+              </span>
             </Link>
           )}
           <SidebarTrigger className="text-subtle hover:text-foreground" />
@@ -124,8 +128,8 @@ export function AppSidebar() {
           </SidebarMenu>
         ) : (
           // Eli rises a third of its height above the box.
-          <div className={cn(BOX, "mt-24 px-5 pb-5 text-center")}>
-            <img src={eliImage} alt="" className="mx-auto -mt-16 h-28 w-auto" />
+          <div className={cn(BOX, "mt-28 px-5 pb-5 text-center")}>
+            <img src={eliImage} alt="" className="mx-auto -mt-20 h-28 w-auto" />
             <p className="mt-1 text-[0.9375rem] text-foreground">Potřebujete poradit?</p>
             <p className="mt-1 text-sm leading-snug text-muted-foreground">Projděte si cestu aplikací krok za krokem.</p>
             <button type="button" onClick={openHowTo} className="mt-3 text-sm text-primary hover:underline">

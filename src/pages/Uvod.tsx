@@ -192,9 +192,9 @@ export default function Uvod() {
         <div className="mx-auto max-w-5xl space-y-12 pb-6">
           {/* As in the Figma home: the creature on the left, the greeting beside it, both above the field. */}
           <header className="flex items-center gap-6 pt-6 md:pt-10">
-            <img src={expertImage} alt="" className="h-28 w-auto shrink-0 md:h-36" />
+            <img src={expertImage} alt="" className="relative -top-6 h-28 w-auto shrink-0 md:h-36" />
             <div className="min-w-0">
-              <h1 className="text-4xl font-light md:text-5xl">
+              <h1 className="text-3xl font-light md:text-[2.125rem] md:leading-tight">
                 {hello}
                 {displayName ? `, ${vocative(displayName)}` : ""}!
               </h1>
@@ -253,10 +253,10 @@ export default function Uvod() {
                   Nedávné konverzace
                 </h2>
                 {/* A plain list aligned with its heading, titles in the menu's text colour. */}
-                <ul className="space-y-1">
+                <ul>
                   {recent.map((c) => (
                     <li key={c.id} className="group flex items-center gap-2">
-                      <Link to={`/?konverzace=${c.id}`} className="flex min-w-0 flex-1 items-center gap-3 py-2 text-[0.9375rem] text-sidebar-foreground hover:text-foreground">
+                      <Link to={`/?konverzace=${c.id}`} className="flex min-w-0 flex-1 items-center gap-3 py-1 text-[0.9375rem] text-sidebar-foreground hover:text-foreground">
                         <span className="min-w-0 flex-1 truncate">
                           {show(c.title) || "Konverzace"}
                           {"kind" in c.context && (
@@ -271,7 +271,7 @@ export default function Uvod() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 opacity-0 group-hover:opacity-100 focus:opacity-100"
+                        className="h-7 w-7 opacity-0 group-hover:opacity-100 focus:opacity-100"
                         title="Smazat konverzaci"
                         aria-label="Smazat konverzaci"
                         onClick={() => removeConversation.mutate(c.id)}
