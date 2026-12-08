@@ -16,3 +16,11 @@ describe("textBlocks", () => {
     expect(boldParts("a **b** c")).toEqual(["a ", "b", " c"]);
   });
 });
+
+describe("tables in Buddy's answers", () => {
+  it("reads a Markdown table without its separator line", () => {
+    const blocks = textBlocks("## Pracovní list\n| Slovo | Význam |\n|---|---|\n| les | ____ |\n| pole | ____ |\n\nHotovo.");
+    expect(blocks[1]).toEqual({ type: "table", head: ["Slovo", "Význam"], rows: [["les", "____"], ["pole", "____"]] });
+    expect(blocks[2]).toEqual({ type: "p", text: "Hotovo." });
+  });
+});

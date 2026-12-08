@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { AlertCircle, BookmarkPlus, Loader2, Plus, Trash2 } from "lucide-react";
+import { AlertCircle, BookmarkPlus, Check, Copy, Loader2, Plus, Printer, Trash2 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { BuddyComposer } from "@/components/buddy/BuddyComposer";
 import { BuddyText } from "@/components/buddy/BuddyText";
@@ -58,6 +58,8 @@ const TOOL_LABELS: Record<string, string> = {
   get_methodology: "Hledám v metodice…",
   get_rvp: "Hledám v RVP…",
   najdi_metody: "Vybírám metody z katalogu…",
+  potreby_zaka: "Dívám se na potřeby žáka…",
+  katalog_skupiny: "Čtu Katalog podpůrných opatření…",
   metoda: "Čtu metodu v katalogu…",
   prirucka: "Hledám v příručce aktivizační výuky…",
   asistent_lekce: "Asistenti připravují návrh lekce: cíl a průběh hodiny. Kritéria a škálu napíšou až po uložení…",
@@ -71,6 +73,54 @@ const TOOL_LABELS: Record<string, string> = {
   propose_lesson_create: "Připravuji návrh lekce…",
   propose_plan_update: "Připravuji návrh plánu…",
 };
+
+/**
+ * Prints one answer (a worksheet from @individualizace, say) on light paper:
+ * everything else is hidden while the dialog is open (`[data-printing]` in index.css).
+ */
+function printAnswer(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add("print-only", "theme-light");
+  document.body.setAttribute("data-printing", "1");
+  const cleanup = () => {
+    el.classList.remove("print-only", "theme-light");
+    document.body.removeAttribute("data-printing");
+    window.removeEventListener("afterprint", cleanup);
+  };
+  window.addEventListener("afterprint", cleanup);
+  window.print();
+}
+
+/** Copy and print under a longer answer, as in the Katalog PO assistant. */
+function AnswerActions({ id, text }: { id: string; text: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="mt-1 text-muted-foreground"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          } catch {
+            /* the browser did not allow it */
+          }
+        }}
+      >
+        {copied ? <Check /> : <Copy />}
+        {copied ? "Zkopírováno" : "Kopírovat"}
+      </Button>
+      <Button variant="ghost" size="sm" className="mt-1 text-muted-foreground" onClick={() => printAnswer(id)}>
+        <Printer />
+        Vytisknout
+      </Button>
+    </>
+  );
+}
 
 /** The teacher's message; a skill at its start shows as a chip. */
 function UserText({ text }: { text: string }) {
@@ -350,13 +400,18 @@ export default function Uvod() {
               </div>
             ) : (
               <div key={m.id}>
-                <BuddyText text={show(m.content)} />
+                <div id={`odpoved-${m.id}`} className="rounded-xl">
+                  <BuddyText text={show(m.content)} />
+                </div>
                 {renderExtras(m.data ?? {}, m.id)}
                 {m.content.length > 200 && (
-                  <Button variant="ghost" size="sm" className="mt-1 text-muted-foreground" onClick={() => setSaveToLesson(show(m.content))}>
-                    <BookmarkPlus />
-                    Uložit do lekce
-                  </Button>
+                  <div className="flex flex-wrap gap-1">
+                    <Button variant="ghost" size="sm" className="mt-1 text-muted-foreground" onClick={() => setSaveToLesson(show(m.content))}>
+                      <BookmarkPlus />
+                      Uložit do lekce
+                    </Button>
+                    <AnswerActions id={`odpoved-${m.id}`} text={show(m.content)} />
+                  </div>
                 )}
               </div>
             ),

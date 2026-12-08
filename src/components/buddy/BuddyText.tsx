@@ -38,6 +38,31 @@ export function BuddyText({ text }: { text: string }) {
               </li>
             ))}
           </ul>
+        ) : b.type === "table" ? (
+          <div key={i} className="overflow-x-auto">
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr>
+                  {b.head.map((c, j) => (
+                    <th key={j} className="border border-border px-2 py-1.5 text-left font-medium">
+                      <Inline text={c} />
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {b.rows.map((row, r) => (
+                  <tr key={r}>
+                    {row.map((c, j) => (
+                      <td key={j} className="h-8 border border-border px-2 py-1.5 align-top">
+                        <Inline text={c} />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : (
           <ol key={i} className="list-decimal space-y-1 pl-5">
             {b.items.map((item, j) => (

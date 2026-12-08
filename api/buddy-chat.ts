@@ -2,6 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 import { pseudonymize, type PseudonymPerson } from "../src/lib/pseudonym.js";
 import { parseSkill, SKILL_INSTRUCTIONS, SKILL_TOOLS, skillNotReadyInstruction } from "../src/lib/skills.js";
 import { didacticsGuidance, handbookContents } from "./_lib/didactics.js";
+import { individualizationPrompt } from "./_lib/individualization-skill.js";
+import { needsForAi } from "../src/constants/supportNeeds.js";
 import {
   BUDDY_TOOLS,
   buddySystemPrompt,
@@ -40,8 +42,17 @@ export default webHandler(async (req: Request): Promise<Response> => {
     const body = await req.json();
     const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 
-    const { data: people } = await db.from("students").select("id, first_name, last_name, nickname").eq("teacher_id", user.id);
-    const everyone = (people ?? []) as (PseudonymPerson & { id: string })[];
+    const { data: people } = await db
+      .from("students")
+      .select("id, first_name, last_name, nickname, support_groups, support_level, gifted, task_approach")
+      .eq("teacher_id", user.id);
+    const everyone = (people ?? []) as (PseudonymPerson & {
+      id: string;
+      support_groups?: string[] | null;
+      support_level?: number | null;
+      gifted?: boolean | null;
+      task_approach?: string | null;
+    })[];
     const message = pseudonymize(field(body.message, 4000).trim(), everyone);
     if (!message) throw new BadRequest("Napište prosím dotaz.");
     // A skill (@lekce, @hodnoceni, …) at the start narrows Buddy's tools and adds its instructions.
@@ -90,6 +101,21 @@ export default webHandler(async (req: Request): Promise<Response> => {
       .limit(HISTORY);
     await db.from("buddy_messages").insert({ conversation_id: conversationId, role: "user", content: message });
     await db.from("buddy_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
+
+    // @individualizace: the catalogue of the pupil's group goes to the system prompt, as in the
+    // assistant of podpurna-opatreni. The pupil is the context's, or one named (by nickname) in this
+    // question or the recent conversation.
+    if (skill?.ready && skill.id === "individualizace") {
+      const said = [message, ...(past ?? []).map((m) => m.content as string)].join("\n").toLowerCase();
+      const pupils = context?.kind === "student"
+        ? everyone.filter((p) => p.id === context!.id)
+        : everyone.filter((p) => p.nickname && said.includes(p.nickname.toLowerCase())).slice(0, 2);
+      const groups = [...new Set(pupils.flatMap((p) => p.support_groups ?? []))].slice(0, 2);
+      const note = pupils.length
+        ? `Žáci v rozhovoru (pod přezdívkou): ${pupils.map((p) => `${p.nickname} – ${needsForAi(p) || "v profilu nemá vyplněné potřeby"}`).join("; ")}.`
+        : null;
+      skillNote += `\n\n${individualizationPrompt(groups, note)}`;
+    }
 
     const today = new Date();
     const messages: ChatMessage[] = [
