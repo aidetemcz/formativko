@@ -11,6 +11,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { LegacyRedirect } from "@/components/LegacyRedirect";
 
 const Login = lazy(() => import("./pages/Login"));
+const NoveHeslo = lazy(() => import("./pages/NoveHeslo"));
 const Uvod = lazy(() => import("./pages/Uvod"));
 const PredmetPlany = lazy(() => import("./pages/PredmetPlany"));
 const PlanDetail = lazy(() => import("./pages/PlanDetail"));
@@ -67,6 +68,8 @@ const App = () => (
           <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-muted-foreground">Načítání…</div>}>
             <Routes>
               <Route path="/login" element={<Login />} />
+              {/* Public: the password-reset e-mail leads here (NEW_PASSWORD_PATH). */}
+              <Route path="/nove-heslo" element={<NoveHeslo />} />
               {/* Public: pupils open this from a QR code, without an account. */}
               <Route path="/s/:token" element={<SebehodnoceniVerejne />} />
 
