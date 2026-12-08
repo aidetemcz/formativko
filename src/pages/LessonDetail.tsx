@@ -70,7 +70,7 @@ export default function LessonDetail() {
   if (isLoading || !lesson) {
     return (
       <AppLayout>
-        <div className="mx-auto max-w-4xl pt-6">
+        <div className="mx-auto max-w-5xl">
           <ListSkeleton count={3} />
         </div>
       </AppLayout>

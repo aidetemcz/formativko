@@ -75,7 +75,7 @@ export default function B03aProofOfLearningDetailText() {
 
   return (
     <AppLayout>
-      <div className="max-w-2xl mx-auto">
+      <div className="max-w-5xl mx-auto">
         <AppBreadcrumb
           items={[
             { label: "Úvod", href: "/" },

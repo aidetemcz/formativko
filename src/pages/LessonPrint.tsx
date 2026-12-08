@@ -168,7 +168,7 @@ export default function LessonPrint() {
             Vytisknout nebo uložit jako PDF
           </Button>
         </div>
-        <h1 className="text-2xl font-medium">
+        <h1 className="text-3xl font-light md:text-[2.125rem] md:leading-tight">
           {isSheet ? "Hodnoticí arch" : "Propustky"} · {lesson.title}
         </h1>
         {codes.error && <p className="text-sm text-destructive">QR kódy se nepodařilo připravit: {codes.error.message}</p>}

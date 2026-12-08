@@ -135,7 +135,7 @@ export default function HodnoceniDetail() {
   if (isLoading) {
     return (
       <AppLayout>
-        <div className="mx-auto max-w-5xl pt-6">
+        <div className="mx-auto max-w-5xl">
           <ListSkeleton count={3} />
         </div>
       </AppLayout>

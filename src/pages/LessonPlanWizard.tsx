@@ -316,7 +316,7 @@ export default function LessonPlanWizard() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-4xl pb-12">
+      <div className="mx-auto max-w-5xl pb-12">
         <PageHeader
           breadcrumbs={[{ label: "Lekce", href: "/lekce" }, { label: "Naplánovat lekce" }]}
           title="Naplánovat lekce"

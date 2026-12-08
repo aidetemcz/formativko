@@ -105,7 +105,7 @@ export default function Napady() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-5xl">
         <PageHeader
           title="Nápady"
           help="Ptáme se na úrovně, které vám u žáků v probraných lekcích chybějí. Každá odpověď se uloží jako vaše hodnocení v kritériu a počítá se do semaforu připravenosti."

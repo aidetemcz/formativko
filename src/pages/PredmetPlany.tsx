@@ -30,7 +30,7 @@ export default function PredmetPlany() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-5xl">
         <PageHeader
           breadcrumbs={[{ label: "Předměty", href: "/predmety" }, { label: subject?.name ?? "…" }]}
           title={subject?.name ?? "Předmět"}

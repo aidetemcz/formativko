@@ -175,7 +175,7 @@ export default function PlanDetail() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-5xl">
         <PageHeader
           breadcrumbs={[
             { label: "Předměty", href: "/predmety" },

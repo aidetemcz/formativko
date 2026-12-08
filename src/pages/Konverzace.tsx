@@ -38,7 +38,7 @@ export default function Konverzace() {
   return (
     <AppLayout>
       <div className="mx-auto max-w-5xl space-y-10 pb-6">
-        <h1 className="pt-6 text-3xl font-light md:pt-10 md:text-[2.125rem] md:leading-tight">Vaše konverzace</h1>
+        <h1 className="text-3xl font-light md:text-[2.125rem] md:leading-tight">Vaše konverzace</h1>
 
         <label className="flex items-center gap-3 rounded-3xl border border-primary px-5 py-4">
           <Search className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />

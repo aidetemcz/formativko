@@ -121,7 +121,7 @@ export default function IslandMapPrint() {
             </Button>
           </div>
         </div>
-        <h1 className="text-2xl font-medium">Mapa ostrůvků na nástěnku</h1>
+        <h1 className="text-3xl font-light md:text-[2.125rem] md:leading-tight">Mapa ostrůvků na nástěnku</h1>
         <p className="text-sm text-muted-foreground">
           Ostrůvky jsou lekce v pořadí, na každém číslo a cíl pro žáky (nebo zkrácený „text na ostrůvek“ z lekce). Bez jmen a bez
           úrovní: žáci si na nástěnku lepí vlastní značku.

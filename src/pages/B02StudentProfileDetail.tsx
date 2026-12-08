@@ -185,7 +185,7 @@ export default function B02StudentProfileDetail() {
 
   return (
     <AppLayout>
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-5xl mx-auto">
         <AppBreadcrumb
           items={[
             { label: "Třídy", href: "/tridy" },
@@ -207,7 +207,7 @@ export default function B02StudentProfileDetail() {
           </span>
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-medium">{getStudentDisplayName(student)}</h1>
+              <h1 className="text-3xl font-light md:text-[2.125rem] md:leading-tight">{getStudentDisplayName(student)}</h1>
               {studentClasses.map((c) => (
                 <Badge key={c.id} variant="secondary">
                   {c.name}

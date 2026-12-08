@@ -192,7 +192,7 @@ export default function B04AddProofOfLearning() {
 
   return (
     <AppLayout>
-      <div className="max-w-2xl mx-auto">
+      <div className="max-w-5xl mx-auto">
         <AppBreadcrumb
           items={[
             { label: "Úvod", href: "/" },
@@ -202,7 +202,7 @@ export default function B04AddProofOfLearning() {
           ]}
         />
 
-        <h1 className="text-2xl font-medium mb-6">Přidat důkaz o učení</h1>
+        <h1 className="text-3xl font-light md:text-[2.125rem] md:leading-tight mb-6">Přidat důkaz o učení</h1>
 
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-6">
           {proofTypes.map((pt) => (

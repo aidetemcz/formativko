@@ -29,7 +29,7 @@ export default function B03bProofOfLearningDetailFile() {
 
   return (
     <AppLayout>
-      <div className="max-w-2xl mx-auto">
+      <div className="max-w-5xl mx-auto">
         <AppBreadcrumb
           items={[
             { label: "Úvod", href: "/" },
@@ -40,7 +40,7 @@ export default function B03bProofOfLearningDetailFile() {
         />
 
         <div className="flex items-center gap-2 mb-6">
-          <h1 className="text-2xl font-medium flex-1">{proof.title}</h1>
+          <h1 className="text-3xl font-light md:text-[2.125rem] md:leading-tight flex-1">{proof.title}</h1>
           <button className="p-2 hover:bg-accent rounded-lg">
             <Pencil className="h-4 w-4 text-muted-foreground" />
           </button>
