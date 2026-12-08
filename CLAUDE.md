@@ -107,11 +107,12 @@ npm run test:watch   # Vitest watch mode
   `review` and `recommendations_outside`; status goes draft → approved, and
   only approved texts are copied or exported. `generate-evaluation` takes an
   optional `subjectId` that limits proofs and levels to that subject.
-- **TinyBuddy**: the welcome page `/` is Buddy (a banner with the
-  greeting, the field with its tools row — a plus in a light violet circle for
-  attachments (`AttachPlanButton compact`), dictate, send — and
-  the "Historická postava" creature (`src/assets/expert.svg`, its fireflies
-  drift); four `QUICK_STARTS` cards without icons that open a page, ask Buddy or prefill the
+- **TinyBuddy**: the welcome page `/` is Buddy (as in the Figma home: the
+  "Historická postava" creature on the left — `src/assets/expert.svg`, its
+  fireflies drift — with the greeting and "Jak vám mohu dnes pomoci?" beside
+  it, then the full-width field with a light violet outline
+  (`BuddyComposer variant="outline"`) and its tools row — a plus in the menu
+  text colour for attachments (`AttachPlanButton compact`), dictate, send; four `QUICK_STARTS` cards without icons that open a page, ask Buddy or prefill the
   field; the five most recent conversations) — the field shows
   direct hits from `search_everything()` (SQL function, accent-insensitive,
   runs with the caller's rights) while typing, Enter asks Buddy, and
@@ -335,7 +336,7 @@ npm run test:watch   # Vitest watch mode
   `tailwind.config.ts` — deep violet page (#241832), violet cards (#342546)
   with a lavender outline, light lavender text, yellow `primary` pill buttons
   and a yellow `logo` (`TinyLogo`), the sidebar as three floating cards (menu ending under Hodnocení;
-  "Jak na to" with Eli rising a third above it; profile), `brand` (Buddy/AI), `tile-1…3`
+  "Jak na to" with Eli — `Eli-bez-zare.svg`, no glow — rising above it; profile), `brand` (Buddy/AI), `tile-1…3`
   gradients for class tiles (`classTile` in `src/constants/classTiles.ts`),
   `auth` (sign-in, `AuthShell` in `src/components/auth/` shared by `/login` —
   modes login, signup and forgot (`?zapomenute=1`), `resetPasswordForEmail`

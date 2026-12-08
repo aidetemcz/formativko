@@ -1,7 +1,8 @@
 import { Book, Camera, FileText, GraduationCap, HelpCircle, Lightbulb, Settings } from "lucide-react";
 import { usePendingCount } from "@/hooks/usePendingItems";
 import { TinyLogo } from "@/components/shared/TinyLogo";
-import eliImage from "@/assets/Eli.svg";
+// Eli without the glow under it, so it sits cleanly over the edge of the card.
+import eliImage from "@/assets/Eli-bez-zare.svg";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { NavLink } from "@/components/NavLink";
@@ -121,11 +122,11 @@ export function AppSidebar() {
           </SidebarMenu>
         ) : (
           // Eli rises a third of its height above the box.
-          <div className={cn(BOX, "mt-16 px-5 pb-5 text-center")}>
-            <img src={eliImage} alt="" className="mx-auto -mt-10 h-28 w-auto" />
+          <div className={cn(BOX, "mt-24 px-5 pb-5 text-center")}>
+            <img src={eliImage} alt="" className="mx-auto -mt-16 h-28 w-auto" />
             <p className="mt-1 text-[0.9375rem] text-foreground">Potřebujete poradit?</p>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Projděte si cestu aplikací krok za krokem.</p>
-            <button type="button" onClick={openHowTo} className="mt-3 text-[0.9375rem] text-primary hover:underline">
+            <p className="mt-1 text-sm leading-snug text-muted-foreground">Projděte si cestu aplikací krok za krokem.</p>
+            <button type="button" onClick={openHowTo} className="mt-3 text-sm text-primary hover:underline">
               Jak na to
             </button>
           </div>

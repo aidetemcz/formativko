@@ -189,41 +189,45 @@ export default function Uvod() {
     };
     return (
       <AppLayout>
-        <div className="mx-auto max-w-5xl space-y-8 pb-6">
-          <section className="grid items-center gap-6 rounded-3xl bg-card p-6 shadow-sm shadow-foreground/[0.03] md:grid-cols-[1fr_auto] md:p-8">
+        <div className="mx-auto max-w-5xl space-y-12 pb-6">
+          {/* As in the Figma home: the creature on the left, the greeting beside it, both above the field. */}
+          <header className="flex items-center gap-6 pt-6 md:pt-10">
+            <img src={expertImage} alt="" className="h-28 w-auto shrink-0 md:h-36" />
             <div className="min-w-0">
-              <h1 className="text-3xl font-light md:text-4xl">
+              <h1 className="text-4xl font-light md:text-5xl">
                 {hello}
                 {displayName ? `, ${vocative(displayName)}` : ""}!
               </h1>
-              <div className="mt-5">
-                <BuddyComposer
-                  id={FIELD_ID}
-                  minRows={2}
-                  withSearch
-                  hitsPlacement="below"
-                  autoFocus
-                  sending={chat.sending}
-                  context={context}
-                  onRemoveContext={() => setContext(null)}
-                  value={draft}
-                  onValueChange={setDraft}
-                  onSend={send}
-                  placeholder="Na co se chcete zeptat? Hledejte žáka, lekci nebo třídu, nebo se zeptejte Buddyho. Žáky vidí jen pod přezdívkou."
-                  tools={<AttachPlanButton reading={plan.reading} onFile={plan.attach} compact />}
-                />
-              </div>
-              {plan.attached && (
-                <div className="mt-3">
-                  <PlanAttachmentCard fileName={plan.attached.fileName} source={plan.attached.source} onClose={plan.clear} />
-                </div>
-              )}
+              <p className="mt-2 text-h3 text-muted-foreground">Jak vám mohu dnes pomoci?</p>
             </div>
-            <img src={expertImage} alt="" className="hidden h-40 w-auto md:block" />
-          </section>
+          </header>
+
+          <div>
+            <BuddyComposer
+              id={FIELD_ID}
+              variant="outline"
+              minRows={2}
+              withSearch
+              hitsPlacement="below"
+              autoFocus
+              sending={chat.sending}
+              context={context}
+              onRemoveContext={() => setContext(null)}
+              value={draft}
+              onValueChange={setDraft}
+              onSend={send}
+              placeholder="Na co se chcete zeptat? Hledejte žáka, lekci nebo třídu, nebo se zeptejte Buddyho. Žáky vidí jen pod přezdívkou."
+              tools={<AttachPlanButton reading={plan.reading} onFile={plan.attach} compact />}
+            />
+            {plan.attached && (
+              <div className="mt-3">
+                <PlanAttachmentCard fileName={plan.attached.fileName} source={plan.attached.source} onClose={plan.clear} />
+              </div>
+            )}
+          </div>
 
             <section aria-labelledby="rychly-start">
-              <h2 id="rychly-start" className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <h2 id="rychly-start" className="mb-5 text-small uppercase tracking-[0.12em] text-muted-foreground">
                 Rychlý start
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -246,7 +250,7 @@ export default function Uvod() {
 
             {conversations.length > 0 && (
               <section aria-labelledby="nedavne">
-                <h2 id="nedavne" className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                <h2 id="nedavne" className="mb-5 text-small uppercase tracking-[0.12em] text-muted-foreground">
                   Nedávné konverzace
                 </h2>
                 <ul className="divide-y divide-border/70 overflow-hidden rounded-2xl bg-card shadow-sm shadow-foreground/[0.03]">

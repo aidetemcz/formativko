@@ -8,7 +8,7 @@ import type { WizardPrefill, WizardSource } from "@/pages/LessonPlanWizard";
 
 /**
  * Attaching a thematic plan or ŠVP. `compact` (the welcome field) shows only a
- * plus in a light violet circle; more kinds of attachments will join it.
+ * plus in a circle in the colour of the menu text; more kinds of attachments will join it.
  */
 export function AttachPlanButton({ reading, onFile, compact }: { reading: boolean; onFile: (f: File) => void; compact?: boolean }) {
   const input = (
@@ -29,7 +29,7 @@ export function AttachPlanButton({ reading, onFile, compact }: { reading: boolea
       <label
         title={reading ? "Čtu soubor…" : "Přiložit plán nebo ŠVP"}
         className={cn(
-          "flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-brand text-brand-foreground transition-opacity hover:opacity-90 focus-within:ring-2 focus-within:ring-ring/40",
+          "flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-sidebar-foreground text-sidebar transition-opacity hover:opacity-90 focus-within:ring-2 focus-within:ring-ring/40",
           reading && "pointer-events-none opacity-60",
         )}
       >
