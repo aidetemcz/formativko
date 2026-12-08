@@ -18,7 +18,7 @@ import { rvpOutcomeDetail, rvpStageOf, searchRvp } from "./mapa.js";
 import { INDIVIDUALIZATION_GROUPS, groupCatalogue } from "./individualization-skill.js";
 import { needsForAi } from "../../src/constants/supportNeeds.js";
 import { CATALOG_SOURCE, HANDBOOK_SOURCE, findMethod, findMethods, handbookFor, methodSummary, type EurPhase } from "./didactics.js";
-import { ASSISTANT_TOOLS, ASSISTANT_TOOL_NAMES, AssistantError, runAssistantTool, type LessonDraftProposal } from "./buddy-assistants.js";
+import { ASSISTANT_TOOLS, ASSISTANT_TOOL_NAMES, AssistantError, runAssistantTool, type LessonDraftProposal, type ThematicPlanProposal } from "./buddy-assistants.js";
 import type { LessonFlowOutput } from "./prompts.js";
 
 /**
@@ -89,6 +89,7 @@ export type Proposal =
       lesson_title: string;
       flow: LessonFlowOutput & { minutes: number };
     }
+  | ({ id: string; type: "thematic_plan"; status: "pending" } & ThematicPlanProposal)
   | {
       id: string;
       type: "lesson_plan";
@@ -790,6 +791,7 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
             teacherScale: () => teacherScale(ctx),
             onFlowProposal: (p) => ctx.onProposal({ id: newId(), type: "lesson_flow", status: "pending", ...p }),
             onLessonProposal: (p) => ctx.onProposal({ id: newId(), type: "lesson_draft", status: "pending", ...p }),
+            onThematicPlanProposal: (p) => ctx.onProposal({ id: newId(), type: "thematic_plan", status: "pending", ...p }),
             loadPlan: async (id) => {
               const { data } = await ctx.db.from("courses").select("id, name, classes(name), subjects(name)").eq("id", id).eq("teacher_id", ctx.teacherId).maybeSingle();
               if (!data) throw new ToolError("Plán nenalezen.");

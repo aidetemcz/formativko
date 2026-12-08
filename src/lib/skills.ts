@@ -18,7 +18,7 @@ export interface Skill {
 
 export const SKILLS: Skill[] = [
   { id: "lekce", label: "Naplánovat lekce", hint: "Cíl, průběh hodiny, kritérium a škála k výstupu RVP", ready: true },
-  { id: "tematicky-plan", label: "Navrhnout tematický plán", hint: "Rozvržení učiva do měsíců a lekcí", ready: false },
+  { id: "tematicky-plan", label: "Navrhnout tematický plán", hint: "Rozvržení učiva do měsíců a týdnů s výstupy RVP", ready: true },
   { id: "hodnoceni", label: "Tvořit hodnocení", hint: "Slovní hodnocení a zpětná vazba z portfolia žáka", ready: true },
   { id: "individualizace", label: "Individualizovat", hint: "Rada a materiály podle Katalogu podpůrných opatření", ready: true },
   { id: "rvp", label: "Poradit se s RVP", hint: "Výstupy RVP ZV 2025, kompetence, průřezová témata", ready: true },
@@ -66,6 +66,7 @@ export const SKILL_TOOLS: Partial<Record<SkillId, string[]>> = {
     "propose_lesson_update",
     "propose_lesson_create",
   ],
+  "tematicky-plan": [...BASE_TOOLS, "asistent_tematicky_plan", "get_rvp", "start_lesson_plan"],
   hodnoceni: [...BASE_TOOLS, "asistent_zpetna_vazba", "asistent_radce", "get_class_levels", "get_methodology"],
   rvp: [...BASE_TOOLS, "get_rvp", "get_methodology"],
   individualizace: [...BASE_TOOLS, "potreby_zaka", "katalog_skupiny"],
@@ -79,6 +80,12 @@ export const SKILL_INSTRUCTIONS: Partial<Record<SkillId, string>> = {
 - Úpravu cíle, kritéria nebo průběhu existující lekce děláš přes asistent_cil, asistent_kriteria a asistent_prubeh_hodiny a ukládáš návrhem propose_lesson_update.
 - Víc lekcí z tematického plánu nebo ŠVP nepiš v chatu: zavolej start_lesson_plan.
 - Když chybí předmět, ročník nebo téma, nejdřív se krátce zeptej.`,
+  "tematicky-plan": `Učitel zvolil dovednost „Navrhnout tematický plán“. Jde mu o rozvržení učiva předmětu do školního roku nebo jeho části.
+- Plán navrhuje asistent_tematicky_plan (asistent 07): výsledky RVP ZV 2025 si načte sám a plán se učiteli ukáže jako tabulka s tlačítkem Otevřít v generátoru lekcí. Plán nikdy nepiš sám a tabulku v textu neopakuj: shrň ji v pár větách (celky po měsících, kolik hodin, co nepokrývá a upozornění).
+- Než ho zavoláš, potřebuješ předmět, ročník (nebo třídu z list_classes), období od–do (výchozí září až červen) a počet hodin týdně. Co chybí, se krátce zeptej najednou v jedné zprávě; když učitel počet hodin neví, navrhni obvyklý a řekni to.
+- Když učitel vložil ŠVP nebo dosavadní plán, předej ho celý v poznamky. Když jmenoval učebnici, předej ji.
+- Když chce plán upravit, zavolej asistenta znovu s jeho připomínkou v poznamky.
+- Lekce z plánu vzniknou až v generátoru lekcí; připomeň, že rozdělení výsledků do ročníků je na ŠVP školy.`,
   hodnoceni: `Učitel zvolil dovednost „Tvořit hodnocení“. Jde mu o slovní hodnocení nebo zpětnou vazbu.
 - Pro jednoho žáka napiš návrh přes asistent_zpetna_vazba z jeho portfolia (důkazy, úrovně, sebehodnocení). Text nikdy nepiš sám. Kontrolu textu, který učitel vloží, dělá asistent_radce.
 - Pro celou třídu nebo víc žáků najednou nepiš hodnocení v chatu: řekni, ať otevře Hodnocení → Nové hodnocení, kde se návrhy napíšou po jednom žákovi a zůstanou jako koncepty ke schválení.

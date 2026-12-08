@@ -101,6 +101,27 @@ export type Proposal =
     }
   | {
       id: string;
+      /** Assistant 07: a thematic plan that opens in the lesson generator. */
+      type: "thematic_plan";
+      status: ProposalStatus;
+      summary: string;
+      subject_id: string | null;
+      subject_name: string;
+      class_id: string | null;
+      class_name: string | null;
+      grade: string;
+      months: string[];
+      hours_per_week: number;
+      plan: {
+        summary: string;
+        rows: { month: string; week: string; topic: string; svp_end: string; textbook: string; hours: number }[];
+        covered: { code: string; text: string }[];
+        uncovered: string[];
+        warnings: string[];
+      };
+    }
+  | {
+      id: string;
       type: "lesson_plan";
       status: ProposalStatus;
       summary: string;
