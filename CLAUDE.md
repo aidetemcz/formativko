@@ -340,7 +340,14 @@ npm run test:watch   # Vitest watch mode
   (`src/components/shared/LevelChip.tsx`), proof types — chips are dark tints
   with light text. `.theme-light` (and `@media print`) holds the light set:
   every print page's root carries it so sheets stay readable on paper. Font
-  is Inter (`@fontsource-variable/inter`), light weights for titles. No hex values or pixel sizes in screens.
+  is Inter (`@fontsource-variable/inter`), light weights for titles; the
+  Figma text styles are Tailwind sizes `text-h2/h3/h4/p/small`. The Figma
+  file is "Tiny 2.0" (`asyUUPsdG4aGR7h9bs5n6p`), readable through the Figma
+  tools: colours Darker_Violet #241832, Primary_Violet #342546,
+  Violet_Pale #958BB7, Violet_Pale_Soft #AFA6CA, Violet_Light_Neutral
+  #70558D, Yellow_Bold #FFF062; light mode Violet Light_Primary #633572 and
+  Violet Light_Back #F4F0FF. Autofilled fields keep the page colours
+  (`input:-webkit-autofill` in `index.css`). No hex values or pixel sizes in screens.
 - **Lessons (new)**: live inside thematic plans — `/plany/:id` lists them by
   month, `/lekce/:id` (layout of 7. 12. 2026, designed on a Claude Design canvas:
   title, pupil goal and chips; "Průběh hodiny" as tinted phase boxes

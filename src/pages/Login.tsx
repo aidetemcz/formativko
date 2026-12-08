@@ -77,36 +77,36 @@ export default function Login() {
             <h1>
               <TinyLogo className="h-10 w-auto" fill="fill-auth-foreground" />
             </h1>
-            <p className="text-sm text-auth-foreground/75">{isSignUp ? "Vytvořte si účet" : "Přihlaste se do svého účtu"}</p>
-            {isSignUp && <p className="text-xs text-auth-foreground/60">Registrace je zatím otevřená jen pro pozvané učitele.</p>}
+            <p className="text-h4 text-auth-muted">{isSignUp ? "Vytvořte si účet" : "Přihlaste se do svého účtu"}</p>
+            {isSignUp && <p className="text-small font-normal text-auth-muted">Registrace je zatím otevřená jen pro pozvané učitele.</p>}
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {isSignUp && (
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="firstName" className="text-auth-foreground/80">Jméno</Label>
-                  <Input id="firstName" className="border-auth-foreground/20 bg-auth-foreground/10 text-auth-foreground placeholder:text-auth-foreground/50 focus-visible:ring-auth-accent/60" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
+                  <Label htmlFor="firstName" className="text-small text-auth-muted">Jméno</Label>
+                  <Input id="firstName" className="rounded-full border-auth-border bg-transparent px-5 text-p text-auth-foreground placeholder:text-auth-foreground/50 focus-visible:border-auth-accent focus-visible:ring-auth-accent/40" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="lastName" className="text-auth-foreground/80">Příjmení</Label>
-                  <Input id="lastName" className="border-auth-foreground/20 bg-auth-foreground/10 text-auth-foreground placeholder:text-auth-foreground/50 focus-visible:ring-auth-accent/60" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
+                  <Label htmlFor="lastName" className="text-small text-auth-muted">Příjmení</Label>
+                  <Input id="lastName" className="rounded-full border-auth-border bg-transparent px-5 text-p text-auth-foreground placeholder:text-auth-foreground/50 focus-visible:border-auth-accent focus-visible:ring-auth-accent/40" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
                 </div>
               </div>
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-auth-foreground/80">E-mail</Label>
-              <Input id="email" type="email" autoComplete="email" className="border-auth-foreground/20 bg-auth-foreground/10 text-auth-foreground placeholder:text-auth-foreground/50 focus-visible:ring-auth-accent/60 h-12" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              <Label htmlFor="email" className="text-small text-auth-muted">E-mail</Label>
+              <Input id="email" type="email" autoComplete="email" className="rounded-full border-auth-border bg-transparent px-5 text-p text-auth-foreground placeholder:text-auth-foreground/50 focus-visible:border-auth-accent focus-visible:ring-auth-accent/40 h-12" value={email} onChange={(e) => setEmail(e.target.value)} required />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-auth-foreground/80">Heslo</Label>
+              <Label htmlFor="password" className="text-small text-auth-muted">Heslo</Label>
               <Input
                 id="password"
                 type="password"
                 autoComplete={isSignUp ? "new-password" : "current-password"}
-                className="border-auth-foreground/20 bg-auth-foreground/10 text-auth-foreground placeholder:text-auth-foreground/50 focus-visible:ring-auth-accent/60 h-12"
+                className="rounded-full border-auth-border bg-transparent px-5 text-p text-auth-foreground placeholder:text-auth-foreground/50 focus-visible:border-auth-accent focus-visible:ring-auth-accent/40 h-12"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -114,12 +114,12 @@ export default function Login() {
               />
             </div>
 
-            <Button type="submit" size="lg" className="mt-2 h-12 w-full bg-auth-accent text-auth-accent-foreground shadow-none hover:bg-auth-accent/90" disabled={loading}>
+            <Button type="submit" size="lg" className="mt-2 h-12 w-full bg-auth-accent text-p font-medium text-auth-accent-foreground shadow-none hover:bg-auth-accent/90" disabled={loading}>
               {loading ? "Načítání..." : isSignUp ? "Registrovat se" : "Přihlásit se"}
             </Button>
           </form>
 
-          <p className="text-sm text-auth-foreground/70">
+          <p className="text-p text-auth-muted">
             {isSignUp ? "Už máte účet?" : "Nemáte účet?"}{" "}
             <button type="button" onClick={() => setIsSignUp(!isSignUp)} className="font-bold text-auth-accent underline-offset-4 hover:underline">
               {isSignUp ? "Přihlásit se" : "Registrovat se"}

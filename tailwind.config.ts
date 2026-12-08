@@ -67,6 +67,8 @@ export default {
           foreground: "hsl(var(--auth-foreground))",
           accent: "hsl(var(--auth-accent))",
           "accent-foreground": "hsl(var(--auth-accent-foreground))",
+          muted: "hsl(var(--auth-muted))",
+          border: "hsl(var(--auth-border))",
         },
         tile: {
           "1-from": "hsl(var(--tile-1-from))",
@@ -122,6 +124,15 @@ export default {
       },
       fontFamily: {
         sans: ['"Inter Variable"', "Inter", "system-ui", "-apple-system", "sans-serif"],
+      },
+      // Text styles of the Figma file Tiny 2.0 (Inter): H2 30/35 light, H3 24/23 light,
+      // H4 20/30 light, P 15/23, Small 12/17 medium.
+      fontSize: {
+        h2: ["1.875rem", { lineHeight: "2.1875rem", fontWeight: "300" }],
+        h3: ["1.5rem", { lineHeight: "1.4375rem", fontWeight: "300" }],
+        h4: ["1.25rem", { lineHeight: "1.875rem", fontWeight: "300" }],
+        p: ["0.9375rem", { lineHeight: "1.4375rem" }],
+        small: ["0.75rem", { lineHeight: "1.0625rem", fontWeight: "500" }],
       },
       borderRadius: {
         "3xl": "calc(var(--radius) + 16px)",
