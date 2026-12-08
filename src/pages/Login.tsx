@@ -10,6 +10,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import crewImage from "@/assets/login/tiny-crew.svg";
 import { EyeIcon } from "@/components/shared/EyeIcon";
 import { cn } from "@/lib/utils";
+import { PREVIEW_SCALE, useAutofillPreview } from "@/hooks/useAutofillPreview";
 import { describeAuthError } from "@/lib/authErrors";
 
 /** One look for every field on the sign-in page: an outlined pill, text in the P style. */
@@ -25,6 +26,8 @@ export default function Login() {
   const [lastName, setLastName] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const autofill = useAutofillPreview();
+  const field = cn(FIELD, autofill.previewed && PREVIEW_SCALE);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -106,19 +109,21 @@ export default function Login() {
               </div>
             )}
 
-            <div className="space-y-1.5">
+            {/* flow-root keeps the preview margin (useAutofillPreview) from collapsing away. */}
+            <div className="flow-root space-y-1.5">
               <Label htmlFor="email" className="text-p font-normal text-auth-muted">E-mail</Label>
-              <Input id="email" type="email" autoComplete="email" className={FIELD} value={email} onChange={(e) => setEmail(e.target.value)} required />
+              <Input id="email" type="email" autoComplete="email" className={field} onAnimationStart={autofill.onAnimationStart} value={email} onChange={(e) => setEmail(e.target.value)} required />
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="password" className="text-p font-normal text-auth-muted">Heslo</Label>
-              <div className="relative">
+              <div className="relative flow-root">
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete={isSignUp ? "new-password" : "current-password"}
-                  className={cn(FIELD, "pr-12")}
+                  className={cn(field, autofill.previewed ? "pr-[2.6667rem]" : "pr-12")}
+                  onAnimationStart={autofill.onAnimationStart}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required

@@ -484,22 +484,20 @@ input:-webkit-autofill:focus {
 }
 
 /*
- * Chrome draws a value it filled in on load in its own small control font
- * (about 13px) until the field is clicked. `inherit` does not reach that
- * layer, so the size and font are named here: the P style of the Figma
- * (15px Inter), which every field on the dark theme uses or comes close to.
+ * Lets the page notice autofill (useAutofillPreview): Chrome draws a value it
+ * filled in on load in its own small font until the first click, and that font
+ * cannot be styled, so the sign-in page scales the field instead.
  */
-input:-webkit-autofill::first-line {
-  font-family: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif !important;
-  font-size: 0.9375rem !important;
-  line-height: 1.4375rem;
+@keyframes tiny-autofill-start {
+  from {
+    outline-color: transparent;
+  }
+  to {
+    outline-color: transparent;
+  }
 }
-
-/* Separate rule: a list with one unknown selector would drop the whole rule. */
-input:autofill::first-line {
-  font-family: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif !important;
-  font-size: 0.9375rem !important;
-  line-height: 1.4375rem;
+input:-webkit-autofill {
+  animation: tiny-autofill-start 1ms;
 }
 
 /* Printable lesson sheet and exit tickets (src/pages/LessonPrint.tsx). */
