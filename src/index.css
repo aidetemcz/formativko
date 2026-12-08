@@ -1,18 +1,168 @@
-@import "@fontsource-variable/mulish";
+@import "@fontsource-variable/inter";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /*
- * Design tokens. The look (7. 12. 2026) follows the teacher's reference
- * dashboard in Tiny violet: Mulish, a soft lavender-grey page, white cards
- * with large radii and no hard lines, pill buttons in violet, gradient class
- * tiles, and coloured chips for subjects and for the JČTÚ steps. Every colour a screen uses comes from here — no hex values or
+ * Design tokens. The look (8. 12. 2026) follows the teacher's Figma design
+ * of 2025, dark: deep Tiny violet page (#241832), violet cards (#342546)
+ * with a lavender outline (#958BB7), light lavender text (#AFA6CA for
+ * secondary), yellow pill buttons (#FFF062) and a yellow logo, Inter in light
+ * weights for titles. Chips are dark tints with light text. Prints use the
+ * light set below. Every colour a screen uses comes from here — no hex values or
  * pixel sizes in the screens themselves.
  */
 @layer base {
   :root {
+    --background: 268 35% 15%;
+    --foreground: 255 45% 95%;
+
+    --card: 267 31% 21%;
+    --card-foreground: 255 45% 95%;
+
+    --popover: 267 31% 21%;
+    --popover-foreground: 255 45% 95%;
+
+    /* One yellow pill per screen for the main action (Figma 2025, dark). */
+    --primary: 54 100% 69%;
+    --primary-foreground: 268 35% 15%;
+
+    --secondary: 266 28% 27%;
+    --secondary-foreground: 255 45% 95%;
+
+    --muted: 266 28% 27%;
+    --muted-foreground: 255 25% 72%;
+    /* Quieter still: section labels, placeholders, inactive icons. */
+    --subtle: 254 18% 58%;
+
+    --accent: 266 30% 29%;
+    --accent-foreground: 255 45% 95%;
+
+    --destructive: 0 80% 68%;
+    --destructive-foreground: 268 35% 15%;
+
+    --border: 254 23% 63%;
+    --input: 254 20% 50%;
+    --ring: 54 100% 69%;
+
+    /* 12px: inputs. Cards use xl (16px), page cards and dialogs 2xl (22px); buttons are pills. */
+    --radius: 0.875rem;
+
+    /* Buddy and anything the AI touches. */
+    --brand: 262 70% 74%;
+    --brand-strong: 262 85% 86%;
+    --brand-soft: 264 32% 30%;
+    --brand-foreground: 268 35% 15%;
+
+    /*
+     * Class tiles: gradients from the Tiny violet to a soft pink, white text.
+     * Picked per class by `classTile` (src/constants/classTiles.ts).
+     */
+    --tile-1-from: 250 36% 28%;
+    --tile-1-to: 253 32% 48%;
+    --tile-2-from: 252 34% 46%;
+    --tile-2-to: 262 30% 60%;
+    --tile-3-from: 262 28% 52%;
+    --tile-3-to: 345 62% 66%;
+
+    /* Sign-in page (Figma design 2025, dark): deep Tiny violet and a yellow button. */
+    --auth: 268 35% 15%;
+    --auth-foreground: 0 0% 100%;
+    --auth-accent: 45 96% 58%;
+    --auth-accent-foreground: 268 35% 15%;
+
+    /* The Tiny wordmark. */
+    --logo: 54 100% 69%;
+
+    /* Phases of the course of a lesson (E-U-R, 5E, Merrill): soft tints, never a grade. */
+    --phase-1: 262 32% 29%;
+    --phase-1-foreground: 262 80% 88%;
+    --phase-2: 218 34% 28%;
+    --phase-2-foreground: 214 85% 86%;
+    --phase-3: 22 32% 27%;
+    --phase-3-foreground: 28 90% 84%;
+
+    --sidebar-background: 267 31% 21%;
+    --sidebar-foreground: 255 25% 78%;
+    --sidebar-primary: 54 100% 69%;
+    --sidebar-primary-foreground: 268 35% 15%;
+    --sidebar-accent: 266 30% 27%;
+    --sidebar-accent-foreground: 255 45% 95%;
+    --sidebar-border: 267 31% 21%;
+    --sidebar-ring: 54 100% 69%;
+
+    /* Proof types */
+    --proof-text: 265 35% 45%;
+    --proof-voice: 200 70% 50%;
+    --proof-camera: 35 90% 55%;
+    --proof-file: 145 60% 42%;
+
+    /*
+     * JČTÚ steps: one violet hue that deepens with progress. The scale
+     * describes progress, not performance, so it never uses the red/green
+     * of a traffic light or a grade.
+     */
+    --jctu-j: 260 22% 29%;
+    --jctu-j-foreground: 254 25% 82%;
+    --jctu-c: 259 34% 36%;
+    --jctu-c-foreground: 257 70% 90%;
+    --jctu-t: 261 42% 50%;
+    --jctu-t-foreground: 0 0% 100%;
+    --jctu-u: 263 70% 76%;
+    --jctu-u-foreground: 268 35% 15%;
+
+    /* Eduvia steps D < C < B− < B+ < A < Z: the same violet ramp in six steps. */
+    --eduvia-d: 260 22% 29%;
+    --eduvia-d-foreground: 254 25% 82%;
+    --eduvia-c: 259 30% 34%;
+    --eduvia-c-foreground: 257 70% 90%;
+    --eduvia-bm: 259 36% 40%;
+    --eduvia-bm-foreground: 257 70% 92%;
+    --eduvia-bp: 261 42% 50%;
+    --eduvia-bp-foreground: 0 0% 100%;
+    --eduvia-a: 263 70% 76%;
+    --eduvia-a-foreground: 268 35% 15%;
+    --eduvia-z: 264 85% 86%;
+    --eduvia-z-foreground: 268 35% 15%;
+
+    /*
+     * Readiness semafor (src/lib/readiness.ts): about the teacher's records,
+     * not the pupil, and still no traffic-light red or green.
+     */
+    --ready: 174 32% 26%;
+    --ready-foreground: 174 60% 80%;
+    --partial: 222 30% 30%;
+    --partial-foreground: 222 75% 86%;
+    --missing: 266 22% 28%;
+    --missing-foreground: 255 25% 78%;
+
+    /* Subject chips */
+    --subject-cestina: 265 30% 27%;
+    --subject-cestina-foreground: 265 75% 85%;
+    --subject-matematika: 217 30% 27%;
+    --subject-matematika-foreground: 217 75% 85%;
+    --subject-prvouka: 142 30% 27%;
+    --subject-prvouka-foreground: 142 75% 85%;
+    --subject-anglictina: 39 30% 27%;
+    --subject-anglictina-foreground: 39 75% 85%;
+    --subject-hudebni: 335 30% 27%;
+    --subject-hudebni-foreground: 335 75% 85%;
+    --subject-vytvarna: 25 30% 27%;
+    --subject-vytvarna-foreground: 25 75% 85%;
+    --subject-telesna: 169 30% 27%;
+    --subject-telesna-foreground: 169 75% 85%;
+    --subject-informatika: 216 30% 27%;
+    --subject-informatika-foreground: 216 75% 85%;
+    --subject-other: 240 30% 27%;
+    --subject-other-foreground: 240 75% 85%;
+  }
+
+  /*
+   * The light set: prints (a sheet must stay readable on paper) and their
+   * on-screen previews (`.theme-light` on the page root).
+   */
+  .theme-light {
     --background: 245 24% 94%;
     --foreground: 250 32% 19%;
 
@@ -155,6 +305,152 @@
     --subject-other: 240 12% 93%;
     --subject-other-foreground: 240 7% 36%;
   }
+
+  @media print {
+    :root {
+      --background: 245 24% 94%;
+      --foreground: 250 32% 19%;
+  
+      --card: 0 0% 100%;
+      --card-foreground: 250 32% 19%;
+  
+      --popover: 0 0% 100%;
+      --popover-foreground: 250 32% 19%;
+  
+      /* One violet pill per screen for the main action. */
+      --primary: 252 34% 48%;
+      --primary-foreground: 0 0% 100%;
+  
+      --secondary: 246 30% 95%;
+      --secondary-foreground: 250 32% 19%;
+  
+      --muted: 246 30% 95%;
+      --muted-foreground: 246 12% 44%;
+      /* Quieter still: section labels, placeholders, inactive icons. */
+      --subtle: 246 14% 66%;
+  
+      --accent: 246 34% 95%;
+      --accent-foreground: 250 32% 19%;
+  
+      --destructive: 0 72% 51%;
+      --destructive-foreground: 0 0% 100%;
+  
+      --border: 246 24% 91%;
+      --input: 246 20% 87%;
+      --ring: 252 34% 48%;
+  
+      /* 12px: inputs. Cards use xl (16px), page cards and dialogs 2xl (22px); buttons are pills. */
+      --radius: 0.75rem;
+  
+      /* Buddy and anything the AI touches. */
+      --brand: 265 46% 52%;
+      --brand-strong: 285 37% 33%;
+      --brand-soft: 269 100% 95%;
+      --brand-foreground: 0 0% 100%;
+  
+      /*
+       * Class tiles: gradients from the Tiny violet to a soft pink, white text.
+       * Picked per class by `classTile` (src/constants/classTiles.ts).
+       */
+      --tile-1-from: 250 36% 28%;
+      --tile-1-to: 253 32% 48%;
+      --tile-2-from: 252 34% 46%;
+      --tile-2-to: 262 30% 60%;
+      --tile-3-from: 262 28% 52%;
+      --tile-3-to: 345 62% 66%;
+  
+      /* Sign-in page (Figma design 2025, dark): deep Tiny violet and a yellow button. */
+      --auth: 268 35% 15%;
+      --auth-foreground: 0 0% 100%;
+      --auth-accent: 45 96% 58%;
+      --auth-accent-foreground: 268 35% 15%;
+  
+      /* The Tiny wordmark. */
+      --logo: 250 35% 24%;
+  
+      /* Phases of the course of a lesson (E-U-R, 5E, Merrill): soft tints, never a grade. */
+      --phase-1: 262 80% 96%;
+      --phase-1-foreground: 258 38% 38%;
+      --phase-2: 214 72% 95%;
+      --phase-2-foreground: 214 58% 30%;
+      --phase-3: 28 82% 94%;
+      --phase-3-foreground: 24 68% 29%;
+  
+      --sidebar-background: 0 0% 100%;
+      --sidebar-foreground: 246 12% 50%;
+      --sidebar-primary: 250 35% 24%;
+      --sidebar-primary-foreground: 0 0% 100%;
+      --sidebar-accent: 246 34% 96%;
+      --sidebar-accent-foreground: 250 35% 24%;
+      --sidebar-border: 246 24% 93%;
+      --sidebar-ring: 252 34% 48%;
+  
+      /* Proof types */
+      --proof-text: 265 35% 45%;
+      --proof-voice: 200 70% 50%;
+      --proof-camera: 35 90% 55%;
+      --proof-file: 145 60% 42%;
+  
+      /*
+       * JČTÚ steps: one violet hue that deepens with progress. The scale
+       * describes progress, not performance, so it never uses the red/green
+       * of a traffic light or a grade.
+       */
+      --jctu-j: 260 30% 96%;
+      --jctu-j-foreground: 254 13% 39%;
+      --jctu-c: 259 74% 93%;
+      --jctu-c-foreground: 257 40% 38%;
+      --jctu-t: 261 64% 82%;
+      --jctu-t-foreground: 257 54% 27%;
+      --jctu-u: 263 47% 47%;
+      --jctu-u-foreground: 0 0% 100%;
+  
+      /* Eduvia steps D < C < B− < B+ < A < Z: the same violet ramp in six steps. */
+      --eduvia-d: 260 30% 96%;
+      --eduvia-d-foreground: 254 13% 39%;
+      --eduvia-c: 259 60% 94%;
+      --eduvia-c-foreground: 257 40% 38%;
+      --eduvia-bm: 259 74% 90%;
+      --eduvia-bm-foreground: 257 45% 34%;
+      --eduvia-bp: 261 64% 82%;
+      --eduvia-bp-foreground: 257 54% 27%;
+      --eduvia-a: 263 47% 47%;
+      --eduvia-a-foreground: 0 0% 100%;
+      --eduvia-z: 264 52% 33%;
+      --eduvia-z-foreground: 0 0% 100%;
+  
+      /*
+       * Readiness semafor (src/lib/readiness.ts): about the teacher's records,
+       * not the pupil, and still no traffic-light red or green.
+       */
+      --ready: 174 45% 88%;
+      --ready-foreground: 175 60% 24%;
+      --partial: 222 45% 92%;
+      --partial-foreground: 224 40% 34%;
+      --missing: 240 12% 93%;
+      --missing-foreground: 240 7% 36%;
+  
+      /* Subject chips */
+      --subject-cestina: 265 70% 95%;
+      --subject-cestina-foreground: 267 43% 44%;
+      --subject-matematika: 217 72% 94%;
+      --subject-matematika-foreground: 219 55% 41%;
+      --subject-prvouka: 142 42% 93%;
+      --subject-prvouka-foreground: 144 44% 31%;
+      --subject-anglictina: 39 79% 92%;
+      --subject-anglictina-foreground: 39 62% 33%;
+      --subject-hudebni: 335 70% 95%;
+      --subject-hudebni-foreground: 332 47% 43%;
+      --subject-vytvarna: 25 78% 93%;
+      --subject-vytvarna-foreground: 21 58% 40%;
+      --subject-telesna: 169 45% 91%;
+      --subject-telesna-foreground: 172 56% 28%;
+      --subject-informatika: 216 31% 94%;
+      --subject-informatika-foreground: 216 24% 31%;
+      --subject-other: 240 12% 93%;
+      --subject-other-foreground: 240 7% 36%;
+    }
+  }
 }
 
 @layer base {
@@ -164,7 +460,7 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: "Mulish Variable", "Mulish", system-ui, -apple-system, sans-serif;
+    font-family: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
   }
 }
 

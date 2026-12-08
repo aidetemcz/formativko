@@ -76,7 +76,7 @@ export default function ProgressBookPrint() {
   const subjectName = subjects.find((s) => s.id === subjectId)?.name ?? "Všechny předměty";
 
   return (
-    <div className="min-h-screen bg-background print:bg-card">
+    <div className="theme-light min-h-screen bg-background text-foreground print:bg-card">
       <div className="mx-auto max-w-4xl space-y-4 p-6 print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Button asChild variant="ghost">

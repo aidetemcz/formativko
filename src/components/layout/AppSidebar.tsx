@@ -54,7 +54,7 @@ const NAV_SECTIONS: { label: string; items: NavItem[] }[] = [
 
 const linkClasses =
   "flex h-auto items-center gap-3.5 rounded-xl px-4 py-2.5 text-[0.9375rem] text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
-const activeClasses = "font-bold text-sidebar-primary [&_svg]:text-sidebar-primary";
+const activeClasses = "font-medium text-sidebar-primary [&_svg]:text-sidebar-primary";
 
 export function AppSidebar() {
   const { state } = useSidebar();
@@ -64,7 +64,7 @@ export function AppSidebar() {
   const openHowTo = useOpenHowTo();
 
   return (
-    <Sidebar collapsible="icon" className="border-r-0">
+    <Sidebar collapsible="icon" variant="floating" className="border-r-0 p-4 pr-0">
       <SidebarHeader className="h-24 flex-row items-center justify-between px-6">
         {!collapsed && (
           <Link to="/" title="Úvod">
