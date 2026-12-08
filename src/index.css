@@ -483,6 +483,13 @@ input:-webkit-autofill:focus {
   transition: background-color 9999s ease-out;
 }
 
+/* Chrome shows an autofilled value in its own smaller font until the field is
+   clicked; keep the field's own size and font from the start. */
+input:-webkit-autofill::first-line {
+  font-family: inherit;
+  font-size: inherit;
+}
+
 /* Printable lesson sheet and exit tickets (src/pages/LessonPrint.tsx). */
 @media print {
   @page {

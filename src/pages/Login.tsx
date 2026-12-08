@@ -8,7 +8,13 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import crewImage from "@/assets/login/tiny-crew.svg";
+import { EyeIcon } from "@/components/shared/EyeIcon";
+import { cn } from "@/lib/utils";
 import { describeAuthError } from "@/lib/authErrors";
+
+/** One look for every field on the sign-in page: an outlined pill, text in the P style. */
+const FIELD =
+  "h-12 rounded-full border-auth-border bg-transparent px-5 text-p md:text-p text-auth-foreground placeholder:text-auth-foreground/50 focus-visible:border-auth-accent focus-visible:ring-auth-accent/40";
 
 export default function Login() {
   usePageTitle("Přihlášení");
@@ -18,6 +24,7 @@ export default function Login() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -74,8 +81,9 @@ export default function Login() {
       <div className="relative z-10 flex min-h-screen w-full items-center justify-center p-6 lg:w-1/3">
         <div className="w-full max-w-sm space-y-8">
           <div className="space-y-3">
-            <h1>
-              <TinyLogo className="h-10 w-auto" fill="fill-auth-foreground" />
+            <h1 className="flex items-center gap-4">
+              <TinyLogo className="h-14 w-auto" fill="fill-auth-accent" />
+              <span className="rounded-full bg-auth-accent px-4 py-1.5 text-p font-medium text-auth-accent-foreground">Formativní modul</span>
             </h1>
             <p className="text-h4 text-auth-muted">{isSignUp ? "Vytvořte si účet" : "Přihlaste se do svého účtu"}</p>
             {isSignUp && <p className="text-small font-normal text-auth-muted">Registrace je zatím otevřená jen pro pozvané učitele.</p>}
@@ -85,43 +93,54 @@ export default function Login() {
             {isSignUp && (
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="firstName" className="text-small text-auth-muted">Jméno</Label>
-                  <Input id="firstName" className="rounded-full border-auth-border bg-transparent px-5 text-p text-auth-foreground placeholder:text-auth-foreground/50 focus-visible:border-auth-accent focus-visible:ring-auth-accent/40" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
+                  <Label htmlFor="firstName" className="text-p font-normal text-auth-muted">Jméno</Label>
+                  <Input id="firstName" className={FIELD} value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="lastName" className="text-small text-auth-muted">Příjmení</Label>
-                  <Input id="lastName" className="rounded-full border-auth-border bg-transparent px-5 text-p text-auth-foreground placeholder:text-auth-foreground/50 focus-visible:border-auth-accent focus-visible:ring-auth-accent/40" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
+                  <Label htmlFor="lastName" className="text-p font-normal text-auth-muted">Příjmení</Label>
+                  <Input id="lastName" className={FIELD} value={lastName} onChange={(e) => setLastName(e.target.value)} required />
                 </div>
               </div>
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-small text-auth-muted">E-mail</Label>
-              <Input id="email" type="email" autoComplete="email" className="rounded-full border-auth-border bg-transparent px-5 text-p text-auth-foreground placeholder:text-auth-foreground/50 focus-visible:border-auth-accent focus-visible:ring-auth-accent/40 h-12" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              <Label htmlFor="email" className="text-p font-normal text-auth-muted">E-mail</Label>
+              <Input id="email" type="email" autoComplete="email" className={FIELD} value={email} onChange={(e) => setEmail(e.target.value)} required />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-small text-auth-muted">Heslo</Label>
-              <Input
-                id="password"
-                type="password"
-                autoComplete={isSignUp ? "new-password" : "current-password"}
-                className="rounded-full border-auth-border bg-transparent px-5 text-p text-auth-foreground placeholder:text-auth-foreground/50 focus-visible:border-auth-accent focus-visible:ring-auth-accent/40 h-12"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={6}
-              />
+              <Label htmlFor="password" className="text-p font-normal text-auth-muted">Heslo</Label>
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete={isSignUp ? "new-password" : "current-password"}
+                  className={cn(FIELD, "pr-12")}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  minLength={6}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Skrýt heslo" : "Zobrazit heslo"}
+                  aria-pressed={showPassword}
+                  className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-auth-muted hover:text-auth-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-auth-accent/40"
+                >
+                  <EyeIcon off={showPassword} className="h-5 w-5" />
+                </button>
+              </div>
             </div>
 
-            <Button type="submit" size="lg" className="mt-2 h-12 w-full bg-auth-accent text-p font-medium text-auth-accent-foreground shadow-none hover:bg-auth-accent/90" disabled={loading}>
+            <Button type="submit" size="lg" className="mt-2 h-12 bg-auth-accent px-8 text-p font-medium text-auth-accent-foreground shadow-none hover:bg-auth-accent/90" disabled={loading}>
               {loading ? "Načítání..." : isSignUp ? "Registrovat se" : "Přihlásit se"}
             </Button>
           </form>
 
           <p className="text-p text-auth-muted">
             {isSignUp ? "Už máte účet?" : "Nemáte účet?"}{" "}
-            <button type="button" onClick={() => setIsSignUp(!isSignUp)} className="font-bold text-auth-accent underline-offset-4 hover:underline">
+            <button type="button" onClick={() => setIsSignUp(!isSignUp)} className="text-auth-accent underline-offset-4 hover:underline">
               {isSignUp ? "Přihlásit se" : "Registrovat se"}
             </button>
           </p>
