@@ -81,9 +81,12 @@ export default function Login() {
       <div className="relative z-10 flex min-h-screen w-full items-center justify-center p-6 lg:w-1/3">
         <div className="w-full max-w-sm space-y-8">
           <div className="space-y-3">
-            <h1 className="flex items-center gap-4">
+            <h1 className="flex items-start gap-3">
               <TinyLogo className="h-14 w-auto" fill="fill-auth-accent" />
-              <span className="rounded-full bg-auth-accent px-4 py-1.5 text-p font-medium text-auth-accent-foreground">Formativní modul</span>
+              {/* As tall as the "n" of the logo (y 76.1–200.05 of 259.84 in a 3.5rem logo) and level with it. */}
+              <span className="mt-[1.025rem] flex h-[1.67rem] items-center rounded-full bg-auth-accent px-3 text-p font-normal leading-none text-auth-accent-foreground">
+                Formativní modul
+              </span>
             </h1>
             <p className="text-h4 text-auth-muted">{isSignUp ? "Vytvořte si účet" : "Přihlaste se do svého účtu"}</p>
             {isSignUp && <p className="text-small font-normal text-auth-muted">Registrace je zatím otevřená jen pro pozvané učitele.</p>}
