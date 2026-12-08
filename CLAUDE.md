@@ -347,7 +347,11 @@ npm run test:watch   # Vitest watch mode
   Violet_Pale #958BB7, Violet_Pale_Soft #AFA6CA, Violet_Light_Neutral
   #70558D, Yellow_Bold #FFF062; light mode Violet Light_Primary #633572 and
   Violet Light_Back #F4F0FF. Autofilled fields keep the page colours
-  (`input:-webkit-autofill` in `index.css`). No hex values or pixel sizes in screens.
+  (`input:-webkit-autofill` in `index.css`); Chrome draws a value it filled on
+  load in its own unstylable ~13.33px font until the first click, so the
+  sign-in fields scale by 1.125 while that preview lasts
+  (`useAutofillPreview`, `PREVIEW_SCALE`; wrappers are `flow-root` so the
+  compensating margin holds). No hex values or pixel sizes in screens.
 - **Lessons (new)**: live inside thematic plans — `/plany/:id` lists them by
   month, `/lekce/:id` (layout of 7. 12. 2026, designed on a Claude Design canvas:
   title, pupil goal and chips; "Průběh hodiny" as tinted phase boxes
