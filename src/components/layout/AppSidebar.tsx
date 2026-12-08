@@ -1,4 +1,4 @@
-import { Book, Camera, FileText, GraduationCap, HelpCircle, Lightbulb, PanelLeftClose, PanelLeftOpen, Settings } from "lucide-react";
+import { Book, Camera, FileText, GraduationCap, HelpCircle, Lightbulb, Settings } from "lucide-react";
 import { usePendingCount } from "@/hooks/usePendingItems";
 import { TinyLogo } from "@/components/shared/TinyLogo";
 // The advisor creature without its glow and fireflies, cropped to its body.
@@ -64,7 +64,7 @@ const linkClasses =
 const activeClasses = "font-medium text-sidebar-primary [&_svg]:text-sidebar-primary";
 
 export function AppSidebar() {
-  const { state, toggleSidebar } = useSidebar();
+  const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const { profile, displayName, fullName } = useProfile();
   const { data: pending = 0 } = usePendingCount();
@@ -78,11 +78,11 @@ export function AppSidebar() {
       <div className={BOX}>
         {!collapsed && (
           <SidebarHeader className="h-24 justify-center px-6">
-            {/* Logo and pill span the card, with the same margin on both sides. */}
-            <Link to="/" title="Úvod" className="flex w-full items-start gap-2">
-              <TinyLogo className="h-8 w-auto shrink-0" />
-              {/* As on the sign-in page: as tall as the logo's "n" (y 76.1–200.05 of 259.84 in a 2rem logo). */}
-              <span className="mt-[0.586rem] flex h-[0.954rem] flex-1 items-center justify-center whitespace-nowrap rounded-full bg-primary px-2 text-[0.6875rem] leading-none text-primary-foreground">
+            {/* Logo and pill scaled together (em) so they span the card with equal margins;
+                the pill is as tall as the logo's "n" (y 76.1–200.05 of 259.84), as on sign-in. */}
+            <Link to="/" title="Úvod" className="flex items-start gap-[0.727em] text-[0.7788rem]" data-logo>
+              <TinyLogo className="h-[2.909em] w-auto shrink-0" />
+              <span className="mt-[0.852em] flex h-[1.388em] items-center whitespace-nowrap rounded-full bg-primary px-[0.727em] leading-none text-primary-foreground">
                 Formativní modul
               </span>
             </Link>
@@ -115,15 +115,6 @@ export function AppSidebar() {
             </SidebarGroup>
           ))}
           {!collapsed && <SidebarConversations labelClassName={cn(LABEL, "flex h-8 items-center")} />}
-          {/* Collapsing lives at the foot of the menu, out of the way of the logo. */}
-          <SidebarMenu className={cn("mt-2 border-t border-sidebar-border pt-2", collapsed && "items-center")}>
-            <SidebarMenuItem>
-              <SidebarMenuButton onClick={toggleSidebar} tooltip={collapsed ? "Rozbalit menu" : "Sbalit menu"} className={cn(link, "h-auto py-2 text-sm text-subtle")}>
-                {collapsed ? <PanelLeftOpen className="h-5 w-5 shrink-0" /> : <PanelLeftClose className="h-5 w-5 shrink-0" />}
-                {!collapsed && <span>Sbalit menu</span>}
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
         </SidebarContent>
       </div>
 
@@ -139,10 +130,10 @@ export function AppSidebar() {
             </SidebarMenuItem>
           </SidebarMenu>
         ) : (
-          // The creature stands two thirds of its height above the box.
-          <div className={cn(BOX, "mt-24 px-5 pb-5 text-center")}>
-            <img src={advisorImage} alt="" className="mx-auto -mt-[4.5rem] h-28 w-auto" />
-            <p className="mt-1 text-[0.9375rem] text-foreground">Potřebujete poradit?</p>
+          // A small creature standing mostly above the box, clear of the text.
+          <div className={cn(BOX, "mt-14 px-5 pb-5 text-center")}>
+            <img src={advisorImage} alt="" className="mx-auto -mt-10 h-14 w-auto" />
+            <p className="mt-3 text-[0.9375rem] text-foreground">Potřebujete poradit?</p>
             <p className="mt-1 text-sm leading-snug text-muted-foreground">Projděte si cestu aplikací krok za krokem.</p>
             <button type="button" onClick={openHowTo} className="mt-3 text-sm text-primary hover:underline">
               Jak na to

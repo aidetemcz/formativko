@@ -17,7 +17,7 @@ function useShowTitle() {
   return useCallback((c: BuddyConversation) => depseudonymizeAll(c.title, students) || "Konverzace", [students]);
 }
 
-const titleLink = "block truncate rounded-lg px-4 py-1.5 text-sm text-subtle transition-colors hover:bg-sidebar-accent hover:text-foreground";
+const titleLink = "block truncate rounded-lg px-4 text-p text-sidebar-foreground transition-colors hover:text-foreground";
 
 /** "Vaše konverzace" in the menu: the last three, and all of them in a search dialog. */
 export function SidebarConversations({ labelClassName }: { labelClassName: string }) {
@@ -29,7 +29,7 @@ export function SidebarConversations({ labelClassName }: { labelClassName: strin
   return (
     <div className="px-2 pt-2">
       <p className={labelClassName}>Vaše konverzace</p>
-      <ul className="mt-1">
+      <ul className="mt-1 space-y-1">
         {recent.map((c) => (
           <li key={c.id}>
             <Link to={`/?konverzace=${c.id}`} className={titleLink}>
@@ -38,7 +38,7 @@ export function SidebarConversations({ labelClassName }: { labelClassName: strin
           </li>
         ))}
       </ul>
-      <button type="button" onClick={() => setOpen(true)} className="mt-1 px-4 text-sm text-muted-foreground hover:text-foreground">
+      <button type="button" onClick={() => setOpen(true)} className="mt-2 px-4 text-sm text-muted-foreground hover:text-foreground">
         Zobrazit všechny
       </button>
       <Dialog open={open} onOpenChange={setOpen}>

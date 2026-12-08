@@ -14,7 +14,8 @@ export function AppLayout({ children }: AppLayoutProps) {
   const navigate = useNavigate();
   return (
     <HowToProvider>
-      <SidebarProvider>
+      {/* The menu stays open on desktop (no collapse, teacher's decision 8. 12. 2026); phones keep their drawer. */}
+      <SidebarProvider open onOpenChange={() => undefined}>
         <div className="flex min-h-screen w-full">
           <AppSidebar />
           <main className="min-w-0 flex-1 overflow-auto">

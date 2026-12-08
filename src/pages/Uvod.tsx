@@ -253,10 +253,10 @@ export default function Uvod() {
                   Nedávné konverzace
                 </h2>
                 {/* A plain list aligned with its heading, titles in a quiet violet. */}
-                <ul>
+                <ul className="space-y-0.5">
                   {recent.map((c) => (
                     <li key={c.id} className="group flex items-center gap-2">
-                      <Link to={`/?konverzace=${c.id}`} className="flex min-w-0 flex-1 items-center gap-3 py-1 text-[0.9375rem] text-subtle hover:text-foreground">
+                      <Link to={`/?konverzace=${c.id}`} className="flex min-w-0 flex-1 items-center gap-3 text-p text-subtle hover:text-foreground">
                         <span className="min-w-0 flex-1 truncate">
                           {show(c.title) || "Konverzace"}
                           {"kind" in c.context && (
@@ -271,7 +271,7 @@ export default function Uvod() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-7 w-7 opacity-0 group-hover:opacity-100 focus:opacity-100"
+                        className="-my-0.5 h-6 w-6 opacity-0 group-hover:opacity-100 focus:opacity-100"
                         title="Smazat konverzaci"
                         aria-label="Smazat konverzaci"
                         onClick={() => removeConversation.mutate(c.id)}

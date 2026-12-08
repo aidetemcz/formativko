@@ -339,9 +339,11 @@ npm run test:watch   # Vitest watch mode
   yellow "Formativní modul" pill as tall as the logo's "n"), the sidebar as three floating cards (menu: logo and pill across the card,
   Vaše výuka, Hodnocení, "Vaše konverzace" — the last three, "Zobrazit
   všechny" opens a search dialog near the top, `SidebarConversations.tsx` —
-  and "Sbalit menu" at its foot, the only collapse toggle on desktop;
-  "Potřebujete poradit?" with the advisor creature — `poradce.svg`, no glow or
-  fireflies, cropped to its body — two thirds above the card; profile), `brand` (Buddy/AI), `tile-1…3`
+  titles in the menu colour as body text; the menu cannot be collapsed on
+  desktop — `AppLayout` holds the provider open; logo and pill are sized in em
+  to fill the card; "Potřebujete poradit?" with the small advisor creature —
+  `poradce.svg`, no glow or fireflies, cropped to its body — standing above
+  the text; profile), `brand` (Buddy/AI), `tile-1…3`
   gradients for class tiles (`classTile` in `src/constants/classTiles.ts`),
   `auth` (sign-in, `AuthShell` in `src/components/auth/` shared by `/login` —
   modes login, signup and forgot (`?zapomenute=1`), `resetPasswordForEmail`
