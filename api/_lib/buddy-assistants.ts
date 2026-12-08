@@ -5,7 +5,12 @@ import {
   GOAL_CHECK_SCHEMA,
   GOAL_SCHEMA,
   LESSON_FLOW_SCHEMA,
+  THEMATIC_PLAN_SCHEMA,
   cleanTaxonomy,
+  cleanThematicPlan,
+  planHoursBudget,
+  thematicPlanPrompt,
+  type ThematicPlanOutput,
   criteriaPrompt,
   criteriaSchema,
   evaluationPrompt,
@@ -21,7 +26,8 @@ import {
 } from "./prompts.js";
 import { runReview } from "./review.js";
 import { buildEvaluationInput } from "./evaluation-input.js";
-import { schoolPeriods } from "../../src/constants/schoolYear.js";
+import { SCHOOL_MONTHS, schoolPeriods } from "../../src/constants/schoolYear.js";
+import { rvpStageOf, searchRvp } from "./mapa.js";
 import { levelCodes, type ScaleCode } from "../../src/constants/scales.js";
 
 /**
@@ -45,12 +51,27 @@ export interface AssistantHelpers {
   /** A new lesson drafted in the chat (goal and course of the lesson); criteria come only once the teacher saves it. */
   onLessonProposal(proposal: LessonDraftProposal): void;
   loadPlan(planId: string): Promise<Row>;
+  /** A thematic plan from assistant 07; it opens in the lesson generator, nothing is saved. */
+  onThematicPlanProposal(proposal: ThematicPlanProposal): void;
   db: Row;
   teacherId: string;
   today: Date;
 }
 
 export class AssistantError extends Error {}
+
+/** What the chat hands the client to open the lesson generator with the plan's rows. */
+export interface ThematicPlanProposal {
+  summary: string;
+  subject_id: string | null;
+  subject_name: string;
+  class_id: string | null;
+  class_name: string | null;
+  grade: string;
+  months: string[];
+  hours_per_week: number;
+  plan: ThematicPlanOutput;
+}
 
 /** What the chat hands the client to save a drafted lesson and to write its criteria afterwards. */
 export interface LessonDraftProposal {
@@ -160,6 +181,21 @@ export const ASSISTANT_TOOLS: ToolDefinition[] = [
       rocnik: nullableStr,
       minuty: { type: "integer", enum: [45, 90] },
       poznamky: { ...nullableStr, description: "Přání učitele (model E-U-R/5E/Merrill, metody, pomůcky)." },
+    },
+  ),
+  tool(
+    "asistent_tematicky_plan",
+    "Asistent 07 Tematický plán: rozvrhne učivo předmětu pro ročník do měsíců a týdnů s očekávanými výsledky RVP ZV 2025 doslova (výsledky si načte sám). Návrh se učiteli ukáže jako tabulka s tlačítkem Otevřít v generátoru lekcí. Nic neukládá.",
+    {
+      predmet: { ...str, description: "Předmět, jak ho učitel napsal." },
+      rocnik: { ...str, description: "Ročník nebo třída, např. 7. ročník, 4.B." },
+      trida_id: { ...nullableStr, description: "Id třídy z list_classes, když ji učitel jmenoval." },
+      od: { type: "string", enum: [...SCHOOL_MONTHS] },
+      do: { type: "string", enum: [...SCHOOL_MONTHS] },
+      hodin_tydne: { type: "integer", description: "Hodin předmětu týdně." },
+      tematicka_oblast: { ...nullableStr, description: "Tematická oblast RVP nebo téma, když se plán má soustředit jen na ni." },
+      ucebnice: nullableStr,
+      poznamky: { ...nullableStr, description: "Text ŠVP nebo dosavadního plánu, který učitel vložil, a jeho přání." },
     },
   ),
   tool(
@@ -322,6 +358,58 @@ export async function runAssistantTool(name: string, args: Row, h: AssistantHelp
   const grade = String(args.rocnik ?? "") ? gradeFromClassName(String(args.rocnik)) || String(args.rocnik) : facts?.grade || "";
 
   switch (name) {
+    case "asistent_tematicky_plan": {
+      const from = SCHOOL_MONTHS.indexOf(args.od);
+      const to = SCHOOL_MONTHS.indexOf(args.do);
+      const months = SCHOOL_MONTHS.slice(Math.max(0, from), (to >= from ? to : SCHOOL_MONTHS.length - 1) + 1) as string[];
+      const hoursPerWeek = Math.min(10, Math.max(1, Math.round(Number(args.hodin_tydne) || 1)));
+      const { data: cls } = args.trida_id
+        ? await h.db.from("classes").select("id, name").eq("id", args.trida_id).eq("teacher_id", h.teacherId).maybeSingle()
+        : { data: null };
+      const gradeText = String(args.rocnik ?? "") || cls?.name || "";
+      const found = await searchRvp({ subject: subject || null, stage: rvpStageOf(gradeText), query: args.tematicka_oblast ?? null, limit: 80 });
+      if (!found.subject) throw new AssistantError("Předmět v RVP ZV 2025 nenacházím. Napište ho prosím, jak se jmenuje v RVP.");
+      if (!found.outcomes.length) throw new AssistantError("K předmětu a stupni jsem ve výstupech RVP nic nenašel.");
+      const input = {
+        subject: found.subject.name,
+        grade: grade || gradeText,
+        months,
+        hoursPerWeek,
+        outcomes: found.outcomes.slice(0, 80),
+        area: args.tematicka_oblast ?? undefined,
+        textbook: args.ucebnice ?? undefined,
+        notes: args.poznamky ? String(args.poznamky).slice(0, 20_000) : undefined,
+      };
+      const { system, user } = thematicPlanPrompt(input);
+      const plan = cleanThematicPlan(await structuredCompletion<ThematicPlanOutput>({ system, user, schema: THEMATIC_PLAN_SCHEMA }), input);
+      if (!plan.rows.length) throw new AssistantError("Asistent plán nesestavil. Zkuste upřesnit období nebo téma.");
+      const { data: subjects } = await h.db.from("subjects").select("id, name").eq("teacher_id", h.teacherId);
+      const wanted = found.subject.name.toLowerCase();
+      const own = (subjects ?? []).find((s: Row) => s.name.toLowerCase() === wanted || s.name.toLowerCase().includes(wanted) || wanted.includes(s.name.toLowerCase()));
+      h.onThematicPlanProposal({
+        summary: plan.summary,
+        subject_id: own?.id ?? null,
+        subject_name: found.subject.name,
+        class_id: cls?.id ?? null,
+        class_name: cls?.name ?? null,
+        grade: input.grade,
+        months,
+        hours_per_week: hoursPerWeek,
+        plan,
+      });
+      return {
+        asistent: "07 Tematický plán",
+        zobrazeni: "Učitel vidí plán jako tabulku s tlačítkem Otevřít v generátoru lekcí. Tabulku v textu neopakuj, shrň ji.",
+        zdroj: `RVP ZV 2025 (data mapy znalostí), ${found.subject.name}`,
+        rozpocet_hodin: planHoursBudget(months, hoursPerWeek),
+        hodin_v_planu: plan.rows.reduce((n, r) => n + r.hours, 0),
+        shrnuti: plan.summary,
+        temata: plan.rows.map((r) => `${r.month} ${r.week}: ${r.topic}`),
+        pokryte_vysledky: plan.covered,
+        nepokryte_kody: plan.uncovered,
+        upozorneni: plan.warnings,
+      };
+    }
     case "asistent_cil": {
       const mode = args.rezim;
       if (mode === "kontrola") {

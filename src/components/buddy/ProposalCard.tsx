@@ -137,6 +137,100 @@ function NewLesson({ lesson }: { lesson: LessonSnapshot }) {
  * A change Buddy proposes, as a preview (zadání kap. 5.2, bod 3). Nothing is
  * saved until the teacher clicks "Uložit".
  */
+/**
+ * Assistant 07: the thematic plan as a table; "Otevřít v generátoru lekcí"
+ * hands its rows to the wizard at the step Rozsah. Nothing is saved here.
+ */
+function ThematicPlanCard({
+  proposal,
+  onDiscard,
+}: {
+  proposal: Extract<Proposal, { type: "thematic_plan" }>;
+  onDiscard: () => void;
+}) {
+  const navigate = useNavigate();
+  const { plan } = proposal;
+  const hours = plan.rows.reduce((n, r) => n + r.hours, 0);
+  const prefill: WizardPrefill = {
+    source: {
+      kind: "tp",
+      summary: plan.summary,
+      subject: proposal.subject_name,
+      grade: proposal.grade,
+      rows: plan.rows.map((r) => ({ month: r.month, week: r.week, topic: r.topic, svp_end: r.svp_end, textbook: r.textbook })),
+      outcomes: plan.covered.map((c) => ({ text: c.text, rvp_code: c.code })),
+    },
+    subjectId: proposal.subject_id ?? undefined,
+    classId: proposal.class_id ?? undefined,
+    count: hours || undefined,
+    months: proposal.months,
+    startStep: 2,
+  };
+  return (
+    <div className="rounded-xl border border-brand/30 bg-brand-soft/40 p-3 sm:p-4">
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <Badge variant="plain" className="bg-brand-soft text-brand-strong">
+          Tematický plán · asistent 07
+        </Badge>
+        <span className="text-sm text-muted-foreground">
+          {[proposal.subject_name, proposal.class_name ? `třída ${proposal.class_name}` : proposal.grade, `${proposal.hours_per_week} h týdně`, `${hours} h v plánu`]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
+      </div>
+      {plan.summary && <p className="mb-3 text-sm">{plan.summary}</p>}
+      <div className="mb-3 max-h-96 overflow-auto rounded-lg border">
+        <table className="w-full border-collapse text-sm">
+          <thead className="sticky top-0 bg-card">
+            <tr className="text-left text-xs uppercase tracking-wider text-muted-foreground">
+              <th className="px-2 py-1.5 font-medium">Měsíc</th>
+              <th className="px-2 py-1.5 font-medium">Téma</th>
+              <th className="px-2 py-1.5 font-medium">Očekávaný výsledek</th>
+              <th className="px-2 py-1.5 text-right font-medium">h</th>
+            </tr>
+          </thead>
+          <tbody>
+            {plan.rows.map((r, i) => (
+              <tr key={i} className="border-t align-top">
+                <td className="whitespace-nowrap px-2 py-1.5 text-muted-foreground">
+                  {r.month} {r.week}
+                </td>
+                <td className="px-2 py-1.5">{r.topic}</td>
+                <td className="px-2 py-1.5 text-xs text-muted-foreground">{r.svp_end}</td>
+                <td className="px-2 py-1.5 text-right">{r.hours}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {plan.warnings.length > 0 && (
+        <ul className="mb-3 list-disc space-y-0.5 pl-5 text-sm text-muted-foreground">
+          {plan.warnings.map((w, i) => (
+            <li key={i}>{w}</li>
+          ))}
+        </ul>
+      )}
+      <p className="mb-3 text-xs text-muted-foreground">
+        Výsledky RVP ZV 2025 jsou doslova z dat mapy znalostí; rozdělení do ročníků je na ŠVP vaší školy. Ověřte znění v platném RVP.
+      </p>
+      {proposal.status === "pending" ? (
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" onClick={() => navigate("/lekce/novy-plan", { state: prefill })}>
+            <Sparkles />
+            Otevřít v generátoru lekcí
+          </Button>
+          <Button size="sm" variant="outline" onClick={onDiscard}>
+            <X />
+            Zahodit
+          </Button>
+        </div>
+      ) : (
+        <span className="text-sm text-muted-foreground">Zahozeno</span>
+      )}
+    </div>
+  );
+}
+
 /** start_lesson_plan: the wizard opens prefilled; nothing is saved here. */
 function LessonPlanCard({
   proposal,
@@ -197,6 +291,7 @@ export function ProposalCard({
   saving?: boolean;
 }) {
   if (proposal.type === "lesson_plan") return <LessonPlanCard proposal={proposal} onDiscard={onDiscard} />;
+  if (proposal.type === "thematic_plan") return <ThematicPlanCard proposal={proposal} onDiscard={onDiscard} />;
   // A lesson drafted in the chat: the text above is the draft, here only the button.
   if (proposal.type === "lesson_draft") {
     return (

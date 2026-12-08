@@ -122,8 +122,17 @@ npm run test:watch   # Vitest watch mode
   of the message (`withSkill`), so history keeps it. `api/buddy-chat` reads
   it with `parseSkill`, keeps only `SKILL_TOOLS[skill]` and adds
   `SKILL_INSTRUCTIONS[skill]` to the system prompt; the conversation title
-  drops the mention. Skills with `ready: false` show as "připravujeme" (phase
-  C tematický plán — prompt 07). `@individualizace` is the teacher's
+  drops the mention. All six skills are ready (a skill with `ready: false`
+  would show as "připravujeme"). `@tematicky-plan` runs assistant 07
+  (`metodologie/asistenti/07-tematicky-plan.md`, a draft of 8. 12. 2026 to be
+  approved; `thematicPlanPrompt`, `THEMATIC_PLAN_SCHEMA`,
+  `cleanThematicPlan` in `api/_lib/prompts.ts`) as the tool
+  `asistent_tematicky_plan`: it loads the RVP ZV 2025 outcomes of the subject
+  and stage itself (`searchRvp`), budgets hours by `MONTH_WEEKS`, keeps only
+  rows in the chosen months and outcomes from the list in RVP's wording, and
+  emits a `thematic_plan` proposal; `ThematicPlanCard` shows the table and
+  "Otevřít v generátoru lekcí" hands the rows to the wizard at step 2
+  (`WizardPrefill.startStep`, `months`, `count` = hours). `@individualizace` is the teacher's
   assistant of aidetemcz/podpurna-opatreni (branch
   claude/prevod-katalogu-4c5gcn) inside Buddy: its ROLE_INSTRUCTIONS word for
   word, the legal frame and the whole distilled catalogue of the pupil's

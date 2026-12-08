@@ -1324,3 +1324,120 @@ ${STYLE_GUIDE}`;
   ]);
   return { system, user };
 }
+
+// ─── 07 Tematický plán ───────────────────────────────────────────────────────
+
+export interface ThematicPlanInput {
+  subject: string;
+  grade: string;
+  /** School months of the plan, in order (září … červen). */
+  months: string[];
+  hoursPerWeek: number;
+  /** RVP ZV 2025 outcomes, verbatim with codes. */
+  outcomes: { code: string; text: string; strand: string | null }[];
+  /** A thematic area the teacher named, if any. */
+  area?: string;
+  textbook?: string;
+  /** ŠVP or an earlier plan the teacher pasted, and other wishes. */
+  notes?: string;
+}
+
+export interface ThematicPlanRow {
+  month: string;
+  week: string;
+  topic: string;
+  svp_end: string;
+  textbook: string;
+  hours: number;
+}
+
+export interface ThematicPlanOutput {
+  summary: string;
+  rows: ThematicPlanRow[];
+  covered: { code: string; text: string }[];
+  uncovered: string[];
+  warnings: string[];
+}
+
+/** Weeks of teaching per school month (a rough count; holidays shorten December, February and June). */
+export const MONTH_WEEKS: Record<string, number> = {
+  září: 4, říjen: 4, listopad: 4, prosinec: 3, leden: 4, únor: 3, březen: 4, duben: 4, květen: 4, červen: 3,
+};
+
+export function planHoursBudget(months: string[], hoursPerWeek: number): number {
+  return months.reduce((n, m) => n + (MONTH_WEEKS[m] ?? 4), 0) * hoursPerWeek;
+}
+
+/**
+ * Assistant 07 (metodologie/asistenti/07-tematicky-plan.md, a draft of
+ * 8. 12. 2026): a thematic plan of one subject and grade, in rows the lesson
+ * generator takes over (month, weeks, topic, RVP outcome, textbook).
+ */
+export function thematicPlanPrompt(input: ThematicPlanInput): { system: string; user: string } {
+  const budget = planHoursBudget(input.months, input.hoursPerWeek);
+  const system = `${knowledgeBlock([
+  { title: "Klíč pro tvorbu vzdělávacích cílů podle Nové taxonomie", text: knowledgeSection("data/Klic_cile_Nova_taxonomie.md", "2. Model") },
+])}
+
+# Úkol
+
+Vystupuj jako zkušený učitel a autor školního vzdělávacího programu. Navrhni tematický plán předmětu pro jeden ročník: rozvrhni učivo do měsíců a týdnů tak, aby žáci došli k očekávaným výsledkům učení RVP ZV 2025 a aby se učení postupně prohlubovalo. Plán je návrh, učitel ho upraví podle ŠVP své školy, učebnice a třídy.
+
+## Postup
+1. Rozpočet hodin: ${input.months.length} měsíců, ${input.hoursPerWeek} h týdně, to je zhruba ${budget} hodin (září, říjen, listopad, leden, březen, duben, květen po 4 týdnech, prosinec, únor, červen po 3). Součet hodin (hours) v plánu se rozpočtu blíží, nepřekračuje ho a nechává zhruba desetinu na opakování a rezervu.
+2. Výsledky učení ber jen ze seznamu níže. RVP stanoví výsledky na konec 3., 5. a 9. ročníku a do ročníků je rozkládá ŠVP: vyber ty, které se hodí k ročníku a období. Když učitel vložil ŠVP nebo plán, drž se ho.
+3. Jeden řádek je jedno téma na jeden až tři týdny. Pořadí od jednoduššího ke složitějšímu, navazující témata za sebou. Plán stoupá po úrovních Nové taxonomie: na začátku celku vybavení a porozumění, později analýza a použití, na konci celku prostor pro projekt nebo reflexi.
+4. U řádku: month (jen ${input.months.join(", ")}), week (týdny v měsíci, např. „1.–2.“), topic (krátce, jak by stálo v třídní knize), svp_end (kód a znění výsledku doslova ve tvaru „KÓD – znění“; u opakování nebo projektu „opakování“ nebo „projekt“), textbook (jen když ho učitel uvedl, jinak prázdné), hours.
+5. covered: výsledky ze seznamu, které plán pokrývá, s kódem a zněním doslova. uncovered: kódy ze seznamu, které v tomto období nepokrývá. warnings: krátká upozornění (co je na ŠVP, co jsi nevěděl, co se do období nevejde).
+
+## Pravidla
+- Výsledky RVP nikdy nevymýšlej ani nepřeformulovávej. Kód a znění jen ze seznamu.
+- Nepiš cíle lekcí, kritéria ani průběh hodin: vzniknou v generátoru lekcí z jednotlivých řádků.
+- Co z podkladů nevíš (učebnice, rozsah učiva ve ŠVP), nevymýšlej a napiš do warnings.
+
+${STYLE_GUIDE}`;
+
+  const user = lines([
+    ["Předmět", input.subject],
+    ["Ročník", input.grade],
+    ["Období", input.months.join(", ")],
+    ["Hodin týdně", String(input.hoursPerWeek)],
+    ["Tematická oblast", input.area],
+    ["Učebnice", input.textbook],
+    ["ŠVP, dosavadní plán a přání učitele", input.notes],
+  ]) + `\n\nOčekávané výsledky učení RVP ZV 2025 (doslova):\n${input.outcomes.map((o) => `- ${o.code} – ${o.text}${o.strand ? ` (${o.strand})` : ""}`).join("\n")}`;
+  return { system, user };
+}
+
+export const THEMATIC_PLAN_SCHEMA: JsonSchema = {
+  name: "tematicky_plan",
+  schema: objectSchema({
+    summary: stringSchema,
+    rows: {
+      type: "array",
+      items: objectSchema({
+        month: { type: "string", enum: ["září", "říjen", "listopad", "prosinec", "leden", "únor", "březen", "duben", "květen", "červen"] },
+        week: stringSchema,
+        topic: stringSchema,
+        svp_end: stringSchema,
+        textbook: stringSchema,
+        hours: { type: "integer" },
+      }),
+    },
+    covered: { type: "array", items: objectSchema({ code: stringSchema, text: stringSchema }) },
+    uncovered: stringArraySchema,
+    warnings: stringArraySchema,
+  }),
+};
+
+/** Keep the plan within the chosen months and the given outcomes; nothing the model added on its own. */
+export function cleanThematicPlan(out: ThematicPlanOutput, input: ThematicPlanInput): ThematicPlanOutput {
+  const known = new Map(input.outcomes.map((o) => [o.code, o.text]));
+  const order = (m: string) => input.months.indexOf(m);
+  return {
+    ...out,
+    rows: out.rows.filter((r) => order(r.month) >= 0 && r.topic.trim()).sort((a, b) => order(a.month) - order(b.month)),
+    covered: out.covered.filter((c) => known.has(c.code)).map((c) => ({ code: c.code, text: known.get(c.code)! })),
+    uncovered: out.uncovered.filter((c) => known.has(c)),
+  };
+}

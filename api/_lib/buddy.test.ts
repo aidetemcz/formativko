@@ -257,12 +257,49 @@ describe("buddy-chat", () => {
     expect((inserted.buddy_conversations[0] as { title: string }).title).toBe("Jaké výstupy má informatika v 7. ročníku?");
   });
 
-  it("says a skill in preparation is not ready and keeps all tools", async () => {
-    rounds = [{ text: "Tahle dovednost se připravuje." }];
-    await chat({ message: "@tematicky-plan Zeměpis pro 7. ročník", context: null });
-    const req = requests[0] as unknown as { tools: unknown[]; messages: { content: string }[] };
-    expect(req.messages[0].content).toContain("teprve připravuje");
-    expect(req.tools.length).toBeGreaterThan(10);
+  it("drafts a thematic plan with assistant 07 from RVP outcomes word for word and opens it in the generator", async () => {
+    const { searchRvp } = await import("./mapa.js");
+    const real = (await searchRvp({ subject: "Informatika", stage: "2", limit: 80 })).outcomes[0];
+    structured.tematicky_plan = {
+      summary: "Září a říjen: data a informace.",
+      rows: [
+        { month: "září", week: "1.–2.", topic: "Co jsou data", svp_end: `${real.code} – ${real.text}`, textbook: "", hours: 2 },
+        { month: "prosinec", week: "1.", topic: "Mimo období", svp_end: "opakování", textbook: "", hours: 1 },
+      ],
+      covered: [
+        { code: real.code, text: "přeformulováno" },
+        { code: "VYMYSLENO-1", text: "nic" },
+      ],
+      uncovered: ["VYMYSLENO-2"],
+      warnings: ["Rozsah učiva určuje ŠVP."],
+    };
+    rounds = [
+      {
+        tools: [
+          {
+            name: "asistent_tematicky_plan",
+            args: { predmet: "Informatika", rocnik: "7. ročník", trida_id: null, od: "září", do: "říjen", hodin_tydne: 1, tematicka_oblast: null, ucebnice: null, poznamky: null },
+          },
+        ],
+      },
+      { text: "Plán pro září a říjen je v tabulce." },
+    ];
+    const { events } = await chat({ message: "@tematicky-plan Informatika 7. ročník, září a říjen, 1 h týdně", context: null });
+    const plan = events.find((e) => e.type === "proposal")?.proposal;
+    expect(plan.type).toBe("thematic_plan");
+    expect(plan.months).toEqual(["září", "říjen"]);
+    // Only rows in the chosen months, and only outcomes from RVP, in its wording.
+    expect(plan.plan.rows.map((r: { topic: string }) => r.topic)).toEqual(["Co jsou data"]);
+    expect(plan.plan.covered).toEqual([{ code: real.code, text: real.text }]);
+    expect(plan.plan.uncovered).toEqual([]);
+    const call = requests.find((r) => (r as unknown as { response_format?: { json_schema: { name: string } } }).response_format?.json_schema.name === "tematicky_plan") as unknown as {
+      messages: { content: string }[];
+    };
+    expect(call.messages[1].content).toContain(real.code);
+    expect(call.messages[1].content).toContain("Hodin týdně: 1");
+    expect(call.messages[0].content).toContain("zhruba 8 hodin");
+    const system = (requests[0] as unknown as { messages: { content: string }[] }).messages[0].content;
+    expect(system).toContain("Navrhnout tematický plán");
   });
 
   it("gives the Didaktický rádce the catalogue tools and the authors' guidance", async () => {

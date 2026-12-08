@@ -57,6 +57,7 @@ const TOOL_LABELS: Record<string, string> = {
   get_class_levels: "Dívám se na úrovně třídy…",
   get_methodology: "Hledám v metodice…",
   get_rvp: "Hledám v RVP…",
+  asistent_tematicky_plan: "Asistent 07 skládá tematický plán z výstupů RVP…",
   najdi_metody: "Vybírám metody z katalogu…",
   potreby_zaka: "Dívám se na potřeby žáka…",
   katalog_skupiny: "Čtu Katalog podpůrných opatření…",

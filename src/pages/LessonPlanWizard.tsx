@@ -61,6 +61,10 @@ export interface WizardPrefill {
   subjectId?: string;
   classId?: string;
   count?: number;
+  /** The months of the range to tick (else the first two with rows). */
+  months?: string[];
+  /** 2: the rows are ready (a plan from Buddy's assistant 07), start at "Rozsah". */
+  startStep?: 2;
 }
 
 const STEPS = ["Podklad", "Rozsah", "Struktura", "Obsah", "Uložení"];
@@ -113,7 +117,7 @@ export default function LessonPlanWizard() {
   const { data: classes = [] } = useClasses();
   const finish = useFinishGeneratedLessons();
 
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(prefill.startStep === 2 && prefill.source ? 2 : 1);
   // Step 1
   const [subjectId, setSubjectId] = useState(prefill.subjectId ?? "");
   const [classId, setClassId] = useState(prefill.classId ?? ALL);
@@ -126,7 +130,9 @@ export default function LessonPlanWizard() {
     prefill.source ? { ...prefill.source, rows: prefill.source.rows.map((r) => ({ ...r, keep: true })) } : null,
   );
   // Step 2
-  const [months, setMonths] = useState<Set<string>>(() => firstMonths(prefill.source?.rows ?? []));
+  const [months, setMonths] = useState<Set<string>>(() =>
+    prefill.months?.length ? new Set(prefill.months) : firstMonths(prefill.source?.rows ?? []),
+  );
   const [countMode, setCountMode] = useState<"total" | "week">("total");
   const [count, setCount] = useState(String(prefill.count ?? 10));
   const [minutes, setMinutes] = useState<45 | 90>(45);
