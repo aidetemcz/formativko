@@ -123,7 +123,19 @@ npm run test:watch   # Vitest watch mode
   it with `parseSkill`, keeps only `SKILL_TOOLS[skill]` and adds
   `SKILL_INSTRUCTIONS[skill]` to the system prompt; the conversation title
   drops the mention. Skills with `ready: false` show as "připravujeme" (phase
-  B individualizace with the full Katalog PO, C tematický plán — prompt 07).
+  C tematický plán — prompt 07). `@individualizace` is the teacher's
+  assistant of aidetemcz/podpurna-opatreni (branch
+  claude/prevod-katalogu-4c5gcn) inside Buddy: its ROLE_INSTRUCTIONS word for
+  word, the legal frame and the whole distilled catalogue of the pupil's
+  group (`_prehled.md` + `_all.md`) in the system prompt, no RAG
+  (`api/_lib/individualization-skill.ts`, data in
+  `api/_data/katalog/full.generated.ts`, written by `npm run sync:katalog`
+  next to the cards snapshot). The pupil is the context's or one named by
+  nickname in the question or recent history (at most two, two groups);
+  needs go as codes (`needsForAi`); tools `potreby_zaka`, `katalog_skupiny`.
+  Answers render Markdown tables (`textBlocks`, worksheets) and longer ones
+  offer "Kopírovat" and "Vytisknout" (`printAnswer`, `[data-printing]` in
+  `index.css`, light paper).
   `@didaktik` (Didaktický rádce) works over `metodologie/data/didaktika/`
   (the teacher's Katalog aktivizačních metod, 87 methods; Příručka
   aktivizační výuky; the short list by E-U-R phase, which assistant 06 also

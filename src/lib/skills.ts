@@ -20,7 +20,7 @@ export const SKILLS: Skill[] = [
   { id: "lekce", label: "Naplánovat lekce", hint: "Cíl, průběh hodiny, kritérium a škála k výstupu RVP", ready: true },
   { id: "tematicky-plan", label: "Navrhnout tematický plán", hint: "Rozvržení učiva do měsíců a lekcí", ready: false },
   { id: "hodnoceni", label: "Tvořit hodnocení", hint: "Slovní hodnocení a zpětná vazba z portfolia žáka", ready: true },
-  { id: "individualizace", label: "Individualizovat", hint: "Úpravy podle Katalogu podpůrných opatření", ready: false },
+  { id: "individualizace", label: "Individualizovat", hint: "Rada a materiály podle Katalogu podpůrných opatření", ready: true },
   { id: "rvp", label: "Poradit se s RVP", hint: "Výstupy RVP ZV 2025, kompetence, průřezová témata", ready: true },
   { id: "didaktik", label: "Didaktický rádce", hint: "Aktivizační metody, E-U-R, 5E, reflexe a metakognice", ready: true },
 ];
@@ -68,6 +68,7 @@ export const SKILL_TOOLS: Partial<Record<SkillId, string[]>> = {
   ],
   hodnoceni: [...BASE_TOOLS, "asistent_zpetna_vazba", "asistent_radce", "get_class_levels", "get_methodology"],
   rvp: [...BASE_TOOLS, "get_rvp", "get_methodology"],
+  individualizace: [...BASE_TOOLS, "potreby_zaka", "katalog_skupiny"],
   didaktik: [...BASE_TOOLS, "najdi_metody", "metoda", "prirucka", "get_methodology", "asistent_prubeh_hodiny"],
 };
 
@@ -88,6 +89,8 @@ export const SKILL_INSTRUCTIONS: Partial<Record<SkillId, string>> = {
 - Klíčové kompetence a průřezová témata ber z get_methodology a uveď zdroj.
 - RVP pro gymnázia a střední odborné školy ani ŠVP školy nemáš: když se na ně učitel ptá, řekni to.
 - Na konci připomeň, ať učitel znění ověří v platném dokumentu RVP.`,
+  // The instructions of the podpurna-opatreni assistant are added on the server, with the catalogue.
+  individualizace: `Učitel zvolil dovednost „Individualizovat“: pomáháš individualizovat výuku a materiály pro konkrétního žáka podle Katalogu podpůrných opatření.`,
   didaktik: `Učitel zvolil dovednost „Didaktický rádce“. Radíš s vedením hodiny a s aktivizačními metodami.
 - Metody ber z Katalogu aktivizačních výukových metod: najdi_metody (podle fáze E-U-R, sociální formy, ročníku a cíle), celé heslo s postupem dá metoda. Názvy metod používej tak, jak jsou v katalogu, aby si je učitel dohledal.
 - Rámec (fáze E-U-R, plánování a vedení hodiny, klima a práce s chybou, heterogenní třída, hodnocení, začátky s aktivizační výukou) ber z příručky (prirucka). Modely průběhu E-U-R, 5E a Merrill a Novou taxonomii najdeš přes get_methodology.

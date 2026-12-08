@@ -15,6 +15,8 @@ import {
 } from "./prompts.js";
 import { STYLE_GUIDE } from "./style-guide.js";
 import { rvpOutcomeDetail, rvpStageOf, searchRvp } from "./mapa.js";
+import { INDIVIDUALIZATION_GROUPS, groupCatalogue } from "./individualization-skill.js";
+import { needsForAi } from "../../src/constants/supportNeeds.js";
 import { CATALOG_SOURCE, HANDBOOK_SOURCE, findMethod, findMethods, handbookFor, methodSummary, type EurPhase } from "./didactics.js";
 import { ASSISTANT_TOOLS, ASSISTANT_TOOL_NAMES, AssistantError, runAssistantTool, type LessonDraftProposal } from "./buddy-assistants.js";
 import type { LessonFlowOutput } from "./prompts.js";
@@ -213,6 +215,16 @@ export const BUDDY_TOOLS: ToolDefinition[] = [
     "prirucka",
     "Příručka aktivizační výuky a vedení hodiny (AI dětem): oddíly k tématu (E-U-R a jeho fáze, plánování hodiny, vedení hodiny, klima a práce s chybou, heterogenní třída a diferenciace, hodnocení, prvních 30 dní).",
     { tema: { ...str, description: "Téma nebo situace, např. reflexe se nestíhá, tiší žáci, diferenciace." } },
+  ),
+  tool(
+    "potreby_zaka",
+    "Potřeby žáka ve výuce z jeho profilu, jen jako kódy: skupina Katalogu podpůrných opatření, stupeň podpory, nadání, přístup k úkolům. Žák pod přezdívkou.",
+    { prezdivka: { ...str, description: "Přezdívka žáka, jak ji znáš z rozhovoru." } },
+  ),
+  tool(
+    "katalog_skupiny",
+    "Katalog podpůrných opatření jedné cílové skupiny: přehled skupiny (projevy, zásady komunikace) a všechny destilované karty opatření.",
+    { skupina: { type: "string", enum: INDIVIDUALIZATION_GROUPS.map((g) => g.code) } },
   ),
   tool(
     "propose_lesson_update",
@@ -592,6 +604,24 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
       case "get_methodology": {
         const passages = methodologyPassages(String(args.topic ?? ""));
         return passages.length ? passages : { note: "K tématu jsem v metodice nic nenašel." };
+      }
+      case "potreby_zaka": {
+        const nick = String(args.prezdivka ?? "").trim().toLowerCase();
+        const person = ctx.people.find((p) => p.nickname?.toLowerCase() === nick);
+        if (!person) throw new ToolError("Žáka s touto přezdívkou nemáte.");
+        const { data } = await ctx.db
+          .from("students")
+          .select("support_groups, support_level, gifted, task_approach")
+          .eq("id", (person as PseudonymPerson & { id: string }).id)
+          .eq("teacher_id", ctx.teacherId)
+          .maybeSingle();
+        const needs = data ? needsForAi(data) : "";
+        return { zak: person.nickname, potreby: needs || "V profilu nemá vyplněné potřeby ve výuce." };
+      }
+      case "katalog_skupiny": {
+        const text = groupCatalogue(String(args.skupina ?? ""));
+        if (!text) throw new ToolError("Takovou skupinu katalog nemá.");
+        return { zdroj: "Katalog podpůrných opatření (destilovaná vrstva)", katalog: text };
       }
       case "najdi_metody": {
         const methods = findMethods({
