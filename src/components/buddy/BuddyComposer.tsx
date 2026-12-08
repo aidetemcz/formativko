@@ -100,8 +100,9 @@ export function BuddyComposer({
       )}
       <div
         className={cn(
-          "rounded-3xl border px-4 pb-3 pt-3 focus-within:ring-2 focus-within:ring-ring/30",
-          variant === "outline" ? "border-muted-foreground bg-transparent" : "bg-card shadow-lg shadow-foreground/5",
+          "rounded-3xl border px-4 pb-3 pt-3",
+          // Outline: nothing changes on focus but the caret, and the hint clears.
+          variant === "outline" ? "border-muted-foreground bg-transparent" : "bg-card shadow-lg shadow-foreground/5 focus-within:ring-2 focus-within:ring-ring/30",
         )}
       >
         {context && (
@@ -123,7 +124,10 @@ export function BuddyComposer({
           ref={field}
           rows={minRows}
           placeholder={placeholder}
-          className="max-h-[50vh] min-h-0 w-full resize-none overflow-y-auto border-0 bg-transparent p-1 text-base leading-relaxed shadow-none focus-visible:ring-0"
+          className={cn(
+            "max-h-[50vh] min-h-0 w-full resize-none overflow-y-auto border-0 bg-transparent p-1 text-base leading-relaxed shadow-none focus-visible:ring-0 focus-visible:ring-offset-0",
+            variant === "outline" && "focus:placeholder:text-transparent",
+          )}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onFocus={() => setFocused(true)}
