@@ -1,0 +1,93 @@
+/**
+ * Buddy's skills (dovednosti): picked from the plus in the field or typed as
+ * `@lekce`. The skill travels as a mention at the start of the message, so the
+ * conversation keeps it; the server reads it with `parseSkill` and narrows
+ * Buddy's tools and instructions. No imports: `/api` uses this file too.
+ */
+
+export type SkillId = "lekce" | "tematicky-plan" | "hodnoceni" | "individualizace" | "rvp" | "didaktik";
+
+export interface Skill {
+  id: SkillId;
+  label: string;
+  /** One line under the label in the menu. */
+  hint: string;
+  /** Skills still in preparation show in the menu but cannot be picked. */
+  ready: boolean;
+}
+
+export const SKILLS: Skill[] = [
+  { id: "lekce", label: "Naplánovat lekce", hint: "Cíl, průběh hodiny, kritérium a škála k výstupu RVP", ready: true },
+  { id: "tematicky-plan", label: "Navrhnout tematický plán", hint: "Rozvržení učiva do měsíců a lekcí", ready: false },
+  { id: "hodnoceni", label: "Tvořit hodnocení", hint: "Slovní hodnocení a zpětná vazba z portfolia žáka", ready: true },
+  { id: "individualizace", label: "Individualizovat", hint: "Úpravy podle Katalogu podpůrných opatření", ready: false },
+  { id: "rvp", label: "Poradit se s RVP", hint: "Výstupy RVP ZV 2025, kompetence, průřezová témata", ready: true },
+  { id: "didaktik", label: "Didaktický rádce", hint: "E-U-R, 5E, metakognice, metody", ready: false },
+];
+
+export function getSkill(id: string | null | undefined): Skill | null {
+  return SKILLS.find((s) => s.id === id) ?? null;
+}
+
+/** "@lekce Navrhni…" → the skill and the rest of the text. Only a known mention at the start counts. */
+export function parseSkill(text: string): { skill: Skill | null; text: string } {
+  const m = /^\s*@([a-z-]+)(?:\s+|$)([\s\S]*)$/.exec(text);
+  const skill = m ? getSkill(m[1]) : null;
+  return skill ? { skill, text: m![2].trim() } : { skill: null, text: text.trim() };
+}
+
+export function withSkill(skill: SkillId | null, text: string): string {
+  return skill ? `@${skill} ${text.trim()}` : text.trim();
+}
+
+/** Skills that match what the teacher is typing after "@" (by id or label, without accents). */
+export function matchSkills(query: string): Skill[] {
+  const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  const q = fold(query);
+  return SKILLS.filter((s) => s.id.startsWith(q) || fold(s.label).includes(q));
+}
+
+/** Reading tools every skill keeps. */
+const BASE_TOOLS = ["search", "list_plans", "list_classes", "get_plan", "get_lesson"];
+
+/** The tools Buddy may use with a skill; without a skill it has all of them. */
+export const SKILL_TOOLS: Partial<Record<SkillId, string[]>> = {
+  lekce: [
+    ...BASE_TOOLS,
+    "asistent_lekce",
+    "asistent_cil",
+    "asistent_kriteria",
+    "asistent_prubeh_hodiny",
+    "get_rvp",
+    "get_methodology",
+    "start_lesson_plan",
+    "propose_lesson_update",
+    "propose_lesson_create",
+  ],
+  hodnoceni: [...BASE_TOOLS, "asistent_zpetna_vazba", "asistent_radce", "get_class_levels", "get_methodology"],
+  rvp: [...BASE_TOOLS, "get_rvp", "get_methodology"],
+};
+
+/** What the skill adds to Buddy's system prompt. */
+export const SKILL_INSTRUCTIONS: Partial<Record<SkillId, string>> = {
+  lekce: `Učitel zvolil dovednost „Naplánovat lekce“. Jde mu o lekci nebo víc lekcí.
+- Jednu lekci navrhuješ přes asistent_lekce (cíl 01 a průběh hodiny 06); výstup RVP nejdřív najdi přes get_rvp, když ho učitel nenapsal doslova. Kritérium a škálu nepiš: vzniknou po kliknutí na Uložit lekci.
+- Úpravu cíle, kritéria nebo průběhu existující lekce děláš přes asistent_cil, asistent_kriteria a asistent_prubeh_hodiny a ukládáš návrhem propose_lesson_update.
+- Víc lekcí z tematického plánu nebo ŠVP nepiš v chatu: zavolej start_lesson_plan.
+- Když chybí předmět, ročník nebo téma, nejdřív se krátce zeptej.`,
+  hodnoceni: `Učitel zvolil dovednost „Tvořit hodnocení“. Jde mu o slovní hodnocení nebo zpětnou vazbu.
+- Pro jednoho žáka napiš návrh přes asistent_zpetna_vazba z jeho portfolia (důkazy, úrovně, sebehodnocení). Text nikdy nepiš sám. Kontrolu textu, který učitel vloží, dělá asistent_radce.
+- Pro celou třídu nebo víc žáků najednou nepiš hodnocení v chatu: řekni, ať otevře Hodnocení → Nové hodnocení, kde se návrhy napíšou po jednom žákovi a zůstanou jako koncepty ke schválení.
+- Když se ptá, komu chybí podklady, použij get_class_levels.
+- Hodnocení je popis pokroku, ne známka. Připomeň, že text je návrh a rozhoduje učitel.`,
+  rvp: `Učitel zvolil dovednost „Poradit se s RVP“. Odpovídáš na otázky k RVP ZV 2025.
+- Očekávané výsledky učení ber jen z get_rvp a cituj je doslova i s kódem. U tematické oblasti vyjmenuj všechny výsledky, které nástroj vrátil.
+- Klíčové kompetence a průřezová témata ber z get_methodology a uveď zdroj.
+- RVP pro gymnázia a střední odborné školy ani ŠVP školy nemáš: když se na ně učitel ptá, řekni to.
+- Na konci připomeň, ať učitel znění ověří v platném dokumentu RVP.`,
+};
+
+/** For a skill that is not ready yet (typed by hand). */
+export function skillNotReadyInstruction(skill: Skill): string {
+  return `Učitel napsal dovednost „${skill.label}“, která se teprve připravuje. Řekni mu to jednou větou a pomoz mu tím, co umíš teď.`;
+}

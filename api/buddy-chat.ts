@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { pseudonymize, type PseudonymPerson } from "../src/lib/pseudonym.js";
+import { parseSkill, SKILL_INSTRUCTIONS, SKILL_TOOLS, skillNotReadyInstruction } from "../src/lib/skills.js";
 import {
   BUDDY_TOOLS,
   buddySystemPrompt,
@@ -42,6 +43,12 @@ export default webHandler(async (req: Request): Promise<Response> => {
     const everyone = (people ?? []) as (PseudonymPerson & { id: string })[];
     const message = pseudonymize(field(body.message, 4000).trim(), everyone);
     if (!message) throw new BadRequest("Napište prosím dotaz.");
+    // A skill (@lekce, @hodnoceni, …) at the start narrows Buddy's tools and adds its instructions.
+    const { skill, text: question } = parseSkill(message);
+    if (skill && !question) throw new BadRequest("Napište prosím, s čím má dovednost pomoct.");
+    const skillTools = skill?.ready ? SKILL_TOOLS[skill.id] : undefined;
+    const tools = skillTools ? BUDDY_TOOLS.filter((t) => skillTools.includes(t.function.name)) : BUDDY_TOOLS;
+    const skillNote = skill ? (skill.ready ? SKILL_INSTRUCTIONS[skill.id] ?? "" : skillNotReadyInstruction(skill)) : "";
 
     // --- Conversation ---
     let conversationId = field(body.conversationId, 100) || null;
@@ -64,7 +71,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
       }
       const { data: conv, error } = await db
         .from("buddy_conversations")
-        .insert({ teacher_id: user.id, title: message.slice(0, 80), context: context ?? {} })
+        .insert({ teacher_id: user.id, title: question.slice(0, 80), context: context ?? {} })
         .select("id")
         .single();
       if (error) throw error;
@@ -83,7 +90,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
 
     const today = new Date();
     const messages: ChatMessage[] = [
-      { role: "system", content: buddySystemPrompt(context, today) },
+      { role: "system", content: buddySystemPrompt(context, today) + (skillNote ? `\n\n${skillNote}` : "") },
       ...((past ?? []).reverse().map((m) => ({ role: m.role, content: m.content })) as ChatMessage[]),
       { role: "user", content: message },
     ];
@@ -100,7 +107,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
           for (let round = 0; round < MAX_ROUNDS; round++) {
             const answer = await chatRound({
               messages,
-              tools: BUDDY_TOOLS,
+              tools,
               onText: (delta) => {
                 text += delta;
                 send({ type: "text", delta });
