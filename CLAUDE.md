@@ -335,7 +335,10 @@ npm run test:watch   # Vitest watch mode
   and a yellow `logo` (`TinyLogo`), the sidebar as a floating rounded card
   ending with a "Jak na to" card with Eli, `brand` (Buddy/AI), `tile-1…3`
   gradients for class tiles (`classTile` in `src/constants/classTiles.ts`),
-  `auth` (sign-in: form from 10vw on the left, yellow button, Tiny Crew 7.0
+  `auth` (sign-in, `AuthShell` in `src/components/auth/` shared by `/login` —
+  modes login, signup and forgot (`?zapomenute=1`), `resetPasswordForEmail`
+  to `/nove-heslo` — and the public `/nove-heslo` page (`NoveHeslo`,
+  `updateUser`); that URL must be in Supabase Auth's redirect URLs: form from 10vw on the left, yellow button, Tiny Crew 7.0
   bottom right; `src/assets/login/tiny-crew.svg` carries its own CSS motion —
   `.eye`/`.eye-N` blink per creature, `.ff`/`.ff-N` fireflies drift, off under
   `prefers-reduced-motion`), `subject-*` chips (`src/constants/subjectColors.ts`), `jctu-*` steps
