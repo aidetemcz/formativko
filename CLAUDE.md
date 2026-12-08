@@ -335,7 +335,8 @@ npm run test:watch   # Vitest watch mode
   dark): every colour is a token in `src/index.css`, exposed through
   `tailwind.config.ts` — deep violet page (#241832), violet cards (#342546)
   with a lavender outline, light lavender text, yellow `primary` pill buttons
-  and a yellow `logo` (`TinyLogo`), the sidebar as three floating cards (menu ending under Hodnocení;
+  and a yellow `logo` (`TinyLogo`, followed in the menu as on sign-in by the
+  yellow "Formativní modul" pill as tall as the logo's "n"), the sidebar as three floating cards (menu ending under Hodnocení;
   "Jak na to" with Eli — `Eli-bez-zare.svg`, no glow — rising above it; profile), `brand` (Buddy/AI), `tile-1…3`
   gradients for class tiles (`classTile` in `src/constants/classTiles.ts`),
   `auth` (sign-in, `AuthShell` in `src/components/auth/` shared by `/login` —
