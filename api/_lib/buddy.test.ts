@@ -245,6 +245,26 @@ describe("buddy-chat", () => {
     expect(Object.keys(inserted)).toEqual(["buddy_messages"]);
   });
 
+  it("narrows the tools and adds the instructions of a skill picked with @", async () => {
+    rounds = [{ text: "Výstupy pro Informatiku 7. ročníku najdu v RVP." }];
+    await chat({ message: "@rvp Jaké výstupy má informatika v 7. ročníku?", context: null });
+    const req = requests[0] as unknown as { tools: { function: { name: string } }[]; messages: { content: string }[] };
+    const names = req.tools.map((t) => t.function.name);
+    expect(names).toContain("get_rvp");
+    expect(names).not.toContain("asistent_lekce");
+    expect(req.messages[0].content).toContain("Poradit se s RVP");
+    // The title is the question without the mention.
+    expect((inserted.buddy_conversations[0] as { title: string }).title).toBe("Jaké výstupy má informatika v 7. ročníku?");
+  });
+
+  it("says a skill in preparation is not ready and keeps all tools", async () => {
+    rounds = [{ text: "Tahle dovednost se připravuje." }];
+    await chat({ message: "@didaktik Jak na evokaci?", context: null });
+    const req = requests[0] as unknown as { tools: unknown[]; messages: { content: string }[] };
+    expect(req.messages[0].content).toContain("teprve připravuje");
+    expect(req.tools.length).toBeGreaterThan(10);
+  });
+
   it("asks for a message", async () => {
     const { res } = await chat({ message: "  " });
     expect(res.statusCode).toBe(400);

@@ -113,7 +113,18 @@ npm run test:watch   # Vitest watch mode
   it, then the full-width field with a yellow outline
   (`BuddyComposer variant="outline"`) and its tools row — a plus in the menu
   text colour for attachments (`AttachPlanButton compact`), dictate, send; four `QUICK_STARTS` cards without icons that open a page, ask Buddy or prefill the
-  field; the five most recent conversations) — the field shows
+  field; the five most recent conversations) — **skills** (dovednosti,
+  `src/lib/skills.ts`, no imports, `/api` uses it): the plus in the field
+  (`SkillMenu`, also "Přiložit tematický plán nebo ŠVP") or typing "@" in
+  the field (`BuddyComposer` `skill`/`onSkillChange`) picks one of
+  `@lekce`, `@tematicky-plan`, `@hodnoceni`, `@individualizace`, `@rvp`,
+  `@didaktik`; it shows as a yellow chip and goes as a mention at the start
+  of the message (`withSkill`), so history keeps it. `api/buddy-chat` reads
+  it with `parseSkill`, keeps only `SKILL_TOOLS[skill]` and adds
+  `SKILL_INSTRUCTIONS[skill]` to the system prompt; the conversation title
+  drops the mention. Skills with `ready: false` show as "připravujeme" (phase
+  B individualizace with the full Katalog PO, C tematický plán — prompt 07,
+  D didaktik — prompt 08 and the teacher's catalogue of methods). The field shows
   direct hits from `search_everything()` (SQL function, accent-insensitive,
   runs with the caller's rights) while typing, Enter asks Buddy, and
   `/?konverzace=<id>` shows a conversation. `api/buddy-chat` streams NDJSON

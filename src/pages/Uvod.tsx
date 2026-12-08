@@ -6,7 +6,9 @@ import { BuddyComposer } from "@/components/buddy/BuddyComposer";
 import { BuddyText } from "@/components/buddy/BuddyText";
 import { HitList } from "@/components/buddy/HitList";
 import { ProposalCard } from "@/components/buddy/ProposalCard";
-import { AttachPlanButton, PlanAttachmentCard } from "@/components/buddy/PlanAttachment";
+import { PlanAttachmentCard } from "@/components/buddy/PlanAttachment";
+import { SkillMenu } from "@/components/buddy/SkillMenu";
+import { parseSkill, type SkillId } from "@/lib/skills";
 import { usePlanAttachment } from "@/hooks/usePlanAttachment";
 import { SaveToLessonDialog } from "@/components/buddy/SaveToLessonDialog";
 import { Button } from "@/components/ui/button";
@@ -34,10 +36,12 @@ interface QuickStart {
   to?: string;
   ask?: string;
   prefill?: string;
+  /** The skill the card picks in the field. */
+  skill?: SkillId;
 }
 const QUICK_STARTS: QuickStart[] = [
   { title: "Naplánovat lekce z TP", text: "Nahrajte tematický plán nebo ŠVP a Buddy z něj připraví lekce.", to: "/lekce/novy-plan" },
-  { title: "Navrhnout lekci", text: "Cíl a průběh hodiny k výstupu RVP. Kritéria až po uložení.", prefill: "Navrhni mi lekci na 45 minut pro " },
+  { title: "Navrhnout lekci", text: "Cíl a průběh hodiny k výstupu RVP. Kritéria až po uložení.", prefill: "Navrhni mi lekci na 45 minut pro ", skill: "lekce" },
   { title: "Kdo mi chybí k hodnocení?", text: "Žáci a kritéria probraných lekcí, kde ještě chybí vaše úroveň.", ask: "Kdo mi chybí k hodnocení?" },
   { title: "Co čeká na schválení?", text: "Propustky, skeny, hlasové poznámky a fotky od žáků.", ask: "Co čeká na schválení?" },
 ];
@@ -64,6 +68,18 @@ const TOOL_LABELS: Record<string, string> = {
   propose_lesson_create: "Připravuji návrh lekce…",
   propose_plan_update: "Připravuji návrh plánu…",
 };
+
+/** The teacher's message; a skill at its start shows as a chip. */
+function UserText({ text }: { text: string }) {
+  const { skill, text: rest } = parseSkill(text);
+  if (!skill) return <>{text}</>;
+  return (
+    <>
+      <span className="mr-1.5 rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">@{skill.id}</span>
+      {rest}
+    </>
+  );
+}
 
 function when(iso: string) {
   const d = new Date(iso);
@@ -109,6 +125,15 @@ export default function Uvod() {
   const [savingId, setSavingId] = useState<string | null>(null);
   const [saveToLesson, setSaveToLesson] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  // The skill picked in the field (plus or "@lekce"); it stays until the teacher removes it.
+  const [skill, setSkill] = useState<SkillId | null>(null);
+  const focusField = () =>
+    requestAnimationFrame(() => {
+      const el = document.getElementById(FIELD_ID) as HTMLTextAreaElement | null;
+      el?.focus();
+      el?.setSelectionRange(el.value.length, el.value.length);
+    });
+  const pickSkill = (id: SkillId) => setSkill(id);
   const bottom = useRef<HTMLDivElement>(null);
 
   const people = chat.students;
@@ -180,11 +205,8 @@ export default function Uvod() {
       if (q.to) return navigate(q.to);
       if (q.ask) return send(q.ask);
       setDraft(q.prefill ?? "");
-      requestAnimationFrame(() => {
-        const el = document.getElementById(FIELD_ID) as HTMLTextAreaElement | null;
-        el?.focus();
-        el?.setSelectionRange(el.value.length, el.value.length);
-      });
+      if (q.skill) setSkill(q.skill);
+      focusField();
     };
     return (
       <AppLayout>
@@ -215,7 +237,9 @@ export default function Uvod() {
               onValueChange={setDraft}
               onSend={send}
               placeholder="Na co se chcete zeptat? Hledejte žáka, lekci nebo třídu, nebo se zeptejte Buddyho. Žáky vidí jen pod přezdívkou."
-              tools={<AttachPlanButton reading={plan.reading} onFile={plan.attach} compact />}
+              skill={skill}
+              onSkillChange={setSkill}
+              tools={<SkillMenu onPick={pickSkill} onPicked={focusField} onFile={plan.attach} reading={plan.reading} />}
             />
             {plan.attached && (
               <div className="mt-3">
@@ -319,7 +343,7 @@ export default function Uvod() {
           {messages.map((m) =>
             m.role === "user" ? (
               <div key={m.id} className="ml-auto max-w-[85%] rounded-2xl bg-secondary px-4 py-2.5 text-[0.9375rem]">
-                {show(m.content)}
+                <UserText text={show(m.content)} />
               </div>
             ) : (
               <div key={m.id}>
@@ -339,7 +363,7 @@ export default function Uvod() {
             <>
               {/* Once the conversation reloads, the question is already among the stored messages. */}
               {!messages.some((m) => m.role === "user" && m.content.trim() === pending.sent.trim()) && (
-                <div className="ml-auto max-w-[85%] rounded-2xl bg-secondary px-4 py-2.5 text-[0.9375rem]">{pending.question}</div>
+                <div className="ml-auto max-w-[85%] rounded-2xl bg-secondary px-4 py-2.5 text-[0.9375rem]"><UserText text={pending.question} /></div>
               )}
               <div>
                 {pending.answer ? (
@@ -366,7 +390,16 @@ export default function Uvod() {
         </div>
 
         <div className="sticky bottom-0 mt-6 bg-background pb-2 pt-2">
-          <BuddyComposer minRows={3} sending={chat.sending} onSend={send} placeholder="Napište Buddymu…" />
+          <BuddyComposer
+            id={FIELD_ID}
+            minRows={3}
+            sending={chat.sending}
+            onSend={send}
+            placeholder="Napište Buddymu…"
+            skill={skill}
+            onSkillChange={setSkill}
+            tools={<SkillMenu onPick={pickSkill} onPicked={focusField} />}
+          />
           <p className="mt-1.5 text-center text-xs text-muted-foreground">
             Buddy vidí žáky jen pod přezdívkou. Změny ukáže jako návrh a uloží je, až je potvrdíte.
           </p>
