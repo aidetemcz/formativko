@@ -66,11 +66,17 @@
     --tile-3-from: 262 28% 52%;
     --tile-3-to: 345 62% 66%;
 
-    /* Sign-in page (Figma design 2025, dark): deep Tiny violet and a yellow button. */
+    /*
+     * Sign-in page, colours from the Figma styles of Tiny 2.0: Darker_Violet
+     * #241832, White, Yellow_Bold #FFF062, Violet_Pale #958BB7.
+     */
     --auth: 268 35% 15%;
     --auth-foreground: 0 0% 100%;
-    --auth-accent: 45 96% 58%;
+    --auth-accent: 54 100% 69%;
     --auth-accent-foreground: 268 35% 15%;
+    /* Violet_Pale_Soft #AFA6CA for quieter text, Violet_Pale #958BB7 for field outlines. */
+    --auth-muted: 255 25% 72%;
+    --auth-border: 254 23% 63%;
 
     /* The Tiny wordmark. */
     --logo: 54 100% 69%;
@@ -462,6 +468,19 @@
     @apply bg-background text-foreground antialiased;
     font-family: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
   }
+}
+
+/*
+ * The browser's autofill paints fields light blue; keep them in the page's
+ * colours instead (the sign-in page and every form on the dark theme).
+ */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: hsl(var(--foreground));
+  caret-color: hsl(var(--foreground));
+  box-shadow: 0 0 0 1000px hsl(var(--background)) inset;
+  transition: background-color 9999s ease-out;
 }
 
 /* Printable lesson sheet and exit tickets (src/pages/LessonPrint.tsx). */
