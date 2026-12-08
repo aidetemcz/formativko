@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import eliImage from "@/assets/Eli.svg";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { describeAuthError } from "@/lib/authErrors";
 
@@ -62,85 +61,63 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <div className="w-full max-w-sm space-y-6">
-        <div className="flex flex-col items-center gap-3">
-          <img src={eliImage} alt="Eli" className="h-24 w-24 object-contain" />
-          <h1>
-            <TinyLogo className="h-9 w-auto" />
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            {isSignUp ? "Vytvořte si účet" : "Přihlaste se do svého účtu"}
-          </p>
-          {isSignUp && (
-            <p className="text-muted-foreground text-xs text-center">
-              Registrace je zatím otevřená jen pro pozvané učitele.
-            </p>
-          )}
-        </div>
+    <div className="relative min-h-screen overflow-hidden bg-auth text-auth-foreground">
+      {/* Left third, in the middle; the illustration sits at the bottom right. */}
+      <div className="relative z-10 flex min-h-screen w-full items-center justify-center p-6 lg:w-1/3">
+        <div className="w-full max-w-sm space-y-8">
+          <div className="space-y-3">
+            <h1>
+              <TinyLogo className="h-10 w-auto" fill="fill-auth-foreground" />
+            </h1>
+            <p className="text-sm text-auth-foreground/75">{isSignUp ? "Vytvořte si účet" : "Přihlaste se do svého účtu"}</p>
+            {isSignUp && <p className="text-xs text-auth-foreground/60">Registrace je zatím otevřená jen pro pozvané učitele.</p>}
+          </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {isSignUp && (
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="firstName">Jméno</Label>
-                <Input
-                  id="firstName"
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
-                  required
-                />
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {isSignUp && (
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="firstName" className="text-auth-foreground/80">Jméno</Label>
+                  <Input id="firstName" className="border-auth-foreground/20 bg-auth-foreground/10 text-auth-foreground placeholder:text-auth-foreground/50 focus-visible:ring-auth-accent/60" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="lastName" className="text-auth-foreground/80">Příjmení</Label>
+                  <Input id="lastName" className="border-auth-foreground/20 bg-auth-foreground/10 text-auth-foreground placeholder:text-auth-foreground/50 focus-visible:ring-auth-accent/60" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
+                </div>
               </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="lastName">Příjmení</Label>
-                <Input
-                  id="lastName"
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
-                  required
-                />
-              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="email" className="text-auth-foreground/80">E-mail</Label>
+              <Input id="email" type="email" autoComplete="email" className="border-auth-foreground/20 bg-auth-foreground/10 text-auth-foreground placeholder:text-auth-foreground/50 focus-visible:ring-auth-accent/60 h-12" value={email} onChange={(e) => setEmail(e.target.value)} required />
             </div>
-          )}
 
-          <div className="space-y-1.5">
-            <Label htmlFor="email">E-mail</Label>
-            <Input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="password" className="text-auth-foreground/80">Heslo</Label>
+              <Input
+                id="password"
+                type="password"
+                autoComplete={isSignUp ? "new-password" : "current-password"}
+                className="border-auth-foreground/20 bg-auth-foreground/10 text-auth-foreground placeholder:text-auth-foreground/50 focus-visible:ring-auth-accent/60 h-12"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={6}
+              />
+            </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="password">Heslo</Label>
-            <Input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              minLength={6}
-            />
-          </div>
+            <Button type="submit" size="lg" className="mt-2 h-12 w-full bg-auth-accent text-auth-accent-foreground shadow-none hover:bg-auth-accent/90" disabled={loading}>
+              {loading ? "Načítání..." : isSignUp ? "Registrovat se" : "Přihlásit se"}
+            </Button>
+          </form>
 
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Načítání..." : isSignUp ? "Registrovat se" : "Přihlásit se"}
-          </Button>
-        </form>
-
-        <p className="text-center text-sm text-muted-foreground">
-          {isSignUp ? "Už máte účet?" : "Nemáte účet?"}{" "}
-          <button
-            type="button"
-            onClick={() => setIsSignUp(!isSignUp)}
-            className="text-primary underline-offset-4 hover:underline"
-          >
-            {isSignUp ? "Přihlásit se" : "Registrovat se"}
-          </button>
-        </p>
+          <p className="text-sm text-auth-foreground/70">
+            {isSignUp ? "Už máte účet?" : "Nemáte účet?"}{" "}
+            <button type="button" onClick={() => setIsSignUp(!isSignUp)} className="font-bold text-auth-accent underline-offset-4 hover:underline">
+              {isSignUp ? "Přihlásit se" : "Registrovat se"}
+            </button>
+          </p>
+        </div>
       </div>
     </div>
   );

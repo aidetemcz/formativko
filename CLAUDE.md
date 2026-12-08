@@ -335,6 +335,9 @@ npm run test:watch   # Vitest watch mode
   `tile-1…3` gradients for class tiles (`classTile` in
   `src/constants/classTiles.ts`), `logo` (the Tiny wordmark, `TinyLogo` in the
   sidebar and on sign-in; the sidebar ends with a "Jak na to" card with Eli),
+  `auth` (the sign-in page from the teacher's 2025 Figma, dark: deep violet,
+  form in the left third, yellow `auth-accent` button; illustration bottom
+  right),
   `subject-*` chips (`src/constants/subjectColors.ts`), `jctu-*` steps
   (`src/components/shared/LevelChip.tsx`), proof types. Font is Mulish
   (`@fontsource-variable/mulish`). No hex values or pixel sizes in screens.
