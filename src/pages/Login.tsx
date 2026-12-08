@@ -73,15 +73,15 @@ export default function Login() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-auth text-auth-foreground">
-      {/* Tiny Crew 7.0: the flower with the creatures under it (Figma assets). */}
+      {/* Tiny Crew 7.0: the flower with the creatures under it (Figma assets); the SVG itself animates blinking eyes and drifting fireflies. */}
       <img
         src={crewImage}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 right-0 hidden h-[88vh] max-w-[62vw] translate-x-[2%] translate-y-[14%] select-none object-contain object-right-bottom lg:block"
+        className="pointer-events-none absolute bottom-0 right-[5vw] hidden h-[88vh] max-w-[58vw] translate-y-[14%] select-none object-contain object-right-bottom lg:block"
       />
       {/* Left third, in the middle; the illustration sits at the bottom right. */}
-      <div className="relative z-10 flex min-h-screen w-full items-center justify-center p-6 lg:w-1/3">
+      <div className="relative z-10 flex min-h-screen w-full items-center justify-center p-6 lg:w-auto lg:justify-start lg:pl-[10vw]">
         <div className="w-full max-w-sm space-y-8">
           <div className="space-y-3">
             <h1 className="flex items-start gap-3">
