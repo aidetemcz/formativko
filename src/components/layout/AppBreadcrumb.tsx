@@ -19,7 +19,7 @@ export function AppBreadcrumb({ items }: AppBreadcrumbProps) {
   if (items.length <= 1) return null;
 
   return (
-    <nav aria-label="Drobečková navigace" className="mb-5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+    <nav aria-label="Drobečková navigace" className="-mt-9 mb-5 flex min-h-4 flex-wrap items-center gap-1.5 text-xs leading-4 text-muted-foreground">
       {items.map((item, i) => {
         const last = i === items.length - 1;
         return (

@@ -49,7 +49,7 @@ export default function H01Subjects() {
 
   return (
     <AppLayout>
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-5xl mx-auto">
         <PageHeader
           title="Předměty"
           help="Předměty, které učíte. V každém předmětu jsou tematické plány pro jednotlivé třídy a v nich lekce s cíli a kritérii."

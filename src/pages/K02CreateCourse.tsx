@@ -123,7 +123,7 @@ export default function K02CreateCourse() {
 
   return (
     <AppLayout>
-      <div className="max-w-2xl mx-auto">
+      <div className="max-w-5xl mx-auto">
         <AppBreadcrumb
           items={[
             { label: "Úvod", href: "/" },
@@ -132,7 +132,7 @@ export default function K02CreateCourse() {
           ]}
         />
 
-        <h1 className="text-2xl font-medium mb-6">{isEdit ? "Upravit kurz" : "Nový kurz"}</h1>
+        <h1 className="text-3xl font-light md:text-[2.125rem] md:leading-tight mb-6">{isEdit ? "Upravit kurz" : "Nový kurz"}</h1>
 
         <div className="space-y-6">
           {/* Name */}

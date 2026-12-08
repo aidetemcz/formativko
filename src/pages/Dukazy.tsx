@@ -178,7 +178,7 @@ export default function Dukazy() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-5xl">
         <PageHeader
           title="Důkazy o učení"
           help="Důkaz o učení je konkrétní stopa toho, co žák umí: zaznamenaná úroveň u kritéria, fotka práce, nahrávka nebo vaše poznámka. Co přečetla AI nebo poslal žák, čeká v záložce Ke schválení a uloží se až po vašem schválení."

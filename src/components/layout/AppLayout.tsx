@@ -23,7 +23,8 @@ export function AppLayout({ children }: AppLayoutProps) {
             <div className="flex h-14 items-center px-4 md:hidden">
               <SidebarTrigger />
             </div>
-            <div className="px-4 pb-24 md:px-10 md:pt-6">{children}</div>
+            {/* Every page but the welcome page (tuned on its own) has its title where the greeting is; breadcrumbs sit above it (AppBreadcrumb pulls itself up). */}
+            <div className={location.pathname === "/" ? "px-4 pb-24 md:px-10 md:pt-6" : "px-4 pb-24 pt-14 md:px-10 md:pt-[6.25rem]"}>{children}</div>
             {/* Buddy at the bottom right; on the welcome page Buddy is the page itself. */}
             {location.pathname !== "/" && (
               <Link

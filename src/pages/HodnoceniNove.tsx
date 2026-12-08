@@ -128,7 +128,7 @@ export default function HodnoceniNove() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-5xl">
         <PageHeader
           breadcrumbs={[{ label: "Hodnocení", href: "/hodnoceni" }, { label: "Nové hodnocení" }]}
           title="Vygenerovat hodnocení"

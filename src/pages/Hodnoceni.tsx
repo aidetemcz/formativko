@@ -61,7 +61,7 @@ export default function Hodnoceni() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-5xl">
         <PageHeader
           title="Hodnocení"
           help="Slovní hodnocení, které Buddy sestaví z důkazů o učení a úrovní u kritérií. Popisuje pokrok žáka místo známky. Vy ho projdete, upravíte a schválíte."

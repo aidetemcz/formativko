@@ -27,7 +27,7 @@ npm run test:watch   # Vitest watch mode
   - **E02**: capture tool (`/lekce/:id/zaznam`, `/capture/:courseId`)
   - **F01** classes, **H** subjects, **K02** creating/editing a plan
 - `src/components/ui/` — shadcn/ui primitives (50+ components). Their look comes from the design tokens; button (pills), card, badge, input, textarea, select, dialog, alert-dialog and table were restyled to match the reference dashboard (7. 12. 2026). Do not restyle them per screen.
-- `src/components/layout/` — AppLayout (menu + round Buddy button fixed at the bottom right, hidden on the welcome page), AppSidebar (menu of zadání kap. 4.1), PageHeader (breadcrumbs, title, "?" help, main action), PageHelp, HowTo ("Jak na to" dialog)
+- `src/components/layout/` — AppLayout (menu + round Buddy button fixed at the bottom right, hidden on the welcome page; every page but `/` gets the same top padding so its title stands where the greeting does, and every page container is `mx-auto max-w-5xl` — keep new pages on it; titles are `text-3xl font-light md:text-[2.125rem]` as the greeting, breadcrumbs pull themselves above the title with `-mt-9`), AppSidebar (menu of zadání kap. 4.1), PageHeader (breadcrumbs, title, "?" help, main action), PageHelp, HowTo ("Jak na to" dialog)
 - `src/components/shared/` — Reusable domain components (StudentChip, SearchBar, DateField, LevelChip)
 - `src/hooks/` — Data fetching hooks wrapping Supabase + React Query (useStudents, useClasses, useEvaluations, useProofs, usePlanLessons)
 - `src/contexts/` — AuthContext (Supabase auth)

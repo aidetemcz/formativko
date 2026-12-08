@@ -139,7 +139,7 @@ export default function A03CreateClass() {
 
   return (
     <AppLayout>
-      <div className="max-w-2xl mx-auto">
+      <div className="max-w-5xl mx-auto">
         <AppBreadcrumb
           items={[
             { label: "Úvod", href: "/" },
@@ -147,7 +147,7 @@ export default function A03CreateClass() {
           ]}
         />
 
-        <h1 className="text-2xl font-medium mb-6">Vytvořit třídu</h1>
+        <h1 className="text-3xl font-light md:text-[2.125rem] md:leading-tight mb-6">Vytvořit třídu</h1>
 
         <div className="mb-6">
           <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-2">Název třídy</label>

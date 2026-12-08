@@ -133,7 +133,7 @@ export default function Nastaveni() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-2xl pb-12">
+      <div className="mx-auto max-w-5xl pb-12">
         <PageHeader
           title="Profil a nastavení"
           actions={

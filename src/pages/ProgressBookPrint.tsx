@@ -90,7 +90,7 @@ export default function ProgressBookPrint() {
             Vytisknout nebo uložit jako PDF
           </Button>
         </div>
-        <h1 className="text-2xl font-medium">Kniha pokroku</h1>
+        <h1 className="text-3xl font-light md:text-[2.125rem] md:leading-tight">Kniha pokroku</h1>
         <p className="text-sm text-muted-foreground">
           Obálka nese jméno a nefotí se. Vnitřní stránky mají přezdívku a QR kód stránky. Žáci se schválenou individualizací mají
           v knize svá kritéria.
