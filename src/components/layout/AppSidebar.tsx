@@ -1,8 +1,9 @@
-import { Book, Camera, FileText, GraduationCap, HelpCircle, Lightbulb, Settings } from "lucide-react";
+import { Book, Camera, FileText, GraduationCap, HelpCircle, Lightbulb, PanelLeftClose, PanelLeftOpen, Settings } from "lucide-react";
 import { usePendingCount } from "@/hooks/usePendingItems";
 import { TinyLogo } from "@/components/shared/TinyLogo";
-// Eli without the glow under it, so it sits cleanly over the edge of the card.
-import eliImage from "@/assets/Eli-bez-zare.svg";
+// The advisor creature without its glow and fireflies, cropped to its body.
+import advisorImage from "@/assets/poradce.svg";
+import { SidebarConversations } from "./SidebarConversations";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { NavLink } from "@/components/NavLink";
@@ -19,7 +20,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useOpenHowTo } from "./howToContext";
@@ -57,12 +57,14 @@ const NAV_SECTIONS: { label: string; items: NavItem[] }[] = [
 /** Each part of the menu is its own card on the page background. */
 const BOX = "rounded-2xl bg-sidebar";
 
+const LABEL = "px-4 text-xs font-semibold uppercase tracking-wider text-subtle";
+
 const linkClasses =
   "flex h-auto items-center gap-3.5 rounded-xl px-4 py-2.5 text-[0.9375rem] text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
 const activeClasses = "font-medium text-sidebar-primary [&_svg]:text-sidebar-primary";
 
 export function AppSidebar() {
-  const { state } = useSidebar();
+  const { state, toggleSidebar } = useSidebar();
   const collapsed = state === "collapsed";
   const { profile, displayName, fullName } = useProfile();
   const { data: pending = 0 } = usePendingCount();
@@ -74,23 +76,23 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" variant="floating" className="border-r-0 p-4 pr-0">
       {/* Three boxes on the page background: the menu (ending under Hodnocení), help, and the profile. */}
       <div className={BOX}>
-        <SidebarHeader className={cn("h-24 flex-row items-center justify-between px-6", collapsed && "h-16 justify-center px-0")}>
-          {!collapsed && (
-            <Link to="/" title="Úvod" className="flex items-start gap-2">
-              <TinyLogo className="h-8 w-auto" />
+        {!collapsed && (
+          <SidebarHeader className="h-24 justify-center px-6">
+            {/* Logo and pill span the card, with the same margin on both sides. */}
+            <Link to="/" title="Úvod" className="flex w-full items-start gap-2">
+              <TinyLogo className="h-8 w-auto shrink-0" />
               {/* As on the sign-in page: as tall as the logo's "n" (y 76.1–200.05 of 259.84 in a 2rem logo). */}
-              <span className="mt-[0.586rem] flex h-[0.954rem] items-center whitespace-nowrap rounded-full bg-primary px-2 text-[0.6875rem] leading-none text-primary-foreground">
+              <span className="mt-[0.586rem] flex h-[0.954rem] flex-1 items-center justify-center whitespace-nowrap rounded-full bg-primary px-2 text-[0.6875rem] leading-none text-primary-foreground">
                 Formativní modul
               </span>
             </Link>
-          )}
-          <SidebarTrigger className="text-subtle hover:text-foreground" />
-        </SidebarHeader>
+          </SidebarHeader>
+        )}
 
-        <SidebarContent className={cn("flex-none overflow-visible px-3 pb-4", collapsed && "px-1")}>
+        <SidebarContent className={cn("flex-none gap-0 overflow-visible px-3 pb-3", collapsed && "px-1 pt-2")}>
           {NAV_SECTIONS.map((section) => (
             <SidebarGroup key={section.label}>
-              <SidebarGroupLabel className="px-4 text-xs font-semibold uppercase tracking-wider text-subtle">{section.label}</SidebarGroupLabel>
+              <SidebarGroupLabel className={LABEL}>{section.label}</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu className={cn("gap-1", collapsed && "items-center")}>
                   {section.items.map((item) => (
@@ -112,6 +114,16 @@ export function AppSidebar() {
               </SidebarGroupContent>
             </SidebarGroup>
           ))}
+          {!collapsed && <SidebarConversations labelClassName={cn(LABEL, "flex h-8 items-center")} />}
+          {/* Collapsing lives at the foot of the menu, out of the way of the logo. */}
+          <SidebarMenu className={cn("mt-2 border-t border-sidebar-border pt-2", collapsed && "items-center")}>
+            <SidebarMenuItem>
+              <SidebarMenuButton onClick={toggleSidebar} tooltip={collapsed ? "Rozbalit menu" : "Sbalit menu"} className={cn(link, "h-auto py-2 text-sm text-subtle")}>
+                {collapsed ? <PanelLeftOpen className="h-5 w-5 shrink-0" /> : <PanelLeftClose className="h-5 w-5 shrink-0" />}
+                {!collapsed && <span>Sbalit menu</span>}
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
         </SidebarContent>
       </div>
 
@@ -127,9 +139,9 @@ export function AppSidebar() {
             </SidebarMenuItem>
           </SidebarMenu>
         ) : (
-          // Eli rises a third of its height above the box.
-          <div className={cn(BOX, "mt-28 px-5 pb-5 text-center")}>
-            <img src={eliImage} alt="" className="mx-auto -mt-20 h-28 w-auto" />
+          // The creature stands two thirds of its height above the box.
+          <div className={cn(BOX, "mt-24 px-5 pb-5 text-center")}>
+            <img src={advisorImage} alt="" className="mx-auto -mt-[4.5rem] h-28 w-auto" />
             <p className="mt-1 text-[0.9375rem] text-foreground">Potřebujete poradit?</p>
             <p className="mt-1 text-sm leading-snug text-muted-foreground">Projděte si cestu aplikací krok za krokem.</p>
             <button type="button" onClick={openHowTo} className="mt-3 text-sm text-primary hover:underline">
