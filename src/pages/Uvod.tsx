@@ -109,7 +109,6 @@ export default function Uvod() {
   const [savingId, setSavingId] = useState<string | null>(null);
   const [saveToLesson, setSaveToLesson] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
-  const [showAll, setShowAll] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
 
   const people = chat.students;
@@ -176,7 +175,7 @@ export default function Uvod() {
   // ─── Home ──────────────────────────────────────────────────────────────────
   if (!conversationId) {
     const hello = greeting(new Date().getHours());
-    const recent = showAll ? conversations : conversations.slice(0, RECENT_COUNT);
+    const recent = conversations.slice(0, RECENT_COUNT);
     const quick = (q: QuickStart) => {
       if (q.to) return navigate(q.to);
       if (q.ask) return send(q.ask);
@@ -282,9 +281,9 @@ export default function Uvod() {
                   ))}
                 </ul>
                 {conversations.length > RECENT_COUNT && (
-                  <button type="button" className="mt-3 text-sm text-muted-foreground hover:text-foreground" onClick={() => setShowAll((v) => !v)}>
-                    {showAll ? "Zobrazit méně" : `Zobrazit všechny (${conversations.length})`}
-                  </button>
+                  <Link to="/konverzace" className="mt-3 inline-block text-sm text-muted-foreground hover:text-foreground">
+                    Zobrazit všechny
+                  </Link>
                 )}
               </section>
             )}

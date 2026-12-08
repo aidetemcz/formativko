@@ -338,7 +338,8 @@ npm run test:watch   # Vitest watch mode
   and a yellow `logo` (`TinyLogo`, followed in the menu as on sign-in by the
   yellow "Formativní modul" pill as tall as the logo's "n"), the sidebar as three floating cards (menu: logo and pill across the card,
   Vaše výuka, Hodnocení, "Vaše konverzace" — the last three, "Zobrazit
-  všechny" opens a search dialog near the top, `SidebarConversations.tsx` —
+  všechny" opens `/konverzace` (`Konverzace.tsx`: search field and the whole
+  list in the page body, like the welcome page), `SidebarConversations.tsx` —
   titles in the menu colour as body text; the menu cannot be collapsed on
   desktop — `AppLayout` holds the provider open; logo and pill are sized in em
   to fill the card; "Potřebujete poradit?" with the small advisor creature —
