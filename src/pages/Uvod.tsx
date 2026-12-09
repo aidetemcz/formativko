@@ -223,7 +223,7 @@ export default function Uvod() {
               value={draft}
               onValueChange={setDraft}
               onSend={send}
-              placeholder="Hledejte žáka, lekci nebo třídu, vyvolejte dovednost přes zavináč nebo se Tiny zeptejte na cokoliv."
+              placeholder="Zeptejte se Tiny na cokoliv nebo vyvolejte dovednost přes zavináč. Žáka, lekci nebo třídu najdete lupou."
               skill={skill}
               onSkillChange={setSkill}
               tools={<SkillMenu onPick={pickSkill} onPicked={focusField} onFile={plan.attach} reading={plan.reading} />}

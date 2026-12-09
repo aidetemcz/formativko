@@ -9,18 +9,10 @@ import { CONTEXT_LABELS, type BuddyContext } from "@/lib/buddy";
 import { getSkill, matchSkills, withSkill, type Skill, type SkillId } from "@/lib/skills";
 import { cn } from "@/lib/utils";
 
-function useDebounced(value: string, ms: number) {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const t = setTimeout(() => setDebounced(value), ms);
-    return () => clearTimeout(t);
-  }, [value, ms]);
-  return debounced;
-}
-
 /**
- * The Buddy field (zadání kap. 5.1–5.2): typing shows direct results from the
- * teacher's data, Enter asks Buddy. A context chip names the page the
+ * The Buddy field (zadání kap. 5.1–5.2): Enter asks Tiny; with `withSearch`
+ * the magnifier looks the text up in the teacher's data (only on a click,
+ * teacher's decision 9. 12. 2026, so typing does not query the database). A context chip names the page the
  * conversation started from and can be removed. With `onSkillChange`, a
  * skill picked from the plus or typed as "@lekce" shows as a chip and goes
  * to Buddy as a mention at the start of the message.
@@ -70,7 +62,6 @@ export function BuddyComposer({
   const [own, setOwn] = useState("");
   const value = controlled ?? own;
   const setValue = onValueChange ?? setOwn;
-  const [focused, setFocused] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
   // The field grows with the text, so a longer question stays readable.
   useLayoutEffect(() => {
@@ -79,8 +70,9 @@ export function BuddyComposer({
     el.style.height = "auto";
     el.style.height = `${el.scrollHeight}px`;
   }, [value]);
-  const query = useDebounced(withSearch ? value : "", 250);
-  const { data: hits = [], isFetching } = useSearchEverything(query);
+  // The text looked up with the magnifier; cleared as soon as the text changes.
+  const [query, setQuery] = useState("");
+  const { data: hits = [], isFetching } = useSearchEverything(withSearch ? query : "");
   const speech = useSpeechRecognition((text) => setValue(value ? `${value} ${text}` : text));
 
   // "@" + letters right before the caret opens the list of skills.
@@ -108,7 +100,11 @@ export function BuddyComposer({
     setValue("");
   };
 
-  const showHits = withSearch && focused && !mention && query.trim().length >= 2;
+  const showHits = withSearch && !mention && query.trim().length >= 2;
+  const search = () => {
+    setQuery(value.trim());
+    field.current?.focus();
+  };
 
   return (
     <div className="relative">
@@ -121,10 +117,20 @@ export function BuddyComposer({
         >
           <p className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-muted-foreground">
             <Search className="h-3.5 w-3.5" />
-            {isFetching && hits.length === 0 ? "Hledám…" : "Přímo v aplikaci · Enter se zeptá Tinyho"}
+            {isFetching && hits.length === 0 ? "Hledám…" : "Nalezeno v aplikaci · Enter se zeptá Tinyho"}
           </p>
           <HitList hits={hits} />
         </div>
+      )}
+      {showHits && !isFetching && hits.length === 0 && (
+        <p
+          className={cn(
+            "absolute inset-x-0 z-20 rounded-xl border bg-card px-3 py-2 text-sm text-muted-foreground shadow-lg",
+            hitsPlacement === "above" ? "bottom-full mb-2" : "top-full mt-2",
+          )}
+        >
+          V aplikaci jsem nic takového nenašel. Enter se zeptá Tinyho.
+        </p>
       )}
       {mention && options.length > 0 && (
         <ul
@@ -165,16 +171,6 @@ export function BuddyComposer({
           variant === "outline" ? "border-primary bg-transparent" : "bg-card shadow-lg shadow-foreground/5",
         )}
       >
-        {picked && (
-          <span className="mb-2 mr-2 inline-flex max-w-full items-center gap-2 rounded-full bg-primary px-3.5 py-1 text-base text-primary-foreground">
-            <span className="truncate">@{picked.id} · {picked.label}</span>
-            {onSkillChange && (
-              <button type="button" aria-label="Zrušit dovednost" onClick={() => onSkillChange(null)} className="rounded-full hover:bg-primary-foreground/10">
-                <X className="h-4 w-4" />
-              </button>
-            )}
-          </span>
-        )}
         {context && (
           <span className="mb-2 inline-flex max-w-full items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs text-brand-strong">
             <span className="truncate">
@@ -201,12 +197,11 @@ export function BuddyComposer({
           value={value}
           onChange={(e) => {
             setValue(e.target.value);
+            setQuery("");
             detectMention(e.target.value, e.target.selectionStart ?? e.target.value.length);
           }}
-          onFocus={() => setFocused(true)}
           onBlur={() =>
             setTimeout(() => {
-              setFocused(false);
               setMention(null);
             }, 150)
           }
@@ -228,6 +223,11 @@ export function BuddyComposer({
                 return;
               }
             }
+            if (e.key === "Escape" && query) {
+              e.preventDefault();
+              setQuery("");
+              return;
+            }
             // Backspace in an empty field takes the skill away.
             if (e.key === "Backspace" && !value && picked && onSkillChange) {
               onSkillChange(null);
@@ -240,7 +240,34 @@ export function BuddyComposer({
           }}
         />
         <div className="mt-1 flex items-center gap-1">
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1 text-muted-foreground">{tools}</div>
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1 text-muted-foreground">
+            {tools}
+            {withSearch && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                title="Hledat v aplikaci"
+                aria-label="Hledat v aplikaci"
+                className="rounded-full text-muted-foreground"
+                disabled={value.trim().length < 2}
+                onClick={search}
+              >
+                <Search />
+              </Button>
+            )}
+          {/* The picked skill sits in the tools row, after the magnifier. */}
+          {picked && (
+            <span className="ml-2 inline-flex min-w-0 max-w-full items-center gap-2 rounded-full bg-primary px-3.5 py-1 text-base text-primary-foreground">
+              <span className="truncate">@{picked.id} · {picked.label}</span>
+              {onSkillChange && (
+                <button type="button" aria-label="Zrušit dovednost" onClick={() => onSkillChange(null)} className="rounded-full hover:bg-primary-foreground/10">
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </span>
+          )}
+          </div>
           {speech.supported && (
             <Button
               type="button"
