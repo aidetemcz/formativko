@@ -113,11 +113,12 @@ npm run test:watch   # Vitest watch mode
   it, then the full-width field with a yellow outline
   (`BuddyComposer variant="outline"`; hint "Hledejte žáka, lekci nebo třídu,
   vyvolejte dovednost přes zavináč nebo se Tiny zeptejte na cokoliv.") and its
-  tools row — a bulb in a circle in the hint's colour for skills and a
+  tools row — an "@" in a circle in the hint's colour for skills (the bulb is Nápady's icon) and a
   paperclip without a circle for attaching a plan or ŠVP (`SkillMenu`),
-  dictate, send; four `QUICK_STARTS` cards without icons that open a page, ask Buddy or prefill the
-  field; the five most recent conversations) — **skills** (dovednosti,
-  `src/lib/skills.ts`, no imports, `/api` uses it): the bulb in the field
+  dictate, send; under it "Dovednosti": the skills as cards (label and hint)
+  in two columns, a card picks the skill in the field (it replaced the quick
+  starts, teacher's decision 9. 12. 2026); the five most recent conversations) — **skills** (dovednosti,
+  `src/lib/skills.ts`, no imports, `/api` uses it): the "@" in the field
   (`SkillMenu`: only the skills' names under "Dovednosti", roomy padding, rows spaced as the recent conversations) or typing "@" in
   the field (`BuddyComposer` `skill`/`onSkillChange`) picks one of
   `@lekce`, `@tematicky-plan`, `@hodnoceni`, `@individualizace`, `@rvp`,
