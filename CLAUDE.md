@@ -118,7 +118,7 @@ npm run test:watch   # Vitest watch mode
   dictate, send; four `QUICK_STARTS` cards without icons that open a page, ask Buddy or prefill the
   field; the five most recent conversations) — **skills** (dovednosti,
   `src/lib/skills.ts`, no imports, `/api` uses it): the bulb in the field
-  (`SkillMenu`: only the skills' names under "Dovednosti") or typing "@" in
+  (`SkillMenu`: only the skills' names under "Dovednosti", roomy padding, rows spaced as the recent conversations) or typing "@" in
   the field (`BuddyComposer` `skill`/`onSkillChange`) picks one of
   `@lekce`, `@tematicky-plan`, `@hodnoceni`, `@individualizace`, `@rvp`,
   `@didaktik`; it shows as a yellow chip in the field's text size and goes as a mention at the start
