@@ -29,7 +29,7 @@ export const SKILLS: Skill[] = [
   {
     id: "tematicky-plan",
     label: "Navrhnout tematický plán",
-    hint: "Vytvoří tematický plán na zadaný počet hodin a vytvoří jednotlivé lekce.",
+    hint: "Vytvoří tematický plán na zadaný počet hodin a vytvoří lekce.",
     placeholder: "Napište předmět, ročník a počet hodin. Třeba: „Informatika, 7. ročník, 10 hodin do pololetí.“",
     ready: true,
   },
