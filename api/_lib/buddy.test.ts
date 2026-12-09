@@ -336,6 +336,18 @@ describe("buddy-chat", () => {
     expect(JSON.stringify(requests[1].messages)).toContain("Zrakové postižení");
   });
 
+  it("knows what the app can do, never asks to confirm what was said, and plans from a total of lessons", async () => {
+    const { buddySystemPrompt } = await import("./buddy.js");
+    const system = buddySystemPrompt(null, new Date("2026-12-09"));
+    expect(system).toContain("Ty třídu, žáka, předmět ani tematický plán nezaložíš");
+    expect(system).toContain("Nikdy ho nežádej, aby to potvrdil");
+    expect(system).toContain("2. pololetí únor až červen");
+    const { thematicPlanPrompt } = await import("./prompts.js");
+    const { system: planSystem, user } = thematicPlanPrompt({ subject: "Informatika", grade: "7. ročník", months: ["únor", "březen", "duben", "květen", "červen"], hoursPerWeek: 1, totalHours: 10, outcomes: [] });
+    expect(planSystem).toContain("celkem 10 hodin");
+    expect(user).toContain("Hodin celkem: 10");
+  });
+
   it("asks for a message", async () => {
     const { res } = await chat({ message: "  " });
     expect(res.statusCode).toBe(400);

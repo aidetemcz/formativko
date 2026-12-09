@@ -8,6 +8,7 @@ import {
   THEMATIC_PLAN_SCHEMA,
   cleanTaxonomy,
   cleanThematicPlan,
+  MONTH_WEEKS,
   planHoursBudget,
   thematicPlanPrompt,
   type ThematicPlanOutput,
@@ -192,7 +193,8 @@ export const ASSISTANT_TOOLS: ToolDefinition[] = [
       trida_id: { ...nullableStr, description: "Id třídy z list_classes, když ji učitel jmenoval." },
       od: { type: "string", enum: [...SCHOOL_MONTHS] },
       do: { type: "string", enum: [...SCHOOL_MONTHS] },
-      hodin_tydne: { type: "integer", description: "Hodin předmětu týdně." },
+      hodin_tydne: { type: ["integer", "null"], description: "Hodin předmětu týdně, když je učitel řekl." },
+      hodin_celkem: { type: ["integer", "null"], description: "Celkový počet hodin nebo lekcí za období, když ho učitel řekl (např. 10 lekcí)." },
       tematicka_oblast: { ...nullableStr, description: "Tematická oblast RVP nebo téma, když se plán má soustředit jen na ni." },
       ucebnice: nullableStr,
       poznamky: { ...nullableStr, description: "Text ŠVP nebo dosavadního plánu, který učitel vložil, a jeho přání." },
@@ -362,7 +364,10 @@ export async function runAssistantTool(name: string, args: Row, h: AssistantHelp
       const from = SCHOOL_MONTHS.indexOf(args.od);
       const to = SCHOOL_MONTHS.indexOf(args.do);
       const months = SCHOOL_MONTHS.slice(Math.max(0, from), (to >= from ? to : SCHOOL_MONTHS.length - 1) + 1) as string[];
-      const hoursPerWeek = Math.min(10, Math.max(1, Math.round(Number(args.hodin_tydne) || 1)));
+      const weeks = months.reduce((n, m) => n + (MONTH_WEEKS[m] ?? 4), 0);
+      const total = Number(args.hodin_celkem) > 0 ? Math.min(400, Math.round(Number(args.hodin_celkem))) : null;
+      // A total ("10 lekcí") counts; hours per week come from it when the teacher did not say them.
+      const hoursPerWeek = Math.min(10, Math.max(1, Math.round(Number(args.hodin_tydne) || (total ? total / weeks : 1)) || 1));
       const { data: cls } = args.trida_id
         ? await h.db.from("classes").select("id, name").eq("id", args.trida_id).eq("teacher_id", h.teacherId).maybeSingle()
         : { data: null };
@@ -375,6 +380,7 @@ export async function runAssistantTool(name: string, args: Row, h: AssistantHelp
         grade: grade || gradeText,
         months,
         hoursPerWeek,
+        totalHours: total ?? undefined,
         outcomes: found.outcomes.slice(0, 80),
         area: args.tematicka_oblast ?? undefined,
         textbook: args.ucebnice ?? undefined,
@@ -401,7 +407,7 @@ export async function runAssistantTool(name: string, args: Row, h: AssistantHelp
         asistent: "07 Tematický plán",
         zobrazeni: "Učitel vidí plán jako tabulku s tlačítkem Otevřít v generátoru lekcí. Tabulku v textu neopakuj, shrň ji.",
         zdroj: `RVP ZV 2025 (data mapy znalostí), ${found.subject.name}`,
-        rozpocet_hodin: planHoursBudget(months, hoursPerWeek),
+        rozpocet_hodin: total ?? planHoursBudget(months, hoursPerWeek),
         hodin_v_planu: plan.rows.reduce((n, r) => n + r.hours, 0),
         shrnuti: plan.summary,
         temata: plan.rows.map((r) => `${r.month} ${r.week}: ${r.topic}`),
