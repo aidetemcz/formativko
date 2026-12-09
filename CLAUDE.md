@@ -135,7 +135,9 @@ npm run test:watch   # Vitest watch mode
   rows in the chosen months and outcomes from the list in RVP's wording, and
   emits a `thematic_plan` proposal; `ThematicPlanCard` shows the table like the lesson write-up (no frame,
   the chat's type, no scrollbar, no summary or "Zahodit": Tiny's text sums
-  it up) and the violet "Otevřít v generátoru lekcí" hands the rows to the wizard at step 2
+  it up; lessons numbered in order — "Hodina 1.–2." — with no months or
+  weeks, as Tiny does not know the school's calendar; no "mapa znalostí"
+  in visible text, the source is just "RVP ZV 2025") and the violet "Otevřít v generátoru lekcí" hands the rows to the wizard at step 2
   (`WizardPrefill.startStep`, `months`, `count` = hours). `@individualizace` is the teacher's
   assistant of aidetemcz/podpurna-opatreni (branch
   claude/prevod-katalogu-4c5gcn) inside Buddy: its ROLE_INSTRUCTIONS word for

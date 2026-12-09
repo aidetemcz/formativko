@@ -162,33 +162,33 @@ function ThematicPlanCard({ proposal }: { proposal: Extract<Proposal, { type: "t
     startStep: 2,
   };
   // Like the lesson write-up: no frame, the chat's type and spacing; Tiny's text above already sums the plan up.
+  // Lessons go in order: Tiny does not know the school's calendar, so no months or weeks here.
+  let next = 1;
+  const numbers = plan.rows.map((r) => {
+    const from = next;
+    next += Math.max(1, r.hours || 1);
+    return next - 1 > from ? `${from}.–${next - 1}.` : `${from}.`;
+  });
   return (
-    <div className="space-y-4 text-[0.9375rem] leading-relaxed">
+    <div className="space-y-6 pt-3 text-[0.9375rem] leading-relaxed">
       <table className="w-full border-collapse text-sm">
         <thead>
           <tr className="text-left">
-            <th className="border border-border px-2 py-1.5 font-medium">Měsíc</th>
+            <th className="border border-border px-2 py-1.5 font-medium">Hodina</th>
             <th className="border border-border px-2 py-1.5 font-medium">Téma</th>
             <th className="border border-border px-2 py-1.5 font-medium">Očekávaný výsledek</th>
-            <th className="border border-border px-2 py-1.5 text-right font-medium">Hodin</th>
           </tr>
         </thead>
         <tbody>
           {plan.rows.map((r, i) => (
             <tr key={i} className="align-top">
-              <td className="whitespace-nowrap border border-border px-2 py-1.5">
-                {r.month} {r.week}
-              </td>
+              <td className="whitespace-nowrap border border-border px-2 py-1.5">{numbers[i]}</td>
               <td className="border border-border px-2 py-1.5">{r.topic}</td>
               <td className="border border-border px-2 py-1.5">{r.svp_end}</td>
-              <td className="border border-border px-2 py-1.5 text-right">{r.hours}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="text-sm text-muted-foreground">
-        Celkem {hours} {hours === 1 ? "hodina" : hours < 5 ? "hodiny" : "hodin"}. Výsledky RVP ZV 2025 jsou doslova z dat mapy znalostí; rozdělení do ročníků je na ŠVP vaší školy.
-      </p>
       {proposal.status !== "discarded" && (
         <Button variant="secondary" onClick={() => navigate("/lekce/novy-plan", { state: prefill })} className="text-[0.9375rem]">
           <ArrowRight />
