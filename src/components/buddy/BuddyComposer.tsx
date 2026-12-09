@@ -189,10 +189,11 @@ export function BuddyComposer({
           autoFocus={autoFocus}
           ref={field}
           rows={minRows}
-          placeholder={placeholder}
+          placeholder={picked?.placeholder ?? placeholder}
           className={cn(
             "max-h-[50vh] min-h-0 w-full resize-none overflow-y-auto border-0 bg-transparent p-1 text-base leading-relaxed shadow-none focus-visible:ring-0 focus-visible:ring-offset-0",
-            variant === "outline" && "focus:placeholder:text-transparent",
+            // The skill's hint stays while typing starts; the general one clears on focus.
+            variant === "outline" && !picked && "focus:placeholder:text-transparent",
           )}
           value={value}
           onChange={(e) => {
@@ -243,18 +244,17 @@ export function BuddyComposer({
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1 text-muted-foreground">
             {tools}
             {withSearch && (
-              <Button
+              // Like the paperclip: no circle, the same size and colour.
+              <button
                 type="button"
-                variant="ghost"
-                size="icon"
                 title="Hledat v aplikaci"
                 aria-label="Hledat v aplikaci"
-                className="rounded-full text-muted-foreground"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-60"
                 disabled={value.trim().length < 2}
                 onClick={search}
               >
-                <Search />
-              </Button>
+                <Search className="h-5 w-5" aria-hidden="true" />
+              </button>
             )}
           {/* The picked skill sits in the tools row, after the magnifier. */}
           {picked && (

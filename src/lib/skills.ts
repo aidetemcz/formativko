@@ -10,19 +10,57 @@ export type SkillId = "lekce" | "tematicky-plan" | "hodnoceni" | "individualizac
 export interface Skill {
   id: SkillId;
   label: string;
-  /** One line under the label in the menu. */
+  /** One line under the label on the welcome page. */
   hint: string;
+  /** The field's hint once the skill is picked: how to start. */
+  placeholder: string;
   /** Skills still in preparation show in the menu but cannot be picked. */
   ready: boolean;
 }
 
 export const SKILLS: Skill[] = [
-  { id: "lekce", label: "Naplánovat lekce", hint: "Nápady na hodinu, průběh po E-U-R; cíl, kritérium a RVP doplní Tiny při uložení", ready: true },
-  { id: "tematicky-plan", label: "Navrhnout tematický plán", hint: "Rozvržení učiva do hodin s výsledky RVP ZV 2025", ready: true },
-  { id: "hodnoceni", label: "Tvořit hodnocení", hint: "Slovní hodnocení a zpětná vazba z portfolia žáka", ready: true },
-  { id: "individualizace", label: "Individualizovat", hint: "Rada a materiály podle Katalogu podpůrných opatření", ready: true },
-  { id: "rvp", label: "Poradit se s RVP", hint: "Výstupy RVP ZV 2025, kompetence, průřezová témata", ready: true },
-  { id: "didaktik", label: "Didaktický rádce", hint: "Aktivizační metody, E-U-R, 5E, reflexe a metakognice", ready: true },
+  {
+    id: "lekce",
+    label: "Naplánovat lekci",
+    hint: "Navrhne průběh hodiny aktivizační formou a propojí s RVP.",
+    placeholder: "Co chcete učit a v jaké třídě? Třeba: „Zlomky v 6. třídě, ať si žáci něco vyrobí.“",
+    ready: true,
+  },
+  {
+    id: "tematicky-plan",
+    label: "Navrhnout tematický plán",
+    hint: "Vytvoří tematický plán na zadaný počet hodin a vytvoří jednotlivé lekce.",
+    placeholder: "Napište předmět, ročník a počet hodin. Třeba: „Informatika, 7. ročník, 10 hodin do pololetí.“",
+    ready: true,
+  },
+  {
+    id: "hodnoceni",
+    label: "Navrhnout hodnocení",
+    hint: "Na základě proběhlých lekcí a důkazů o učení navrhne hodnocení.",
+    placeholder: "Pro koho a za jaké období? Třeba: „Slovní hodnocení z matematiky za 1. pololetí pro 4.A.“",
+    ready: true,
+  },
+  {
+    id: "individualizace",
+    label: "Individualizovat",
+    hint: "Poradí, jak podpořit žáka se speciálními vzdělávacími potřebami.",
+    placeholder: "Kterému žákovi a s čím chcete pomoci? Třeba: „Jak podpořit Adama při čtení delšího zadání?“",
+    ready: true,
+  },
+  {
+    id: "rvp",
+    label: "Poradit se s RVP",
+    hint: "Pomůže porozumět Rámcovému vzdělávacímu programu.",
+    placeholder: "Na co se chcete v RVP podívat? Třeba: „Jaké výsledky učení má informatika na 2. stupni?“",
+    ready: true,
+  },
+  {
+    id: "didaktik",
+    label: "Brainstormovat s didaktickým rádcem",
+    hint: "Pomůže přemýšlet nad strukturou lekce a didaktickými metodami.",
+    placeholder: "Nad čím přemýšlíte? Třeba: „Jak oživit evokaci v hodině o fotosyntéze?“",
+    ready: true,
+  },
 ];
 
 export function getSkill(id: string | null | undefined): Skill | null {
@@ -76,7 +114,7 @@ export const SKILL_TOOLS: Partial<Record<SkillId, string[]>> = {
 
 /** What the skill adds to Buddy's system prompt. */
 export const SKILL_INSTRUCTIONS: Partial<Record<SkillId, string>> = {
-  lekce: `Učitel zvolil dovednost „Naplánovat lekce“. Jde mu o lekci nebo víc lekcí.
+  lekce: `Učitel zvolil dovednost „Naplánovat lekci“. Jde mu o lekci nebo víc lekcí.
 - Jednu lekci navrhuješ ve dvou krocích: nejdřív tři nápady přes asistent_napady_lekce, pak vybraný nápad rozpracuje asistent_lekce do tabulky průběhu a popisu aktivit podle E-U-R. Na cíle, výstupy RVP ani kritéria se předem neptej: doplní je Tiny při uložení lekce.
 - Úpravu cíle, kritéria nebo průběhu existující lekce děláš přes asistent_cil, asistent_kriteria a asistent_prubeh_hodiny a ukládáš návrhem propose_lesson_update.
 - Víc lekcí z tematického plánu nebo ŠVP nepiš v chatu: zavolej start_lesson_plan.
@@ -89,7 +127,7 @@ export const SKILL_INSTRUCTIONS: Partial<Record<SkillId, string>> = {
 - Když učitel vložil ŠVP nebo dosavadní plán, předej ho celý v poznamky. Když jmenoval učebnici, předej ji.
 - Když chce plán upravit, zavolej asistenta znovu s jeho připomínkou v poznamky.
 - Lekce z plánu vzniknou až v generátoru lekcí; připomeň, že rozdělení výsledků do ročníků je na ŠVP školy.`,
-  hodnoceni: `Učitel zvolil dovednost „Tvořit hodnocení“. Jde mu o slovní hodnocení nebo zpětnou vazbu.
+  hodnoceni: `Učitel zvolil dovednost „Navrhnout hodnocení“. Jde mu o slovní hodnocení nebo zpětnou vazbu.
 - Pro jednoho žáka napiš návrh přes asistent_zpetna_vazba z jeho portfolia (důkazy, úrovně, sebehodnocení). Text nikdy nepiš sám. Kontrolu textu, který učitel vloží, dělá asistent_radce.
 - Pro celou třídu nebo víc žáků najednou nepiš hodnocení v chatu: řekni, ať otevře Hodnocení → Nové hodnocení, kde se návrhy napíšou po jednom žákovi a zůstanou jako koncepty ke schválení.
 - Když se ptá, komu chybí podklady, použij get_class_levels.
