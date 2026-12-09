@@ -318,7 +318,7 @@ export default function Uvod() {
     <AppLayout>
       {/* The column is exactly the window: messages scroll inside it, the field stays put at the bottom. */}
       <div className="mx-auto -mb-24 flex h-[calc(100dvh-4rem)] max-w-3xl flex-col md:h-[calc(100dvh-1.5rem)]">
-        <div className="-mr-3 flex-1 space-y-8 overflow-y-auto pr-3">
+        <div className="-mr-3 flex-1 space-y-8 overflow-y-auto pr-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {messages.map((m) =>
             m.role === "user" ? (
               <div key={m.id} className="ml-auto max-w-[85%] rounded-2xl bg-secondary px-4 py-2.5 text-[0.9375rem]">

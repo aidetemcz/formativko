@@ -298,13 +298,11 @@ export function ProposalCard({
       <div className="flex flex-wrap items-center gap-2">
         {proposal.status === "pending" ? (
           <>
-            <Button size="sm" onClick={onSave} disabled={saving}>
+            {/* Violet, in the answer's text size, so it does not outshine the text. */}
+            <Button variant="secondary" onClick={onSave} disabled={saving} className="text-[0.9375rem]">
               {saving ? <Loader2 className="animate-spin" /> : <Check />}
-              {saving ? "Ukládám a píšu kritéria…" : "Uložit lekci"}
+              {saving ? "Ukládám a doplňuji cíl a kritérium…" : "Uložit jako lekci"}
             </Button>
-            <span className="text-xs text-muted-foreground">
-              {proposal.plan_id ? `Do plánu ${proposal.plan_name}.` : "Do knihovny lekcí."} Kritéria a škálu pro žáky napíšou asistenti po uložení.
-            </span>
           </>
         ) : proposal.status === "saved" ? (
           <span className="flex items-center gap-1.5 text-sm">

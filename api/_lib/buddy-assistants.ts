@@ -341,14 +341,18 @@ async function designLesson(args: Row, h: AssistantHelpers) {
       scale,
     },
   });
+  // In the chat the teacher wants the lesson itself; the goal, criteria, materials, misconceptions
+  // and the exit ticket go into the saved lesson only (teacher's decision 9. 12. 2026).
   return {
-    asistenti: "01 cíl → 06 průběh hodiny",
-    ulozeni: `Pod odpovědí je tlačítko Uložit lekci (${plan ? `do plánu ${plan.name}` : "do knihovny lekcí"}). Kritéria hodnocení a škálu pro žáky napíšou asistenti 02 a 03 až po uložení.`,
+    asistenti: "asistent pro výukové cíle → asistent pro průběh hodiny",
+    ulozeni: `Pod odpovědí je tlačítko Uložit jako lekci (${plan ? `do plánu ${plan.name}` : "do knihovny lekcí"}). Cíl, kritérium, škála, materiály a propustka se do lekce doplní po uložení.`,
     jak_odpovedet:
-      "Návrh představ stručně v textu: cíl pro učitele, cíl pro žáky, úroveň a proces Nové taxonomie, kontext učení, kritérium splnění a fáze průběhu hodiny (název, minuty, metoda, co dělají žáci). Kritéria ani škálu nepiš.",
-    cil: goal,
-    dalsi_varianty_cile: variants.slice(1).map((v) => v.cil_pro_ucitele),
-    prubeh: { model: flow.model, proc: flow.why, faze: flow.phases, materialy: flow.materials, miskoncepce: flow.watch_out, propustka: flow.exit_ticket },
+      "Popiš hodinu učiteli srozumitelně, jako kolega kolegovi: jednou větou nosný nápad hodiny, pak po fázích (název fáze a minuty) dvě až tři věty, co se v ní konkrétně děje s tématem, s příkladem zadání nebo otázky. Název metody uveď jen tam, kde ji průběh použil, a vysvětli ji jednou větou na tom příkladu. Nepiš cíl, úroveň taxonomie, kontext učení, kritérium, materiály, miskoncepce ani propustku: doplní se do lekce po uložení. Na konci jednou větou nabídni, že hodinu upravíš, nebo ji učitel uloží tlačítkem Uložit jako lekci.",
+    tema: title,
+    prubeh: {
+      model: flow.model,
+      faze: flow.phases.map((p) => ({ nazev: p.name, minuty: p.minutes, metoda: p.method, ucitel: p.teacher, zaci: p.pupils })),
+    },
   };
 }
 

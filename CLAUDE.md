@@ -203,8 +203,14 @@ npm run test:watch   # Vitest watch mode
   Buddy is the agent of the formative loop: `api/_lib/buddy-assistants.ts`
   exposes the assistants as tools (`asistent_lekce` runs only 01 → 06 on the
   server for "navrhni lekci" — the teacher's idea goes to 01 as a learning
-  context, never into the goal — Buddy presents the draft in text and a
-  `lesson_draft` proposal shows only "Uložit lekci"; `saveLessonDraft`
+  context, never into the goal — Tiny presents the draft as a plain
+  description of the lesson with concrete ideas (`jak_odpovedet`; the tool
+  returns only the phases, no goal, materials, misconceptions or exit ticket —
+  those go into the saved lesson only, teacher's decision 9. 12. 2026) and a
+  `lesson_draft` proposal shows only a violet "Uložit jako lekci"; prompt 06
+  names at most two methods of the catalogue per lesson, picks them by topic,
+  age and goal (V-CH-D not by default) and describes them on a concrete
+  example; the conversation column hides its scrollbar; `saveLessonDraft`
   (`useBuddy.ts`) stores the lesson (topic, subject, RVP outcome, goal with
   taxonomy, course as `planned_activities` and `lesson_flow`) in the plan or,
   with `plan_id` null, the library, and only then calls `generate-criteria`
