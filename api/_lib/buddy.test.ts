@@ -419,7 +419,7 @@ describe("RVP for Tiny", () => {
       JSON.stringify({ subject: "Informatika", stage: null, grade: "7. ročník", query: "informační systémy", code: null }),
       {} as never,
     )) as { zdroj: string; tematicka_oblast: string; vsechny_vysledky_oblasti: boolean; vysledky: { kod: string; konec: string }[] };
-    expect(result.zdroj).toBe("RVP ZV 2025 (data mapy znalostí)");
+    expect(result.zdroj).toBe("RVP ZV 2025");
     expect(result.tematicka_oblast).toBe("Informační systémy");
     expect(result.vsechny_vysledky_oblasti).toBe(true);
     expect(result.vysledky.map((v) => v.kod)).toEqual(["INF-INF-003-ZV9-009", "INF-INF-003-ZV9-010", "INF-INF-003-ZV9-011"]);

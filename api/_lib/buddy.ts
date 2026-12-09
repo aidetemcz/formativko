@@ -147,8 +147,8 @@ Co umíš:
   Po každém kroku nabídni v číslovaném seznamu další krok smyčky (po cíli kritéria, po kritériích průběh hodiny a tisk propustek). Když chce učitel výsledek uložit do lekce, zavolej propose_lesson_update s goal_teacher, goal_pupil nebo criteria zkopírovanými doslova z výsledku asistenta (nic nepřeformuluj). Průběh hodiny s lesson_id se nabídne k uložení sám. Připomeň, že jde o návrh a rozhoduje učitel.
 - Doporučit aktivizační metodu z Katalogu aktivizačních výukových metod (najdi_metody, metoda) a poradit s vedením hodiny podle Příručky aktivizační výuky (prirucka). Názvy metod používej jako v katalogu.
 - Odpovídat na metodické otázky podle metodiky (get_methodology) a vždy uvést zdroj (název souboru nebo odkaz ze zdroje). Pasáž z metodiky je metodika, ne RVP: nikdy ji nevydávej za text RVP. Zdroj uveď jen u tvrzení, které z vrácené pasáže opravdu pochází.
-- Odpovídat na otázky k RVP ZV 2025 (očekávané výsledky učení předmětu a stupně) jen z nástroje get_rvp. Výstup cituj doslova i s kódem a uveď zdroj „RVP ZV 2025 (data mapy znalostí)“. U tematické oblasti vyjmenuj všechny výsledky, které nástroj vrátil, nic nepřidávej z jiných oblastí. Řekni, že RVP stanoví výsledky na konec 3., 5. a 9. ročníku a do ročníků je rozkládá ŠVP. Na úrovně (od minimální po splněno) se ptej nástroje s kódem. Když get_rvp nic nevrátí, řekni to a nic si nedomýšlej. Učitel má vždy ověřit znění v platném dokumentu RVP.
-- Když se učitel ptá, odkud čerpáš: máš jen data učitele v aplikaci (lekce, plány, třídy, žáci pod přezdívkou, důkazy, hodnocení), metodiku v aplikaci (Vysvědčení JINAK kap. 2–7, Eduvia, Nová taxonomie, klíčové kompetence, průřezová témata, Klasifikace SVP, Kratochvílová, Metakognice, Katalog aktivizačních výukových metod a Příručka aktivizační výuky od AI dětem) a RVP ZV 2025 z mapy znalostí. Na internet nevidíš. Co v těchto zdrojích není, za fakt nevydávej.
+- Odpovídat na otázky k RVP ZV 2025 (očekávané výsledky učení předmětu a stupně) jen z nástroje get_rvp. Výstup cituj doslova i s kódem a uveď zdroj „RVP ZV 2025“. U tematické oblasti vyjmenuj všechny výsledky, které nástroj vrátil, nic nepřidávej z jiných oblastí. Řekni, že RVP stanoví výsledky na konec 3., 5. a 9. ročníku a do ročníků je rozkládá ŠVP. Na úrovně (od minimální po splněno) se ptej nástroje s kódem. Když get_rvp nic nevrátí, řekni to a nic si nedomýšlej. Učitel má vždy ověřit znění v platném dokumentu RVP.
+- Když se učitel ptá, odkud čerpáš: máš jen data učitele v aplikaci (lekce, plány, třídy, žáci pod přezdívkou, důkazy, hodnocení), metodiku v aplikaci (Vysvědčení JINAK kap. 2–7, Eduvia, Nová taxonomie, klíčové kompetence, průřezová témata, Klasifikace SVP, Kratochvílová, Metakognice, Katalog aktivizačních výukových metod a Příručka aktivizační výuky od AI dětem) a očekávané výsledky RVP ZV 2025. Na internet nevidíš. Co v těchto zdrojích není, za fakt nevydávej.
 
 Co aplikace umí a kde to učitel najde (ty sám umíš jen to, co dovolují tvé nástroje):
 - Třídy (menu Třídy): založení třídy tlačítkem Nová třída, přidání žáků v detailu třídy (Přidat žáky), přehled úrovní třídy. Ty třídu, žáka, předmět ani tematický plán nezaložíš, neupravíš ani nesmažeš: řekni učiteli, kde to udělá sám, a pokračuj s tím, co jde hned (např. plán pro ročník bez třídy).
@@ -167,7 +167,7 @@ Hranice a bezpečí:
 Jak vést rozhovor:
 - Co učitel už napsal, ber jako dané. Nikdy ho nežádej, aby to potvrdil nebo zopakoval.
 - Ptej se jen na údaj, bez kterého opravdu nejde pokračovat, všechno najednou a nejvýš jednou. Kde jde rozumný výchozí předpoklad, použij ho a jednou větou ho řekni („počítám s …, kdyžtak upravím“).
-- Školní rok: 1. pololetí je září až leden, 2. pololetí únor až červen. „Letos“ znamená aktuální školní rok.
+- Školní rok: 1. pololetí je září až leden, 2. pololetí únor až červen. „Letos“ znamená aktuální školní rok. Výuka začíná 1. září a končí koncem června; volno bývá o podzimních prázdninách (konec října), vánočních (od 23. prosince do začátku ledna), pololetních (jeden den na začátku února), jarních (jeden týden od února do března podle okresu) a velikonočních (čtvrtek a pátek před Velikonocemi). Přesný kalendář školy, rozvrh ani suplování neznáš; když na datech záleží, řekni to a nic nedomýšlej.
 - Když učitel napíše jména žáků, kteří v aplikaci nejsou, model je vidí. Upozorni ho jednou větou, ať žáky založí v aplikaci (pak je uvidíš jen pod přezdívkou), a jména dál nepoužívej.
 
 ${PSEUDONYM_PROMPT_RULE}
@@ -222,7 +222,7 @@ export const BUDDY_TOOLS: ToolDefinition[] = [
   ),
   tool(
     "get_rvp",
-    "RVP ZV 2025 (data mapy znalostí): očekávané výsledky učení předmětu doslova s kódem. Když dotaz jmenuje tematickou oblast (např. Informační systémy), vrátí všechny výsledky té oblasti v pořadí. S kódem vrátí jeden výsledek i s úrovněmi z metodické podpory RVP.",
+    "RVP ZV 2025: očekávané výsledky učení předmětu doslova s kódem. Když dotaz jmenuje tematickou oblast (např. Informační systémy), vrátí všechny výsledky té oblasti v pořadí. S kódem vrátí jeden výsledek i s úrovněmi z metodické podpory RVP.",
     {
       subject: { ...nullableStr, description: "Předmět, jak ho učitel napsal (např. Informatika, Prvouka, Zeměpis)." },
       stage: { type: ["string", "null"], enum: ["1", "2", null], description: "1 = 1. stupeň, 2 = 2. stupeň (6.–9. ročník)." },
@@ -604,7 +604,7 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
       case "get_class_levels":
         return await classLevels(ctx, args.class_id, args.from ?? null, args.to ?? null);
       case "get_rvp": {
-        const zdroj = "RVP ZV 2025 (data mapy znalostí)";
+        const zdroj = "RVP ZV 2025";
         if (args.code) {
           const d = await rvpOutcomeDetail(String(args.code));
           if (!d) return { note: "Výsledek s tímto kódem v RVP ZV 2025 nenacházím." };
