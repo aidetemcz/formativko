@@ -135,7 +135,8 @@ export default webHandler(async (req: Request): Promise<Response> => {
         const results: SearchHit[] = [];
         const proposals: Proposal[] = [];
         let text = "";
-        send({ type: "conversation", id: conversationId });
+        // The deploy, so a browser tab on an older build offers a reload.
+        send({ type: "conversation", id: conversationId, version: process.env.VERCEL_GIT_COMMIT_SHA ?? "" });
         try {
           for (let round = 0; round < MAX_ROUNDS; round++) {
             const answer = await chatRound({

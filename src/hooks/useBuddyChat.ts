@@ -1,3 +1,4 @@
+import { isOutdated } from "@/lib/appVersion";
 import { useCallback, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useStudents } from "@/hooks/useStudents";
@@ -24,6 +25,8 @@ export function useBuddyChat({ onConversation }: { onConversation: (id: string) 
   const { data: students = [] } = useStudents();
   const [pending, setPending] = useState<PendingExchange | null>(null);
   const [sending, setSending] = useState(false);
+  /** The server runs a newer deploy than this tab, so new answers may not show in full. */
+  const [outdated, setOutdated] = useState(false);
   const abort = useRef<AbortController | null>(null);
 
   const send = useCallback(
@@ -45,6 +48,7 @@ export function useBuddyChat({ onConversation }: { onConversation: (id: string) 
             switch (event.type) {
               case "conversation":
                 conversation = event.id as string;
+                if (isOutdated(event.version)) setOutdated(true);
                 if (!conversationId) onConversation(conversation);
                 break;
               case "text":
@@ -86,5 +90,5 @@ export function useBuddyChat({ onConversation }: { onConversation: (id: string) 
     setSending(false);
   }, []);
 
-  return { send, pending, sending, reset, students };
+  return { send, pending, sending, reset, students, outdated };
 }
