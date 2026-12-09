@@ -39,8 +39,8 @@ export function AppLayout({ children }: AppLayoutProps) {
                     navigate("/", { state: { buddyContext } });
                   }
                 }}
-                title="TinyBuddy"
-                aria-label="Otevřít TinyBuddyho"
+                title="Tiny"
+                aria-label="Otevřít Tinyho"
                 className="fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-background/60 transition-transform hover:scale-105"
               >
                 <MessageCircle className="h-6 w-6" />

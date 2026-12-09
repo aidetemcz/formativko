@@ -163,7 +163,7 @@ export default function LessonDetail() {
             { label: lesson.title },
           ]}
           title={lesson.title}
-          help="Nahoře je průběh hodiny. Pak lekci přiřadíte třídě, uvidíte žáky s podpůrnými opatřeními nebo nadáním a necháte Buddyho navrhnout úpravy. Nakonec si vygenerujete arch, propustky a QR. Cíl a kritérium jsou schované dole."
+          help="Nahoře je průběh hodiny. Pak lekci přiřadíte třídě, uvidíte žáky s podpůrnými opatřeními nebo nadáním a necháte Tinyho navrhnout úpravy. Nakonec si vygenerujete arch, propustky a QR. Cíl a kritérium jsou schované dole."
           actions={
             active ? (
               <Button variant={done ? "secondary" : "outline"} onClick={toggleDone} disabled={setStatus.isPending}>

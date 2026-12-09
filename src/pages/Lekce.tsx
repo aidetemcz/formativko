@@ -237,7 +237,7 @@ export default function Lekce() {
               </Button>
             }
           >
-            Nahrajte tematický plán nebo svou část ŠVP a Buddy navrhne lekce s cíli, kritérii a průběhem hodiny.
+            Nahrajte tematický plán nebo svou část ŠVP a Tiny navrhne lekce s cíli, kritérii a průběhem hodiny.
           </EmptyState>
         ) : (
           <div className="space-y-10">

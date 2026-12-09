@@ -30,7 +30,7 @@ export function EvaluationSources({ sentences }: { sentences: EvaluationSentence
     <details className="mt-4 rounded-lg border p-3 text-sm" open>
       <summary className="cursor-pointer font-medium">Napsáno z…</summary>
       <p className="mt-1 text-xs text-muted-foreground">
-        Věty tak, jak je Buddy napsal, a záznamy, ze kterých vychází. Po vašich úpravách textu platí dál jako vodítko.
+        Věty tak, jak je Tiny napsal, a záznamy, ze kterých vychází. Po vašich úpravách textu platí dál jako vodítko.
       </p>
       <ol className="mt-3 space-y-3">
         {sentences.map((s, i) => {

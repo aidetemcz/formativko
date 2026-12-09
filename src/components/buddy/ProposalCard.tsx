@@ -170,7 +170,7 @@ function ThematicPlanCard({
     <div className="rounded-xl border border-brand/30 bg-brand-soft/40 p-3 sm:p-4">
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <Badge variant="plain" className="bg-brand-soft text-brand-strong">
-          Tematický plán · asistent 07
+          Tematický plán
         </Badge>
         <span className="text-sm text-muted-foreground">
           {[proposal.subject_name, proposal.class_name ? `třída ${proposal.class_name}` : proposal.grade, `${proposal.hours_per_week} h týdně`, `${hours} h v plánu`]

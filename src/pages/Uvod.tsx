@@ -39,7 +39,7 @@ interface QuickStart {
   skill?: SkillId;
 }
 const QUICK_STARTS: QuickStart[] = [
-  { title: "Naplánovat lekce z TP", text: "Nahrajte tematický plán nebo ŠVP a Buddy z něj připraví lekce.", to: "/lekce/novy-plan" },
+  { title: "Naplánovat lekce z TP", text: "Nahrajte tematický plán nebo ŠVP a Tiny z něj připraví lekce.", to: "/lekce/novy-plan" },
   { title: "Navrhnout lekci", text: "Cíl a průběh hodiny k výstupu RVP. Kritéria až po uložení.", prefill: "Navrhni mi lekci na 45 minut pro ", skill: "lekce" },
   { title: "Kdo mi chybí k hodnocení?", text: "Žáci a kritéria probraných lekcí, kde ještě chybí vaše úroveň.", ask: "Kdo mi chybí k hodnocení?" },
   { title: "Co čeká na schválení?", text: "Propustky, skeny, hlasové poznámky a fotky od žáků.", ask: "Co čeká na schválení?" },
@@ -56,18 +56,18 @@ const TOOL_LABELS: Record<string, string> = {
   get_class_levels: "Dívám se na úrovně třídy…",
   get_methodology: "Hledám v metodice…",
   get_rvp: "Hledám v RVP…",
-  asistent_tematicky_plan: "Asistent 07 skládá tematický plán z výstupů RVP…",
+  asistent_tematicky_plan: "Asistent pro tematický plán skládá plán z výstupů RVP…",
   najdi_metody: "Vybírám metody z katalogu…",
   potreby_zaka: "Dívám se na potřeby žáka…",
   katalog_skupiny: "Čtu Katalog podpůrných opatření…",
   metoda: "Čtu metodu v katalogu…",
   prirucka: "Hledám v příručce aktivizační výuky…",
   asistent_lekce: "Asistenti připravují návrh lekce: cíl a průběh hodiny. Kritéria a škálu napíšou až po uložení…",
-  asistent_cil: "Asistent 01 formuluje cíl…",
-  asistent_kriteria: "Asistenti 02 a 03 píšou kritéria a škálu…",
-  asistent_prubeh_hodiny: "Asistent 06 plánuje průběh hodiny…",
-  asistent_zpetna_vazba: "Asistent 04 píše zpětnou vazbu z portfolia…",
-  asistent_radce: "Rádce čte text…",
+  asistent_cil: "Asistent pro výukové cíle formuluje cíl…",
+  asistent_kriteria: "Asistent pro kritéria hodnocení píše kritérium a škálu…",
+  asistent_prubeh_hodiny: "Asistent pro průběh hodiny plánuje hodinu…",
+  asistent_zpetna_vazba: "Asistent pro slovní hodnocení píše zpětnou vazbu z portfolia…",
+  asistent_radce: "Rádce pro slovní hodnocení čte text…",
   start_lesson_plan: "Připravuji generátor lekcí…",
   propose_lesson_update: "Připravuji návrh úpravy…",
   propose_lesson_create: "Připravuji návrh lekce…",
@@ -316,9 +316,9 @@ export default function Uvod() {
   const pending = chat.pending;
   return (
     <AppLayout>
-      {/* The field sits at the bottom of the screen: the column fills the window and cancels the layout's bottom padding. */}
-      <div className="mx-auto -mb-24 flex min-h-[calc(100dvh-4rem)] max-w-3xl flex-col md:min-h-[calc(100dvh-1.5rem)]">
-        <div className="flex-1 space-y-5">
+      {/* The column is exactly the window: messages scroll inside it, the field stays put at the bottom. */}
+      <div className="mx-auto -mb-24 flex h-[calc(100dvh-4rem)] max-w-3xl flex-col md:h-[calc(100dvh-1.5rem)]">
+        <div className="-mr-3 flex-1 space-y-8 overflow-y-auto pr-3">
           {messages.map((m) =>
             m.role === "user" ? (
               <div key={m.id} className="ml-auto max-w-[85%] rounded-2xl bg-secondary px-4 py-2.5 text-[0.9375rem]">
@@ -345,7 +345,7 @@ export default function Uvod() {
                   !pending.error && (
                     <p className="flex items-center gap-2 text-sm text-muted-foreground">
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      {TOOL_LABELS[pending.data.tools?.[pending.data.tools.length - 1] ?? ""] ?? "Buddy přemýšlí…"}
+                      {TOOL_LABELS[pending.data.tools?.[pending.data.tools.length - 1] ?? ""] ?? "Tiny přemýšlí…"}
                     </p>
                   )
                 )}
@@ -362,20 +362,18 @@ export default function Uvod() {
           <div ref={bottom} />
         </div>
 
-        <div className="sticky bottom-0 mt-6 bg-background pb-4 pt-2">
+        <div className="shrink-0 pb-4 pt-4">
           <BuddyComposer
             id={FIELD_ID}
             minRows={3}
             sending={chat.sending}
             onSend={send}
-            placeholder="Napište Buddymu…"
+            placeholder="Napište Tinymu…"
             skill={skill}
             onSkillChange={setSkill}
             tools={<SkillMenu onPick={pickSkill} onPicked={focusField} />}
           />
-          <p className="mt-1.5 text-center text-xs text-muted-foreground">
-            Buddy vidí žáky jen pod přezdívkou. Změny ukáže jako návrh a uloží je, až je potvrdíte.
-          </p>
+          <p className="mt-3 text-center text-xs text-subtle">Tiny je AI a může dělat chyby. Žáky vidí pouze pod přezdívkou.</p>
         </div>
       </div>
     </AppLayout>

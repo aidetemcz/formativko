@@ -7,6 +7,7 @@ import { needsForAi } from "../src/constants/supportNeeds.js";
 import {
   BUDDY_TOOLS,
   buddySystemPrompt,
+  crisisNote,
   runTool,
   toolResultForModel,
   type BuddyContext,
@@ -117,6 +118,9 @@ export default webHandler(async (req: Request): Promise<Response> => {
       skillNote += `\n\n${individualizationPrompt(groups, note)}`;
     }
 
+    const crisis = crisisNote(question);
+    if (crisis) skillNote += `\n\n${crisis}`;
+
     const today = new Date();
     const messages: ChatMessage[] = [
       { role: "system", content: buddySystemPrompt(context, today) + (skillNote ? `\n\n${skillNote}` : "") },
@@ -181,7 +185,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
           send({ type: "done", messageId: saved?.id ?? null });
         } catch (e) {
           console.error("buddy-chat stream failed:", e);
-          send({ type: "error", message: e instanceof Error && e.message ? e.message : "Buddy teď neodpovídá." });
+          send({ type: "error", message: e instanceof Error && e.message ? e.message : "Tiny teď neodpovídá." });
         } finally {
           controller.close();
         }

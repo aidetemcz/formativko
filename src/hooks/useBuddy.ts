@@ -187,7 +187,7 @@ async function createLessonFromSnapshot(teacherId: string, planId: string | null
     lesson_id: lesson.id,
     teacher_id: teacherId,
     changed_by: "buddy",
-    summary: summary || "Nová lekce od Buddyho",
+    summary: summary || "Nová lekce od Tinyho",
     before: null,
     after: target as unknown as Json,
   });
@@ -250,7 +250,7 @@ async function saveLessonDraft(teacherId: string, draft: LessonDraft): Promise<{
     lesson_id: lesson.id,
     teacher_id: teacherId,
     changed_by: "buddy",
-    summary: draft.summary || "Nová lekce od Buddyho",
+    summary: draft.summary || "Nová lekce od Tinyho",
     before: null,
     after: { title: draft.lesson.title, description: draft.lesson.description, month: null, hours: 1, planned_activities: flowAsText(flow), goal: draft.lesson.goal, criteria: [] } as unknown as Json,
   });
@@ -376,7 +376,7 @@ export function useRevertRevision() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ lessonId, revision }: { lessonId: string; revision: LessonRevision }) => {
-      if (!revision.before) throw new Error("Lekci vytvořil Buddy. Pokud ji nechcete, smažte ji.");
+      if (!revision.before) throw new Error("Lekci vytvořil Tiny. Pokud ji nechcete, smažte ji.");
       await applyLessonSnapshot(user!.id, lessonId, revision.before, "teacher", `Vráceno: ${revision.summary}`.trim());
     },
     onSuccess: () => invalidateAfterSave(queryClient),

@@ -64,7 +64,7 @@ export default function Hodnoceni() {
       <div className="mx-auto max-w-5xl">
         <PageHeader
           title="Hodnocení"
-          help="Slovní hodnocení, které Buddy sestaví z důkazů o učení a úrovní u kritérií. Popisuje pokrok žáka místo známky. Vy ho projdete, upravíte a schválíte."
+          help="Slovní hodnocení, které Tiny sestaví z důkazů o učení a úrovní u kritérií. Popisuje pokrok žáka místo známky. Vy ho projdete, upravíte a schválíte."
           actions={batches.length > 0 ? newButton : undefined}
         />
 
@@ -72,7 +72,7 @@ export default function Hodnoceni() {
           <ListSkeleton variant="row" />
         ) : batches.length === 0 ? (
           <EmptyState icon={FileText} title="Slovní hodnocení psané za vás" action={newButton}>
-            Z důkazů o učení, které jste u žáků nasbírali, sestaví Buddy návrh hodnocení pro celou třídu najednou. Vy ho
+            Z důkazů o učení, které jste u žáků nasbírali, sestaví Tiny návrh hodnocení pro celou třídu najednou. Vy ho
             pak projdete, doladíte vlastními slovy a schválíte.
           </EmptyState>
         ) : (

@@ -130,7 +130,7 @@ function tool(name: string, description: string, properties: Record<string, unkn
 export const ASSISTANT_TOOLS: ToolDefinition[] = [
   tool(
     "asistent_lekce",
-    "Navrhne lekci podle metodiky: asistent 01 cíl (Nová taxonomie) a asistent 06 průběh hodiny. Použij vždy, když učitel chce lekci nebo hodinu. Pod odpovědí se objeví tlačítko Uložit lekci; kritéria a škálu napíšou asistenti 02 a 03 až po uložení.",
+    "Navrhne lekci podle metodiky: asistent pro výukové cíle napíše cíl (Nová taxonomie) a asistent pro průběh hodiny průběh. Použij vždy, když učitel chce lekci nebo hodinu. Pod odpovědí se objeví tlačítko Uložit lekci; kritéria a škálu napíšou asistenti 02 a 03 až po uložení.",
     {
       plan_id: { ...nullableStr, description: "Tematický plán třídy z list_plans, pokud učitel uvedl třídu a předmět. Jinak null (lekce se uloží do knihovny)." },
       nazev: { ...nullableStr, description: "Krátký název lekce, pokud ho učitel uvedl." },
@@ -145,7 +145,7 @@ export const ASSISTANT_TOOLS: ToolDefinition[] = [
   ),
   tool(
     "asistent_cil",
-    "Asistent 01 Formulace vzdělávacích cílů (Nová taxonomie). rezim: jeden = cíl pro hodinu (až tři varianty), sada = šest cílů na úrovně 1–6 pro tematický celek, kontrola = posoudí cíl učitele, rozbor = cíle k výstupu z RVP nebo ŠVP. U lekce stačí lesson_id.",
+    "Asistent pro výukové cíle (Nová taxonomie). rezim: jeden = cíl pro hodinu (až tři varianty), sada = šest cílů na úrovně 1–6 pro tematický celek, kontrola = posoudí cíl učitele, rozbor = cíle k výstupu z RVP nebo ŠVP. U lekce stačí lesson_id.",
     {
       rezim: { type: "string", enum: ["jeden", "sada", "kontrola", "rozbor"] },
       lesson_id: { ...nullableStr, description: "Lekce, ke které cíl patří; doplní předmět, ročník a výstup z RVP." },
@@ -161,7 +161,7 @@ export const ASSISTANT_TOOLS: ToolDefinition[] = [
   ),
   tool(
     "asistent_kriteria",
-    "Asistenti 02 a 03: jedno kritérium hodnocení k cíli (pro učitele a pro žáky) a znění každého kroku jeho škály pro žáky (JČTÚ, u rámce Eduvia jeho škála), varování a varianty pro žáky s potřebami. U lekce stačí lesson_id.",
+    "Asistent pro kritéria hodnocení a škálu: jedno kritérium hodnocení k cíli (pro učitele a pro žáky) a znění každého kroku jeho škály pro žáky (JČTÚ, u rámce Eduvia jeho škála), varování a varianty pro žáky s potřebami. U lekce stačí lesson_id.",
     {
       lesson_id: nullableStr,
       cil: { ...nullableStr, description: "Cíl pro učitele, když lekce není nebo jde o jiný cíl." },
@@ -173,7 +173,7 @@ export const ASSISTANT_TOOLS: ToolDefinition[] = [
   ),
   tool(
     "asistent_prubeh_hodiny",
-    "Asistent 06 Průběh hodiny: E-U-R (výchozí), 5E nebo Merrillovy principy; fáze s minutami, metodou, činností učitele a žáků, úrovní taxonomie a důkazem ke každému kritériu, materiály, miskoncepce, propustka. S lesson_id připraví návrh k uložení do lekce.",
+    "Asistent pro průběh hodiny: E-U-R (výchozí), 5E nebo Merrillovy principy; fáze s minutami, metodou, činností učitele a žáků, úrovní taxonomie a důkazem ke každému kritériu, materiály, miskoncepce, propustka. S lesson_id připraví návrh k uložení do lekce.",
     {
       lesson_id: nullableStr,
       cil: nullableStr,
@@ -186,7 +186,7 @@ export const ASSISTANT_TOOLS: ToolDefinition[] = [
   ),
   tool(
     "asistent_tematicky_plan",
-    "Asistent 07 Tematický plán: rozvrhne učivo předmětu pro ročník do měsíců a týdnů s očekávanými výsledky RVP ZV 2025 doslova (výsledky si načte sám). Návrh se učiteli ukáže jako tabulka s tlačítkem Otevřít v generátoru lekcí. Nic neukládá.",
+    "Asistent pro tematický plán: rozvrhne učivo předmětu pro ročník do měsíců a týdnů s očekávanými výsledky RVP ZV 2025 doslova (výsledky si načte sám). Návrh se učiteli ukáže jako tabulka s tlačítkem Otevřít v generátoru lekcí. Nic neukládá.",
     {
       predmet: { ...str, description: "Předmět, jak ho učitel napsal." },
       rocnik: { ...str, description: "Ročník nebo třída, např. 7. ročník, 4.B." },
@@ -202,7 +202,7 @@ export const ASSISTANT_TOOLS: ToolDefinition[] = [
   ),
   tool(
     "asistent_zpetna_vazba",
-    "Asistent 04: návrh slovní zpětné vazby nebo hodnocení na vysvědčení pro jednoho žáka z jeho portfolia (úrovně u kritérií a důkazy o učení v období). Žák jen pod přezdívkou. Nic neukládá.",
+    "Asistent pro slovní hodnocení: návrh slovní zpětné vazby nebo hodnocení na vysvědčení pro jednoho žáka z jeho portfolia (úrovně u kritérií a důkazy o učení v období). Žák jen pod přezdívkou. Nic neukládá.",
     {
       student_id: { ...str, description: "Id žáka z search nebo get_class_levels." },
       obdobi: { type: "string", enum: ["1", "2", "rok"], description: "1. pololetí, 2. pololetí, celý rok." },
@@ -211,7 +211,7 @@ export const ASSISTANT_TOOLS: ToolDefinition[] = [
       pokyny: { ...nullableStr, description: "Přání učitele (délka, na co se zaměřit)." },
     },
   ),
-  tool("asistent_radce", "Asistent 05 Rádce: zpětná vazba k textu slovního hodnocení podle Vysvědčení JINAK; nic nepřepisuje.", {
+  tool("asistent_radce", "Rádce pro slovní hodnocení: zpětná vazba k textu slovního hodnocení podle Vysvědčení JINAK; nic nepřepisuje.", {
     text: str,
     rocnik: nullableStr,
     rezim: { type: "string", enum: ["zpetna_vazba", "vysvedceni"] },
@@ -404,7 +404,7 @@ export async function runAssistantTool(name: string, args: Row, h: AssistantHelp
         plan,
       });
       return {
-        asistent: "07 Tematický plán",
+        asistent: "Asistent pro tematický plán",
         zobrazeni: "Učitel vidí plán jako tabulku s tlačítkem Otevřít v generátoru lekcí. Tabulku v textu neopakuj, shrň ji.",
         zdroj: `RVP ZV 2025 (data mapy znalostí), ${found.subject.name}`,
         rozpocet_hodin: total ?? planHoursBudget(months, hoursPerWeek),
@@ -425,7 +425,7 @@ export async function runAssistantTool(name: string, args: Row, h: AssistantHelp
         const r = await structuredCompletion<GoalCheckOutput>({ system, user, schema: GOAL_CHECK_SCHEMA, temperature: 0.2 });
         const t = cleanTaxonomy(r.level, r.process, r.dimension);
         return {
-          asistent: "01 Formulace vzdělávacích cílů – kontrola",
+          asistent: "Asistent pro výukové cíle (kontrola cíle)",
           cil: goal,
           uroven: t.level,
           proces: t.process,
@@ -455,7 +455,7 @@ export async function runAssistantTool(name: string, args: Row, h: AssistantHelp
             return goalVariants(await structuredCompletion<GoalOutput>({ system, user, schema: GOAL_SCHEMA }))[0] ?? null;
           }),
         );
-        return { asistent: "01 Formulace vzdělávacích cílů – sada pro tematický celek", cile: outs.filter(Boolean) };
+        return { asistent: "Asistent pro výukové cíle (sada cílů)", cile: outs.filter(Boolean) };
       }
       const { system, user } = goalPrompt({
         ...base,
@@ -464,7 +464,7 @@ export async function runAssistantTool(name: string, args: Row, h: AssistantHelp
       });
       const variants = goalVariants(await structuredCompletion<GoalOutput>({ system, user, schema: GOAL_SCHEMA }));
       if (!variants.length) throw new AssistantError("Cíl se nepodařilo formulovat.");
-      return { asistent: mode === "rozbor" ? "01 – rozbor výstupu" : "01 Formulace vzdělávacích cílů", varianty: variants };
+      return { asistent: mode === "rozbor" ? "Asistent pro výukové cíle (rozbor výstupu RVP)" : "Asistent pro výukové cíle", varianty: variants };
     }
 
     case "asistent_kriteria": {
@@ -482,7 +482,7 @@ export async function runAssistantTool(name: string, args: Row, h: AssistantHelp
       const r = await structuredCompletion<CriteriaOutput>({ system, user, schema: scale === "eduvia" ? criteriaSchema("eduvia") : CRITERIA_SCHEMA });
       const codes = levelCodes(scale);
       return {
-        asistent: "02 Formulace kritérií + 03 Gradace škály",
+        asistent: "Asistent pro kritéria hodnocení a škálu",
         skala: scale === "eduvia" ? "Eduvia (D, C, B−, B+, A, Z)" : "JČTÚ",
         cil: goal,
         varovani: r.warnings ?? [],
@@ -513,7 +513,7 @@ export async function runAssistantTool(name: string, args: Row, h: AssistantHelp
         h.onFlowProposal({ lesson_id: lesson.id, lesson_title: lesson.title, summary: `Průběh hodiny (${flow.model}) pro lekci ${lesson.title}`, flow: { ...flow, minutes } });
       }
       return {
-        asistent: "06 Průběh hodiny",
+        asistent: "Asistent pro průběh hodiny",
         ...(lesson ? { ulozeni: "Učitel vidí návrh s tlačítkem Uložit do lekce." } : {}),
         model: flow.model,
         proc: flow.why,
@@ -543,11 +543,11 @@ export async function runAssistantTool(name: string, args: Row, h: AssistantHelp
         },
         mode,
       );
-      if (!material) return { asistent: "04 Slovní hodnocení", poznamka: `Žák nemá v období ${period.label} žádné důkazy ani úrovně, z čeho psát.` };
+      if (!material) return { asistent: "Asistent pro slovní hodnocení", poznamka: `Žák nemá v období ${period.label} žádné důkazy ani úrovně, z čeho psát.` };
       const { system, user } = evaluationPrompt(material.input);
       const r = await structuredCompletion<EvaluationOutput>({ system, user, schema: EVALUATION_SCHEMA });
       return {
-        asistent: "04 Generování slovního hodnocení",
+        asistent: "Asistent pro slovní hodnocení",
         obdobi: period.label,
         zak: material.pupil.nickname,
         podklady: { dukazy: material.input.proofs.length, urovne: material.input.levels.length },
@@ -563,7 +563,7 @@ export async function runAssistantTool(name: string, args: Row, h: AssistantHelp
       if (!text) throw new AssistantError("Chybí text ke kontrole.");
       const r = await runReview({ text, grade, mode: args.rezim === "vysvedceni" ? "certificate" : "feedback" });
       return {
-        asistent: "05 Rádce pro formulace slovního hodnocení",
+        asistent: "Rádce pro formulace slovního hodnocení",
         co_se_povedlo: r.went_well,
         pripominky: r.comments,
         jazykove_chyby: r.language_errors,

@@ -60,7 +60,7 @@ export function useBuddyChat({ onConversation }: { onConversation: (id: string) 
                 update((p) => ({ ...p, data: { ...p.data, proposals: [...(p.data.proposals ?? []), event.proposal as Proposal] } }));
                 break;
               case "error":
-                update((p) => ({ ...p, error: (event.message as string) || "Buddy teď neodpovídá." }));
+                update((p) => ({ ...p, error: (event.message as string) || "Tiny teď neodpovídá." }));
                 break;
             }
           },
@@ -71,7 +71,7 @@ export function useBuddyChat({ onConversation }: { onConversation: (id: string) 
         setPending((p) => (p?.error ? p : null));
       } catch (e) {
         if (!controller.signal.aborted) {
-          update((p) => ({ ...p, error: e instanceof Error ? e.message : "Buddy teď neodpovídá." }));
+          update((p) => ({ ...p, error: e instanceof Error ? e.message : "Tiny teď neodpovídá." }));
         }
       } finally {
         setSending(false);

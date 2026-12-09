@@ -77,7 +77,7 @@ export default function Konverzace() {
             ))}
           </ul>
           {!isLoading && rows.length === 0 && (
-            <p className="text-p text-muted-foreground">{query ? "Nic nenalezeno." : "Zatím žádné konverzace. Zeptejte se Buddyho na úvodní stránce."}</p>
+            <p className="text-p text-muted-foreground">{query ? "Nic nenalezeno." : "Zatím žádné konverzace. Zeptejte se Tinyho na úvodní stránce."}</p>
           )}
         </section>
       </div>

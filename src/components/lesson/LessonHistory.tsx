@@ -30,10 +30,10 @@ function Entry({ lessonId, revision, latest }: { lessonId: string; revision: Les
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
         <span className="min-w-0 flex-1">
-          {revision.summary || (revision.changed_by === "buddy" ? "Změna od Buddyho" : "Změna")}
+          {revision.summary || (revision.changed_by === "buddy" ? "Změna od Tinyho" : "Změna")}
           <span className="text-muted-foreground">
             {" "}
-            · {revision.changed_by === "buddy" ? "Buddy" : "Vy"} · {new Date(revision.created_at).toLocaleString("cs-CZ", { dateStyle: "short", timeStyle: "short" })}
+            · {revision.changed_by === "buddy" ? "Tiny" : "Vy"} · {new Date(revision.created_at).toLocaleString("cs-CZ", { dateStyle: "short", timeStyle: "short" })}
           </span>
         </span>
         {revision.before && (
@@ -66,7 +66,7 @@ function Entry({ lessonId, revision, latest }: { lessonId: string; revision: Les
 export function LessonHistory({ lessonId }: { lessonId: string }) {
   const { data: revisions = [] } = useLessonRevisions(lessonId);
   if (revisions.length === 0) {
-    return <p className="text-sm text-muted-foreground">Zatím žádné změny od Buddyho. Každou, kterou uložíte, tu uvidíte a můžete ji vrátit.</p>;
+    return <p className="text-sm text-muted-foreground">Zatím žádné změny od Tinyho. Každou, kterou uložíte, tu uvidíte a můžete ji vrátit.</p>;
   }
   return (
     <ul className="divide-y">

@@ -132,7 +132,7 @@ export default function HodnoceniNove() {
         <PageHeader
           breadcrumbs={[{ label: "Hodnocení", href: "/hodnoceni" }, { label: "Nové hodnocení" }]}
           title="Vygenerovat hodnocení"
-          help="Buddy navrhne slovní hodnocení vybraných žáků z důkazů o učení a úrovní u kritérií. Každý text pak projdete, upravíte a schválíte."
+          help="Tiny navrhne slovní hodnocení vybraných žáků z důkazů o učení a úrovní u kritérií. Každý text pak projdete, upravíte a schválíte."
         />
 
         <div className="space-y-6 pb-12">
@@ -362,7 +362,7 @@ export default function HodnoceniNove() {
             </label>
             <p className="flex items-start gap-2 text-xs text-muted-foreground">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              Buddy píše podle metodiky formativního hodnocení: popisuje pokrok, drží se důkazů a podporuje žáka. Tón a délka
+              Tiny píše podle metodiky formativního hodnocení: popisuje pokrok, drží se důkazů a podporuje žáka. Tón a délka
               to nepřebijí.
             </p>
           </section>

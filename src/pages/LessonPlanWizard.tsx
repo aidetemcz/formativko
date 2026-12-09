@@ -326,7 +326,7 @@ export default function LessonPlanWizard() {
         <PageHeader
           breadcrumbs={[{ label: "Lekce", href: "/lekce" }, { label: "Naplánovat lekce" }]}
           title="Naplánovat lekce"
-          help="Z tematického plánu nebo své části ŠVP navrhne Buddy lekce: cíl podle Nové taxonomie, jedno kritérium se škálou a průběh hodiny. U matematiky a informatiky se opře o mapu konceptů. Všechno pak upravíte."
+          help="Z tematického plánu nebo své části ŠVP navrhne Tiny lekce: cíl podle Nové taxonomie, jedno kritérium se škálou a průběh hodiny. U matematiky a informatiky se opře o mapu konceptů. Všechno pak upravíte."
         />
         <Steps step={step} />
 
