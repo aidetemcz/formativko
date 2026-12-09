@@ -5,6 +5,8 @@ import type { Json } from "@/integrations/supabase/types";
 import { fetchLessonDetail, lessonScale, saveLessonCriteria, saveLessonFlow, saveLessonGoal } from "@/hooks/usePlanLessons";
 import { invokeAi } from "@/lib/ai";
 import { flowAsText } from "@/lib/lessonFlow";
+import { designAsText, flowFromDesign } from "@/lib/lessonDesign";
+import { draftIndividualization } from "@/hooks/useIndividualizations";
 import {
   snapshotChanges,
   snapshotOf,
@@ -197,13 +199,40 @@ async function createLessonFromSnapshot(teacherId: string, planId: string | null
 
 type LessonDraft = Extract<Proposal, { type: "lesson_draft" }>;
 
+interface GoalFromLesson {
+  goals?: {
+    teacher: string;
+    pupil: string;
+    level: number | null;
+    process: string | null;
+    dimension: string | null;
+    contexts: string[];
+    success_criterion: string;
+    competences: { name: string; evidence: string }[];
+  }[];
+  rvpOutcome?: string;
+}
+
+/** What saving a worked-out lesson managed to add; the lesson itself is always in. */
+export interface DraftSaveResult {
+  lessonId: string;
+  goal: boolean;
+  criteria: boolean;
+  individualized: number;
+}
+
 /**
- * Save a lesson drafted in the chat (goal from assistant 01, course of the
- * lesson from 06) into its plan or the library, then let assistants 02 + 03
- * write the criteria and the pupils' scale. Returns the lesson and whether
- * the criteria are in.
+ * Save a lesson worked out in the chat into its plan or the library, then
+ * fill in what the teacher was not asked about (teacher's decision
+ * 9. 12. 2026): the RVP outcome and the goal (`formulate-goal`, mode
+ * "lesson"), the criterion with its scale (`generate-criteria`) and, when the
+ * plan's class has pupils with support groups or giftedness, a draft
+ * individualization for each (`individualize`, notes not sent). Each step
+ * that fails leaves the lesson saved; the teacher finishes it in the lesson.
  */
-async function saveLessonDraft(teacherId: string, draft: LessonDraft): Promise<{ lessonId: string; criteria: boolean }> {
+async function saveLessonDraft(teacherId: string, draft: LessonDraft, onStep?: (step: string) => void): Promise<DraftSaveResult> {
+  const design = draft.design;
+  if (!design) throw new Error("Tento starší návrh už uložit nejde. Požádejte Tinyho o nový.");
   let plan: { id: string | null; class_id: string | null; subject_id: string | null } = { id: null, class_id: null, subject_id: null };
   if (draft.plan_id) {
     const { data, error } = await supabase.from("courses").select("id, class_id, subject_id").eq("id", draft.plan_id).single();
@@ -215,9 +244,10 @@ async function saveLessonDraft(teacherId: string, draft: LessonDraft): Promise<{
     const { data } = await supabase.from("subjects").select("id").ilike("name", draft.lesson.subject_name.trim()).limit(1);
     subjectId = data?.[0]?.id ?? null;
   }
+  onStep?.("Ukládám lekci…");
   const { count } = plan.id ? await supabase.from("lessons").select("id", { count: "exact", head: true }).eq("course_id", plan.id) : { count: 0 };
-  // The draft's evidence pointed at the goal's success criterion; the real criteria come next.
-  const flow = { ...draft.flow, phases: draft.flow.phases.map((p) => ({ ...p, evidence: [] })) };
+  const text = designAsText(design);
+  const flow = flowFromDesign(design, draft.lesson.minutes);
   const { data: lesson, error } = await supabase
     .from("lessons")
     .insert({
@@ -227,48 +257,94 @@ async function saveLessonDraft(teacherId: string, draft: LessonDraft): Promise<{
       subject_id: subjectId,
       title: draft.lesson.title,
       topic: draft.lesson.topic,
-      description: draft.lesson.description,
-      rvp_outcome: draft.lesson.rvp_outcome || null,
-      hours: 1,
-      planned_activities: flowAsText(flow),
+      description: design.overview,
+      hours: draft.lesson.minutes === 90 ? 2 : 1,
+      planned_activities: text,
       position: (count ?? 0) + 1,
       status: "ready",
     })
     .select("id")
     .single();
   if (error) throw error;
-  const detail = await fetchLessonDetail(lesson.id);
-  const goalId = await saveLessonGoal(teacherId, {
-    lesson: detail,
-    goalId: null,
-    teacher: draft.lesson.goal.teacher,
-    pupil: draft.lesson.goal.pupil,
-    details: draft.lesson.goal_details,
-  });
   await saveLessonFlow(lesson.id, flow);
+  const result: DraftSaveResult = { lessonId: lesson.id, goal: false, criteria: false, individualized: 0 };
+
+  // The RVP outcome and the goal, from the lesson itself.
+  onStep?.("Hledám výstup z RVP a píšu cíl…");
+  const { data: written } = await invokeAi<GoalFromLesson>("formulate-goal", {
+    body: { mode: "lesson", subject: draft.lesson.subject_name, grade: draft.lesson.grade, lesson: `${design.title}\n${text}` },
+  });
+  const goal = written?.goals?.[0];
+  if (written?.rvpOutcome) await supabase.from("lessons").update({ rvp_outcome: written.rvpOutcome }).eq("id", lesson.id);
+  let goalId: string | null = null;
+  if (goal?.teacher) {
+    const details = {
+      mk_level: goal.level,
+      mk_process: goal.process,
+      mk_dimension: goal.dimension,
+      learning_contexts: goal.contexts ?? [],
+      success_criterion: goal.success_criterion ?? "",
+      competences: goal.competences ?? [],
+    };
+    goalId = await saveLessonGoal(teacherId, { lesson: await fetchLessonDetail(lesson.id), goalId: null, teacher: goal.teacher, pupil: goal.pupil, details });
+    result.goal = true;
+
+    // The criterion and the pupils' scale.
+    onStep?.("Píšu kritérium a škálu…");
+    const { data: generated, error: aiError } = await invokeAi<{ criteria?: { teacher: string; pupil: string; scale: Record<string, string>; svp_variants?: unknown[] }[] }>(
+      "generate-criteria",
+      {
+        body: {
+          goal: goal.teacher,
+          subject: draft.lesson.subject_name,
+          grade: draft.lesson.grade,
+          level: goal.level,
+          process: goal.process,
+          dimension: goal.dimension,
+          successCriterion: goal.success_criterion,
+          notes: `Lekce: ${design.overview}`,
+          scale: draft.lesson.level_scale,
+        },
+      },
+    );
+    const criteria = (generated?.criteria ?? []).filter((c) => c.teacher?.trim()).slice(0, 1);
+    if (!aiError && criteria.length) {
+      await saveLessonCriteria({
+        goalId,
+        existingIds: [],
+        levelScale: draft.lesson.level_scale,
+        criteria: criteria.map((c) => ({ teacher: c.teacher, pupil: c.pupil, scale: c.scale, svp_variants: (c.svp_variants ?? []) as never })),
+      });
+      result.criteria = true;
+    }
+  }
+
   await supabase.from("lesson_revisions").insert({
     lesson_id: lesson.id,
     teacher_id: teacherId,
     changed_by: "buddy",
     summary: draft.summary || "Nová lekce od Tinyho",
     before: null,
-    after: { title: draft.lesson.title, description: draft.lesson.description, month: null, hours: 1, planned_activities: flowAsText(flow), goal: draft.lesson.goal, criteria: [] } as unknown as Json,
+    after: { title: draft.lesson.title, description: design.overview, month: null, hours: 1, planned_activities: text, goal: goal ? { teacher: goal.teacher, pupil: goal.pupil } : null, criteria: [] } as unknown as Json,
   });
 
-  // Assistants 02 + 03 only now that the teacher keeps the lesson.
-  const { data: generated, error: aiError } = await invokeAi<{ criteria?: { teacher: string; pupil: string; scale: Record<string, string>; svp_variants?: unknown[] }[] }>(
-    "generate-criteria",
-    { body: draft.criteria_request },
-  );
-  const criteria = (generated?.criteria ?? []).filter((c) => c.teacher?.trim()).slice(0, 1);
-  if (aiError || criteria.length === 0) return { lessonId: lesson.id, criteria: false };
-  await saveLessonCriteria({
-    goalId,
-    existingIds: [],
-    levelScale: draft.lesson.level_scale,
-    criteria: criteria.map((c) => ({ teacher: c.teacher, pupil: c.pupil, scale: c.scale, svp_variants: (c.svp_variants ?? []) as never })),
-  });
-  return { lessonId: lesson.id, criteria: true };
+  // Individual drafts for the class's pupils with needs; they need the criterion.
+  if (result.criteria && plan.class_id) {
+    const { data: rows } = await supabase.from("class_students").select("students(id, support_groups, gifted)").eq("class_id", plan.class_id);
+    const pupils = ((rows ?? []) as unknown as { students: { id: string; support_groups: string[] | null; gifted: boolean | null } | null }[])
+      .map((r) => r.students)
+      .filter((p): p is { id: string; support_groups: string[] | null; gifted: boolean | null } => !!p && ((p.support_groups ?? []).length > 0 || !!p.gifted));
+    for (const [i, pupil] of pupils.entries()) {
+      onStep?.(`Individualizuji pro žáky s podporou (${i + 1} z ${pupils.length})…`);
+      try {
+        await draftIndividualization(teacherId, lesson.id, pupil.id, false);
+        result.individualized += 1;
+      } catch {
+        // The lesson page offers it again.
+      }
+    }
+  }
+  return result;
 }
 
 async function setProposalStatus(messageId: string, proposalId: string, status: ProposalStatus) {
@@ -290,18 +366,22 @@ function invalidateAfterSave(queryClient: ReturnType<typeof useQueryClient>) {
 }
 
 /** Save a proposal after the teacher clicked "Uložit" (zadání kap. 5.2, bod 3). Returns the lesson to open, if any. */
-/** The lesson is saved, but its criteria could not be written; the teacher adds them in the lesson. */
-export class CriteriaLaterError extends Error {
-  constructor(public lessonId: string) {
-    super("Lekce je uložená, ale kritéria se nepodařilo napsat. Doplníte je v lekci tlačítkem pro návrh kritérií.");
-  }
-}
-
 export function useSaveProposal() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ messageId, proposal }: { messageId: string | null; proposal: Proposal }): Promise<string | null> => {
+    mutationFn: async ({
+      messageId,
+      proposal,
+      onStep,
+      onDraftSaved,
+    }: {
+      messageId: string | null;
+      proposal: Proposal;
+      /** A lesson worked out in the chat: what is being filled in now. */
+      onStep?: (step: string) => void;
+      onDraftSaved?: (result: DraftSaveResult) => void;
+    }): Promise<string | null> => {
       let lessonId: string | null = null;
       if (proposal.type === "lesson_update") {
         await applyLessonSnapshot(user!.id, proposal.lesson_id, proposal.after, "buddy", proposal.summary);
@@ -310,12 +390,9 @@ export function useSaveProposal() {
         lessonId = await createLessonFromSnapshot(user!.id, proposal.plan_id, proposal.after, proposal.summary);
         if (proposal.flow) await saveLessonFlow(lessonId, proposal.flow);
       } else if (proposal.type === "lesson_draft") {
-        const saved = await saveLessonDraft(user!.id, proposal);
+        const saved = await saveLessonDraft(user!.id, proposal, onStep);
         lessonId = saved.lessonId;
-        if (!saved.criteria) {
-          if (messageId) await setProposalStatus(messageId, proposal.id, "saved");
-          throw new CriteriaLaterError(saved.lessonId);
-        }
+        onDraftSaved?.(saved);
       } else if (proposal.type === "lesson_flow") {
         await saveLessonFlow(proposal.lesson_id, proposal.flow);
         lessonId = proposal.lesson_id;
@@ -328,7 +405,6 @@ export function useSaveProposal() {
       if (messageId) await setProposalStatus(messageId, proposal.id, "saved");
       return lessonId;
     },
-    // Also after CriteriaLaterError: the lesson itself is saved.
     onSettled: () => invalidateAfterSave(queryClient),
   });
 }

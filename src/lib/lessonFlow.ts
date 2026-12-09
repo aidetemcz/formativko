@@ -18,6 +18,10 @@ export interface FlowPhase {
   pupils: string;
   level: number | null;
   evidence: { criterion: number; technique: string }[];
+  /** A lesson worked out in the chat also keeps how to lead the activity. */
+  description?: string;
+  steps?: string[];
+  prompts?: string[];
 }
 
 export interface LessonFlow {
@@ -29,6 +33,11 @@ export interface LessonFlow {
   watch_out: { misconception: string; return_in: string }[];
   exit_ticket: string;
   merrill_check: { principle: string; met: boolean; how: string }[];
+  /** From a lesson worked out in the chat (`src/lib/lessonDesign.ts`). */
+  preparation?: string[];
+  faster?: string[];
+  support?: string[];
+  tips?: string[];
 }
 
 export function flowFromMaterials(materials: unknown): LessonFlow | null {

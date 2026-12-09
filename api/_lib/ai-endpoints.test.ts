@@ -152,6 +152,25 @@ describe("formulate-goal", () => {
     expect(sent[0].user).toContain("Požadovaná úroveň: 2");
   });
 
+  it("picks the RVP outcome of a lesson worked out in the chat, then writes its goal", async () => {
+    const { searchRvp } = await import("./mapa.js");
+    const outcome = (await searchRvp({ subject: "Informatika", stage: "2", limit: 120 })).outcomes[0];
+    answers.vyber_vystupu = { code: outcome.code, why: "Žáci čtou data z jízdního řádu." };
+    answers.vyukove_cile = { goals: [{ teacher: "Žák získá z jízdního řádu informace.", pupil: "Získám…", competences: [] }] };
+    const { status, body } = await call("formulate-goal", {
+      mode: "lesson",
+      subject: "Informatika",
+      grade: "7. ročník",
+      lesson: "Dostaň se tam včas\nDvojice plánují cestu autobusem: jeden má mapu, druhý jízdní řád.",
+    });
+    expect(status).toBe(200);
+    expect(sent.map((r) => r.schema)).toEqual(["vyber_vystupu", "vyukove_cile"]);
+    expect(body.rvpOutcome).toBe(`${outcome.code} ${outcome.text}`);
+    expect(sent[1].user).toContain(outcome.code);
+    expect(sent[1].user).toContain("jeden má mapu");
+    expect(body.goals[0].teacher).toBe("Žák získá z jízdního řádu informace.");
+  });
+
   it("checks the teacher's own goal", async () => {
     answers.kontrola_cile = {
       level: 2,

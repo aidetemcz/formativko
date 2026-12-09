@@ -1178,6 +1178,253 @@ ${STYLE_GUIDE}`;
   return { system, user };
 }
 
+// ─── Nápady na lekci a rozpracovaná lekce (asistent 08, návrh 9. 12. 2026) ────
+
+/** E-U-R phases of a designed lesson. */
+export const EUR_PHASES = ["evokace", "uvedomeni", "reflexe"] as const;
+export type EurPhase = (typeof EUR_PHASES)[number];
+
+const DESIGN_KNOWLEDGE = () =>
+  knowledgeBlock([
+    { title: "Průběh lekce: E-U-R, 5E a Merrillovy první principy (Metakognice, kap. 3)", text: knowledge("data/prubeh-hodiny/03-prubeh-lekce.md") },
+    { title: "Aktivizační metody podle fází E-U-R (výběr z Katalogu aktivizačních výukových metod, AI dětem)", text: knowledge("data/didaktika/metody-podle-eur.md") },
+  ]);
+
+export interface LessonIdeasInput {
+  /** What the teacher wrote, as loosely as they wrote it. */
+  request: string;
+  subject: string;
+  grade: string;
+  minutes: number;
+  /** Titles of ideas already offered, so "vymysli další" brings new ones. */
+  avoid: string[];
+}
+
+export interface LessonIdea {
+  title: string;
+  hook: string;
+  pupils_do: string;
+  why: string;
+}
+
+export interface LessonIdeasOutput {
+  ideas: LessonIdea[];
+}
+
+export const LESSON_IDEAS_SCHEMA: JsonSchema = {
+  name: "napady_lekce",
+  schema: objectSchema({
+    ideas: {
+      type: "array",
+      items: objectSchema({
+        title: { type: "string", description: "Krátký, chytlavý název nápadu (např. „Navigátor a dispečer“)." },
+        hook: { type: "string", description: "Dvě až tři věty: o co v hodině jde, jaká situace, hra nebo problém ji nese." },
+        pupils_do: { type: "string", description: "Jedna až dvě věty: co přesně žáci dělají, s čím a v jaké formě práce." },
+        why: { type: "string", description: "Jedna věta: proč nápad funguje (co žáky vtáhne, co se při tom naučí)." },
+      }),
+    },
+  }),
+};
+
+/** Ideas first: three different lessons the teacher can pick from, no goal, no RVP. */
+export function lessonIdeasPrompt(input: LessonIdeasInput): { system: string; user: string } {
+  const system = `${DESIGN_KNOWLEDGE()}
+
+# Úkol
+
+Vystupuj jako tvořivý a zkušený učitel, který kolegovi rád nabídne nápady na hodinu. Učitel napsal stručně a ledabyle, co chce učit. Navrhni tři různé nápady na jednu vyučovací hodinu, ze kterých si vybere. Zatím nic nerozpracovávej: jde o to, aby si učitel řekl „tohle chci“.
+
+## Pravidla
+- Každý nápad stojí na jednom nosném nápadu: skutečný úkol ze života žáků, hra s rolemi, problém, příběh, záhada, soutěž s pravidly, výroba něčeho. Ne řada metod za sebou.
+- Nápady se od sebe opravdu liší: jinou situací i jinou formou práce (dvojice, skupiny, celá třída, jednotlivci). Aspoň jeden je hravý.
+- Drž se toho, co učitel napsal (téma, nástroj, aplikace, materiál). Co nenapsal, doplň rozumně podle předmětu a věku žáků.
+- Nápad musí jít udělat v běžné třídě za danou dobu s běžnými pomůckami (papír, tabule, projektor, případně zařízení s internetem, když s nimi učitel počítá).
+- Žáci v hodině tvoří, mluví a rozhodují víc než učitel.
+- Nepiš cíl, úroveň taxonomie, výstupy RVP, kritéria ani hodnocení. Název metody z podkladu uveď jen tehdy, když na ní nápad stojí.
+- Když jsou uvedené nápady, které učitel už viděl, navrhni jiné.
+- Konkrétně: místo „žáci pracují s mapou“ napiš „jeden má jen mapu, druhý jen jízdní řád a do cíle se dostanou, jen když se domluví“.
+
+## Jazyk
+Piš česky, srozumitelně a s chutí, jako kolega kolegovi. Bez obecných frází („žáci se aktivně zapojí“).
+
+${STYLE_GUIDE}`;
+  const user = lines([
+    ["Co učitel napsal", input.request],
+    ["Předmět", input.subject],
+    ["Ročník a věk žáků", input.grade],
+    ["Délka hodiny", `${input.minutes} minut`],
+    ["Nápady, které učitel už viděl (nenavrhuj je znovu)", input.avoid.join("; ")],
+  ]);
+  return { system, user };
+}
+
+export interface LessonDesignInput {
+  /** The idea the teacher picked (title and description). */
+  idea: string;
+  /** The teacher's original request. */
+  request: string;
+  subject: string;
+  grade: string;
+  minutes: number;
+  /** Changes the teacher asked for in an earlier draft. */
+  changes: string;
+}
+
+export interface LessonDesignPhase {
+  eur: EurPhase;
+  name: string;
+  minutes: number;
+  teacher: string;
+  pupils: string;
+  description: string;
+  steps: string[];
+  prompts: string[];
+}
+
+export interface LessonDesignOutput {
+  title: string;
+  topic: string;
+  overview: string;
+  develops: string;
+  social_form: string;
+  materials: string[];
+  preparation: string[];
+  phases: LessonDesignPhase[];
+  faster: string[];
+  support: string[];
+  tips: string[];
+}
+
+export const LESSON_DESIGN_SCHEMA: JsonSchema = {
+  name: "navrh_lekce",
+  schema: objectSchema({
+    title: { type: "string", description: "Název lekce, krátký a výstižný (např. „Dostaň se tam včas“)." },
+    topic: { type: "string", description: "Téma učiva několika slovy (např. „mapové zdroje a jízdní řády“)." },
+    overview: { type: "string", description: "Dvě až tři věty: o čem hodina je a co ji nese." },
+    develops: { type: "string", description: "Co hodina rozvíjí, několika slovy (např. „komunikaci a řešení problémů“)." },
+    social_form: { type: "string", description: "Forma práce (např. „dvojice, na začátku a na konci celá třída“)." },
+    materials: stringArraySchema,
+    preparation: { type: "array", items: stringSchema, description: "Co učitel připraví před hodinou, konkrétní kroky." },
+    phases: {
+      type: "array",
+      items: objectSchema({
+        eur: { type: "string", enum: [...EUR_PHASES] },
+        name: { type: "string", description: "Název aktivity (např. „Rozehřátí: čteme jízdní řád“, „Navigátor a dispečer“)." },
+        minutes: { type: "integer" },
+        teacher: { type: "string", description: "Do tabulky: co dělá vyučující, jedna až dvě věty." },
+        pupils: { type: "string", description: "Do tabulky: co dělají žáci, jedna věta." },
+        description: { type: "string", description: "Popis aktivity pro učitele: jak ji uvést a vést, s konkrétním příkladem z tématu. Několik vět." },
+        steps: { type: "array", items: stringSchema, description: "Kroky nebo pravidla aktivity s minutami, když je aktivita delší; jinak prázdné." },
+        prompts: { type: "array", items: stringSchema, description: "Otázky, které učitel položí, nebo nápovědy pro žáky, kteří se zaseknou; doslova." },
+      }),
+    },
+    faster: { type: "array", items: stringSchema, description: "Rozšíření pro rychlejší žáky." },
+    support: { type: "array", items: stringSchema, description: "Úpravy pro žáky, kteří potřebují víc podpory." },
+    tips: { type: "array", items: stringSchema, description: "Tipy z praxe: na co si dát pozor, jak hodinu protáhnout." },
+  }),
+};
+
+/** The picked idea worked out: course of the lesson as a table and the activities by E-U-R. */
+export function lessonDesignPrompt(input: LessonDesignInput): { system: string; user: string } {
+  const system = `${DESIGN_KNOWLEDGE()}
+
+# Úkol
+
+Vystupuj jako zkušený učitel a didaktik. Učitel si vybral nápad na hodinu. Rozpracuj ho do podoby, se kterou může zítra přijít do třídy: průběh hodiny po fázích E-U-R a podrobný popis aktivit. Cíl, výstupy RVP, kritéria ani hodnocení nepiš: aplikace je doplní, až si učitel lekci uloží.
+
+## Průběh (phases)
+- Hodina má fáze evokace, uvědomění a reflexe v tomto pořadí. Fáze může mít víc aktivit (každá je jedna položka phases se stejným eur). Typicky: úvod se situací a krátké rozehřátí v evokaci, hlavní aktivita v uvědomění, sdílení a reflexe na konci.
+- Součet minut se přesně rovná délce hodiny. Nejvíc času dostane hlavní aktivita a rozhovor o ní.
+- Do tabulky (teacher, pupils) piš krátce. Do description piš, jak aktivitu uvést a vést: co přesně učitel řekne nebo ukáže, s jakým materiálem žáci pracují, příklad zadání z tématu (např. „V sobotu v 10:00 máme sraz u vchodu do ZOO. Nikdo vás neveze, jedete autobusem.“).
+- U hlavní aktivity dej do steps role, pravidla a kroky s minutami (např. „Plánování (7 min). Dvojice plánují…“) a do prompts nápovědy pro žáky, kteří se zaseknou. U rozehřátí a reflexe dej do prompts otázky, které učitel položí, doslova.
+- Evokace není rozehřátí na pět minut bez návaznosti: otevře problém, ke kterému se hodina vrátí.
+- Reflexe není „Co se vám líbilo?“. Žáci porovnají, co si mysleli na začátku a co vědí teď, pojmenují, co jim pomohlo, a učitel z jejich odpovědí sepíše pravidla nebo postup. Poslední krok reflexe je krátké sebehodnocení žáků (výstupní lístek nebo propustka).
+- Metody: nejvýš dvě pojmenované metody z podkladu Aktivizační metody podle fází E-U-R, jen tam, kde se opravdu hodí; V-CH-D nevolej automaticky. Jinak popisuj konkrétní činnost.
+
+## Další části
+- materials: pomůcky včetně toho, co se tiskne, a zálohy, když nepůjde internet.
+- preparation: kroky přípravy před hodinou (výběr situace, ověření, tisk), konkrétně.
+- faster, support: dvě až tři úpravy pro rychlejší žáky a pro žáky, kteří potřebují víc podpory (bez diagnóz, podle toho, co aktivita vyžaduje).
+- tips: dva až čtyři tipy z praxe, včetně bezpečí a soukromí žáků (např. start ze školy, ne z domova).
+
+## Pravidla
+- Drž se vybraného nápadu a toho, co učitel napsal. Když učitel chce úpravy, proveď je a zbytek nech.
+- Žáci tvoří, mluví a rozhodují víc než učitel. Porozumění se ověřuje úlohou, ne otázkou „Rozumíte?“.
+- U mladších žáků (zhruba do 5. ročníku) jde ukázka před samostatným pokusem a víc příběhu a hry.
+
+## Jazyk
+Piš česky, věcně a srozumitelně, jako zkušený kolega. Činnosti popisuj konkrétně (co přesně, s čím a jak dlouho). Bez obecných frází.
+
+${STYLE_GUIDE}`;
+  const user = lines([
+    ["Vybraný nápad", input.idea],
+    ["Co učitel původně napsal", input.request],
+    ["Předmět", input.subject],
+    ["Ročník a věk žáků", input.grade],
+    ["Délka hodiny", `${input.minutes} minut`],
+    ["Úpravy, které učitel chce", input.changes],
+  ]);
+  return { system, user };
+}
+
+/** Keep phases in E-U-R order with sane minutes; the total follows the lesson's length when it is close. */
+export function cleanLessonDesign(out: LessonDesignOutput, minutes: number): LessonDesignOutput {
+  const order = (p: LessonDesignPhase) => Math.max(0, EUR_PHASES.indexOf(p.eur));
+  const phases = (out.phases ?? [])
+    .filter((p) => p.name?.trim())
+    .map((p) => ({
+      ...p,
+      eur: (EUR_PHASES as readonly string[]).includes(p.eur) ? p.eur : "uvedomeni",
+      minutes: Math.max(1, Math.round(Number(p.minutes) || 1)),
+      steps: (p.steps ?? []).filter((s) => s?.trim()),
+      prompts: (p.prompts ?? []).filter((s) => s?.trim()),
+    }))
+    .map((p, i) => ({ p, i }))
+    .sort((a, b) => order(a.p) - order(b.p) || a.i - b.i)
+    .map(({ p }) => p as LessonDesignPhase);
+  const clean = (xs: string[] | undefined) => (xs ?? []).filter((s) => s?.trim());
+  return {
+    title: (out.title ?? "").trim(),
+    topic: (out.topic ?? "").trim(),
+    overview: (out.overview ?? "").trim(),
+    develops: (out.develops ?? "").trim(),
+    social_form: (out.social_form ?? "").trim(),
+    materials: clean(out.materials),
+    preparation: clean(out.preparation),
+    phases,
+    faster: clean(out.faster),
+    support: clean(out.support),
+    tips: clean(out.tips),
+  };
+}
+
+export interface RvpPickOutput {
+  code: string;
+  why: string;
+}
+
+export const RVP_PICK_SCHEMA: JsonSchema = {
+  name: "vyber_vystupu",
+  schema: objectSchema({
+    code: { type: "string", description: "Kód jednoho výsledku ze seznamu, který lekce rozvíjí nejvíc; prázdný, když žádný nesedí." },
+    why: stringSchema,
+  }),
+};
+
+/** On saving a designed lesson: which RVP ZV 2025 outcome of the list the lesson develops most. */
+export function rvpPickPrompt(input: { lesson: string; subject: string; grade: string; outcomes: { code: string; text: string }[] }) {
+  const system = `Jsi zkušený učitel a autor ŠVP. Dostaneš popis jedné vyučovací hodiny a seznam očekávaných výsledků učení RVP ZV 2025 pro předmět a stupeň. Vyber jeden výsledek, ke kterému hodina žáky posouvá nejvíc, a vrať jeho kód přesně tak, jak je v seznamu. Když žádný nesedí, vrať prázdný kód. Do why napiš jednou větou proč.
+
+${STYLE_GUIDE}`;
+  const user = lines([
+    ["Předmět", input.subject],
+    ["Ročník", input.grade],
+    ["Hodina", input.lesson],
+    ["Výsledky RVP ZV 2025", input.outcomes.map((o) => `${o.code}: ${o.text}`).join("\n")],
+  ]);
+  return { system, user };
+}
+
 // ─── Cesta učení: kde se posunout ─────────────────────────────────────────────
 
 export interface JourneySummaryInput {
