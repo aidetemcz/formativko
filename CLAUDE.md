@@ -111,18 +111,18 @@ npm run test:watch   # Vitest watch mode
   "Historická postava" creature on the left — `src/assets/expert.svg`, its
   fireflies drift — with the greeting and "Jak vám mohu dnes pomoci?" beside
   it, then the full-width field with a yellow outline
-  (`BuddyComposer variant="outline"`; hint "Hledejte žáka, lekci nebo třídu,
-  vyvolejte dovednost přes zavináč nebo se Tiny zeptejte na cokoliv.") and its
-  tools row — an "@" in a circle in the hint's colour for skills (the bulb is Nápady's icon) and a
-  paperclip without a circle for attaching a plan or ŠVP (`SkillMenu`),
-  dictate, send; under it "Dovednosti": the skills as cards (label and hint)
+  (`BuddyComposer variant="outline"`; hint "Zeptejte se Tiny na cokoliv nebo
+  vyvolejte dovednost přes zavináč. Žáka, lekci nebo třídu najdete lupou.") and its
+  tools row — a magic wand in a circle in the hint's colour for skills (the bulb is Nápady's icon), a
+  paperclip without a circle for attaching a plan or ŠVP (`SkillMenu`), a
+  magnifier, then the picked skill's yellow chip, and dictate, send; under it "Dovednosti": the skills as cards (label and hint)
   in two columns, a card picks the skill in the field (it replaced the quick
   starts, teacher's decision 9. 12. 2026); the five most recent conversations) — **skills** (dovednosti,
-  `src/lib/skills.ts`, no imports, `/api` uses it): the "@" in the field
+  `src/lib/skills.ts`, no imports, `/api` uses it): the wand in the field
   (`SkillMenu`: only the skills' names under "Dovednosti", roomy padding, rows spaced as the recent conversations) or typing "@" in
   the field (`BuddyComposer` `skill`/`onSkillChange`) picks one of
   `@lekce`, `@tematicky-plan`, `@hodnoceni`, `@individualizace`, `@rvp`,
-  `@didaktik`; it shows as a yellow chip in the field's text size and goes as a mention at the start
+  `@didaktik`; it shows as a yellow chip in the field's text size in the tools row and goes as a mention at the start
   of the message (`withSkill`), so history keeps it. `api/buddy-chat` reads
   it with `parseSkill`, keeps only `SKILL_TOOLS[skill]` and adds
   `SKILL_INSTRUCTIONS[skill]` to the system prompt; the conversation title
@@ -184,9 +184,9 @@ npm run test:watch   # Vitest watch mode
   reads the catalogue into method cards (phase, social form, time, age,
   "Co rozvíjí") and the handbook into sections; Buddy's tools `najdi_metody`,
   `metoda`, `prirucka`; buddy-chat appends the authors' "Jak má AI asistent…"
-  notes word for word. Levels of goals stay on the New Taxonomy, not Bloom. The field shows
+  notes word for word. Levels of goals stay on the New Taxonomy, not Bloom. The magnifier shows
   direct hits from `search_everything()` (SQL function, accent-insensitive,
-  runs with the caller's rights) while typing, Enter asks Buddy, and
+  runs with the caller's rights) for the field's text, only on a click (not while typing, teacher's decision 9. 12. 2026), Enter asks Buddy, and
   `/?konverzace=<id>` shows a conversation. `api/buddy-chat` streams NDJSON
   events (`conversation`, `text`, `tool`, `results`, `proposal`, `done`,
   `error`; `webHandler` passes `application/x-ndjson` through) and runs the

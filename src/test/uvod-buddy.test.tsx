@@ -10,6 +10,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 const saveProposal = vi.fn().mockResolvedValue("l1");
 const stream = vi.fn();
+const searched = vi.fn();
 
 vi.mock("@/components/layout/AppLayout", () => ({ AppLayout: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock("@/hooks/usePageTitle", () => ({ usePageTitle: () => {} }));
@@ -24,7 +25,10 @@ vi.mock("@/hooks/useBuddy", () => ({
   useDeleteConversation: () => ({ mutate: vi.fn() }),
   useSaveProposal: () => ({ mutateAsync: saveProposal }),
   useDiscardProposal: () => ({ mutate: vi.fn() }),
-  useSearchEverything: () => ({ data: [], isFetching: false }),
+  useSearchEverything: (q: string) => {
+    searched(q);
+    return { data: [], isFetching: false };
+  },
 }));
 
 import Uvod from "@/pages/Uvod";
@@ -57,6 +61,15 @@ beforeEach(() => {
 });
 
 describe("Tiny on the welcome page", () => {
+  it("looks the text up in the app only after a click on the magnifier", () => {
+    renderPage();
+    fireEvent.change(screen.getByLabelText("Dotaz pro Tinyho"), { target: { value: "zlomky" } });
+    expect(searched).not.toHaveBeenCalledWith("zlomky");
+    fireEvent.click(screen.getByLabelText("Hledat v aplikaci"));
+    expect(searched).toHaveBeenLastCalledWith("zlomky");
+    expect(screen.getByText(/nic takového nenašel/)).toBeInTheDocument();
+  });
+
   it("sends a pseudonymised question and shows the answer with names", async () => {
     let finish: () => void = () => {};
     stream.mockImplementation(async (_name: string, _body: unknown, onEvent: (e: unknown) => void) => {
