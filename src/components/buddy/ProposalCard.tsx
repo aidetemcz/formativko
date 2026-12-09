@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { getScale, type ScaleCode } from "@/constants/scales";
 import { snapshotChanges, type LessonSnapshot, type Proposal } from "@/lib/buddy";
 import { cn } from "@/lib/utils";
+import { LessonDesignView } from "@/components/buddy/LessonDesignView";
 
 function Side({ label, children, muted }: { label: string; children: React.ReactNode; muted?: boolean }) {
   return (
@@ -284,33 +285,44 @@ export function ProposalCard({
   onSave,
   onDiscard,
   saving,
+  savingStep,
 }: {
   proposal: Proposal;
   onSave: () => void;
   onDiscard: () => void;
   saving?: boolean;
+  /** What saving a lesson worked out in the chat is filling in now. */
+  savingStep?: string | null;
 }) {
   if (proposal.type === "lesson_plan") return <LessonPlanCard proposal={proposal} onDiscard={onDiscard} />;
   if (proposal.type === "thematic_plan") return <ThematicPlanCard proposal={proposal} onDiscard={onDiscard} />;
-  // A lesson drafted in the chat: the text above is the draft, here only the button.
+  // A lesson worked out in the chat: the whole write-up, then the button.
   if (proposal.type === "lesson_draft") {
     return (
-      <div className="flex flex-wrap items-center gap-2">
-        {proposal.status === "pending" ? (
-          <>
-            {/* Violet, in the answer's text size, so it does not outshine the text. */}
-            <Button variant="secondary" onClick={onSave} disabled={saving} className="text-[0.9375rem]">
-              {saving ? <Loader2 className="animate-spin" /> : <Check />}
-              {saving ? "Ukládám a doplňuji cíl a kritérium…" : "Uložit jako lekci"}
-            </Button>
-          </>
-        ) : proposal.status === "saved" ? (
-          <span className="flex items-center gap-1.5 text-sm">
-            <Check className="h-4 w-4" /> Lekce uložena.
-          </span>
-        ) : (
-          <span className="text-sm text-muted-foreground">Zahozeno</span>
+      <div className="space-y-4">
+        {proposal.design && (
+          <LessonDesignView design={proposal.design} subject={proposal.lesson.subject_name} grade={proposal.lesson.grade ?? ""} minutes={proposal.lesson.minutes ?? 45} />
         )}
+        <div className="flex flex-wrap items-center gap-2">
+          {proposal.status === "saved" ? (
+            <span className="flex items-center gap-1.5 text-sm">
+              <Check className="h-4 w-4" /> Lekce uložena.
+            </span>
+          ) : proposal.status !== "pending" ? (
+            <span className="text-sm text-muted-foreground">Zahozeno</span>
+          ) : !proposal.design ? (
+            <span className="text-sm text-muted-foreground">Starší návrh lekce. Požádejte Tinyho o nový.</span>
+          ) : (
+            <>
+              {/* Violet, in the answer's text size, so it does not outshine the text. */}
+              <Button variant="secondary" onClick={onSave} disabled={saving} className="text-[0.9375rem]">
+                {saving ? <Loader2 className="animate-spin" /> : <Check />}
+                {savingStep || "Uložit jako lekci"}
+              </Button>
+              {savingStep && <span className="text-sm text-muted-foreground">Doplňuji výstup z RVP, cíl, kritérium a individualizaci. Chvíli to potrvá.</span>}
+            </>
+          )}
+        </div>
       </div>
     );
   }

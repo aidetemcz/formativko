@@ -1,6 +1,7 @@
 import { webHandler } from "./_lib/handler.js";
 import { BadRequest, errorResponse, field, json, requireUser } from "./_lib/http.js";
 import { structuredCompletion } from "./_lib/llm.js";
+import { rvpStageOf, searchRvp } from "./_lib/mapa.js";
 import {
   GOAL_CHECK_SCHEMA,
   GOAL_SCHEMA,
@@ -8,6 +9,9 @@ import {
   goalCheckPrompt,
   goalPrompt,
   gradeFromClassName,
+  RVP_PICK_SCHEMA,
+  rvpPickPrompt,
+  type RvpPickOutput,
   type GoalCheckOutput,
   type GoalOutput,
 } from "./_lib/prompts.js";
@@ -19,7 +23,11 @@ import {
  *   the pupils (1st person, observable verb, never „Učím se…“), level, process and dimension, two learning
  *   contexts, a success criterion and the competences it develops;
  * - `mode: "check"`: the teacher's own goal is placed on the taxonomy and,
- *   if needed, rewritten by the Key's checklist.
+ *   if needed, rewritten by the Key's checklist;
+ * - `mode: "lesson"`: a lesson worked out in the chat is being saved; the
+ *   function first picks the RVP ZV 2025 outcome the lesson develops most
+ *   (from the subject's list, verbatim with its code) and then writes the
+ *   goal with the lesson as its learning context.
  */
 export const config = { maxDuration: 60 };
 
@@ -49,13 +57,29 @@ export default webHandler(async (req: Request): Promise<Response> => {
       });
     }
 
+    // The outcome for a lesson worked out from an idea (teacher's decision 9. 12. 2026).
+    let pickedOutcome = "";
+    if (body.mode === "lesson") {
+      const lesson = field(body.lesson, 8000);
+      if (!lesson) throw new BadRequest("Chybí popis lekce.");
+      const found = await searchRvp({ subject: subject || null, stage: rvpStageOf(grade), limit: 120 }).catch(() => null);
+      if (found?.subject && found.outcomes.length) {
+        const { system, user } = rvpPickPrompt({ lesson, subject: found.subject.name, grade, outcomes: found.outcomes });
+        const pick = await structuredCompletion<RvpPickOutput>({ system, user, schema: RVP_PICK_SCHEMA, temperature: 0.2 });
+        const outcome = found.outcomes.find((o) => o.code === (pick.code ?? "").trim());
+        if (outcome) pickedOutcome = `${outcome.code} ${outcome.text}`;
+      }
+      body.rvpOutcome = pickedOutcome;
+      body.context = `Lekce, ke které se cíl píše (činnosti patří do kontextu učení, ne do formulace cíle):\n${lesson}`;
+    }
+
     const level = Number(body.level);
     const input = {
       subject,
       grade,
       rvpOutcome: field(body.rvpOutcome),
       // `rawGoal` is how the old goal editor names the teacher's own wording.
-      context: field(body.context) || field(body.rawGoal),
+      context: field(body.context, 9000) || field(body.rawGoal),
       competences: field(body.competences, 1000),
       action: field(body.action, 500),
       level: level >= 1 && level <= 6 ? level : null,
@@ -79,7 +103,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
         why: (g.why ?? "").trim(),
       }));
     if (goals.length === 0) throw new Error("AI returned no goal");
-    return json({ goals });
+    return json({ goals, rvpOutcome: pickedOutcome });
   } catch (e) {
     return errorResponse(e, "formulate-goal");
   }

@@ -119,7 +119,8 @@ export function LessonFlowCard({ lesson }: { lesson: LessonDetail }) {
     save.mutate({ lessonId: lesson.id, flow: null });
   };
 
-  if (!ready) {
+  // A lesson saved from the chat keeps its course even before it has a goal and criterion.
+  if (!ready && !saved) {
     return <p className="text-sm text-muted-foreground">Průběh hodiny navrhnete, až bude mít lekce cíl a kritérium. Najdete je dole v části „Cíl a kritérium hodnocení“.</p>;
   }
 
@@ -178,6 +179,28 @@ export function LessonFlowCard({ lesson }: { lesson: LessonDetail }) {
                 {p.method && <h3 className="font-semibold leading-snug">{p.method}</h3>}
                 {p.pupils && <p className="text-sm leading-relaxed">{p.pupils}</p>}
                 {p.teacher && <p className="text-sm leading-relaxed text-muted-foreground">Učitel: {p.teacher}</p>}
+                {(p.description || (p.steps?.length ?? 0) > 0 || (p.prompts?.length ?? 0) > 0) && (
+                  <details className="text-sm leading-relaxed">
+                    <summary className="cursor-pointer text-xs font-medium text-muted-foreground">Jak aktivitu vést</summary>
+                    <div className="mt-2 space-y-2">
+                      {p.description && <p>{p.description}</p>}
+                      {(p.steps?.length ?? 0) > 0 && (
+                        <ol className="list-decimal space-y-1 pl-5">
+                          {p.steps!.map((x, j) => (
+                            <li key={j}>{x}</li>
+                          ))}
+                        </ol>
+                      )}
+                      {(p.prompts?.length ?? 0) > 0 && (
+                        <ul className="space-y-1 border-l-2 border-border pl-3 text-muted-foreground">
+                          {p.prompts!.map((x, j) => (
+                            <li key={j}>{x}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </details>
+                )}
                 {p.evidence.length > 0 && (
                   <p className="mt-auto pt-1 text-xs text-muted-foreground">
                     Důkaz: {p.evidence.map((e) => e.technique).join("; ")}
@@ -202,6 +225,23 @@ export function LessonFlowCard({ lesson }: { lesson: LessonDetail }) {
           <p className="text-xs font-medium text-muted-foreground">Pomůcky</p>
           <p>{flow.materials.join(", ")}</p>
         </div>
+      )}
+      {[
+        ["Příprava před hodinou", flow.preparation],
+        ["Pro rychlejší žáky", flow.faster],
+        ["Pro žáky, kteří potřebují víc podpory", flow.support],
+        ["Tipy z praxe", flow.tips],
+      ].map(([label, items]) =>
+        (items as string[] | undefined)?.length ? (
+          <div key={label as string} className="text-sm">
+            <p className="text-xs font-medium text-muted-foreground">{label as string}</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5">
+              {(items as string[]).map((x, j) => (
+                <li key={j}>{x}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null,
       )}
       {flow.watch_out.length > 0 && (
         <div className="rounded-lg bg-muted/50 p-3 text-sm">

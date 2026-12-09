@@ -20,7 +20,7 @@ import {
   useSaveProposal,
 } from "@/hooks/useBuddy";
 import { useBuddyChat } from "@/hooks/useBuddyChat";
-import { CriteriaLaterError } from "@/hooks/useBuddy";
+import type { DraftSaveResult } from "@/hooks/useBuddy";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useProfile } from "@/hooks/useProfile";
 import { CONTEXT_LABELS, type BuddyContext, type BuddyMessageData, type Proposal } from "@/lib/buddy";
@@ -62,7 +62,8 @@ const TOOL_LABELS: Record<string, string> = {
   katalog_skupiny: "Čtu Katalog podpůrných opatření…",
   metoda: "Čtu metodu v katalogu…",
   prirucka: "Hledám v příručce aktivizační výuky…",
-  asistent_lekce: "Asistenti připravují návrh lekce: cíl a průběh hodiny. Kritéria a škálu napíšou až po uložení…",
+  asistent_napady_lekce: "Tiny pomocníci vymýšlejí nápady na lekci.",
+  asistent_lekce: "Tiny pomocníci připravují návrh lekce.",
   asistent_cil: "Asistent pro výukové cíle formuluje cíl…",
   asistent_kriteria: "Asistent pro kritéria hodnocení píše kritérium a škálu…",
   asistent_prubeh_hodiny: "Asistent pro průběh hodiny plánuje hodinu…",
@@ -75,6 +76,16 @@ const TOOL_LABELS: Record<string, string> = {
 };
 
 /** The teacher's message, without the skill mention at its start (the chip lives only in the field). */
+/** What saving a lesson worked out in the chat filled in, for the toast. */
+function draftSavedText(r: DraftSaveResult): string {
+  if (!r.goal) return "Výstup z RVP, cíl a kritérium se nepodařilo doplnit. Doplníte je v lekci v části Cíl a kritérium hodnocení.";
+  if (!r.criteria) return "Cíl je v lekci. Kritérium se nepodařilo napsat, doplníte ho v lekci tlačítkem pro návrh kritérií.";
+  const individual = r.individualized
+    ? ` Pro ${r.individualized} ${r.individualized === 1 ? "žáka" : "žáků"} s podporou čeká návrh individualizace ke schválení.`
+    : "";
+  return `Průběh hodiny, výstup z RVP, cíl a kritérium se škálou najdete v lekci.${individual}`;
+}
+
 function UserText({ text }: { text: string }) {
   return <>{parseSkill(text).text}</>;
 }
@@ -121,6 +132,7 @@ export default function Uvod() {
   const saveProposal = useSaveProposal();
   const discardProposal = useDiscardProposal();
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [savingStep, setSavingStep] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   // The skill picked in the field (plus or "@lekce"); it stays until the teacher removes it.
   const [skill, setSkill] = useState<SkillId | null>(null);
@@ -153,27 +165,24 @@ export default function Uvod() {
 
   const save = async (messageId: string | null, proposal: Proposal) => {
     setSavingId(proposal.id);
+    let draft: DraftSaveResult | null = null;
     try {
-      const lessonId = await saveProposal.mutateAsync({ messageId, proposal });
+      const lessonId = await saveProposal.mutateAsync({
+        messageId,
+        proposal,
+        onStep: setSavingStep,
+        onDraftSaved: (r) => (draft = r),
+      });
       toast({
         title: proposal.type === "lesson_draft" ? "Lekce uložena" : "Uloženo",
-        description:
-          proposal.type === "lesson_draft"
-            ? "Cíl, průběh hodiny, kritéria a škálu pro žáky najdete v lekci."
-            : lessonId
-              ? "Změnu najdete v lekci a vrátíte ji v historii změn."
-              : undefined,
+        description: draft ? draftSavedText(draft) : lessonId ? "Změnu najdete v lekci a vrátíte ji v historii změn." : undefined,
       });
       if (proposal.type === "lesson_draft" && lessonId) navigate(`/lekce/${lessonId}`);
     } catch (e) {
-      if (e instanceof CriteriaLaterError) {
-        toast({ title: "Lekce uložena", description: e.message });
-        navigate(`/lekce/${e.lessonId}`);
-        return;
-      }
       toast({ title: "Nepodařilo se uložit", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
     } finally {
       setSavingId(null);
+      setSavingStep(null);
     }
   };
 
@@ -185,6 +194,7 @@ export default function Uvod() {
           <ProposalCard
             proposal={p}
             saving={savingId === p.id || !messageId}
+            savingStep={savingId === p.id ? savingStep : null}
             onSave={() => save(messageId, p)}
             onDiscard={() => messageId && discardProposal.mutate({ messageId, proposalId: p.id })}
           />

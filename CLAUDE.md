@@ -201,27 +201,38 @@ npm run test:watch   # Vitest watch mode
   RVP methodological support, `rvpOutcomeDetail`). It has no web access; the system
   prompt tells it to say so rather than invent.
   Buddy is the agent of the formative loop: `api/_lib/buddy-assistants.ts`
-  exposes the assistants as tools (`asistent_lekce` runs only 01 → 06 on the
-  server for "navrhni lekci" — the teacher's idea goes to 01 as a learning
-  context, never into the goal — Tiny presents the draft as a plain
-  description of the lesson with concrete ideas (`jak_odpovedet`; the tool
-  returns only the phases, no goal, materials, misconceptions or exit ticket —
-  those go into the saved lesson only, teacher's decision 9. 12. 2026) and a
-  `lesson_draft` proposal shows only a violet "Uložit jako lekci"; prompt 06
-  names at most two methods of the catalogue per lesson, picks them by topic,
-  age and goal (V-CH-D not by default) and describes them on a concrete
-  example; the conversation column hides its scrollbar; `saveLessonDraft`
-  (`useBuddy.ts`) stores the lesson (topic, subject, RVP outcome, goal with
-  taxonomy, course as `planned_activities` and `lesson_flow`) in the plan or,
-  with `plan_id` null, the library, and only then calls `generate-criteria`
-  (02 + 03) with the draft's `criteria_request`, so brainstormed drafts cost
-  no criteria; `asistent_cil` 01: one goal, a set for
+  exposes the assistants as tools. A lesson goes in two steps (teacher's
+  decision 9. 12. 2026, after the Cowork lesson "Dostaň se tam včas";
+  assistant 08, `metodologie/asistenti/08-navrh-lekce.md`, a draft to be
+  approved): `asistent_napady_lekce` offers three ideas from the teacher's
+  loose request (`lessonIdeasPrompt`, `uz_navrzene` for more) and Tiny asks
+  which to develop; `asistent_lekce` works the picked idea out
+  (`lessonDesignPrompt`, `LESSON_DESIGN_SCHEMA`, `cleanLessonDesign`: phases
+  by E-U-R with table cells, description, steps and prompts, materials,
+  preparation, adjustments, tips) and emits a `lesson_draft` proposal with
+  `design`, which `LessonDesignView` shows under the answer like a lesson
+  write-up (table, "Popis aktivit", "Příprava", "Úpravy…") with the violet
+  "Uložit jako lekci"; Tiny's text is two or three sentences and it never
+  asks about goals or RVP first. `saveLessonDraft` (`useBuddy.ts`) stores
+  the lesson in the plan or the library (overview as description,
+  `designAsText` as course, the design as `lesson_flow` via `flowFromDesign`
+  — `LessonFlowCard` shows "Jak aktivitu vést", preparation and adjustments,
+  also before the lesson has a goal), then fills in, with the step shown on
+  the button (`onStep`): `formulate-goal` `mode: "lesson"` picks the RVP ZV
+  2025 outcome (`rvpPickPrompt`, verbatim with code into `rvp_outcome`) and
+  writes the goal, `generate-criteria` the criterion, and for a plan's class
+  `draftIndividualization` for each pupil with a support group or giftedness
+  (notes not sent). A failed step leaves the lesson saved and the toast says
+  what is missing. Prompt 06 names at most two methods of the catalogue per
+  lesson, picks them by topic, age and goal (V-CH-D not by default) and
+  describes them on a concrete example; the conversation column hides its
+  scrollbar; other tools: `asistent_cil` 01: one goal, a set for
   levels 1–6, check, analysis of an RVP outcome; `asistent_kriteria` 02 + 03;
   `asistent_prubeh_hodiny` 06, which with a lesson emits a `lesson_flow`
   proposal saved by `saveLessonFlow`; `asistent_zpetna_vazba` 04 from the
   pupil's portfolio via `buildEvaluationInput` in
   `api/_lib/evaluation-input.ts`, shared with `api/generate-evaluation`;
-  `asistent_radce` 05). The system prompt makes it call them instead of
+  `asistent_radce` 05. The system prompt makes it call them instead of
   answering itself; `propose_lesson_update` takes `goal_teacher`,
   `goal_pupil` and `criteria` word for word from them. Up to 8 tool rounds,
   `maxDuration` 300.

@@ -54,6 +54,7 @@ const BASE_TOOLS = ["search", "list_plans", "list_classes", "get_plan", "get_les
 export const SKILL_TOOLS: Partial<Record<SkillId, string[]>> = {
   lekce: [
     ...BASE_TOOLS,
+    "asistent_napady_lekce",
     "asistent_lekce",
     "asistent_cil",
     "asistent_kriteria",
@@ -76,10 +77,10 @@ export const SKILL_TOOLS: Partial<Record<SkillId, string[]>> = {
 /** What the skill adds to Buddy's system prompt. */
 export const SKILL_INSTRUCTIONS: Partial<Record<SkillId, string>> = {
   lekce: `Učitel zvolil dovednost „Naplánovat lekce“. Jde mu o lekci nebo víc lekcí.
-- Jednu lekci navrhuješ přes asistent_lekce (asistent pro výukové cíle a asistent pro průběh hodiny); výstup RVP nejdřív najdi přes get_rvp, když ho učitel nenapsal doslova. V chatu popiš hodinu srozumitelně podle jak_odpovedet; cíl, kritérium, škálu, materiály a propustku nepiš, doplní se po kliknutí na Uložit jako lekci.
+- Jednu lekci navrhuješ ve dvou krocích: nejdřív tři nápady přes asistent_napady_lekce, pak vybraný nápad rozpracuje asistent_lekce do tabulky průběhu a popisu aktivit podle E-U-R. Na cíle, výstupy RVP ani kritéria se předem neptej: doplní je Tiny při uložení lekce.
 - Úpravu cíle, kritéria nebo průběhu existující lekce děláš přes asistent_cil, asistent_kriteria a asistent_prubeh_hodiny a ukládáš návrhem propose_lesson_update.
 - Víc lekcí z tematického plánu nebo ŠVP nepiš v chatu: zavolej start_lesson_plan.
-- Když chybí předmět, ročník nebo téma, nejdřív se krátce zeptej.`,
+- Když chybí předmět nebo ročník a nejde je odhadnout, zeptej se jen na ně, jednou.`,
   "tematicky-plan": `Učitel zvolil dovednost „Navrhnout tematický plán“. Jde mu o rozvržení učiva předmětu do školního roku nebo jeho části.
 - Plán navrhuje asistent_tematicky_plan (asistent pro tematický plán): výsledky RVP ZV 2025 si načte sám a plán se učiteli ukáže jako tabulka s tlačítkem Otevřít v generátoru lekcí. Plán nikdy nepiš sám a tabulku v textu neopakuj: shrň ji v pár větách (celky po měsících, kolik hodin, co nepokrývá a upozornění).
 - Potřebuješ předmět a ročník. Třída je nepovinná: když ji učitel jmenuje a je v list_classes, předej trida_id; když v aplikaci není, udělej plán pro ročník (trida_id null) a jednou větou řekni, že třídu založí v Třídy → Nová třída. Nezdržuj se tím.

@@ -527,41 +527,53 @@ describe("formative loop in the chat", () => {
     expect(proposals[0].after.criteria).toEqual([{ id: "c1", teacher: "Najde dva rozdíly.", pupil: "Najdu dva rozdíly.", scale: { J: "a", C: "b", T: "c", U: "d" } }]);
   });
 
-  it("drafts a lesson with the goal and lesson-course assistants and shows only the lesson in the chat", async () => {
-    tables.profiles = [{ pedagogical_model: "vysvedceni_jinak" }];
-    structured.vyukove_cile = {
-      goals: [{ teacher: "Žák vyvodí závěr z dat o vyhledávání.", pupil: "Vyvodím závěr z dat.", level: 3, process: "zobecnovani", dimension: "myslenkove-postupy", contexts: ["Google Trends"], success_criterion: "s", competences: [], why: "" }],
+  it("offers lesson ideas first, without a goal or RVP", async () => {
+    structured.napady_lekce = {
+      ideas: [
+        { title: "Navigátor a dispečer", hook: "Jeden má mapu, druhý jízdní řád.", pupils_do: "Dvojice plánují cestu jen mluvením.", why: "Musí se domluvit." },
+        { title: "Krizová karta", hook: "Plán pokazí zpoždění.", pupils_do: "Skupiny hledají náhradní spoj.", why: "Řeší problém." },
+      ],
     };
-    structured.prubeh_hodiny = {
-      model: "eur", why: "", phases: [{ name: "Evokace", minutes: 45, method: "V-CH-D", teacher: "", pupils: "", level: 1, evidence: [] }],
-      materials: [], watch_out: [], exit_ticket: "", merrill_check: [],
+    const result = await run("asistent_napady_lekce", {
+      zadani: "Informatika 7. třída, mapy a jízdní řády autobusů, ať to je hravé",
+      predmet: "Informatika", rocnik: "7. ročník", minuty: 45, uz_navrzene: ["Závod k zastávce"],
+    });
+    const schemas = requests.map((r) => (r as unknown as { response_format: { json_schema: { name: string } } }).response_format.json_schema.name);
+    expect(schemas).toEqual(["napady_lekce"]);
+    expect(requests[0].messages[1].content).toContain("Závod k zastávce");
+    expect(result.napady).toHaveLength(2);
+    expect(result.napady[0]).toMatchObject({ nazev: "Navigátor a dispečer" });
+    expect(result.jak_odpovedet).toContain("Neptej se na cíle");
+  });
+
+  it("works a picked idea out into a table and E-U-R activities and leaves RVP, goal and criteria for saving", async () => {
+    tables.profiles = [{ pedagogical_model: "vysvedceni_jinak" }];
+    structured.navrh_lekce = {
+      title: "Dostaň se tam včas", topic: "jízdní řády", overview: "Dvojice plánují cestu autobusem.", develops: "komunikaci", social_form: "dvojice",
+      materials: ["projektor"], preparation: ["Vyberte cíl cesty."],
+      phases: [
+        { eur: "reflexe", name: "Sdílení a reflexe", minutes: 10, teacher: "Vede rozhovor.", pupils: "Porovnávají plány.", description: "", steps: [], prompts: ["Co vám pomohlo?"] },
+        { eur: "evokace", name: "Úvod", minutes: 5, teacher: "Představí situaci.", pupils: "Odhadují.", description: "Sraz u ZOO.", steps: [], prompts: [] },
+        { eur: "uvedomeni", name: "Navigátor a dispečer", minutes: 30, teacher: "Rozdá role.", pupils: "Plánují.", description: "Zády k sobě.", steps: ["Plánování (7 min)."], prompts: [" "] },
+      ],
+      faster: [], support: [], tips: ["Start je vždy škola."],
     };
     const proposals: Record<string, unknown>[] = [];
     const result = await run(
       "asistent_lekce",
-      {
-        plan_id: null, nazev: null, predmet: "Informatika", rocnik: "7. ročník",
-        vystup_rvp: "Získá z dat informace, interpretuje data získaná pro řešení konkrétního problému.",
-        tema: null, napad_ucitele: "Google Trends: vyhledávání dvou hiphopových skupin a prodeje jejich alb", kompetence: "k řešení problémů", minuty: 45,
-      },
+      { napad: "Navigátor a dispečer: jeden má mapu, druhý jízdní řád.", zadani: "mapy a jízdní řády", upravy: null, plan_id: null, predmet: "Informatika", rocnik: "7. ročník", minuty: 45 },
       proposals as never,
     );
     const schemas = requests.map((r) => (r as unknown as { response_format: { json_schema: { name: string } } }).response_format.json_schema.name);
-    // No criteria yet: the teacher may still reject the draft.
-    expect(schemas).toEqual(["vyukove_cile", "prubeh_hodiny"]);
-    expect(requests[0].messages[1].content).toContain("Kontext učení, který navrhl učitel");
-    expect(proposals[0]).toMatchObject({
-      type: "lesson_draft",
-      plan_id: null,
-      lesson: { goal: { teacher: "Žák vyvodí závěr z dat o vyhledávání." }, subject_name: "Informatika", rvp_outcome: expect.stringContaining("Získá z dat") },
-      flow: { minutes: 45 },
-      criteria_request: { goal: "Žák vyvodí závěr z dat o vyhledávání.", scale: "jctu" },
-    });
-    expect(result.asistenti).toMatch(/výukové cíle.*průběh hodiny/);
-    // In the chat only the lesson itself: the goal, materials and exit ticket go into the saved lesson.
-    expect(result.jak_odpovedet).toContain("Nepiš cíl");
+    // Only the lesson: no goal, no criteria until the teacher saves it.
+    expect(schemas).toEqual(["navrh_lekce"]);
+    const proposal = proposals[0] as { type: string; lesson: Record<string, unknown>; design: { phases: { eur: string; prompts: string[] }[] } };
+    expect(proposal).toMatchObject({ type: "lesson_draft", plan_id: null, lesson: { title: "Dostaň se tam včas", subject_name: "Informatika", minutes: 45, level_scale: "jctu" } });
+    expect(proposal.design.phases.map((p) => p.eur)).toEqual(["evokace", "uvedomeni", "reflexe"]);
+    expect(proposal.design.phases[1].prompts).toEqual([]);
+    expect(proposal).not.toHaveProperty("criteria_request");
+    expect(result.jak_odpovedet).toContain("Nepiš tabulku");
     expect(result).not.toHaveProperty("cil");
-    expect(JSON.stringify(result.prubeh)).not.toMatch(/materialy|propustka|miskoncepce/);
   });
 
   it("tells Tiny to design lessons only through the lesson assistant", async () => {
