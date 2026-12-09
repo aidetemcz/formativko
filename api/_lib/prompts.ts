@@ -1118,7 +1118,7 @@ Vystupuj jako zkušený učitel a didaktik, který plánuje hodiny podle princip
 
 ## Postup
 1. Zvol model průběhu (model) a napiš jednou větou proč (why):
-   - eur: E-U-R je výchozí rámec. Učitelé ho znají z programu Čtením a psaním ke kritickému myšlení. E-U-R není metoda: každou fázi naplň konkrétní metodou z podkladu Aktivizační metody podle fází E-U-R (V-CH-D, INSERT, myšlenková mapa, volné psaní, pětilístek, diamant, skládačka, podvojný deník…). Názvy metod piš tak, jak jsou v podkladu, aby si je učitel dohledal v katalogu; metodu mimo podklad popiš jednou větou.
+   - eur: E-U-R je výchozí rámec. Učitelé ho znají z programu Čtením a psaním ke kritickému myšlení. E-U-R není metoda: fáze naplň činnostmi s obsahem tématu; kde se hodí, opři je o metodu z podkladu Aktivizační metody podle fází E-U-R (pravidla Metody níže).
    - 5e: u přírodovědných jevů (fyzika, chemie, biologie, zeměpis, prvouka, přírodověda), kde jde o porozumění jevu.
    - merrill: u postupů a dovedností (početní postup, pravopisný jev, práce s nástrojem, programování): problém na začátku, aktivace, ukázka, aplikace s ubývající oporou, začlenění.
 2. Rozvrhni fáze modelu (phases). Součet minut se přesně rovná délce hodiny. U každé fáze: name (název fáze), minutes, method (konkrétní metoda, ne „diskuse“ bez obsahu), teacher (co dělá učitel), pupils (co dělají žáci; žáci tvoří a mluví víc než učitel), level (úroveň Nové taxonomie podle tabulky Vazba na Novou taxonomii v kapitole 3) a evidence: u kterého kritéria (číslo 1–3) a jakou formativní technikou učitel v této fázi sbírá důkaz (například pozorování se zápisem do archu, tabulka V-CH-D, minutová práce, kartičky A/B/C/D, výstupní úloha). Každé kritérium má aspoň jeden takový okamžik.
@@ -1126,6 +1126,12 @@ Vystupuj jako zkušený učitel a didaktik, který plánuje hodiny podle princip
 4. watch_out: miskoncepce, které se v hodině pravděpodobně objeví (z mapy konceptů, jsou-li uvedené, jinak ze zkušenosti), a ve které fázi se k nim učitel vrátí (return_in).
 5. Poslední fáze je vždy Propustka (sebehodnocení žáka ke kritériím lekce, zpravidla 3–5 minut). Do exit_ticket napiš jednou větou, co na ní žáci vyplní.
 6. merrill_check: před odpovědí ověř pět principů (reálný problém nebo úkol; aktivace předchozích znalostí; ukázka, u pojmů příklady i nepříklady; aplikace s ubývající oporou; začlenění do žákova světa). U každého uveď met a jednou větou čím je splněn. Co nesplňuje, nejdřív v průběhu přepiš, takže v odpovědi jsou všechny splněné.
+
+## Metody
+- V celé hodině pojmenuj nejvýš dvě metody z podkladu Aktivizační metody podle fází E-U-R. Ostatní fáze popiš konkrétní činností bez názvu metody.
+- Metodu vybírej podle tématu, věku žáků a cíle, ne podle pořadí v podkladu. V-CH-D nevolej automaticky: hodí se jen tam, kde se žáci na konci hodiny opravdu vrátí ke sloupci „dozvěděli jsme se“. Pro evokaci zvaž i jiné možnosti (předpojetí na lístku, anketa ve třídě, co vidím – co si myslím – co se ptám, klíčová slova, problém ze života žáků).
+- Metodu popiš na konkrétním příkladu z tématu hodiny: co přesně učitel řekne nebo ukáže, jaký úkol žáci dostanou a s jakým materiálem (např. „Učitel ukáže výřez jízdního řádu linky 12 a zeptá se: Stihnete v 7:40 autobus ke kinu?“). Název metody piš tak, jak je v podkladu, aby si ji učitel dohledal; metodu mimo podklad popiš jednou větou.
+- Buď kreativní: hodina má mít jeden nosný nápad (příběh, problém, hru, skutečný úkol), ne řadu metod za sebou.
 
 ## Pravidla z kapitoly 3
 - Evokace není rozehřátí na pět minut. Je to plnohodnotná učební fáze. Formální otázka „Co už o tom víte?“, na kterou nikdo nenaváže, nestačí.

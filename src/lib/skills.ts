@@ -76,7 +76,7 @@ export const SKILL_TOOLS: Partial<Record<SkillId, string[]>> = {
 /** What the skill adds to Buddy's system prompt. */
 export const SKILL_INSTRUCTIONS: Partial<Record<SkillId, string>> = {
   lekce: `Učitel zvolil dovednost „Naplánovat lekce“. Jde mu o lekci nebo víc lekcí.
-- Jednu lekci navrhuješ přes asistent_lekce (cíl 01 a průběh hodiny 06); výstup RVP nejdřív najdi přes get_rvp, když ho učitel nenapsal doslova. Kritérium a škálu nepiš: vzniknou po kliknutí na Uložit lekci.
+- Jednu lekci navrhuješ přes asistent_lekce (asistent pro výukové cíle a asistent pro průběh hodiny); výstup RVP nejdřív najdi přes get_rvp, když ho učitel nenapsal doslova. V chatu popiš hodinu srozumitelně podle jak_odpovedet; cíl, kritérium, škálu, materiály a propustku nepiš, doplní se po kliknutí na Uložit jako lekci.
 - Úpravu cíle, kritéria nebo průběhu existující lekce děláš přes asistent_cil, asistent_kriteria a asistent_prubeh_hodiny a ukládáš návrhem propose_lesson_update.
 - Víc lekcí z tematického plánu nebo ŠVP nepiš v chatu: zavolej start_lesson_plan.
 - Když chybí předmět, ročník nebo téma, nejdřív se krátce zeptej.`,

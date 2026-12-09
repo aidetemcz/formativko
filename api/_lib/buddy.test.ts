@@ -527,7 +527,7 @@ describe("formative loop in the chat", () => {
     expect(proposals[0].after.criteria).toEqual([{ id: "c1", teacher: "Najde dva rozdíly.", pupil: "Najdu dva rozdíly.", scale: { J: "a", C: "b", T: "c", U: "d" } }]);
   });
 
-  it("drafts a lesson through assistants 01 and 06 and leaves criteria for after saving", async () => {
+  it("drafts a lesson with the goal and lesson-course assistants and shows only the lesson in the chat", async () => {
     tables.profiles = [{ pedagogical_model: "vysvedceni_jinak" }];
     structured.vyukove_cile = {
       goals: [{ teacher: "Žák vyvodí závěr z dat o vyhledávání.", pupil: "Vyvodím závěr z dat.", level: 3, process: "zobecnovani", dimension: "myslenkove-postupy", contexts: ["Google Trends"], success_criterion: "s", competences: [], why: "" }],
@@ -557,7 +557,11 @@ describe("formative loop in the chat", () => {
       flow: { minutes: 45 },
       criteria_request: { goal: "Žák vyvodí závěr z dat o vyhledávání.", scale: "jctu" },
     });
-    expect(result.asistenti).toMatch(/01.*06/);
+    expect(result.asistenti).toMatch(/výukové cíle.*průběh hodiny/);
+    // In the chat only the lesson itself: the goal, materials and exit ticket go into the saved lesson.
+    expect(result.jak_odpovedet).toContain("Nepiš cíl");
+    expect(result).not.toHaveProperty("cil");
+    expect(JSON.stringify(result.prubeh)).not.toMatch(/materialy|propustka|miskoncepce/);
   });
 
   it("tells Tiny to design lessons only through the lesson assistant", async () => {
