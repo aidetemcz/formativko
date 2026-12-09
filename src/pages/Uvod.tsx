@@ -63,7 +63,7 @@ const TOOL_LABELS: Record<string, string> = {
   metoda: "Čtu metodu v katalogu…",
   prirucka: "Hledám v příručce aktivizační výuky…",
   asistent_napady_lekce: "Tiny pomocníci vymýšlejí nápady na lekci.",
-  asistent_lekce: "Tiny pomocníci připravují návrh lekce.",
+  asistent_lekce: "Tiny pomocníci připravují návrh lekce. Prosí Vás o strpení.",
   asistent_cil: "Asistent pro výukové cíle formuluje cíl…",
   asistent_kriteria: "Asistent pro kritéria hodnocení píše kritérium a škálu…",
   asistent_prubeh_hodiny: "Asistent pro průběh hodiny plánuje hodinu…",

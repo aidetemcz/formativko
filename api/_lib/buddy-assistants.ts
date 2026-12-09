@@ -273,7 +273,7 @@ async function lessonIdeas(args: Row) {
   return {
     asistent: "Asistent pro nápady na lekci",
     jak_odpovedet:
-      "Nabídni nápady v číslovaném seznamu: tučně název, za ním dvě až tři věty z nosny_napad a co_zaci_delaji, vlastními slovy, ale nic nepřidávej. Na konci se jednou otázkou zeptej, který nápad má rozpracovat, nebo jestli vymyslet další. Neptej se na cíle, výstupy RVP ani kritéria.",
+      "Nabídni nápady v číslovaném seznamu: tučně název, za ním dvě až tři celé věty z nosny_napad a co_zaci_delaji (ne jednu zkrácenou), ať si učitel hodinu představí; nic nepřidávej. Na konci se jednou otázkou zeptej, který nápad má rozpracovat, nebo jestli vymyslet další. Neptej se na cíle, výstupy RVP ani kritéria.",
     napady: ideas.map((i) => ({ nazev: i.title, nosny_napad: i.hook, co_zaci_delaji: i.pupils_do, proc_funguje: i.why })),
   };
 }
