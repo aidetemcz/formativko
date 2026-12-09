@@ -44,7 +44,7 @@ export function SkillMenu({
         <DropdownMenuContent
           align="start"
           side="bottom"
-          className="w-64"
+          className="w-72 space-y-0.5 rounded-xl p-4"
           onCloseAutoFocus={(e) => {
             if (picked.current) {
               e.preventDefault();
@@ -53,7 +53,7 @@ export function SkillMenu({
             picked.current = false;
           }}
         >
-          <DropdownMenuLabel className="text-xs font-semibold uppercase tracking-wider text-subtle">Dovednosti</DropdownMenuLabel>
+          <DropdownMenuLabel className="mb-2 px-2 py-0 text-xs font-semibold uppercase tracking-wider text-subtle">Dovednosti</DropdownMenuLabel>
           {SKILLS.map((s) => (
             <DropdownMenuItem
               key={s.id}
@@ -63,7 +63,8 @@ export function SkillMenu({
                 picked.current = true;
                 onPick(s.id);
               }}
-              className="font-normal"
+              // Rows spaced like the list of recent conversations.
+              className="py-0 text-p font-normal"
             >
               {s.label}
             </DropdownMenuItem>
