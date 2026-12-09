@@ -142,13 +142,7 @@ function NewLesson({ lesson }: { lesson: LessonSnapshot }) {
  * Assistant 07: the thematic plan as a table; "Otevřít v generátoru lekcí"
  * hands its rows to the wizard at the step Rozsah. Nothing is saved here.
  */
-function ThematicPlanCard({
-  proposal,
-  onDiscard,
-}: {
-  proposal: Extract<Proposal, { type: "thematic_plan" }>;
-  onDiscard: () => void;
-}) {
+function ThematicPlanCard({ proposal }: { proposal: Extract<Proposal, { type: "thematic_plan" }> }) {
   const navigate = useNavigate();
   const { plan } = proposal;
   const hours = plan.rows.reduce((n, r) => n + r.hours, 0);
@@ -167,66 +161,39 @@ function ThematicPlanCard({
     months: proposal.months,
     startStep: 2,
   };
+  // Like the lesson write-up: no frame, the chat's type and spacing; Tiny's text above already sums the plan up.
   return (
-    <div className="rounded-xl border border-brand/30 bg-brand-soft/40 p-3 sm:p-4">
-      <div className="mb-2 flex flex-wrap items-center gap-2">
-        <Badge variant="plain" className="bg-brand-soft text-brand-strong">
-          Tematický plán
-        </Badge>
-        <span className="text-sm text-muted-foreground">
-          {[proposal.subject_name, proposal.class_name ? `třída ${proposal.class_name}` : proposal.grade, `${proposal.hours_per_week} h týdně`, `${hours} h v plánu`]
-            .filter(Boolean)
-            .join(" · ")}
-        </span>
-      </div>
-      {plan.summary && <p className="mb-3 text-sm">{plan.summary}</p>}
-      <div className="mb-3 max-h-96 overflow-auto rounded-lg border">
-        <table className="w-full border-collapse text-sm">
-          <thead className="sticky top-0 bg-card">
-            <tr className="text-left text-xs uppercase tracking-wider text-muted-foreground">
-              <th className="px-2 py-1.5 font-medium">Měsíc</th>
-              <th className="px-2 py-1.5 font-medium">Téma</th>
-              <th className="px-2 py-1.5 font-medium">Očekávaný výsledek</th>
-              <th className="px-2 py-1.5 text-right font-medium">h</th>
+    <div className="space-y-4 text-[0.9375rem] leading-relaxed">
+      <table className="w-full border-collapse text-sm">
+        <thead>
+          <tr className="text-left">
+            <th className="border border-border px-2 py-1.5 font-medium">Měsíc</th>
+            <th className="border border-border px-2 py-1.5 font-medium">Téma</th>
+            <th className="border border-border px-2 py-1.5 font-medium">Očekávaný výsledek</th>
+            <th className="border border-border px-2 py-1.5 text-right font-medium">Hodin</th>
+          </tr>
+        </thead>
+        <tbody>
+          {plan.rows.map((r, i) => (
+            <tr key={i} className="align-top">
+              <td className="whitespace-nowrap border border-border px-2 py-1.5">
+                {r.month} {r.week}
+              </td>
+              <td className="border border-border px-2 py-1.5">{r.topic}</td>
+              <td className="border border-border px-2 py-1.5">{r.svp_end}</td>
+              <td className="border border-border px-2 py-1.5 text-right">{r.hours}</td>
             </tr>
-          </thead>
-          <tbody>
-            {plan.rows.map((r, i) => (
-              <tr key={i} className="border-t align-top">
-                <td className="whitespace-nowrap px-2 py-1.5 text-muted-foreground">
-                  {r.month} {r.week}
-                </td>
-                <td className="px-2 py-1.5">{r.topic}</td>
-                <td className="px-2 py-1.5 text-xs text-muted-foreground">{r.svp_end}</td>
-                <td className="px-2 py-1.5 text-right">{r.hours}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {plan.warnings.length > 0 && (
-        <ul className="mb-3 list-disc space-y-0.5 pl-5 text-sm text-muted-foreground">
-          {plan.warnings.map((w, i) => (
-            <li key={i}>{w}</li>
           ))}
-        </ul>
-      )}
-      <p className="mb-3 text-xs text-muted-foreground">
-        Výsledky RVP ZV 2025 jsou doslova z dat mapy znalostí; rozdělení do ročníků je na ŠVP vaší školy. Ověřte znění v platném RVP.
+        </tbody>
+      </table>
+      <p className="text-sm text-muted-foreground">
+        Celkem {hours} {hours === 1 ? "hodina" : hours < 5 ? "hodiny" : "hodin"}. Výsledky RVP ZV 2025 jsou doslova z dat mapy znalostí; rozdělení do ročníků je na ŠVP vaší školy.
       </p>
-      {proposal.status === "pending" ? (
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" onClick={() => navigate("/lekce/novy-plan", { state: prefill })}>
-            <Sparkles />
-            Otevřít v generátoru lekcí
-          </Button>
-          <Button size="sm" variant="outline" onClick={onDiscard}>
-            <X />
-            Zahodit
-          </Button>
-        </div>
-      ) : (
-        <span className="text-sm text-muted-foreground">Zahozeno</span>
+      {proposal.status !== "discarded" && (
+        <Button variant="secondary" onClick={() => navigate("/lekce/novy-plan", { state: prefill })} className="text-[0.9375rem]">
+          <ArrowRight />
+          Otevřít v generátoru lekcí
+        </Button>
       )}
     </div>
   );
@@ -295,7 +262,7 @@ export function ProposalCard({
   savingStep?: string | null;
 }) {
   if (proposal.type === "lesson_plan") return <LessonPlanCard proposal={proposal} onDiscard={onDiscard} />;
-  if (proposal.type === "thematic_plan") return <ThematicPlanCard proposal={proposal} onDiscard={onDiscard} />;
+  if (proposal.type === "thematic_plan") return <ThematicPlanCard proposal={proposal} />;
   // A lesson worked out in the chat: the whole write-up, then the button.
   if (proposal.type === "lesson_draft") {
     return (

@@ -377,7 +377,7 @@ export async function runAssistantTool(name: string, args: Row, h: AssistantHelp
       });
       return {
         asistent: "Asistent pro tematický plán",
-        zobrazeni: "Učitel vidí plán jako tabulku s tlačítkem Otevřít v generátoru lekcí. Tabulku v textu neopakuj, shrň ji.",
+        zobrazeni: "Pod tvou odpovědí se učiteli ukáže tabulka plánu a tlačítko Otevřít v generátoru lekcí. Tabulku v textu neopakuj, shrň ji v pár větách i s upozorněními. Neptej se, jestli plán otevřít: tlačítko je pod odpovědí.",
         zdroj: `RVP ZV 2025 (data mapy znalostí), ${found.subject.name}`,
         rozpocet_hodin: total ?? planHoursBudget(months, hoursPerWeek),
         hodin_v_planu: plan.rows.reduce((n, r) => n + r.hours, 0),
