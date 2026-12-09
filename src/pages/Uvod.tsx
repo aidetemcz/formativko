@@ -8,7 +8,7 @@ import { HitList } from "@/components/buddy/HitList";
 import { ProposalCard } from "@/components/buddy/ProposalCard";
 import { PlanAttachmentCard } from "@/components/buddy/PlanAttachment";
 import { SkillMenu } from "@/components/buddy/SkillMenu";
-import { parseSkill, type SkillId } from "@/lib/skills";
+import { SKILLS, parseSkill, type SkillId } from "@/lib/skills";
 import { usePlanAttachment } from "@/hooks/usePlanAttachment";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -28,22 +28,6 @@ import { greeting, vocative } from "@/lib/greeting";
 import expertImage from "@/assets/expert.svg";
 import { depseudonymizeAll } from "@/lib/pseudonym";
 
-/** Quick starts under the field (zadání v3 kap. 5.6): open a page, ask Buddy, or start a question. */
-interface QuickStart {
-  title: string;
-  text: string;
-  to?: string;
-  ask?: string;
-  prefill?: string;
-  /** The skill the card picks in the field. */
-  skill?: SkillId;
-}
-const QUICK_STARTS: QuickStart[] = [
-  { title: "Naplánovat lekce z TP", text: "Nahrajte tematický plán nebo ŠVP a Tiny z něj připraví lekce.", to: "/lekce/novy-plan" },
-  { title: "Navrhnout lekci", text: "Cíl a průběh hodiny k výstupu RVP. Kritéria až po uložení.", prefill: "Navrhni mi lekci na 45 minut pro ", skill: "lekce" },
-  { title: "Kdo mi chybí k hodnocení?", text: "Žáci a kritéria probraných lekcí, kde ještě chybí vaše úroveň.", ask: "Kdo mi chybí k hodnocení?" },
-  { title: "Co čeká na schválení?", text: "Propustky, skeny, hlasové poznámky a fotky od žáků.", ask: "Co čeká na schválení?" },
-];
 const RECENT_COUNT = 5;
 const FIELD_ID = "buddy-field";
 
@@ -207,11 +191,8 @@ export default function Uvod() {
   if (!conversationId) {
     const hello = greeting(new Date().getHours());
     const recent = conversations.slice(0, RECENT_COUNT);
-    const quick = (q: QuickStart) => {
-      if (q.to) return navigate(q.to);
-      if (q.ask) return send(q.ask);
-      setDraft(q.prefill ?? "");
-      if (q.skill) setSkill(q.skill);
+    const startSkill = (id: SkillId) => {
+      setSkill(id);
       focusField();
     };
     return (
@@ -254,22 +235,24 @@ export default function Uvod() {
             )}
           </div>
 
-            <section aria-labelledby="rychly-start">
-              <h2 id="rychly-start" className="mb-5 text-small uppercase tracking-[0.12em] text-muted-foreground">
-                Rychlý start
+            {/* The skills under the field, two columns; a card picks the skill in the field (teacher's decision 9. 12. 2026). */}
+            <section aria-labelledby="dovednosti">
+              <h2 id="dovednosti" className="mb-5 text-small uppercase tracking-[0.12em] text-muted-foreground">
+                Dovednosti
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">
-                {QUICK_STARTS.map((q) => (
+                {SKILLS.filter((x) => x.ready).map((x) => (
                   <button
-                    key={q.title}
+                    key={x.id}
                     type="button"
-                    onClick={() => quick(q)}
+                    onClick={() => startSkill(x.id)}
                     disabled={chat.sending}
+                    aria-pressed={skill === x.id}
                     className="flex items-start gap-3 rounded-2xl bg-card p-5 text-left shadow-sm shadow-foreground/[0.03] transition-transform hover:-translate-y-0.5 disabled:opacity-60"
                   >
                     <span className="space-y-0.5">
-                      <span className="block font-normal">{q.title}</span>
-                      <span className="block text-sm leading-snug text-muted-foreground">{q.text}</span>
+                      <span className="block font-normal">{x.label}</span>
+                      <span className="block text-sm leading-snug text-muted-foreground">{x.hint}</span>
                     </span>
                   </button>
                 ))}

@@ -17,8 +17,8 @@ export interface Skill {
 }
 
 export const SKILLS: Skill[] = [
-  { id: "lekce", label: "Naplánovat lekce", hint: "Cíl, průběh hodiny, kritérium a škála k výstupu RVP", ready: true },
-  { id: "tematicky-plan", label: "Navrhnout tematický plán", hint: "Rozvržení učiva do měsíců a týdnů s výstupy RVP", ready: true },
+  { id: "lekce", label: "Naplánovat lekce", hint: "Nápady na hodinu, průběh po E-U-R; cíl, kritérium a RVP doplní Tiny při uložení", ready: true },
+  { id: "tematicky-plan", label: "Navrhnout tematický plán", hint: "Rozvržení učiva do hodin s výsledky RVP ZV 2025", ready: true },
   { id: "hodnoceni", label: "Tvořit hodnocení", hint: "Slovní hodnocení a zpětná vazba z portfolia žáka", ready: true },
   { id: "individualizace", label: "Individualizovat", hint: "Rada a materiály podle Katalogu podpůrných opatření", ready: true },
   { id: "rvp", label: "Poradit se s RVP", hint: "Výstupy RVP ZV 2025, kompetence, průřezová témata", ready: true },

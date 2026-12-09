@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Lightbulb, Loader2, Paperclip } from "lucide-react";
+import { AtSign, Loader2, Paperclip } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,7 +39,7 @@ export function SkillMenu({
           aria-label="Dovednosti"
           className="flex h-9 w-9 items-center justify-center rounded-full bg-muted-foreground text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
-          <Lightbulb className="h-5 w-5" aria-hidden="true" />
+          <AtSign className="h-5 w-5" aria-hidden="true" />
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"
