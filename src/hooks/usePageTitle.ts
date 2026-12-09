@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const APP_NAME = "Formativko";
+const APP_NAME = "Formativní modul Tiny";
 
 export function usePageTitle(title: string) {
   useEffect(() => {

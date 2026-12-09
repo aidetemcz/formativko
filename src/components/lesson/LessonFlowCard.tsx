@@ -143,7 +143,7 @@ export function LessonFlowCard({ lesson }: { lesson: LessonDetail }) {
     return (
       <div className="space-y-3">
         <p className="text-sm text-muted-foreground">
-          Buddy navrhne průběh hodiny podle modelu E-U-R, 5E nebo Merrillových principů: fáze s minutami, metodou, kdy sbíráte důkaz ke
+          Tiny navrhne průběh hodiny podle modelu E-U-R, 5E nebo Merrillových principů: fáze s minutami, metodou, kdy sbíráte důkaz ke
           kterému kritériu, na co si dát pozor a na konci propustku.
         </p>
         {controls}

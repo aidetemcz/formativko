@@ -28,7 +28,7 @@ const CYCLE = [
 const PATH: { title: string; text: string; to: string; link: string }[] = [
   {
     title: "Naplánujte lekce",
-    text: "Nahrajte tematický plán nebo svou část ŠVP a řekněte, kolik lekcí chcete. Buddy navrhne cíle podle Nové taxonomie, ke každému jedno kritérium se škálou a průběh hodiny.",
+    text: "Nahrajte tematický plán nebo svou část ŠVP a řekněte, kolik lekcí chcete. Tiny navrhne cíle podle Nové taxonomie, ke každému jedno kritérium se škálou a průběh hodiny.",
     to: "/lekce/novy-plan",
     link: "Naplánovat lekce",
   },

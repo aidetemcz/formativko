@@ -290,7 +290,7 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ANY}>Navrhne Buddy</SelectItem>
+              <SelectItem value={ANY}>Navrhne Tiny</SelectItem>
               {Object.entries(MK_LEVEL_LABELS).map(([n, label]) => (
                 <SelectItem key={n} value={n}>
                   {n} {label}

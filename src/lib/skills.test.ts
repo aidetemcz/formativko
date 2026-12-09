@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { BUDDY_TOOLS } from "../../api/_lib/buddy";
 import { matchSkills, parseSkill, SKILL_INSTRUCTIONS, SKILL_TOOLS, SKILLS, withSkill } from "./skills";
 
-describe("Buddy's skills", () => {
+describe("Tiny's skills", () => {
   it("reads a skill mention at the start of a message", () => {
     expect(parseSkill("@lekce Navrhni lekci o zlomcích")).toMatchObject({ skill: { id: "lekce" }, text: "Navrhni lekci o zlomcích" });
     expect(parseSkill("  @tematicky-plan\nZeměpis 7. ročník").skill?.id).toBe("tematicky-plan");
@@ -20,7 +20,7 @@ describe("Buddy's skills", () => {
     expect(matchSkills("radce").map((s) => s.id)).toEqual(["didaktik"]);
   });
 
-  it("gives every ready skill instructions and only tools Buddy has", () => {
+  it("gives every ready skill instructions and only tools Tiny has", () => {
     const names = BUDDY_TOOLS.map((t) => t.function.name);
     for (const s of SKILLS.filter((x) => x.ready)) {
       expect(SKILL_INSTRUCTIONS[s.id]).toBeTruthy();

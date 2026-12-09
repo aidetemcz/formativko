@@ -81,7 +81,7 @@ function PickDialog({
         <DialogHeader>
           <DialogTitle>Individualizovat lekci</DialogTitle>
           <DialogDescription>
-            Pro žáky s podpůrnými opatřeními a nadané žáky navrhne Buddy upravená kritéria, znění škály a poznámky k hodině. AI uvidí
+            Pro žáky s podpůrnými opatřeními a nadané žáky navrhne Tiny upravená kritéria, znění škály a poznámky k hodině. AI uvidí
             jen přezdívku, skupinu, stupeň podpory a přístup k úkolům.
           </DialogDescription>
         </DialogHeader>
@@ -393,7 +393,7 @@ export function LessonClassPupils({ lesson, classId }: { lesson: LessonDetail; c
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
           {others ? `Dalších ${others} ${others === 1 ? "žák pracuje" : "žáků pracuje"} podle společného zadání.` : ""}
-          {!ready && " Úpravy navrhne Buddy, až bude mít lekce cíl a kritérium."}
+          {!ready && " Úpravy navrhne Tiny, až bude mít lekce cíl a kritérium."}
         </p>
         <Button variant="brand" onClick={() => setOpen(true)} disabled={!ready}>
           <Sparkles />

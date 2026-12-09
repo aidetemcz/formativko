@@ -318,7 +318,7 @@ export default function HodnoceniDetail() {
               {busy ? (
                 <p className="flex items-center gap-2 py-10 text-sm text-muted-foreground">
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  {run?.status === "waiting" ? "Čeká na řadu…" : "Buddy píše hodnocení…"}
+                  {run?.status === "waiting" ? "Čeká na řadu…" : "Tiny píše hodnocení…"}
                 </p>
               ) : run?.status === "error" ? (
                 <div className="py-6 text-sm">
@@ -331,7 +331,7 @@ export default function HodnoceniDetail() {
               ) : status === "insufficient" ? (
                 <div className="py-6 text-sm">
                   <p>
-                    Za toto období o žákovi nemáte žádné důkazy ani úrovně, takže Buddy nemá z čeho psát.
+                    Za toto období o žákovi nemáte žádné důkazy ani úrovně, takže Tiny nemá z čeho psát.
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Button asChild variant="outline" size="sm">

@@ -157,7 +157,7 @@ function JourneyNoteCard({ studentId, hasOpen }: { studentId: string; hasOpen: b
         <>
           <div className="flex items-center gap-2">
             <Badge variant={note.status === "approved" ? "secondary" : "outline"}>
-              {note.status === "approved" ? "Schváleno" : "Návrh od Buddyho"}
+              {note.status === "approved" ? "Schváleno" : "Návrh od Tinyho"}
             </Badge>
             <span className="text-xs text-muted-foreground">{note.period}</span>
           </div>
@@ -183,7 +183,7 @@ function JourneyNoteCard({ studentId, hasOpen }: { studentId: string; hasOpen: b
           Navrhnout shrnutí
         </Button>
       )}
-      <p className="text-xs text-muted-foreground">Shrnutí je pracovní poznámka pro vás. Buddy ho píše pod přezdívkou žáka.</p>
+      <p className="text-xs text-muted-foreground">Shrnutí je pracovní poznámka pro vás. Tiny ho píše pod přezdívkou žáka.</p>
     </div>
   );
 }

@@ -348,6 +348,20 @@ describe("buddy-chat", () => {
     expect(user).toContain("Hodin celkem: 10");
   });
 
+  it("calls itself the Formative module of Tiny, names assistants by task and gives crisis contacts", async () => {
+    const { buddySystemPrompt, crisisNote } = await import("./buddy.js");
+    const system = buddySystemPrompt(null, new Date("2026-12-09"));
+    expect(system).toContain("Formativní modul aplikace Tiny");
+    expect(system).toContain("Linka první psychické pomoci 116 123");
+    expect(system).not.toMatch(/asistent 0\d/);
+    expect(crisisNote("Chci se zabít")).toContain("116 123");
+    expect(crisisNote("Žák mi řekl, že nechce žít")).toContain("Linka bezpečí 116 111");
+    expect(crisisNote("Navrhni lekci o zlomcích")).toBeNull();
+    rounds = [{ text: "Je mi líto, že se tak cítíte." }];
+    await chat({ message: "Chci se zabít", context: null });
+    expect((requests[0] as unknown as { messages: { content: string }[] }).messages[0].content).toContain("Teď neřeš výuku");
+  });
+
   it("asks for a message", async () => {
     const { res } = await chat({ message: "  " });
     expect(res.statusCode).toBe(400);
@@ -364,7 +378,7 @@ describe("methodology", () => {
   });
 });
 
-describe("RVP for Buddy", () => {
+describe("RVP for Tiny", () => {
   it("lists all outcomes of a named thematic area, in order, and nothing from other areas", async () => {
     const { searchRvp } = await import("./mapa.js");
     const found = await searchRvp({ subject: "informatika", stage: "2", query: "OVU pro 7. ročník v oblasti informační systémy" });
@@ -394,7 +408,7 @@ describe("RVP for Buddy", () => {
     expect((await searchRvp({ subject: "Astrologie" })).subject).toBeNull();
   });
 
-  it("gives Buddy the tool and the rule to quote RVP only from it", async () => {
+  it("gives Tiny the tool and the rule to quote RVP only from it", async () => {
     const { BUDDY_TOOLS, buddySystemPrompt, runTool } = await import("./buddy.js");
     expect(BUDDY_TOOLS.map((t) => t.function.name)).toContain("get_rvp");
     const prompt = buddySystemPrompt(null, new Date("2026-12-07"));
@@ -448,7 +462,7 @@ describe("formative loop in the chat", () => {
     return (await runTool(name, JSON.stringify(args), ctx(proposals) as never)) as Record<string, unknown>;
   }
 
-  it("lists the assistants as tools and tells Buddy to use them instead of answering itself", async () => {
+  it("lists the assistants as tools and tells Tiny to use them instead of answering itself", async () => {
     const { BUDDY_TOOLS, buddySystemPrompt } = await import("./buddy.js");
     const names = BUDDY_TOOLS.map((t) => t.function.name);
     for (const n of ["asistent_cil", "asistent_kriteria", "asistent_prubeh_hodiny", "asistent_zpetna_vazba", "asistent_radce"]) expect(names).toContain(n);
@@ -546,7 +560,7 @@ describe("formative loop in the chat", () => {
     expect(result.asistenti).toMatch(/01.*06/);
   });
 
-  it("tells Buddy to design lessons only through the lesson assistant", async () => {
+  it("tells Tiny to design lessons only through the lesson assistant", async () => {
     const { buddySystemPrompt } = await import("./buddy.js");
     const prompt = buddySystemPrompt(null, new Date("2026-12-07"));
     expect(prompt).toContain("zavolej asistent_lekce");

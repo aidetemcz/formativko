@@ -33,7 +33,7 @@ export function BuddyComposer({
   withSearch,
   hitsPlacement = "above",
   autoFocus,
-  placeholder = "Zeptejte se Buddyho nebo hledejte…",
+  placeholder = "Zeptejte se Tinyho nebo hledejte…",
   value: controlled,
   onValueChange,
   minRows = 2,
@@ -121,7 +121,7 @@ export function BuddyComposer({
         >
           <p className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-muted-foreground">
             <Search className="h-3.5 w-3.5" />
-            {isFetching && hits.length === 0 ? "Hledám…" : "Přímo v aplikaci · Enter se zeptá Buddyho"}
+            {isFetching && hits.length === 0 ? "Hledám…" : "Přímo v aplikaci · Enter se zeptá Tinyho"}
           </p>
           <HitList hits={hits} />
         </div>
@@ -162,7 +162,7 @@ export function BuddyComposer({
         className={cn(
           "rounded-3xl border px-4 pb-3 pt-3",
           // Outline: nothing changes on focus but the caret, and the hint clears.
-          variant === "outline" ? "border-primary bg-transparent" : "bg-card shadow-lg shadow-foreground/5 focus-within:ring-2 focus-within:ring-ring/30",
+          variant === "outline" ? "border-primary bg-transparent" : "bg-card shadow-lg shadow-foreground/5",
         )}
       >
         {picked && (
@@ -189,7 +189,7 @@ export function BuddyComposer({
         )}
         <Textarea
           id={id}
-          aria-label="Dotaz pro Buddyho"
+          aria-label="Dotaz pro Tinyho"
           autoFocus={autoFocus}
           ref={field}
           rows={minRows}
@@ -258,8 +258,8 @@ export function BuddyComposer({
             type="button"
             size="icon"
             className="rounded-full"
-            title="Zeptat se Buddyho"
-            aria-label="Zeptat se Buddyho"
+            title="Zeptat se Tinyho"
+            aria-label="Zeptat se Tinyho"
             disabled={!value.trim() || sending}
             onClick={submit}
           >

@@ -109,7 +109,7 @@ export function LessonInfoEditor({ lesson }: { lesson: LessonDetail }) {
         <Textarea
           id="lesson-activities"
           className="mt-1.5 min-h-[80px]"
-          placeholder="Např. 5 min motivace, 15 min práce ve dvojicích… Můžete ho vymyslet i s Buddym."
+          placeholder="Např. 5 min motivace, 15 min práce ve dvojicích… Můžete ho vymyslet i s Tinym."
           value={form.planned_activities}
           onChange={(e) => set("planned_activities")(e.target.value)}
         />

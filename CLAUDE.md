@@ -152,7 +152,20 @@ npm run test:watch   # Vitest watch mode
   what the app can do and where (it cannot create classes, pupils, subjects or
   plans), and conversation rules: never ask to confirm what was said, ask once
   for what is really missing, terms (2. pololetí = únor–červen), warn when the
-  teacher types names of pupils the app does not know. `asistent_tematicky_plan`
+  teacher types names of pupils the app does not know. The assistant is called
+  **Tiny** in every visible text (it was Buddy; code names keep `buddy`) and
+  calls the app "Formativní modul aplikace Tiny"; page titles end with
+  "Formativní modul Tiny". Inner assistants are named by their task, never by
+  number ("asistent pro výukové cíle", "… pro průběh hodiny", …), in tool
+  results, tool descriptions and the "Tiny přemýšlí" labels. Guardrails:
+  "Hranice a bezpečí" in the system prompt (short friendly answer to small
+  talk, out-of-role questions politely declined, crisis → contacts 112/155,
+  Linka první psychické pomoci 116 123, Linka bezpečí 116 111, school
+  psychologist), plus `crisisNote` in `api/_lib/buddy.ts`: crisis words in the
+  message always add those contacts. The conversation is a column of the
+  window's height with the messages scrolling inside it, so the field never
+  moves; under it "Tiny je AI a může dělat chyby. Žáky vidí pouze pod
+  přezdívkou." `asistent_tematicky_plan`
   takes `hodin_celkem` ("10 lekcí") as well as `hodin_tydne`. Buddy's chat can
   run on its own model: `OPENAI_CHAT_MODEL` (else `OPENAI_MODEL`, default
   gpt-4.1-mini).

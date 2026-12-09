@@ -49,7 +49,7 @@ describe("schemas for Gemini", () => {
     (v): v is JsonSchema => !!v && typeof v === "object" && "name" in v && "schema" in v,
   );
 
-  it("converts every prompt schema and every Buddy tool", () => {
+  it("converts every prompt schema and every Tiny tool", () => {
     expect(schemas.length).toBeGreaterThanOrEqual(6);
     const all = JSON.stringify([...schemas.map((s) => toGeminiSchema(s.schema)), ...toFunctionDeclarations(BUDDY_TOOLS)]);
     expect(all).not.toContain("additionalProperties");
@@ -131,7 +131,7 @@ describe("Gemini messages", () => {
 
   it("maps a chat with tool calls, answers in one turn and keeps signatures", () => {
     const { system, contents } = toContents([
-      { role: "system", content: "Jsi Buddy." },
+      { role: "system", content: "Jsi Tiny." },
       { role: "user", content: "Najdi zlomky" },
       {
         role: "assistant",
@@ -144,7 +144,7 @@ describe("Gemini messages", () => {
       { role: "tool", tool_call_id: "c1", content: "[1,2]" },
       { role: "tool", tool_call_id: "c2", content: '{"plans":[]}' },
     ]);
-    expect(system).toBe("Jsi Buddy.");
+    expect(system).toBe("Jsi Tiny.");
     expect(contents).toEqual([
       { role: "user", parts: [{ text: "Najdi zlomky" }] },
       {

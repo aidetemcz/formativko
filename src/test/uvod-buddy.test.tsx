@@ -56,7 +56,7 @@ beforeEach(() => {
   saveProposal.mockClear();
 });
 
-describe("TinyBuddy on the welcome page", () => {
+describe("Tiny on the welcome page", () => {
   it("sends a pseudonymised question and shows the answer with names", async () => {
     let finish: () => void = () => {};
     stream.mockImplementation(async (_name: string, _body: unknown, onEvent: (e: unknown) => void) => {
@@ -68,8 +68,8 @@ describe("TinyBuddy on the welcome page", () => {
     renderPage();
     expect(screen.getByText(/Jano/)).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText("Dotaz pro Buddyho"), { target: { value: "Jak je na tom Adam Bílý?" } });
-    fireEvent.keyDown(screen.getByLabelText("Dotaz pro Buddyho"), { key: "Enter" });
+    fireEvent.change(screen.getByLabelText("Dotaz pro Tinyho"), { target: { value: "Jak je na tom Adam Bílý?" } });
+    fireEvent.keyDown(screen.getByLabelText("Dotaz pro Tinyho"), { key: "Enter" });
 
     await waitFor(() => expect(stream).toHaveBeenCalled());
     expect(stream.mock.calls[0][0]).toBe("buddy-chat");

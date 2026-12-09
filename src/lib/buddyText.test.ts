@@ -17,7 +17,7 @@ describe("textBlocks", () => {
   });
 });
 
-describe("tables in Buddy's answers", () => {
+describe("tables in Tiny's answers", () => {
   it("reads a Markdown table without its separator line", () => {
     const blocks = textBlocks("## Pracovní list\n| Slovo | Význam |\n|---|---|\n| les | ____ |\n| pole | ____ |\n\nHotovo.");
     expect(blocks[1]).toEqual({ type: "table", head: ["Slovo", "Význam"], rows: [["les", "____"], ["pole", "____"]] });

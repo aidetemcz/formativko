@@ -81,7 +81,7 @@ export const SKILL_INSTRUCTIONS: Partial<Record<SkillId, string>> = {
 - Víc lekcí z tematického plánu nebo ŠVP nepiš v chatu: zavolej start_lesson_plan.
 - Když chybí předmět, ročník nebo téma, nejdřív se krátce zeptej.`,
   "tematicky-plan": `Učitel zvolil dovednost „Navrhnout tematický plán“. Jde mu o rozvržení učiva předmětu do školního roku nebo jeho části.
-- Plán navrhuje asistent_tematicky_plan (asistent 07): výsledky RVP ZV 2025 si načte sám a plán se učiteli ukáže jako tabulka s tlačítkem Otevřít v generátoru lekcí. Plán nikdy nepiš sám a tabulku v textu neopakuj: shrň ji v pár větách (celky po měsících, kolik hodin, co nepokrývá a upozornění).
+- Plán navrhuje asistent_tematicky_plan (asistent pro tematický plán): výsledky RVP ZV 2025 si načte sám a plán se učiteli ukáže jako tabulka s tlačítkem Otevřít v generátoru lekcí. Plán nikdy nepiš sám a tabulku v textu neopakuj: shrň ji v pár větách (celky po měsících, kolik hodin, co nepokrývá a upozornění).
 - Potřebuješ předmět a ročník. Třída je nepovinná: když ji učitel jmenuje a je v list_classes, předej trida_id; když v aplikaci není, udělej plán pro ročník (trida_id null) a jednou větou řekni, že třídu založí v Třídy → Nová třída. Nezdržuj se tím.
 - Období: výchozí září až červen; 1. pololetí září až leden, 2. pololetí únor až červen.
 - Rozsah: když učitel řekne celkový počet lekcí nebo hodin („10 lekcí po 45 minutách“), předej ho v hodin_celkem; když řekne hodiny týdně, předej hodin_tydne. Nic z toho nepotvrzuj, rovnou volej asistenta. Když rozsah neřekl, počítej s obvyklým počtem hodin týdně a řekni to.
