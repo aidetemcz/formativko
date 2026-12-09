@@ -141,7 +141,7 @@ describe("buddy-chat", () => {
     const { res, events } = await chat({ message: "Najdi zlomky pro Adama Bílého", context: null });
 
     expect(res.headers["content-type"]).toContain("application/x-ndjson");
-    expect(events[0]).toEqual({ type: "conversation", id: "buddy_conversations-new" });
+    expect(events[0]).toEqual({ type: "conversation", version: "", id: "buddy_conversations-new" });
     expect(events.find((e) => e.type === "results").items).toHaveLength(2);
     expect(events.filter((e) => e.type === "text").map((e) => e.delta).join("")).toBe("Našel jsem lekci Zlomky 2 a Modrá vydra ji má.");
     expect(events[events.length - 1].type).toBe("done");

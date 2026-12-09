@@ -165,7 +165,11 @@ npm run test:watch   # Vitest watch mode
   message always add those contacts. The conversation is a column of the
   window's height with the messages scrolling inside it, so the field never
   moves; under it "Tiny je AI a může dělat chyby. Žáky vidí pouze pod
-  přezdívkou." `asistent_tematicky_plan`
+  přezdívkou." While an answer's text is in but the stream is not done,
+  "Tiny ještě dokončuje odpověď…" spins under it. The stream's
+  `conversation` event carries the deploy (`VERCEL_GIT_COMMIT_SHA`); a tab
+  built from another commit (`__APP_VERSION__`, `src/lib/appVersion.ts`)
+  offers "Obnovit stránku" above the field. `asistent_tematicky_plan`
   takes `hodin_celkem` ("10 lekcí") as well as `hodin_tydne`. Buddy's chat can
   run on its own model: `OPENAI_CHAT_MODEL` (else `OPENAI_MODEL`, default
   gpt-4.1-mini).

@@ -360,6 +360,13 @@ export default function Uvod() {
                   )
                 )}
                 {renderExtras(pending.data, null)}
+                {/* The text is there, but the answer is not finished yet (a proposal, saving the conversation). */}
+                {chat.sending && pending.answer && !pending.error && (
+                  <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground" role="status">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Tiny ještě dokončuje odpověď…
+                  </p>
+                )}
                 {pending.error && (
                   <p className="mt-2 flex items-center gap-2 text-sm text-destructive">
                     <AlertCircle className="h-4 w-4" />
@@ -373,6 +380,14 @@ export default function Uvod() {
         </div>
 
         <div className="shrink-0 pb-4 pt-4">
+          {chat.outdated && (
+            <p className="mb-3 flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground" role="status">
+              Tiny má novou verzi. Aby se odpovědi ukázaly celé, obnovte stránku.
+              <Button size="sm" variant="secondary" onClick={() => window.location.reload()}>
+                Obnovit stránku
+              </Button>
+            </p>
+          )}
           <BuddyComposer
             id={FIELD_ID}
             minRows={3}

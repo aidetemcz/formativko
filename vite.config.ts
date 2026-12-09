@@ -13,6 +13,8 @@ export default defineConfig(({ mode }) => ({
       overlay: false,
     },
   },
+  // The deployed commit, so a tab left open on an older build can tell (`src/lib/appVersion.ts`).
+  define: { __APP_VERSION__: JSON.stringify(process.env.VERCEL_GIT_COMMIT_SHA ?? "") },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
   build: {
     rollupOptions: {
