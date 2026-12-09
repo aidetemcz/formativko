@@ -1333,6 +1333,8 @@ export interface ThematicPlanInput {
   /** School months of the plan, in order (září … červen). */
   months: string[];
   hoursPerWeek: number;
+  /** The teacher's total of lessons for the period ("10 lekcí"), when said; it wins over the weekly count. */
+  totalHours?: number;
   /** RVP ZV 2025 outcomes, verbatim with codes. */
   outcomes: { code: string; text: string; strand: string | null }[];
   /** A thematic area the teacher named, if any. */
@@ -1374,7 +1376,10 @@ export function planHoursBudget(months: string[], hoursPerWeek: number): number 
  * generator takes over (month, weeks, topic, RVP outcome, textbook).
  */
 export function thematicPlanPrompt(input: ThematicPlanInput): { system: string; user: string } {
-  const budget = planHoursBudget(input.months, input.hoursPerWeek);
+  const budget = input.totalHours ?? planHoursBudget(input.months, input.hoursPerWeek);
+  const budgetLine = input.totalHours
+    ? `Rozpočet hodin: učitel má na období ${input.months[0]}–${input.months[input.months.length - 1]} celkem ${budget} hodin (lekcí). Součet hodin (hours) v plánu se mu rovná, opakování a rezervu vejdi do něj.`
+    : `Rozpočet hodin: ${input.months.length} měsíců, ${input.hoursPerWeek} h týdně, to je zhruba ${budget} hodin (září, říjen, listopad, leden, březen, duben, květen po 4 týdnech, prosinec, únor, červen po 3). Součet hodin (hours) v plánu se rozpočtu blíží, nepřekračuje ho a nechává zhruba desetinu na opakování a rezervu.`;
   const system = `${knowledgeBlock([
   { title: "Klíč pro tvorbu vzdělávacích cílů podle Nové taxonomie", text: knowledgeSection("data/Klic_cile_Nova_taxonomie.md", "2. Model") },
 ])}
@@ -1384,7 +1389,7 @@ export function thematicPlanPrompt(input: ThematicPlanInput): { system: string; 
 Vystupuj jako zkušený učitel a autor školního vzdělávacího programu. Navrhni tematický plán předmětu pro jeden ročník: rozvrhni učivo do měsíců a týdnů tak, aby žáci došli k očekávaným výsledkům učení RVP ZV 2025 a aby se učení postupně prohlubovalo. Plán je návrh, učitel ho upraví podle ŠVP své školy, učebnice a třídy.
 
 ## Postup
-1. Rozpočet hodin: ${input.months.length} měsíců, ${input.hoursPerWeek} h týdně, to je zhruba ${budget} hodin (září, říjen, listopad, leden, březen, duben, květen po 4 týdnech, prosinec, únor, červen po 3). Součet hodin (hours) v plánu se rozpočtu blíží, nepřekračuje ho a nechává zhruba desetinu na opakování a rezervu.
+1. ${budgetLine}
 2. Výsledky učení ber jen ze seznamu níže. RVP stanoví výsledky na konec 3., 5. a 9. ročníku a do ročníků je rozkládá ŠVP: vyber ty, které se hodí k ročníku a období. Když učitel vložil ŠVP nebo plán, drž se ho.
 3. Jeden řádek je jedno téma na jeden až tři týdny. Pořadí od jednoduššího ke složitějšímu, navazující témata za sebou. Plán stoupá po úrovních Nové taxonomie: na začátku celku vybavení a porozumění, později analýza a použití, na konci celku prostor pro projekt nebo reflexi.
 4. U řádku: month (jen ${input.months.join(", ")}), week (týdny v měsíci, např. „1.–2.“), topic (krátce, jak by stálo v třídní knize), svp_end (kód a znění výsledku doslova ve tvaru „KÓD – znění“; u opakování nebo projektu „opakování“ nebo „projekt“), textbook (jen když ho učitel uvedl, jinak prázdné), hours.
@@ -1401,7 +1406,7 @@ ${STYLE_GUIDE}`;
     ["Předmět", input.subject],
     ["Ročník", input.grade],
     ["Období", input.months.join(", ")],
-    ["Hodin týdně", String(input.hoursPerWeek)],
+    input.totalHours ? ["Hodin celkem", String(input.totalHours)] : ["Hodin týdně", String(input.hoursPerWeek)],
     ["Tematická oblast", input.area],
     ["Učebnice", input.textbook],
     ["ŠVP, dosavadní plán a přání učitele", input.notes],

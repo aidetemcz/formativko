@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { AlertCircle, BookmarkPlus, Check, Copy, Loader2, Plus, Printer, Trash2 } from "lucide-react";
+import { AlertCircle, Loader2, Trash2 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { BuddyComposer } from "@/components/buddy/BuddyComposer";
 import { BuddyText } from "@/components/buddy/BuddyText";
@@ -10,7 +10,6 @@ import { PlanAttachmentCard } from "@/components/buddy/PlanAttachment";
 import { SkillMenu } from "@/components/buddy/SkillMenu";
 import { parseSkill, type SkillId } from "@/lib/skills";
 import { usePlanAttachment } from "@/hooks/usePlanAttachment";
-import { SaveToLessonDialog } from "@/components/buddy/SaveToLessonDialog";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -75,64 +74,9 @@ const TOOL_LABELS: Record<string, string> = {
   propose_plan_update: "Připravuji návrh plánu…",
 };
 
-/**
- * Prints one answer (a worksheet from @individualizace, say) on light paper:
- * everything else is hidden while the dialog is open (`[data-printing]` in index.css).
- */
-function printAnswer(id: string) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.classList.add("print-only", "theme-light");
-  document.body.setAttribute("data-printing", "1");
-  const cleanup = () => {
-    el.classList.remove("print-only", "theme-light");
-    document.body.removeAttribute("data-printing");
-    window.removeEventListener("afterprint", cleanup);
-  };
-  window.addEventListener("afterprint", cleanup);
-  window.print();
-}
-
-/** Copy and print under a longer answer, as in the Katalog PO assistant. */
-function AnswerActions({ id, text }: { id: string; text: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <>
-      <Button
-        variant="ghost"
-        size="sm"
-        className="mt-1 text-muted-foreground"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(text);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-          } catch {
-            /* the browser did not allow it */
-          }
-        }}
-      >
-        {copied ? <Check /> : <Copy />}
-        {copied ? "Zkopírováno" : "Kopírovat"}
-      </Button>
-      <Button variant="ghost" size="sm" className="mt-1 text-muted-foreground" onClick={() => printAnswer(id)}>
-        <Printer />
-        Vytisknout
-      </Button>
-    </>
-  );
-}
-
-/** The teacher's message; a skill at its start shows as a chip. */
+/** The teacher's message, without the skill mention at its start (the chip lives only in the field). */
 function UserText({ text }: { text: string }) {
-  const { skill, text: rest } = parseSkill(text);
-  if (!skill) return <>{text}</>;
-  return (
-    <>
-      <span className="mr-1.5 rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">@{skill.id}</span>
-      {rest}
-    </>
-  );
+  return <>{parseSkill(text).text}</>;
 }
 
 function when(iso: string) {
@@ -177,7 +121,6 @@ export default function Uvod() {
   const saveProposal = useSaveProposal();
   const discardProposal = useDiscardProposal();
   const [savingId, setSavingId] = useState<string | null>(null);
-  const [saveToLesson, setSaveToLesson] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   // The skill picked in the field (plus or "@lekce"); it stays until the teacher removes it.
   const [skill, setSkill] = useState<SkillId | null>(null);
@@ -204,7 +147,6 @@ export default function Uvod() {
     bottom.current?.scrollIntoView?.({ behavior: "smooth", block: "end" });
   }, [messages.length, chat.pending?.answer, chat.pending?.data.proposals?.length]);
 
-  const conversationContext = current?.conversation?.context && "kind" in current.conversation.context ? current.conversation.context : null;
 
   const plan = usePlanAttachment();
   const send = (text: string) => chat.send(text, conversationId, conversationId ? null : context);
@@ -374,25 +316,8 @@ export default function Uvod() {
   const pending = chat.pending;
   return (
     <AppLayout>
-      <div className="mx-auto flex min-h-[calc(100vh-7rem)] max-w-3xl flex-col">
-        <div className="mb-4 flex items-center gap-2">
-          <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
-            {current?.conversation ? show(current.conversation.title) : ""}
-            {conversationContext && ` · ${CONTEXT_LABELS[conversationContext.kind]} ${show(conversationContext.label)}`}
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setContext(null);
-              navigate("/");
-            }}
-          >
-            <Plus />
-            Nová konverzace
-          </Button>
-        </div>
-
+      {/* The field sits at the bottom of the screen: the column fills the window and cancels the layout's bottom padding. */}
+      <div className="mx-auto -mb-24 flex min-h-[calc(100dvh-4rem)] max-w-3xl flex-col md:min-h-[calc(100dvh-1.5rem)]">
         <div className="flex-1 space-y-5">
           {messages.map((m) =>
             m.role === "user" ? (
@@ -401,19 +326,8 @@ export default function Uvod() {
               </div>
             ) : (
               <div key={m.id}>
-                <div id={`odpoved-${m.id}`} className="rounded-xl">
-                  <BuddyText text={show(m.content)} />
-                </div>
+                <BuddyText text={show(m.content)} />
                 {renderExtras(m.data ?? {}, m.id)}
-                {m.content.length > 200 && (
-                  <div className="flex flex-wrap gap-1">
-                    <Button variant="ghost" size="sm" className="mt-1 text-muted-foreground" onClick={() => setSaveToLesson(show(m.content))}>
-                      <BookmarkPlus />
-                      Uložit do lekce
-                    </Button>
-                    <AnswerActions id={`odpoved-${m.id}`} text={show(m.content)} />
-                  </div>
-                )}
               </div>
             ),
           )}
@@ -448,7 +362,7 @@ export default function Uvod() {
           <div ref={bottom} />
         </div>
 
-        <div className="sticky bottom-0 mt-6 bg-background pb-2 pt-2">
+        <div className="sticky bottom-0 mt-6 bg-background pb-4 pt-2">
           <BuddyComposer
             id={FIELD_ID}
             minRows={3}
@@ -464,7 +378,6 @@ export default function Uvod() {
           </p>
         </div>
       </div>
-      <SaveToLessonDialog open={!!saveToLesson} onOpenChange={(o) => !o && setSaveToLesson(null)} text={saveToLesson ?? ""} />
     </AppLayout>
   );
 }

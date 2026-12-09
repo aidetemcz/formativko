@@ -92,7 +92,8 @@ export async function chatRound({
   messages,
   tools,
   onText,
-  model = AI_MODEL,
+  // Buddy's conversation can run on a stronger model than the structured assistants.
+  model = process.env.OPENAI_CHAT_MODEL || AI_MODEL,
   temperature = 0.5,
 }: {
   messages: ChatMessage[];

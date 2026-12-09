@@ -145,9 +145,17 @@ npm run test:watch   # Vitest watch mode
   next to the cards snapshot). The pupil is the context's or one named by
   nickname in the question or recent history (at most two, two groups);
   needs go as codes (`needsForAi`); tools `potreby_zaka`, `katalog_skupiny`.
-  Answers render Markdown tables (`textBlocks`, worksheets) and longer ones
-  offer "Kopírovat" and "Vytisknout" (`printAnswer`, `[data-printing]` in
-  `index.css`, light paper).
+  Answers render Markdown tables (`textBlocks`, worksheets). The conversation
+  view has no header and no buttons under answers (teacher's decision
+  9. 12. 2026); the teacher's messages show without the skill chip; the field
+  sits at the bottom of the window. Buddy's system prompt carries a map of
+  what the app can do and where (it cannot create classes, pupils, subjects or
+  plans), and conversation rules: never ask to confirm what was said, ask once
+  for what is really missing, terms (2. pololetí = únor–červen), warn when the
+  teacher types names of pupils the app does not know. `asistent_tematicky_plan`
+  takes `hodin_celkem` ("10 lekcí") as well as `hodin_tydne`. Buddy's chat can
+  run on its own model: `OPENAI_CHAT_MODEL` (else `OPENAI_MODEL`, default
+  gpt-4.1-mini).
   `@didaktik` (Didaktický rádce) works over `metodologie/data/didaktika/`
   (the teacher's Katalog aktivizačních metod, 87 methods; Příručka
   aktivizační výuky; the short list by E-U-R phase, which assistant 06 also
