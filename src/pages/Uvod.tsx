@@ -290,7 +290,7 @@ export default function Uvod() {
               value={draft}
               onValueChange={setDraft}
               onSend={send}
-              placeholder="Na co se chcete zeptat? Hledejte žáka, lekci nebo třídu, nebo se zeptejte Buddyho. Žáky vidí jen pod přezdívkou."
+              placeholder="Hledejte žáka, lekci nebo třídu, vyvolejte dovednost přes zavináč nebo se Tiny zeptejte na cokoliv."
               skill={skill}
               onSkillChange={setSkill}
               tools={<SkillMenu onPick={pickSkill} onPicked={focusField} onFile={plan.attach} reading={plan.reading} />}
@@ -343,7 +343,7 @@ export default function Uvod() {
                             </span>
                           )}
                         </span>
-                        <span className="shrink-0 text-xs text-muted-foreground">{when(c.updated_at)}</span>
+                        <span className="shrink-0 text-xs text-subtle">{when(c.updated_at)}</span>
                       </Link>
                       <Button
                         variant="ghost"
