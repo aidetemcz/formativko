@@ -113,9 +113,12 @@ npm run test:watch   # Vitest watch mode
   it, then the full-width field with a yellow outline
   (`BuddyComposer variant="outline"`; hint "Zeptejte se Tiny na cokoliv nebo
   vyvolejte dovednost přes zavináč. Žáka, lekci nebo třídu najdete lupou.") and its
-  tools row — an "@" in a circle in the hint's colour for skills (the bulb is Nápady's icon), a
-  paperclip without a circle for attaching a plan or ŠVP (`SkillMenu`), a
-  magnifier of the paperclip's size and colour, then the picked skill's yellow chip, and dictate, send; under it "Dovednosti": the skills as cards (label and hint)
+  tools row — "@" for skills (the bulb is Nápady's icon), a paperclip for
+  attaching a plan or ŠVP (`SkillMenu`) and a magnifier, all the same size in
+  violet outline circles that turn yellow while on (`toolButtonClass` in
+  `src/components/buddy/toolButton.ts`: skill picked, file attached, search
+  mode; a click on an active one turns it off), then the picked skill's
+  yellow chip, and dictate, send; under it "Dovednosti": the skills as cards (label and hint)
   in two columns, a card picks the skill in the field (it replaced the quick
   starts, teacher's decision 9. 12. 2026); the five most recent conversations) — **skills** (dovednosti,
   `src/lib/skills.ts`, no imports, `/api` uses it): the "@" in the field
@@ -186,7 +189,7 @@ npm run test:watch   # Vitest watch mode
   `metoda`, `prirucka`; buddy-chat appends the authors' "Jak má AI asistent…"
   notes word for word. Levels of goals stay on the New Taxonomy, not Bloom. The magnifier shows
   direct hits from `search_everything()` (SQL function, accent-insensitive,
-  runs with the caller's rights) for the field's text, only on a click (not while typing, teacher's decision 9. 12. 2026), Enter asks Buddy, and
+  runs with the caller's rights) only in search mode: the magnifier switches it on (hint "Napište, co hledáte.", typing searches after a pause, Enter searches instead of asking) and off again (teacher's decision 9. 12. 2026); otherwise Enter asks Buddy, and
   `/?konverzace=<id>` shows a conversation. `api/buddy-chat` streams NDJSON
   events (`conversation`, `text`, `tool`, `results`, `proposal`, `done`,
   `error`; `webHandler` passes `application/x-ndjson` through) and runs the

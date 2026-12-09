@@ -226,7 +226,18 @@ export default function Uvod() {
               placeholder="Zeptejte se Tiny na cokoliv nebo vyvolejte dovednost přes zavináč. Žáka, lekci nebo třídu najdete lupou."
               skill={skill}
               onSkillChange={setSkill}
-              tools={<SkillMenu onPick={pickSkill} onPicked={focusField} onFile={plan.attach} reading={plan.reading} />}
+              tools={
+                <SkillMenu
+                  onPick={pickSkill}
+                  onPicked={focusField}
+                  onFile={plan.attach}
+                  reading={plan.reading}
+                  skillActive={!!skill}
+                  onClearSkill={() => setSkill(null)}
+                  fileActive={!!plan.attached}
+                  onClearFile={plan.clear}
+                />
+              }
             />
             {plan.attached && (
               <div className="mt-3">
@@ -379,7 +390,7 @@ export default function Uvod() {
             placeholder="Napište Tinymu…"
             skill={skill}
             onSkillChange={setSkill}
-            tools={<SkillMenu onPick={pickSkill} onPicked={focusField} />}
+            tools={<SkillMenu onPick={pickSkill} onPicked={focusField} skillActive={!!skill} onClearSkill={() => setSkill(null)} />}
           />
           <p className="mt-3 text-center text-xs text-subtle">Tiny je AI a může dělat chyby. Žáky vidí pouze pod přezdívkou.</p>
         </div>

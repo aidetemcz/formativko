@@ -61,13 +61,24 @@ beforeEach(() => {
 });
 
 describe("Tiny on the welcome page", () => {
-  it("looks the text up in the app only after a click on the magnifier", () => {
+  it("searches the app only in search mode, switched on and off by the magnifier", async () => {
     renderPage();
-    fireEvent.change(screen.getByLabelText("Dotaz pro Tinyho"), { target: { value: "zlomky" } });
+    const field = screen.getByLabelText("Dotaz pro Tinyho");
+    fireEvent.change(field, { target: { value: "zlomky" } });
     expect(searched).not.toHaveBeenCalledWith("zlomky");
+    fireEvent.change(field, { target: { value: "" } });
+
     fireEvent.click(screen.getByLabelText("Hledat v aplikaci"));
+    expect(field).toHaveAttribute("placeholder", "Napište, co hledáte.");
+    expect(screen.getByLabelText("Vypnout hledání")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.change(field, { target: { value: "zlomky" } });
+    fireEvent.keyDown(field, { key: "Enter" });
     expect(searched).toHaveBeenLastCalledWith("zlomky");
-    expect(screen.getByText(/nic takového nenašel/)).toBeInTheDocument();
+    expect(stream).not.toHaveBeenCalled();
+    expect(await screen.findByText(/nic takového nenašel/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText("Vypnout hledání"));
+    expect(screen.queryByText(/nic takového nenašel/)).not.toBeInTheDocument();
   });
 
   it("sends a pseudonymised question and shows the answer with names", async () => {

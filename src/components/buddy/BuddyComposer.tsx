@@ -8,6 +8,7 @@ import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { CONTEXT_LABELS, type BuddyContext } from "@/lib/buddy";
 import { getSkill, matchSkills, withSkill, type Skill, type SkillId } from "@/lib/skills";
 import { cn } from "@/lib/utils";
+import { TOOL_ICON, toolButtonClass } from "@/components/buddy/toolButton";
 
 /**
  * The Buddy field (zadání kap. 5.1–5.2): Enter asks Tiny; with `withSearch`
@@ -70,9 +71,16 @@ export function BuddyComposer({
     el.style.height = "auto";
     el.style.height = `${el.scrollHeight}px`;
   }, [value]);
-  // The text looked up with the magnifier; cleared as soon as the text changes.
+  // Search mode: the magnifier turns yellow, the field asks what to find and
+  // looks it up in the teacher's data as the teacher types; off again on a second click.
+  const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState("");
-  const { data: hits = [], isFetching } = useSearchEverything(withSearch ? query : "");
+  useEffect(() => {
+    if (!searching) return setQuery("");
+    const t = setTimeout(() => setQuery(value.trim()), 300);
+    return () => clearTimeout(t);
+  }, [searching, value]);
+  const { data: hits = [], isFetching } = useSearchEverything(withSearch && searching ? query : "");
   const speech = useSpeechRecognition((text) => setValue(value ? `${value} ${text}` : text));
 
   // "@" + letters right before the caret opens the list of skills.
@@ -100,9 +108,9 @@ export function BuddyComposer({
     setValue("");
   };
 
-  const showHits = withSearch && !mention && query.trim().length >= 2;
-  const search = () => {
-    setQuery(value.trim());
+  const showHits = withSearch && searching && !mention && query.trim().length >= 2;
+  const toggleSearch = () => {
+    setSearching((on) => !on);
     field.current?.focus();
   };
 
@@ -117,7 +125,7 @@ export function BuddyComposer({
         >
           <p className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-muted-foreground">
             <Search className="h-3.5 w-3.5" />
-            {isFetching && hits.length === 0 ? "Hledám…" : "Nalezeno v aplikaci · Enter se zeptá Tinyho"}
+            {isFetching && hits.length === 0 ? "Hledám…" : "Nalezeno v aplikaci"}
           </p>
           <HitList hits={hits} />
         </div>
@@ -129,7 +137,7 @@ export function BuddyComposer({
             hitsPlacement === "above" ? "bottom-full mb-2" : "top-full mt-2",
           )}
         >
-          V aplikaci jsem nic takového nenašel. Enter se zeptá Tinyho.
+          V aplikaci jsem nic takového nenašel. Zkuste jiné slovo, nebo lupu vypněte a zeptejte se Tinyho.
         </p>
       )}
       {mention && options.length > 0 && (
@@ -189,16 +197,15 @@ export function BuddyComposer({
           autoFocus={autoFocus}
           ref={field}
           rows={minRows}
-          placeholder={picked?.placeholder ?? placeholder}
+          placeholder={searching ? "Napište, co hledáte." : picked?.placeholder ?? placeholder}
           className={cn(
             "max-h-[50vh] min-h-0 w-full resize-none overflow-y-auto border-0 bg-transparent p-1 text-base leading-relaxed shadow-none focus-visible:ring-0 focus-visible:ring-offset-0",
             // The skill's hint stays while typing starts; the general one clears on focus.
-            variant === "outline" && !picked && "focus:placeholder:text-transparent",
+            variant === "outline" && !picked && !searching && "focus:placeholder:text-transparent",
           )}
           value={value}
           onChange={(e) => {
             setValue(e.target.value);
-            setQuery("");
             detectMention(e.target.value, e.target.selectionStart ?? e.target.value.length);
           }}
           onBlur={() =>
@@ -224,9 +231,9 @@ export function BuddyComposer({
                 return;
               }
             }
-            if (e.key === "Escape" && query) {
+            if (e.key === "Escape" && searching) {
               e.preventDefault();
-              setQuery("");
+              setSearching(false);
               return;
             }
             // Backspace in an empty field takes the skill away.
@@ -236,24 +243,25 @@ export function BuddyComposer({
             }
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();
-              submit();
+              // While searching, Enter looks up right away instead of asking Tiny.
+              if (searching) setQuery(value.trim());
+              else submit();
             }
           }}
         />
         <div className="mt-1 flex items-center gap-1">
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1 text-muted-foreground">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-muted-foreground">
             {tools}
             {withSearch && (
-              // Like the paperclip: no circle, the same size and colour.
               <button
                 type="button"
-                title="Hledat v aplikaci"
-                aria-label="Hledat v aplikaci"
-                className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-60"
-                disabled={value.trim().length < 2}
-                onClick={search}
+                title={searching ? "Vypnout hledání" : "Hledat v aplikaci"}
+                aria-label={searching ? "Vypnout hledání" : "Hledat v aplikaci"}
+                aria-pressed={searching}
+                className={toolButtonClass(searching)}
+                onClick={toggleSearch}
               >
-                <Search className="h-5 w-5" aria-hidden="true" />
+                <Search className={TOOL_ICON} aria-hidden="true" />
               </button>
             )}
           {/* The picked skill sits in the tools row, after the magnifier. */}
