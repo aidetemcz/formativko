@@ -1,11 +1,10 @@
 import { useRef } from "react";
-import { Loader2, Paperclip, Plus } from "lucide-react";
+import { Lightbulb, Loader2, Paperclip } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PLAN_FILE_TYPES } from "@/hooks/usePlanAttachment";
@@ -13,8 +12,8 @@ import { SKILLS, type SkillId } from "@/lib/skills";
 import { cn } from "@/lib/utils";
 
 /**
- * The plus in Buddy's field: the skills (also typed as @lekce…) and, when the
- * page handles files, attaching a thematic plan or ŠVP.
+ * The bulb in Buddy's field opens the skills (also typed as @lekce…); beside
+ * it, when the page handles files, a paperclip attaches a thematic plan or ŠVP.
  */
 export function SkillMenu({
   onPick,
@@ -29,25 +28,23 @@ export function SkillMenu({
   reading?: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
-  // After picking a skill the caret belongs in the field, not back on the plus.
+  // After picking a skill the caret belongs in the field, not back on the bulb.
   const picked = useRef(false);
   return (
-    <>
+    <div className="flex items-center gap-1">
       <DropdownMenu>
+        {/* The bulb in a circle in the colour of the field's hint text. */}
         <DropdownMenuTrigger
-          title="Dovednosti a přílohy"
-          aria-label="Dovednosti a přílohy"
-          className={cn(
-            "flex h-9 w-9 items-center justify-center rounded-full bg-sidebar-foreground text-sidebar transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
-            reading && "pointer-events-none opacity-60",
-          )}
+          title="Dovednosti"
+          aria-label="Dovednosti"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-muted-foreground text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
-          {reading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Plus className="h-5 w-5" aria-hidden="true" />}
+          <Lightbulb className="h-5 w-5" aria-hidden="true" />
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"
           side="bottom"
-          className="w-96"
+          className="w-64"
           onCloseAutoFocus={(e) => {
             if (picked.current) {
               e.preventDefault();
@@ -58,43 +55,45 @@ export function SkillMenu({
         >
           <DropdownMenuLabel className="text-xs font-semibold uppercase tracking-wider text-subtle">Dovednosti</DropdownMenuLabel>
           {SKILLS.map((s) => (
-            <DropdownMenuItem key={s.id} disabled={!s.ready} onSelect={() => {
+            <DropdownMenuItem
+              key={s.id}
+              disabled={!s.ready}
+              title={`@${s.id} · ${s.hint}`}
+              onSelect={() => {
                 picked.current = true;
                 onPick(s.id);
-              }} className="flex-col items-start gap-0.5 py-2">
-              <span className="flex w-full items-baseline gap-2">
-                <span className="text-foreground">{s.label}</span>
-                <span className="whitespace-nowrap text-xs text-subtle">@{s.id}</span>
-                {!s.ready && <span className="ml-auto whitespace-nowrap text-xs text-muted-foreground">připravujeme</span>}
-              </span>
-              <span className="text-xs text-muted-foreground">{s.hint}</span>
+              }}
+              className="font-normal"
+            >
+              {s.label}
             </DropdownMenuItem>
           ))}
-          {onFile && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => input.current?.click()}>
-                <Paperclip className="h-4 w-4" />
-                Přiložit tematický plán nebo ŠVP
-              </DropdownMenuItem>
-            </>
-          )}
         </DropdownMenuContent>
       </DropdownMenu>
       {onFile && (
-        <input
-          ref={input}
-          type="file"
-          className="hidden"
-          accept={PLAN_FILE_TYPES}
-          aria-label="Přiložit tematický plán nebo ŠVP"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) onFile(f);
-            e.target.value = "";
-          }}
-        />
+        // A paperclip without a circle: attaching a file (a thematic plan or ŠVP).
+        <label
+          title={reading ? "Čtu soubor…" : "Přiložit soubor (tematický plán nebo ŠVP)"}
+          className={cn(
+            "flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-within:ring-2 focus-within:ring-ring/40",
+            reading && "pointer-events-none opacity-60",
+          )}
+        >
+          {reading ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Paperclip className="h-5 w-5" aria-hidden="true" />}
+          <span className="sr-only">{reading ? "Čtu soubor…" : "Přiložit soubor"}</span>
+          <input
+            ref={input}
+            type="file"
+            className="hidden"
+            accept={PLAN_FILE_TYPES}
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) onFile(f);
+              e.target.value = "";
+            }}
+          />
+        </label>
       )}
-    </>
+    </div>
   );
 }

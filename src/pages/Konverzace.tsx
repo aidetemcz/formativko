@@ -61,7 +61,7 @@ export default function Konverzace() {
                     {title}
                     {context && <span className="text-muted-foreground"> · {context}</span>}
                   </span>
-                  <span className="shrink-0 text-xs text-muted-foreground">{date(c.updated_at)}</span>
+                  <span className="shrink-0 text-xs text-subtle">{date(c.updated_at)}</span>
                 </Link>
                 <Button
                   variant="ghost"

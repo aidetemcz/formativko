@@ -166,11 +166,11 @@ export function BuddyComposer({
         )}
       >
         {picked && (
-          <span className="mb-2 mr-2 inline-flex max-w-full items-center gap-1.5 rounded-full bg-primary px-2.5 py-0.5 text-xs text-primary-foreground">
+          <span className="mb-2 mr-2 inline-flex max-w-full items-center gap-2 rounded-full bg-primary px-3.5 py-1 text-base text-primary-foreground">
             <span className="truncate">@{picked.id} · {picked.label}</span>
             {onSkillChange && (
               <button type="button" aria-label="Zrušit dovednost" onClick={() => onSkillChange(null)} className="rounded-full hover:bg-primary-foreground/10">
-                <X className="h-3 w-3" />
+                <X className="h-4 w-4" />
               </button>
             )}
           </span>
