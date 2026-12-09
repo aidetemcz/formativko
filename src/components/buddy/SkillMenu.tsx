@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Loader2, Paperclip, WandSparkles } from "lucide-react";
+import { AtSign, Loader2, Paperclip } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,13 +33,13 @@ export function SkillMenu({
   return (
     <div className="flex items-center gap-1">
       <DropdownMenu>
-        {/* The bulb in a circle in the colour of the field's hint text. */}
+        {/* The "@" in a circle in the colour of the field's hint text. */}
         <DropdownMenuTrigger
           title="Dovednosti"
           aria-label="Dovednosti"
           className="flex h-9 w-9 items-center justify-center rounded-full bg-muted-foreground text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
-          <WandSparkles className="h-5 w-5" aria-hidden="true" />
+          <AtSign className="h-5 w-5" aria-hidden="true" />
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"

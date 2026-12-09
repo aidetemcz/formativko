@@ -113,16 +113,16 @@ npm run test:watch   # Vitest watch mode
   it, then the full-width field with a yellow outline
   (`BuddyComposer variant="outline"`; hint "Zeptejte se Tiny na cokoliv nebo
   vyvolejte dovednost přes zavináč. Žáka, lekci nebo třídu najdete lupou.") and its
-  tools row — a magic wand in a circle in the hint's colour for skills (the bulb is Nápady's icon), a
+  tools row — an "@" in a circle in the hint's colour for skills (the bulb is Nápady's icon), a
   paperclip without a circle for attaching a plan or ŠVP (`SkillMenu`), a
-  magnifier, then the picked skill's yellow chip, and dictate, send; under it "Dovednosti": the skills as cards (label and hint)
+  magnifier of the paperclip's size and colour, then the picked skill's yellow chip, and dictate, send; under it "Dovednosti": the skills as cards (label and hint)
   in two columns, a card picks the skill in the field (it replaced the quick
   starts, teacher's decision 9. 12. 2026); the five most recent conversations) — **skills** (dovednosti,
-  `src/lib/skills.ts`, no imports, `/api` uses it): the wand in the field
+  `src/lib/skills.ts`, no imports, `/api` uses it): the "@" in the field
   (`SkillMenu`: only the skills' names under "Dovednosti", roomy padding, rows spaced as the recent conversations) or typing "@" in
   the field (`BuddyComposer` `skill`/`onSkillChange`) picks one of
   `@lekce`, `@tematicky-plan`, `@hodnoceni`, `@individualizace`, `@rvp`,
-  `@didaktik`; it shows as a yellow chip in the field's text size in the tools row and goes as a mention at the start
+  `@didaktik`; it shows as a yellow chip in the field's text size in the tools row, the field's hint becomes the skill's `placeholder` (how to start, with an example) and the message goes as a mention at the start
   of the message (`withSkill`), so history keeps it. `api/buddy-chat` reads
   it with `parseSkill`, keeps only `SKILL_TOOLS[skill]` and adds
   `SKILL_INSTRUCTIONS[skill]` to the system prompt; the conversation title
