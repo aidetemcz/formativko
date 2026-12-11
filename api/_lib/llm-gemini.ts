@@ -6,7 +6,8 @@ import { toGeminiSchema } from "./llm-schema.js";
  * Gemini through Vertex AI in an EU region (zadání v3, kap. 4.2). Chosen with
  * LLM_PROVIDER=gemini; needs GEMINI_MODEL, GOOGLE_CLOUD_PROJECT,
  * GOOGLE_CLOUD_LOCATION (e.g. europe-west4) and the service account key in
- * GOOGLE_SERVICE_ACCOUNT_KEY (the JSON, or the JSON in base64).
+ * GOOGLE_SERVICE_ACCOUNT_KEY (the JSON, or the JSON in base64). Tiny's chat
+ * may use GEMINI_CHAT_MODEL instead of GEMINI_MODEL.
  */
 
 let client: GoogleGenAI | null = null;
@@ -215,7 +216,9 @@ export async function chatRound({
   onText: (delta: string) => void;
   temperature?: number;
 }): Promise<{ text: string; toolCalls: ToolCall[] }> {
-  const { ai, model } = genai();
+  const { ai, model: main } = genai();
+  // Tiny's chat can run on its own model, like OPENAI_CHAT_MODEL.
+  const model = process.env.GEMINI_CHAT_MODEL || main;
   const { system, contents } = toContents(messages);
   let text = "";
   const toolCalls: ToolCall[] = [];

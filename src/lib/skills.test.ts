@@ -1,9 +1,16 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { BUDDY_TOOLS } from "../../api/_lib/buddy";
-import { matchSkills, parseSkill, SKILL_INSTRUCTIONS, SKILL_TOOLS, SKILLS, withSkill } from "./skills";
+import { matchSkills, parseSkill, SKILL_INSTRUCTIONS, SKILL_TOOLS, SKILLS, skillForTool, withSkill } from "./skills";
 
 describe("Tiny's skills", () => {
+  it("moves a conversation to the skill whose tool ran, only when another skill is picked", () => {
+    expect(skillForTool("asistent_lekce", "didaktik")).toBe("lekce");
+    expect(skillForTool("asistent_lekce", "lekce")).toBeNull();
+    expect(skillForTool("asistent_lekce", null)).toBeNull();
+    expect(skillForTool("najdi_metody", "didaktik")).toBeNull();
+  });
+
   it("lets the didactic advisor turn a topic into lesson ideas and a worked-out lesson", () => {
     expect(SKILL_TOOLS.didaktik).toEqual(expect.arrayContaining(["asistent_napady_lekce", "asistent_lekce"]));
     expect(SKILL_INSTRUCTIONS.didaktik).toContain("asistent_napady_lekce");

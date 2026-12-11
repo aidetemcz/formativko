@@ -109,7 +109,10 @@ export default function Uvod() {
     (id: string) => setParams({ konverzace: id }, { replace: false }),
     [setParams],
   );
-  const chat = useBuddyChat({ onConversation: openConversation });
+  // The skill picked in the field (plus or "@lekce"); it stays until the teacher removes it.
+  const [skill, setSkill] = useState<SkillId | null>(null);
+  // Tiny may move the conversation to another skill (the advisor drafting a lesson); the chip follows.
+  const chat = useBuddyChat({ onConversation: openConversation, onSkill: (id) => setSkill(id) });
   const { data: conversations = [] } = useBuddyConversations();
   const { data: current } = useBuddyConversation(conversationId);
   const removeConversation = useDeleteConversation();
@@ -118,8 +121,6 @@ export default function Uvod() {
   const [savingId, setSavingId] = useState<string | null>(null);
   const [savingStep, setSavingStep] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
-  // The skill picked in the field (plus or "@lekce"); it stays until the teacher removes it.
-  const [skill, setSkill] = useState<SkillId | null>(null);
   const focusField = () =>
     requestAnimationFrame(() => {
       const el = document.getElementById(FIELD_ID) as HTMLTextAreaElement | null;

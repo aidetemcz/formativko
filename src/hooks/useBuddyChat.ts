@@ -1,4 +1,5 @@
 import { isOutdated } from "@/lib/appVersion";
+import type { SkillId } from "@/lib/skills";
 import { useCallback, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useStudents } from "@/hooks/useStudents";
@@ -20,7 +21,14 @@ export interface PendingExchange {
  * teacher's text is pseudonymised here, before it leaves the browser
  * (zadání kap. 5.3); the answer keeps nicknames until it is shown.
  */
-export function useBuddyChat({ onConversation }: { onConversation: (id: string) => void }) {
+export function useBuddyChat({
+  onConversation,
+  onSkill,
+}: {
+  onConversation: (id: string) => void;
+  /** Tiny moved the conversation to another skill (a tool of that skill ran). */
+  onSkill?: (skill: SkillId) => void;
+}) {
   const queryClient = useQueryClient();
   const { data: students = [] } = useStudents();
   const [pending, setPending] = useState<PendingExchange | null>(null);
@@ -54,6 +62,9 @@ export function useBuddyChat({ onConversation }: { onConversation: (id: string) 
               case "text":
                 update((p) => ({ ...p, answer: p.answer + (event.delta as string) }));
                 break;
+              case "skill":
+                onSkill?.(event.id as SkillId);
+                break;
               case "tool":
                 update((p) => ({ ...p, data: { ...p.data, tools: [...(p.data.tools ?? []), event.name as string] } }));
                 break;
@@ -81,7 +92,7 @@ export function useBuddyChat({ onConversation }: { onConversation: (id: string) 
         setSending(false);
       }
     },
-    [sending, students, onConversation, queryClient],
+    [sending, students, onConversation, onSkill, queryClient],
   );
 
   const reset = useCallback(() => {

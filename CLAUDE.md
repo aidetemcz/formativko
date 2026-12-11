@@ -180,7 +180,12 @@ npm run test:watch   # Vitest watch mode
   offers "Obnovit stránku" above the field. `asistent_tematicky_plan`
   takes `hodin_celkem` ("10 lekcí") as well as `hodin_tydne`. Buddy's chat can
   run on its own model: `OPENAI_CHAT_MODEL` (else `OPENAI_MODEL`, default
-  gpt-4.1-mini).
+  gpt-4.1-mini), on Gemini `GEMINI_CHAT_MODEL` (else `GEMINI_MODEL`). When Tiny
+  calls a tool of another skill (`skillForTool` in `skills.ts`: the advisor
+  drafting a lesson → `lekce`), the stream sends a `skill` event and the
+  field's chip switches, popping in anew. The Didaktický rádce answers "how to
+  teach X" with two or three catalogue methods shown on the topic, says
+  which grade it assumed, and a pick goes to `asistent_lekce`.
   `@didaktik` (Didaktický rádce) works over `metodologie/data/didaktika/`
   (the teacher's Katalog aktivizačních metod, 87 methods; Příručka
   aktivizační výuky; the short list by E-U-R phase, which assistant 06 also
