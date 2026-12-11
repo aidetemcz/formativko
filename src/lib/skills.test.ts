@@ -4,6 +4,12 @@ import { BUDDY_TOOLS } from "../../api/_lib/buddy";
 import { matchSkills, parseSkill, SKILL_INSTRUCTIONS, SKILL_TOOLS, SKILLS, withSkill } from "./skills";
 
 describe("Tiny's skills", () => {
+  it("lets the didactic advisor turn a topic into lesson ideas and a worked-out lesson", () => {
+    expect(SKILL_TOOLS.didaktik).toEqual(expect.arrayContaining(["asistent_napady_lekce", "asistent_lekce"]));
+    expect(SKILL_INSTRUCTIONS.didaktik).toContain("asistent_napady_lekce");
+    expect(SKILL_INSTRUCTIONS.didaktik).toContain("Popis metody neopakuj");
+  });
+
   it("reads a skill mention at the start of a message", () => {
     expect(parseSkill("@lekce Navrhni lekci o zlomcích")).toMatchObject({ skill: { id: "lekce" }, text: "Navrhni lekci o zlomcích" });
     expect(parseSkill("  @tematicky-plan\nZeměpis 7. ročník").skill?.id).toBe("tematicky-plan");
