@@ -254,16 +254,38 @@ export function useSaveLessonFlow() {
   });
 }
 
+/** Goals of a deleted lesson that no other lesson still uses. */
+export function orphanGoals(goalIds: string[], stillLinked: string[]): string[] {
+  const linked = new Set(stillLinked);
+  return [...new Set(goalIds)].filter((id) => !linked.has(id));
+}
+
 export function useDeleteLesson() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
+      // The lesson goes "i s jejím cílem a kritérii": goals no other lesson uses
+      // are deleted with it (their criteria and pupils' levels cascade), so they
+      // do not linger under the subject or feed an evaluation.
+      const { data: links, error: linksError } = await supabase.from("lesson_goals").select("goal_id").eq("lesson_id", id);
+      if (linksError) throw linksError;
+      const goalIds = (links ?? []).map((l) => l.goal_id);
       const { error } = await supabase.from("lessons").delete().eq("id", id);
       if (error) throw error;
+      if (goalIds.length) {
+        const { data: shared, error: sharedError } = await supabase.from("lesson_goals").select("goal_id").in("goal_id", goalIds);
+        if (sharedError) throw sharedError;
+        const orphans = orphanGoals(goalIds, (shared ?? []).map((l) => l.goal_id));
+        if (orphans.length) {
+          const { error: goalsError } = await supabase.from("educational_goals").delete().in("id", orphans);
+          if (goalsError) throw goalsError;
+        }
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["plan_lessons"] });
       queryClient.invalidateQueries({ queryKey: ["lesson_library"] });
+      queryClient.invalidateQueries({ queryKey: ["goals"] });
     },
   });
 }
