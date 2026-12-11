@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from "react";
-import { Check, Loader2, Pencil, Sparkles, Trash2, X } from "lucide-react";
+import { Check, Loader2, Pencil, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,37 +17,42 @@ import {
 import { useSaveLessonFlow, type LessonDetail } from "@/hooks/usePlanLessons";
 import { cn } from "@/lib/utils";
 
+/** One phase while editing: only the fields, under a small heading with the phase's name. */
 function PhaseEditor({ phase, onChange }: { phase: FlowPhase; onChange: (p: FlowPhase) => void }) {
+  const label = "mb-1.5 block text-sm text-muted-foreground";
   return (
-    <div className="grid gap-2 sm:grid-cols-[1fr_6rem]">
-      <Input aria-label="Fáze" value={phase.name} onChange={(e) => onChange({ ...phase, name: e.target.value })} />
-      <Input
-        aria-label="Minuty"
-        inputMode="numeric"
-        value={String(phase.minutes)}
-        onChange={(e) => onChange({ ...phase, minutes: Number(e.target.value.replace(/\D/g, "")) || 0 })}
-      />
-      <Input
-        aria-label="Metoda"
-        className="sm:col-span-2"
-        placeholder="Metoda"
-        value={phase.method}
-        onChange={(e) => onChange({ ...phase, method: e.target.value })}
-      />
-      <Textarea
-        aria-label="Učitel"
-        placeholder="Co dělá učitel"
-        className="min-h-[3.5rem]"
-        value={phase.teacher}
-        onChange={(e) => onChange({ ...phase, teacher: e.target.value })}
-      />
-      <Textarea
-        aria-label="Žáci"
-        placeholder="Co dělají žáci"
-        className="min-h-[3.5rem] sm:col-span-1"
-        value={phase.pupils}
-        onChange={(e) => onChange({ ...phase, pupils: e.target.value })}
-      />
+    <div className="space-y-4">
+      <h3 className="text-small uppercase tracking-[0.12em] text-muted-foreground">{phase.name}</h3>
+      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_7rem]">
+        <label className="block">
+          <span className={label}>Aktivita</span>
+          <Input value={phase.method} onChange={(e) => onChange({ ...phase, method: e.target.value })} />
+        </label>
+        <label className="block">
+          <span className={label}>Minuty</span>
+          <Input
+            inputMode="numeric"
+            value={String(phase.minutes)}
+            onChange={(e) => onChange({ ...phase, minutes: Number(e.target.value.replace(/\D/g, "")) || 0 })}
+          />
+        </label>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block">
+          <span className={label}>Co dělá vyučující</span>
+          <Textarea className="min-h-0" rows={2} value={phase.teacher} onChange={(e) => onChange({ ...phase, teacher: e.target.value })} />
+        </label>
+        <label className="block">
+          <span className={label}>Co dělají žáci</span>
+          <Textarea className="min-h-0" rows={2} value={phase.pupils} onChange={(e) => onChange({ ...phase, pupils: e.target.value })} />
+        </label>
+      </div>
+      {phase.description !== undefined && (
+        <label className="block">
+          <span className={label}>Jak aktivitu vést</span>
+          <Textarea className="min-h-0" rows={2} value={phase.description} onChange={(e) => onChange({ ...phase, description: e.target.value })} />
+        </label>
+      )}
     </div>
   );
 }
@@ -211,7 +216,8 @@ export function LessonFlowCard({ lesson }: { lesson: LessonDetail }) {
   const saved = flowFromMaterials(lesson.materials);
   const [draft, setDraft] = useState<LessonFlow | null>(null);
   const [asking, setAsking] = useState(false);
-  const [minutes, setMinutes] = useState<45 | 90>(saved?.minutes === 90 ? 90 : 45);
+  // The lesson's length stays what it was; a new course is 45 minutes (the length toggle is gone, teacher's decision 11. 12. 2026).
+  const minutes: 45 | 90 = saved?.minutes === 90 ? 90 : 45;
   useEffect(() => setDraft(null), [lesson.id]);
 
   const ready = !!lesson.goal && lesson.criteria.length > 0;
@@ -255,11 +261,6 @@ export function LessonFlowCard({ lesson }: { lesson: LessonDetail }) {
       },
     );
 
-  const remove = () => {
-    if (!window.confirm("Smazat průběh hodiny?")) return;
-    save.mutate({ lessonId: lesson.id, flow: null });
-  };
-
   // A lesson saved from the chat keeps its course even before it has a goal and criterion.
   if (!ready && !saved) {
     return <p className="text-sm text-muted-foreground">Průběh hodiny navrhnete, až bude mít lekce cíl a kritérium. Najdete je dole v části „Cíl a kritérium hodnocení“.</p>;
@@ -267,13 +268,6 @@ export function LessonFlowCard({ lesson }: { lesson: LessonDetail }) {
 
   const controls = (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="flex gap-1" role="radiogroup" aria-label="Délka hodiny">
-        {([45, 90] as const).map((m) => (
-          <Button key={m} size="sm" role="radio" aria-checked={minutes === m} variant={minutes === m ? "default" : "outline"} onClick={() => setMinutes(m)}>
-            {m === 45 ? "45 min" : "Dvouhodinovka"}
-          </Button>
-        ))}
-      </div>
       <Button size="sm" variant="brand" onClick={generate} disabled={asking || save.isPending}>
         {asking ? <Loader2 className="animate-spin" /> : <Sparkles />}
         {saved ? "Navrhnout znovu" : "Navrhnout průběh hodiny"}
@@ -300,9 +294,9 @@ export function LessonFlowCard({ lesson }: { lesson: LessonDetail }) {
   return (
     <div className="space-y-4">
       {editing ? (
-        <ol className="space-y-3">
+        <ol className="space-y-8">
           {flow.phases.map((p, i) => (
-            <li key={i} className="rounded-xl border p-3">
+            <li key={i}>
               <PhaseEditor phase={p} onChange={(np) => setPhase(i, np)} />
             </li>
           ))}
@@ -371,9 +365,6 @@ export function LessonFlowCard({ lesson }: { lesson: LessonDetail }) {
               Upravit
             </Button>
             {controls}
-            <Button size="sm" variant="ghost" onClick={remove} aria-label="Smazat průběh hodiny">
-              <Trash2 />
-            </Button>
           </>
         )}
       </div>
