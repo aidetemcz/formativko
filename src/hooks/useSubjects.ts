@@ -94,6 +94,9 @@ export function useDeleteSubject() {
       queryClient.invalidateQueries({ queryKey: ["subjects"] });
       queryClient.invalidateQueries({ queryKey: ["lessons"] });
       queryClient.invalidateQueries({ queryKey: ["goals"] });
+      queryClient.invalidateQueries({ queryKey: ["courses"] });
+      queryClient.invalidateQueries({ queryKey: ["plans_list"] });
+      queryClient.invalidateQueries({ queryKey: ["lesson_library"] });
     },
   });
 }

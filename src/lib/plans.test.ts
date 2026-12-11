@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterPlans, lessonsLabel, reusedPlanName } from "./plans";
+import { filterPlans, lessonsLabel, reusedPlanName, subjectCounts, subjectCountsLabel } from "./plans";
 
 const rows = [
   { id: "1", name: "Zlomky", subject: "Matematika", className: "7.B", lessons: 8 },
@@ -27,5 +27,13 @@ describe("helpers", () => {
     expect(lessonsLabel(1)).toBe("1 lekce");
     expect(lessonsLabel(3)).toBe("3 lekce");
     expect(lessonsLabel(5)).toBe("5 lekcí");
+  });
+});
+
+describe("subjectCounts", () => {
+  it("counts plans and lessons per subject, lessons without a plan included", () => {
+    const c = subjectCounts([{ subject_id: "m" }], [{ subject_id: "m" }, { subject_id: "m" }, { subject_id: "m" }, { subject_id: null }]);
+    expect(subjectCountsLabel(c.get("m"))).toBe("1 plán · 3 lekce");
+    expect(subjectCountsLabel(c.get("x"))).toBe("0 plánů · 0 lekcí");
   });
 });

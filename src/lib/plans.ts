@@ -28,3 +28,21 @@ export function reusedPlanName(subject: string | undefined, className: string | 
 export function lessonsLabel(n: number): string {
   return `${n} ${n === 1 ? "lekce" : n >= 2 && n <= 4 ? "lekce" : "lekcí"}`;
 }
+
+/** Plans and lessons per subject (Učivo → Předměty). */
+export function subjectCounts(
+  plans: { subject_id: string | null }[],
+  lessons: { subject_id: string | null }[],
+): Map<string, { plans: number; lessons: number }> {
+  const out = new Map<string, { plans: number; lessons: number }>();
+  const get = (id: string) => out.get(id) ?? out.set(id, { plans: 0, lessons: 0 }).get(id)!;
+  for (const p of plans) if (p.subject_id) get(p.subject_id).plans++;
+  for (const l of lessons) if (l.subject_id) get(l.subject_id).lessons++;
+  return out;
+}
+
+export function subjectCountsLabel(c: { plans: number; lessons: number } | undefined): string {
+  const plans = c?.plans ?? 0;
+  const planWord = plans === 1 ? "plán" : plans >= 2 && plans <= 4 ? "plány" : "plánů";
+  return `${plans} ${planWord} · ${lessonsLabel(c?.lessons ?? 0)}`;
+}
