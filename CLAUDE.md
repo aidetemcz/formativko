@@ -89,6 +89,13 @@ npm run test:watch   # Vitest watch mode
   token, class and the lesson's criteria; pupils listed as "Adam B."). Paper
   sheets go through the "Ke schválení" queue (phase 8, below). The lesson's
   "Propustky" card lists tickets with pupil and teacher comments.
+- **Menu: Učivo and Třídy a žáci** (teacher's decision 11. 12. 2026): the
+  menu's "Vaše výuka" has two parts, what is taught and who is taught, each
+  split by tabs (`SectionTabs`, parts in `src/lib/sections.ts`): Učivo —
+  Předměty (`/predmety`, create, rename, delete, plans) | Lekce (`/lekce`);
+  Třídy a žáci — Třídy (`/tridy`) | Žáci (`/zaci`, `B01StudentProfiles`;
+  `/student-profiles` redirects). Pages of a part keep its menu item active
+  (`/plany` belongs to Učivo).
 - **Třídy** (`/tridy`, `F01Classes`, variant B of the teacher's Claude
   Design canvas, 11. 12. 2026): one table — class, pupils, subjects (two,
   the rest behind "+N dalších"), one bar per class whose width is the lessons

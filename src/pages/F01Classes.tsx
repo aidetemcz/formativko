@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { Plus, Users } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { SectionTabs } from "@/components/layout/SectionTabs";
+import { TRIDY_TABS } from "@/lib/sections";
 import { SearchBar } from "@/components/shared/SearchBar";
 import { ListSkeleton } from "@/components/shared/ListSkeleton";
 import { Button } from "@/components/ui/button";
@@ -93,7 +95,7 @@ export default function F01Classes() {
     <AppLayout>
       <div className="mx-auto max-w-5xl">
         <PageHeader
-          title="Třídy"
+          title="Třídy a žáci"
           help="Třídy a žáci, u kterých sbíráte důkazy o učení. Pruh ukazuje probrané lekce a žlutě ty, ke kterým už máte důkazy. V detailu třídy uvidíte, kdo je připravený na hodnocení."
           actions={
             <Button asChild>
@@ -104,6 +106,7 @@ export default function F01Classes() {
             </Button>
           }
         />
+        <SectionTabs tabs={TRIDY_TABS} label="Třídy a žáci" />
 
         <div className="mb-6">
           <SearchBar placeholder="Hledat třídu, žáka nebo předmět…" value={search} onChange={setSearch} />

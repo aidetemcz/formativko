@@ -4,6 +4,8 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { BookOpen, Check, ChevronDown, CirclePlus, CircleX, Copy, MoreHorizontal, Plus, Search, Sparkles, Undo2 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { SectionTabs } from "@/components/layout/SectionTabs";
+import { UCIVO_TABS } from "@/lib/sections";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ListSkeleton } from "@/components/shared/ListSkeleton";
 import { AssignClassDialog } from "@/components/library/AssignClassDialog";
@@ -204,7 +206,7 @@ export default function Lekce() {
     <AppLayout>
       <div className="mx-auto max-w-5xl pb-12">
         <PageHeader
-          title="Lekce"
+          title="Učivo"
           help="Všechny vaše lekce na jednom místě. Jednu lekci můžete učit ve více třídách: úpravy se projeví všude, „probráno“, QR a úrovně žáků má každá třída své."
           actions={
             <div className="flex flex-wrap gap-2">
@@ -224,6 +226,7 @@ export default function Lekce() {
             </div>
           }
         />
+        <SectionTabs tabs={UCIVO_TABS} label="Učivo" />
 
         {isLoading ? (
           <ListSkeleton />

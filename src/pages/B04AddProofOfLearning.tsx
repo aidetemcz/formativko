@@ -196,7 +196,7 @@ export default function B04AddProofOfLearning() {
         <AppBreadcrumb
           items={[
             { label: "Úvod", href: "/" },
-            { label: "Žáci", href: "/student-profiles" },
+            { label: "Žáci", href: "/zaci" },
             { label: getStudentDisplayName(student), href: `/student-profiles/${student.id}` },
             { label: "Přidat důkaz o učení" },
           ]}

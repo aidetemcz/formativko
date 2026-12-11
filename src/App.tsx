@@ -92,6 +92,7 @@ const App = () => (
               <Route path="/tridy" element={<ProtectedRoute><F01Classes /></ProtectedRoute>} />
               <Route path="/tridy/:classId" element={<ProtectedRoute><ClassDetail /></ProtectedRoute>} />
               <Route path="/tridy/:classId/upravit" element={<ProtectedRoute><A04EditClass /></ProtectedRoute>} />
+              <Route path="/zaci" element={<ProtectedRoute><B01StudentProfiles /></ProtectedRoute>} />
               <Route path="/zaci/:id" element={<ProtectedRoute><B02StudentProfileDetail /></ProtectedRoute>} />
               <Route path="/dukazy" element={<ProtectedRoute><Dukazy /></ProtectedRoute>} />
               <Route path="/napady" element={<ProtectedRoute><Napady /></ProtectedRoute>} />
@@ -126,7 +127,7 @@ const App = () => (
                   their phase rebuilds them. */}
               <Route path="/create-student-profiles" element={<ProtectedRoute><A02CreateStudentProfiles /></ProtectedRoute>} />
               <Route path="/create-class" element={<ProtectedRoute><A03CreateClass /></ProtectedRoute>} />
-              <Route path="/student-profiles" element={<ProtectedRoute><B01StudentProfiles /></ProtectedRoute>} />
+              <Route path="/student-profiles" element={<LegacyRedirect to="/zaci" />} />
               <Route path="/student-profiles/:id/proof/:proofId" element={<ProtectedRoute><B03aProofOfLearningDetailText /></ProtectedRoute>} />
               <Route path="/student-profiles/:id/proof-file/:proofId" element={<ProtectedRoute><B03bProofOfLearningDetailFile /></ProtectedRoute>} />
               <Route path="/student-profiles/:id/add-proof" element={<ProtectedRoute><B04AddProofOfLearning /></ProtectedRoute>} />
