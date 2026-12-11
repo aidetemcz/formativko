@@ -521,7 +521,8 @@ npm run test:watch   # Vitest watch mode
   the class; the old `exitky` path still prints propustky). Hooks in
   `src/hooks/usePlanLessons.ts`. Criteria are edited in place
   (`src/lib/criteriaDiff.ts`) — deleting a criterion deletes its pupils'
-  levels. "Načíst plán"
+  levels; deleting a lesson (`useDeleteLesson`) also deletes its goals no other
+  lesson uses (`orphanGoals`), with their criteria and levels. "Načíst plán"
   reads a pasted/uploaded thematic plan into lessons (`api/plan-rows`);
   "Vygenerovat lekce" fills goals and criteria one lesson at a time on the
   client (`src/lib/lessonGeneration.ts`, reusing `formulate-goal` and
