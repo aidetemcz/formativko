@@ -26,7 +26,7 @@ npm run test:watch   # Vitest watch mode
   - **B** series: pupils (list, profile, proof detail, add proof)
   - **E02**: capture tool (`/lekce/:id/zaznam`, `/capture/:courseId`)
   - **F01** classes, **H** subjects, **K02** creating/editing a plan
-- `src/components/ui/` — shadcn/ui primitives (50+ components). Their look comes from the design tokens; button (pills), card, badge, input, textarea, select, dialog, alert-dialog and table were restyled to match the reference dashboard (7. 12. 2026). Do not restyle them per screen.
+- `src/components/ui/` — shadcn/ui primitives (50+ components). `Textarea` grows with its text, so no field shows a scrollbar (teacher's decision 11. 12. 2026). Their look comes from the design tokens; button (pills), card, badge, input, textarea, select, dialog, alert-dialog and table were restyled to match the reference dashboard (7. 12. 2026). Do not restyle them per screen.
 - `src/components/layout/` — AppLayout (menu + round Buddy button fixed at the bottom right, hidden on the welcome page; every page but `/` gets the same top padding so its title stands where the greeting does, and every page container is `mx-auto max-w-5xl` — keep new pages on it; titles are `text-3xl font-light md:text-[2.125rem]` as the greeting, breadcrumbs pull themselves above the title with `-mt-9`), AppSidebar (menu of zadání kap. 4.1), PageHeader (breadcrumbs, title, "?" help, main action), PageHelp, HowTo ("Jak na to" dialog)
 - `src/components/shared/` — Reusable domain components (StudentChip, SearchBar, DateField, LevelChip)
 - `src/hooks/` — Data fetching hooks wrapping Supabase + React Query (useStudents, useClasses, useEvaluations, useProofs, usePlanLessons)
@@ -479,8 +479,11 @@ npm run test:watch   # Vitest watch mode
   variant B of the teacher's Claude Design canvas, 11. 12. 2026: a table of
   time, phase pill (`phase-1…3` tokens), teacher and pupils, then "Popis
   aktivit" by phase, then materials, preparation and adjustments in three
-  columns (`FlowTable`, `FlowDescriptions`, `FlowExtras` in `LessonFlowCard`); "Přiřadit třídě" with the class's pupils and
-  individualization; "Vygenerovat do hodiny" — arch, propustky, QR; then
+  columns (`FlowTable`, `FlowDescriptions`, `FlowExtras` in `LessonFlowCard`),
+  on the page without a card (`LessonSection plain`), below "Přiřadit třídě"
+  with the class's pupils and individualization; editing shows only the
+  fields under small uppercase phase headings, no length toggle and no
+  delete (teacher's decision 11. 12. 2026); "Vygenerovat do hodiny" — arch, propustky, QR; then
   closed `LessonFold`s for levels, tickets, goal and criterion, info and
   history, `src/components/lesson/LessonSection.tsx`) edits one (goal for teacher and pupil, one criterion
   with its scale — prompt 02 writes exactly one and the editor allows one,

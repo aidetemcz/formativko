@@ -8,16 +8,19 @@ export function LessonSection({
   title,
   hint,
   aside,
+  plain,
   children,
 }: {
   id: string;
   title: string;
   hint?: ReactNode;
   aside?: ReactNode;
+  /** No card: the block sits on the page, aligned with the header (the course of the lesson). */
+  plain?: boolean;
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="space-y-4 rounded-2xl border bg-card p-5 sm:p-7">
+    <section aria-labelledby={id} className={cn("space-y-4", plain ? "pt-4" : "rounded-2xl border bg-card p-5 sm:p-7")}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <h2 id={id} className="text-xl font-normal">

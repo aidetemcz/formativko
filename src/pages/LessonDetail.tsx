@@ -187,10 +187,6 @@ export default function LessonDetail() {
         </div>
 
         <div className="space-y-5">
-          <LessonSection id="prubeh" title="Průběh hodiny">
-            <LessonFlowCard lesson={lesson} />
-          </LessonSection>
-
           <LessonSection
             id="trida"
             title="Přiřadit třídě"
@@ -235,6 +231,10 @@ export default function LessonDetail() {
                 </Button>
               </div>
             )}
+          </LessonSection>
+
+          <LessonSection id="prubeh" title="Průběh hodiny" plain>
+            <LessonFlowCard lesson={lesson} />
           </LessonSection>
 
           <LessonSection
