@@ -201,7 +201,7 @@ export function useAssignPlanToClass() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ courseId, classId, name }: { courseId: string; classId: string; name: string }): Promise<string> => {
+    mutationFn: async ({ courseId, classId, name, subjectId }: { courseId: string; classId: string; name: string; subjectId?: string }): Promise<string> => {
       const { data: source, error } = await supabase.from("courses").select("subject_id, school_year, period").eq("id", courseId).single();
       if (error) throw error;
       const { data: rows, error: rowsError } = await supabase
@@ -212,7 +212,7 @@ export function useAssignPlanToClass() {
       if (rowsError) throw rowsError;
       const { data: created, error: createError } = await supabase
         .from("courses")
-        .insert({ teacher_id: user!.id, class_id: classId, subject_id: source.subject_id, name, period: source.period })
+        .insert({ teacher_id: user!.id, class_id: classId, subject_id: subjectId ?? source.subject_id, name, period: source.period })
         .select("id")
         .single();
       if (createError) throw createError;

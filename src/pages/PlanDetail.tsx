@@ -199,7 +199,7 @@ export default function PlanDetail() {
                 onClick={() => course && setReuse({ id: course.id, name: course.name, subject: subject?.name, classId: course.class_id })}
               >
                 <Copy />
-                Použít pro jinou třídu
+                Duplikovat pro třídu
               </Button>
               <Button
                 variant="ghost"
