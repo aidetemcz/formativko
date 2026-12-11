@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AlertCircle, Check, Loader2, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import { useStudents, useUpdateStudent, type Student } from "@/hooks/useStudents";
 import { NEEDS_HINT, TASK_APPROACHES } from "@/constants/supportNeeds";
@@ -143,20 +144,13 @@ export function PupilChallengeChoice({ student }: { student: Student }) {
       { onError: (e) => toast({ title: "Nepodařilo se uložit", description: e.message, variant: "destructive" }) },
     );
   return (
-    <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Podpora ve výuce">
+    <RadioGroup value={current} onValueChange={pick} disabled={update.isPending} aria-label="Podpora ve výuce" className="flex flex-wrap gap-x-6 gap-y-2">
       {TASK_APPROACHES.map((a) => (
-        <Button
-          key={a.code}
-          size="sm"
-          role="radio"
-          aria-checked={current === a.code}
-          variant={current === a.code ? "default" : "outline"}
-          disabled={update.isPending}
-          onClick={() => pick(a.code)}
-        >
+        <label key={a.code} className="flex cursor-pointer items-center gap-2 text-sm">
+          <RadioGroupItem value={a.code} />
           {a.label}
-        </Button>
+        </label>
       ))}
-    </div>
+    </RadioGroup>
   );
 }

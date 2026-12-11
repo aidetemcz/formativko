@@ -166,17 +166,13 @@ export default function B02StudentProfileDetail() {
             <StudentJourney student={student} />
           </TabsContent>
           <TabsContent value="prehled">
-        <Card className="mb-4">
-          <CardHeader>
-            <CardTitle>Potřeby ve výuce</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <PupilChallengeChoice student={student} />
-            <StudentNeedsCard student={student} />
-          </CardContent>
-        </Card>
+        <section className="mb-10 space-y-4">
+          <h2 className="text-lg font-medium">Potřeby ve výuce</h2>
+          <PupilChallengeChoice student={student} />
+          <StudentNeedsCard student={student} />
+        </section>
 
-        <div className="mb-4 grid gap-4 lg:grid-cols-2">
+        <div className="mb-10 grid gap-4 lg:grid-cols-2">
           <Card>
             <CardHeader>
               <CardTitle>Sebehodnocení žáka a vaše hodnocení</CardTitle>
