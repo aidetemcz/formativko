@@ -270,7 +270,7 @@ npm run test:watch   # Vitest watch mode
   the button (`onStep`): `formulate-goal` `mode: "lesson"` picks the RVP ZV
   2025 outcome (`rvpPickPrompt`, verbatim with code into `rvp_outcome`) and
   writes the goal, `generate-criteria` the criterion, and for a plan's class
-  `draftIndividualization` for each pupil with a support group or giftedness
+  `draftIndividualization` for each pupil with needs (`hasNeeds`)
   (notes not sent). A failed step leaves the lesson saved and the toast says
   what is missing. Prompt 06 names at most two methods of the catalogue per
   lesson, picks them by topic, age and goal (V-CH-D not by default) and
@@ -372,16 +372,28 @@ npm run test:watch   # Vitest watch mode
   concepts by id; the lesson shows them as chips (`LessonConcepts`). The map
   is a support, not verified truth.
 - **Pupil profile** (v3 phase 5, `/zaci/:id`, `B02StudentProfileDetail`;
-  teacher's decision 11. 12. 2026: no avatar, no print, no edit modal): a click
+  teacher's decisions 11. 12. 2026: no avatar, no print, no edit modal): a click
   on the name edits first and last name, a click on the nickname edits it
   (`PupilNameEditor.tsx`); classes and seats (`useStudentSeats`). Interests,
   communication preferences and learning styles are gone from the UI and
   never go to a model (columns stay). "Potřeby ve výuce": the single choice
-  `PupilChallengeChoice` — "Potřebuje větší podporu" | "Vítá náročnější
-  zadání" | none, stored in `task_approach` (`nizka_sebeduvera` |
-  `zvidavost`, `bezna_podpora` reads as none), saved on click — and
-  `StudentNeedsCard`: `students.support_groups` (Katalog PO codes, at most
-  two), `support_level` 1–5, `gifted`; no diagnoses — the old `svp`/`svp_details` were moved into
+  `PupilChallengeChoice` — "Potřebuje větší podporu" | "Standardní podpora"
+  (also when nothing is picked) | "Vítá náročnější zadání" (it replaced
+  "Nadaný žák"), stored in `task_approach` (`nizka_sebeduvera` |
+  `bezna_podpora` | `zvidavost`), saved on click — and `StudentNeedsCard`, one
+  field `students.needs_text` with the teacher's words on what helps
+  (`NEEDS_HINT`). It may never hold a diagnosis: `diagnosisTerms`
+  (`src/lib/needsCheck.ts`) stops plain diagnoses at once, the rest goes
+  pseudonymised to `api/check-needs` (a small model: `structuredCompletion`
+  `small: true` → `OPENAI_SMALL_MODEL`, default gpt-4.1-nano, or
+  `GEMINI_SMALL_MODEL`), and a refused text comes back with what to change and
+  a rewrite ("Použít návrh"); only an accepted text is saved. Logic in
+  `src/constants/supportNeeds.ts`: `hasNeeds` (more support, a challenge or
+  written needs — who gets individualized), `needsTag`, `needsForAi(p, anon)`
+  (the choice and the words, pseudonymised). Groups of the Katalog PO,
+  `support_level` and `gifted` stay as columns but are no longer shown or
+  used; individualization works from the needs without catalogue cards, and
+  @individualizace loads a group only when the teacher names one; no diagnoses
   `notes` and dropped. Lists show `NeedsBadges` (never red). "Cesta učení"
   (`StudentJourney`, logic in `src/lib/journey.ts`, data in
   `useStudentJourney`): timeline of lessons taught in the pupil's classes with
@@ -393,8 +405,8 @@ npm run test:watch   # Vitest watch mode
   map concepts. Teacher only; goals on levels 5–6 speak of reflection quality.
 - **Individualizace** (v3 phase 6): on the lesson page, once a class is
   picked, `LessonClassPupils` (`LessonIndividualizations.tsx`, hooks in
-  `src/hooks/useIndividualizations.ts`) lists that class's pupils with a
-  support group or giftedness, their draft, and the teacher's own note for
+  `src/hooks/useIndividualizations.ts`) lists that class's pupils with needs
+  (`hasNeeds`: more support, a challenge or written needs), their draft, and the teacher's own note for
   the lesson (`lesson_individualizations.teacher_note`, saved on blur by
   `useSaveTeacherNote`; a row may hold only the note, `hasDraft` tells them
   apart; `api/individualize` sends it pseudonymised as "Poznámka učitele…

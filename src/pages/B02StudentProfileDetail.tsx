@@ -179,7 +179,7 @@ export default function B02StudentProfileDetail() {
         <div className="mb-4 grid gap-4 lg:grid-cols-2">
           <Card>
             <CardHeader>
-              <CardTitle>Sebehodnocení a vaše hodnocení</CardTitle>
+              <CardTitle>Sebehodnocení žáka a vaše hodnocení</CardTitle>
             </CardHeader>
             <CardContent>
               <StudentLevels studentId={student.id} />

@@ -10,7 +10,7 @@ export async function structuredCompletion<T>({
   system,
   user,
   schema,
-  model = AI_MODEL,
+  model,
   temperature = 0.4,
 }: {
   system: string;
@@ -26,7 +26,7 @@ export async function structuredCompletion<T>({
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      model,
+      model: model || AI_MODEL,
       temperature,
       messages: [
         { role: "system", content: system },

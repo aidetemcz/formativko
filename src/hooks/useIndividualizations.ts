@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { hasNeeds } from "@/constants/supportNeeds";
 import { useAuth } from "@/contexts/AuthContext";
 import type { Json } from "@/integrations/supabase/types";
 import { invokeAi } from "@/lib/ai";
@@ -30,7 +31,7 @@ export interface Individualization extends IndividualDraft {
   ai_draft: IndividualDraft | null;
   /** The teacher's own note on the pupil for this lesson; a row may hold only this. */
   teacher_note: string;
-  students: { id: string; first_name: string; last_name: string; nickname: string; support_groups: string[]; gifted: boolean } | null;
+  students: { id: string; first_name: string; last_name: string; nickname: string; task_approach: string | null; needs_text?: string | null } | null;
 }
 
 export interface EligiblePupil {
@@ -38,12 +39,11 @@ export interface EligiblePupil {
   first_name: string;
   last_name: string;
   nickname: string;
-  support_groups: string[];
-  support_level: number | null;
-  gifted: boolean;
+  task_approach: string | null;
+  needs_text?: string | null;
 }
 
-/** Pupils of the lesson's classes with a group of the Katalog PO or giftedness. */
+/** Pupils of the lesson's classes who need more support, welcome a challenge or have needs written down. */
 export function useEligiblePupils(classIds: string[]) {
   const { user } = useAuth();
   return useQuery({
@@ -51,13 +51,13 @@ export function useEligiblePupils(classIds: string[]) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("class_students")
-        .select("students(id, first_name, last_name, nickname, support_groups, support_level, gifted)")
+        .select("students(id, first_name, last_name, nickname, task_approach, needs_text)")
         .in("class_id", classIds);
       if (error) throw error;
       const seen = new Set<string>();
       return ((data ?? []) as unknown as { students: EligiblePupil | null }[])
         .map((r) => r.students)
-        .filter((s): s is EligiblePupil => !!s && (s.support_groups.length > 0 || s.gifted) && !seen.has(s.id) && !!seen.add(s.id))
+        .filter((s): s is EligiblePupil => !!s && hasNeeds(s) && !seen.has(s.id) && !!seen.add(s.id))
         .sort((a, b) => a.last_name.localeCompare(b.last_name, "cs"));
     },
     enabled: !!user && classIds.length > 0,

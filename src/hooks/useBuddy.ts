@@ -1,3 +1,4 @@
+import { hasNeeds } from "@/constants/supportNeeds";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -330,10 +331,10 @@ async function saveLessonDraft(teacherId: string, draft: LessonDraft, onStep?: (
 
   // Individual drafts for the class's pupils with needs; they need the criterion.
   if (result.criteria && plan.class_id) {
-    const { data: rows } = await supabase.from("class_students").select("students(id, support_groups, gifted)").eq("class_id", plan.class_id);
-    const pupils = ((rows ?? []) as unknown as { students: { id: string; support_groups: string[] | null; gifted: boolean | null } | null }[])
+    const { data: rows } = await supabase.from("class_students").select("students(id, task_approach, needs_text)").eq("class_id", plan.class_id);
+    const pupils = ((rows ?? []) as unknown as { students: { id: string; task_approach: string | null; needs_text: string | null } | null }[])
       .map((r) => r.students)
-      .filter((p): p is { id: string; support_groups: string[] | null; gifted: boolean | null } => !!p && ((p.support_groups ?? []).length > 0 || !!p.gifted));
+      .filter((p): p is { id: string; task_approach: string | null; needs_text: string | null } => !!p && hasNeeds(p));
     for (const [i, pupil] of pupils.entries()) {
       onStep?.(`Individualizuji pro žáky s podporou (${i + 1} z ${pupils.length})…`);
       try {

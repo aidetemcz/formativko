@@ -45,14 +45,12 @@ export default webHandler(async (req: Request): Promise<Response> => {
 
     const { data: people } = await db
       .from("students")
-      .select("id, first_name, last_name, nickname, support_groups, support_level, gifted, task_approach")
+      .select("id, first_name, last_name, nickname, task_approach, needs_text")
       .eq("teacher_id", user.id);
     const everyone = (people ?? []) as (PseudonymPerson & {
       id: string;
-      support_groups?: string[] | null;
-      support_level?: number | null;
-      gifted?: boolean | null;
       task_approach?: string | null;
+      needs_text?: string | null;
     })[];
     const message = pseudonymize(field(body.message, 4000).trim(), everyone);
     if (!message) throw new BadRequest("Napište prosím dotaz.");
@@ -111,9 +109,11 @@ export default webHandler(async (req: Request): Promise<Response> => {
       const pupils = context?.kind === "student"
         ? everyone.filter((p) => p.id === context!.id)
         : everyone.filter((p) => p.nickname && said.includes(p.nickname.toLowerCase())).slice(0, 2);
-      const groups = [...new Set(pupils.flatMap((p) => p.support_groups ?? []))].slice(0, 2);
+      // The profile no longer holds groups of the Katalog PO (teacher's decision 11. 12. 2026): the
+      // teacher names a group in the conversation and Tiny loads it with katalog_skupiny.
+      const groups: string[] = [];
       const note = pupils.length
-        ? `Žáci v rozhovoru (pod přezdívkou): ${pupils.map((p) => `${p.nickname} – ${needsForAi(p) || "v profilu nemá vyplněné potřeby"}`).join("; ")}.`
+        ? `Žáci v rozhovoru (pod přezdívkou): ${pupils.map((p) => `${p.nickname} – ${needsForAi(p, (t) => pseudonymize(t, everyone)) || "v profilu nemá vyplněné potřeby"}`).join("; ")}.`
         : null;
       skillNote += `\n\n${individualizationPrompt(groups, note)}`;
     }

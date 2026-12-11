@@ -26,11 +26,12 @@ export const SUPPORT_LEVELS = [1, 2, 3, 4, 5] as const;
 
 /**
  * The single choice in the pupil's profile (teacher's decision 11. 12. 2026):
- * none, "Potřebuje větší podporu" or "Vítá náročnější zadání". It is stored in
- * `task_approach`; `bezna_podpora` of older profiles reads as none.
+ * three groups of pupils. Stored in `task_approach`; nothing picked reads as
+ * standard support. "Vítá náročnější zadání" replaced the old "Nadaný žák".
  */
 export const TASK_APPROACHES: { code: TaskApproach; label: string }[] = [
   { code: "nizka_sebeduvera", label: "Potřebuje větší podporu" },
+  { code: "bezna_podpora", label: "Standardní podpora" },
   { code: "zvidavost", label: "Vítá náročnější zadání" },
 ];
 
@@ -38,28 +39,46 @@ export function supportGroupLabel(code: string): string {
   return SUPPORT_GROUPS.find((g) => g.code === code)?.label ?? code;
 }
 
+/**
+ * What the profile holds about needs now: the single choice and the
+ * teacher's own words (`needs_text`, checked for diagnoses before saving).
+ * Groups of the Katalog PO, the level of support and `gifted` stay in the
+ * database from before but are no longer shown or used.
+ */
 export interface PupilNeeds {
-  support_groups: string[] | null;
-  support_level: number | null;
-  gifted: boolean | null;
   task_approach: string | null;
+  needs_text: string | null;
 }
 
-/** The pupil has recorded needs (or is gifted): shown as a small mark in lists. */
+export const NEEDS_HINT =
+  "Popište, co žák ve výuce konkrétně potřebuje, např. „Při sčítání potřebuje více času.“ nebo „Delší zadání mu pomůže rozdělit na kroky.“ Nepište diagnózu, zdravotní ani rodinné údaje, jen to, co pomáhá v hodině.";
+
+export function needsSupport(p: Partial<PupilNeeds>): boolean {
+  return p.task_approach === "nizka_sebeduvera";
+}
+
+export function welcomesChallenge(p: Partial<PupilNeeds>): boolean {
+  return p.task_approach === "zvidavost";
+}
+
+/** The pupil gets an individual version of a lesson: more support, a challenge, or needs written down. */
 export function hasNeeds(p: Partial<PupilNeeds>): boolean {
-  return (p.support_groups?.length ?? 0) > 0 || !!p.support_level || !!p.gifted;
+  return needsSupport(p) || welcomesChallenge(p) || !!p.needs_text?.trim();
+}
+
+/** Short label of the choice for lists ("podpora", "výzva"), empty for standard support. */
+export function needsTag(p: Partial<PupilNeeds>): string {
+  return needsSupport(p) ? "podpora" : welcomesChallenge(p) ? "výzva" : "";
 }
 
 /**
- * What a model may learn about a pupil's needs: codes, level, giftedness and
- * approach to tasks, never notes or diagnoses (zadání v3 rozhodnutí 14).
+ * What a model may learn about a pupil's needs: the choice and the teacher's
+ * words, under the nickname. `anon` pseudonymises the words (other pupils'
+ * names); a diagnosis never gets there, the text is checked before saving.
  */
-export function needsForAi(p: Partial<PupilNeeds>): string {
-  const parts = [
-    (p.support_groups?.length ?? 0) > 0 && `skupina PO: ${p.support_groups!.join(", ")}`,
-    p.support_level && `stupeň podpory: ${p.support_level}`,
-    p.gifted && "nadaný žák",
-    TASK_APPROACHES.some((a) => a.code === p.task_approach) && TASK_APPROACHES.find((a) => a.code === p.task_approach)!.label.toLowerCase(),
-  ].filter(Boolean);
-  return parts.join("; ");
+export function needsForAi(p: Partial<PupilNeeds>, anon: (s: string) => string = (s) => s): string {
+  const choice = TASK_APPROACHES.find((a) => a.code === p.task_approach);
+  const text = p.needs_text?.trim();
+  if (!choice && !text) return "";
+  return [`${(choice ?? TASK_APPROACHES[1]).label.toLowerCase()}`, text && `slovy učitele: ${anon(text)}`].filter(Boolean).join("; ");
 }
