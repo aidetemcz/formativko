@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { groupByMonth } from "@/lib/lessons";
 import { SCHOOL_MONTHS, gradeFromClassName, schoolMonthOf } from "@/constants/schoolYear";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { AlertCircle, BookOpen, CheckCircle2, FileUp, Loader2, Pencil, Plus, RotateCcw, Sparkles } from "lucide-react";
+import { AlertCircle, BookOpen, CheckCircle2, Copy, FileUp, Loader2, Pencil, Plus, RotateCcw, Sparkles, Trash2 } from "lucide-react";
+import { DeletePlanDialog, ReusePlanDialog, type PlanRef } from "@/components/plan/PlanDialogs";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -89,6 +90,8 @@ export default function PlanDetail() {
   const [description, setDescription] = useState("");
   const [importOpen, setImportOpen] = useState(false);
   const [generateOpen, setGenerateOpen] = useState(false);
+  const [reuse, setReuse] = useState<PlanRef | null>(null);
+  const [remove, setRemove] = useState<PlanRef | null>(null);
   const { user } = useAuth();
   const { scale: teacherScale } = useProfile();
   const queryClient = useQueryClient();
@@ -178,8 +181,7 @@ export default function PlanDetail() {
       <div className="mx-auto max-w-5xl">
         <PageHeader
           breadcrumbs={[
-            { label: "Předměty", href: "/predmety" },
-            ...(subject ? [{ label: subject.name, href: `/predmety/${subject.id}` }] : []),
+            { label: "Tematické plány", href: "/plany" },
             { label: course?.name ?? "…" },
           ]}
           title={course?.name ?? "Plán"}
@@ -191,6 +193,21 @@ export default function PlanDetail() {
                   <Pencil />
                   Upravit plán
                 </Link>
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => course && setReuse({ id: course.id, name: course.name, subject: subject?.name, classId: course.class_id })}
+              >
+                <Copy />
+                Použít pro jinou třídu
+              </Button>
+              <Button
+                variant="ghost"
+                aria-label="Smazat plán"
+                title="Smazat plán"
+                onClick={() => course && setRemove({ id: course.id, name: course.name })}
+              >
+                <Trash2 />
               </Button>
               <PrintMenu classId={course?.class_id} subjectId={course?.subject_id} />
               {importPlan}
@@ -268,6 +285,8 @@ export default function PlanDetail() {
         )}
       </div>
 
+      <ReusePlanDialog plan={reuse} onOpenChange={(o) => !o && setReuse(null)} />
+      <DeletePlanDialog plan={remove} onOpenChange={(o) => !o && setRemove(null)} onDeleted={() => navigate("/plany")} />
       {course && (
         <PlanImportDialog open={importOpen} onOpenChange={setImportOpen} course={course} startPosition={lessons.length + 1} />
       )}

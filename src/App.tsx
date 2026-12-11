@@ -14,6 +14,7 @@ const Login = lazy(() => import("./pages/Login"));
 const NoveHeslo = lazy(() => import("./pages/NoveHeslo"));
 const Uvod = lazy(() => import("./pages/Uvod"));
 const Konverzace = lazy(() => import("./pages/Konverzace"));
+const Plany = lazy(() => import("./pages/Plany"));
 const PredmetPlany = lazy(() => import("./pages/PredmetPlany"));
 const PlanDetail = lazy(() => import("./pages/PlanDetail"));
 const ClassDetail = lazy(() => import("./pages/ClassDetail"));
@@ -78,6 +79,7 @@ const App = () => (
               <Route path="/" element={<ProtectedRoute><Uvod /></ProtectedRoute>} />
               <Route path="/predmety" element={<ProtectedRoute><H01Subjects /></ProtectedRoute>} />
               <Route path="/predmety/:subjectId" element={<ProtectedRoute><PredmetPlany /></ProtectedRoute>} />
+              <Route path="/plany" element={<ProtectedRoute><Plany /></ProtectedRoute>} />
               <Route path="/plany/:courseId" element={<ProtectedRoute><PlanDetail /></ProtectedRoute>} />
               <Route path="/lekce" element={<ProtectedRoute><Lekce /></ProtectedRoute>} />
               <Route path="/lekce/novy-plan" element={<ProtectedRoute><LessonPlanWizard /></ProtectedRoute>} />

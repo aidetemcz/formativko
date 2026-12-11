@@ -92,7 +92,15 @@ npm run test:watch   # Vitest watch mode
 - **Menu: Učivo and Třídy a žáci** (teacher's decision 11. 12. 2026): the
   menu's "Vaše výuka" has two parts, what is taught and who is taught, each
   split by tabs (`SectionTabs`, parts in `src/lib/sections.ts`): Učivo —
-  Předměty (`/predmety`, create, rename, delete, plans) | Lekce (`/lekce`);
+  Předměty (`/predmety`, create, rename, delete, plans) | Tematické plány
+  (`/plany`, `Plany.tsx`: every plan in one table, `filterPlans` in
+  `src/lib/plans.ts`; "Smazat plán" deletes only the course — lessons keep
+  their `lesson_classes` rows with an empty `course_id`, levels and proofs
+  stay; "Použít pro jinou třídu" (`useAssignPlanToClass`) makes a new course
+  of the same subject for that class and places the same lessons there in
+  order as planned, skipping ones the class already has; lessons stay shared;
+  both dialogs in `src/components/plan/PlanDialogs.tsx`, also on `/plany/:id`)
+  | Lekce (`/lekce`);
   Třídy a žáci — Třídy (`/tridy`) | Žáci (`/zaci`, `B01StudentProfiles`;
   `/student-profiles` redirects). Pages of a part keep its menu item active
   (`/plany` belongs to Učivo).
