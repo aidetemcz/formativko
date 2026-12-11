@@ -1469,9 +1469,12 @@ export interface IndividualizeInput {
   nickname: string;
   grade: string;
   subject: string;
-  /** Codes, level, giftedness and approach to tasks (needsForAi). */
+  /** The profile's choice and the teacher's words, pseudonymised (needsForAi). */
   needs: string;
+  /** "Vítá náročnější zadání". */
   gifted: boolean;
+  /** "Potřebuje větší podporu" or needs written down: adjust how the pupil shows the criterion. */
+  support?: boolean;
   supportGroups: string[];
   goal: { teacher: string; pupil: string; level: number | null; process: string | null };
   criteria: { teacher: string; pupil: string; scale: Record<string, string> }[];
@@ -1532,7 +1535,7 @@ const GIFTED_RULES = `## Nadaný žák
  */
 export function individualizePrompt(input: IndividualizeInput): { system: string; user: string } {
   const eduvia = input.scale === "eduvia";
-  const support = input.catalog.length > 0;
+  const support = input.catalog.length > 0 || !!input.support;
   const catalogText = input.catalog
     .map(
       (g) =>
@@ -1541,17 +1544,17 @@ export function individualizePrompt(input: IndividualizeInput): { system: string
     .join("\n\n");
   const system = `${support ? `${knowledgeBlock([{ title: "Katalog podpůrných opatření (výběr pro skupiny žáka)", text: catalogText }])}\n\n` : ""}# Úkol
 
-Jsi speciální pedagog a zkušený učitel. Pro jednoho žáka připrav individuální verzi lekce: kritéria pro učitele a pro žáka, znění škály ${eduvia ? "D–C–B−–B+–A–Z" : "J–Č–T–Ú"} pro žáka a poznámky pro učitele k realizaci v hodině. Žáka znáš jen pod přezdívkou, se skupinou podpůrných opatření (kód), stupněm podpory a přístupem k úkolům.
+Jsi speciální pedagog a zkušený učitel. Pro jednoho žáka připrav individuální verzi lekce: kritéria pro učitele a pro žáka, znění škály ${eduvia ? "D–C–B−–B+–A–Z" : "J–Č–T–Ú"} pro žáka a poznámky pro učitele k realizaci v hodině. Žáka znáš jen pod přezdívkou a s potřebami ve výuce, jak je popsal učitel (bez diagnóz).
 
 ## Pravidla
 - Cíl lekce zůstává společný. Individuální cíl navrhni jen tehdy, když je to nutné (goal_change true). Cíl se nesnižuje, dělí se na menší kroky. Pokud by úprava měnila samotný cíl, napiš to do goal_warning jednou větou; rozhodnutí patří učiteli. Individuální cíl pro žáka (goal_pupil) piš v 1. osobě s pozorovatelným slovesem („Nakreslím…“, „Porovnám…“), nikdy „Učím se…“.
 - Ke každému kritériu lekce (number podle pořadí, od 1) vrať upravené znění pro učitele (teacher), pro žáka (pupil, 1. osoba) a škálu pro žáka (scale, ${eduvia ? "věty D, C, BM = B−, BP = B+, A, Z; D vždy se slovem „zatím“" : "věty J, C = Č, T, U = Ú"}). Do reason napiš jednou větou proč.
 - Úrovně žáka se zapisují ke společnému kritériu, proto upravené kritérium musí ověřovat totéž.
 ${support ? `
-## Žák s podpůrnými opatřeními (asistent 02, Úprava pro žáky se SVP, a Katalog PO)
+## Žák, který potřebuje podporu (asistent 02, Úprava pro žáky se SVP${input.catalog.length ? ", a Katalog PO" : ""})
 - Podstata kritéria (co má žák prokázat) zůstává.
 - Mění se způsob, jakým žák výkon ukáže (např. ústně místo písemně), míra opory (vzor, osnova, obrázky), rozsah nebo čas.
-- Vycházej z karet katalogu pro skupiny žáka a ze stupně podpory. Do catalog_cards vypiš kódy karet, ze kterých vycházíš; v textech pro učitele ani pro žáka kódy karet necituj.
+- Vycházej z potřeb, které popsal učitel.${input.catalog.length ? " Opři se o karty katalogu pro skupiny žáka. Do catalog_cards vypiš kódy karet, ze kterých vycházíš; v textech pro učitele ani pro žáka kódy karet necituj." : " catalog_cards nech prázdné."}
 - Doporučení školského poradenského zařízení a IVP jsou závazná: nezpochybňuj je, nestanovuj diagnózu ani stupeň podpory.
 ` : ""}${input.gifted ? `\n${GIFTED_RULES}\n` : ""}
 ## Poznámky pro učitele (support_notes)

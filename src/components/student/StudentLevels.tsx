@@ -27,10 +27,10 @@ export function StudentLevels({ studentId }: { studentId: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-[1fr_auto_auto] items-center gap-x-4 text-xs text-muted-foreground">
+      <div className="grid grid-cols-[1fr_auto_auto] items-end gap-x-4 text-xs text-muted-foreground">
         <span />
-        <span className="w-10 text-center">Učitel</span>
-        <span className="w-10 text-center">Žák</span>
+        <span className="w-20 text-center">Vaše hodnocení</span>
+        <span className="w-20 text-center">Sebehodnocení žáka</span>
       </div>
       {groupByGoal(rows).map(([goal, items]) => (
         <div key={goal}>
@@ -54,10 +54,10 @@ export function StudentLevels({ studentId }: { studentId: string }) {
                       <span className="ml-2 text-xs text-muted-foreground">· jiný pohled žáka, námět na rozhovor</span>
                     )}
                   </span>
-                  <span className="flex w-10 justify-center">
+                  <span className="flex w-20 justify-center">
                     <LevelChip level={r.teacher?.level} scale={r.scale} />
                   </span>
-                  <span className="flex w-10 justify-center">
+                  <span className="flex w-20 justify-center">
                     <LevelChip level={r.self?.level} scale={r.scale} />
                   </span>
                 </li>

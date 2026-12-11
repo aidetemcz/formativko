@@ -95,13 +95,17 @@ export async function structuredCompletion<T>({
   user,
   schema,
   temperature = 0.4,
+  model: override,
 }: {
   system: string;
   user: string | ContentPart[];
   schema: JsonSchema;
   temperature?: number;
+  /** Another model of the same project, e.g. a smaller one for a quick check. */
+  model?: string;
 }): Promise<T> {
-  const { ai, model } = genai();
+  const { ai, model: configured } = genai();
+  const model = override || configured;
   let text: string | undefined;
   try {
     const res = await ai.models.generateContent({

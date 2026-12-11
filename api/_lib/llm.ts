@@ -21,8 +21,12 @@ export function structuredCompletion<T>(args: {
   user: string | ContentPart[];
   schema: JsonSchema;
   temperature?: number;
+  /** A quick check that a smaller, cheaper model handles (OPENAI_SMALL_MODEL, GEMINI_SMALL_MODEL). */
+  small?: boolean;
 }): Promise<T> {
-  return llmProvider() === "gemini" ? gemini.structuredCompletion<T>(args) : openai.structuredCompletion<T>(args);
+  const { small, ...rest } = args;
+  if (llmProvider() === "gemini") return gemini.structuredCompletion<T>({ ...rest, model: small ? process.env.GEMINI_SMALL_MODEL || undefined : undefined });
+  return openai.structuredCompletion<T>({ ...rest, model: small ? process.env.OPENAI_SMALL_MODEL || "gpt-4.1-nano" : undefined });
 }
 
 export function chatRound(args: {

@@ -222,7 +222,7 @@ describe("generate-evaluation", () => {
   beforeEach(() => {
     tables = {
       students: [
-        { id: "s1", first_name: "Adam", last_name: "Novák", nickname: "Modrá vydra", support_groups: ["spuch"], support_level: 2, gifted: false, task_approach: "nizka_sebeduvera", notes: "Adam pracuje s Evou Černou.", interests: "", communication_preferences: "", learning_styles: "" },
+        { id: "s1", first_name: "Adam", last_name: "Novák", nickname: "Modrá vydra", task_approach: "nizka_sebeduvera", needs_text: "Při psaní potřebuje víc času, pomáhá mu Eva Černá.", notes: "Adam pracuje s Evou Černou." },
         { first_name: "Eva", last_name: "Černá", nickname: "Šedá sova" },
       ],
       proof_students: [
@@ -254,13 +254,13 @@ describe("generate-evaluation", () => {
     expect(everything).toContain("Modrá vydra");
     expect(everything).toContain("Šedá sova");
     // Needs only when ticked.
-    expect(everything).not.toContain("spuch");
+    expect(everything).not.toContain("víc času");
   });
 
-  it("sends needs as codes and notes only when ticked", async () => {
+  it("sends needs (the choice and the teacher's words, pseudonymised) and notes only when ticked", async () => {
     await call("generate-evaluation", { studentId: "s1", evalType: "prubezna", includeSvp: true });
     const user = sent.map((s) => s.user).join("\n");
-    expect(user).toContain("Potřeby ve výuce: skupina PO: spuch; stupeň podpory: 2; potřebuje větší podporu");
+    expect(user).toContain("Potřeby ve výuce: potřebuje větší podporu; slovy učitele: Při psaní potřebuje víc času, pomáhá mu Šedá sova.");
     expect(user).not.toContain("Poznámky učitele");
   });
 
@@ -722,7 +722,7 @@ describe("individualize", () => {
     tables = {
       lessons: [lesson],
       students: [
-        { id: "s1", first_name: "Adam", last_name: "Novák", nickname: "Modrá vydra", support_groups: ["spuch"], support_level: 2, gifted: false, task_approach: "bezna_podpora", notes: "Adam píše pomalu." },
+        { id: "s1", first_name: "Adam", last_name: "Novák", nickname: "Modrá vydra", task_approach: "nizka_sebeduvera", needs_text: "Při zápisu potřebuje víc času.", notes: "Adam píše pomalu." },
       ],
     };
     answers.individualizace = {
@@ -739,18 +739,19 @@ describe("individualize", () => {
     };
   });
 
-  it("uses the catalogue for the pupil's group, keeps the criterion id and gives the name back", async () => {
+  it("works from the profile's needs, keeps the criterion id and gives the name back", async () => {
     const { status, body } = await call("individualize", { lessonId: "l1", studentId: "s1" });
     expect(status).toBe(200);
     expect(body.draft.criteria).toEqual([
       { criterion_id: "c1", teacher_text: "Pojmenuje části podle obrázku.", pupil_text: "Ukážu a pojmenuji části na obrázku.", scale_texts: { J: "j", C: "c", T: "t", U: "u" }, reason: "Opora obrázkem." },
     ]);
     expect(body.draft.support_notes).toBe("Adam potřebuje na zápis víc času.");
-    expect(body.draft.catalog_cards).toEqual(["4.10"]);
+    // No groups in the profile any more, so no catalogue cards.
+    expect(body.draft.catalog_cards).toEqual([]);
     const last = sent.at(-1);
-    expect(last.system).toContain("Katalog podpůrných opatření");
-    expect(last.system).toContain("Karta 4.10");
-    expect(last.user).toContain("Potřeby: skupina PO: spuch; stupeň podpory: 2");
+    expect(last.system).toContain("Žák, který potřebuje podporu");
+    expect(last.system).not.toContain("Karta 4.10");
+    expect(last.user).toContain("Potřeby: potřebuje větší podporu; slovy učitele: Při zápisu potřebuje víc času.");
     expect(last.user).not.toMatch(/Adam|Novák/);
     // Notes only when ticked.
     expect(last.user).not.toContain("pomalu");
@@ -765,8 +766,8 @@ describe("individualize", () => {
     expect(last.user).not.toMatch(/Adam|Novák/);
   });
 
-  it("refuses a pupil without support measures or giftedness", async () => {
-    (tables.students[0] as { support_groups: string[] }).support_groups = [];
+  it("refuses a pupil with standard support and no needs written down", async () => {
+    Object.assign(tables.students[0], { task_approach: "bezna_podpora", needs_text: "" });
     const { status } = await call("individualize", { lessonId: "l1", studentId: "s1" });
     expect(status).toBe(400);
   });
@@ -869,5 +870,28 @@ describe("pupil-upload", () => {
     expect(loaded.body.kind).toBe("evidence_only");
     const submit = await call("self-assessment", { action: "submit", token: TOKEN, studentId: "s1", levels: { c1: "T" } });
     expect(submit.status).toBe(400);
+  });
+});
+
+describe("check-needs", () => {
+  it("refuses a plain diagnosis without asking a model", async () => {
+    const { status, body } = await call("check-needs", { text: "Má dyslexii, potřebuje víc času." });
+    expect(status).toBe(200);
+    expect(body.ok).toBe(false);
+    expect(body.problem).toContain("dyslexii");
+    expect(sent).toHaveLength(0);
+  });
+
+  it("asks a small model about the rest and passes its guidance on", async () => {
+    answers.kontrola_potreb = { ok: false, problem: "Text hodnotí osobnost žáka.", guidance: "Napište, co mu pomáhá.", suggestion: "Potřebuje kratší zadání." };
+    const { body } = await call("check-needs", { text: "Je líný, potřebuje kratší zadání." });
+    expect(body).toEqual(answers.kontrola_potreb);
+    expect(sent[0].schema).toBe("kontrola_potreb");
+  });
+
+  it("lets concrete needs through", async () => {
+    answers.kontrola_potreb = { ok: true, problem: "", guidance: "", suggestion: "" };
+    const { body } = await call("check-needs", { text: "Při sčítání potřebuje více času." });
+    expect(body.ok).toBe(true);
   });
 });

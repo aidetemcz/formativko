@@ -314,17 +314,16 @@ describe("buddy-chat", () => {
     expect(events[events.length - 1].type).toBe("done");
   });
 
-  it("puts the Katalog PO of the pupil's group and the assistant's instructions into @individualizace", async () => {
-    tables.students = [{ ...PEOPLE[0], support_groups: ["spuch"], support_level: 2, gifted: false, task_approach: null }];
+  it("gives @individualizace the assistant's instructions and the pupil's needs, never a diagnosis", async () => {
+    tables.students = [{ ...PEOPLE[0], task_approach: "nizka_sebeduvera", needs_text: "Při diktátu potřebuje víc času." }];
     rounds = [{ text: "Navrhuji kratší zadání po krocích." }];
     await chat({ message: "@individualizace Jak upravit diktát pro Adama Bílého?", context: null });
     const system = (requests[0] as unknown as { messages: { content: string }[] }).messages[0].content;
-    // The prototype's instructions word for word, the legal frame and the group's whole distilled catalogue.
+    // The prototype's instructions word for word and the legal frame; a group only when the teacher names one.
     expect(system).toContain("Doporučení školského poradenského zařízení (ŠPZ — PPP/SPC)");
     expect(system).toContain("# LEGISLATIVNÍ RÁMEC");
-    expect(system).toContain("Vybraná cílová skupina žáka: **Specifické poruchy učení a chování**");
-    expect(system).toContain("# DESTILOVANÉ KARTY PODPŮRNÝCH OPATŘENÍ");
-    expect(system).toContain("skupina PO: spuch; stupeň podpory: 2");
+    expect(system).toContain("potřebuje větší podporu; slovy učitele: Při diktátu potřebuje víc času.");
+    expect(system).toContain("na diagnózu se nikdy neptej");
     expect(JSON.stringify(requests.map((r) => r.messages))).not.toMatch(/Adam|Bílý/);
     const names = (requests[0] as unknown as { tools: { function: { name: string } }[] }).tools.map((t) => t.function.name);
     expect(names).toEqual(expect.arrayContaining(["potreby_zaka", "katalog_skupiny"]));

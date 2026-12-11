@@ -18,6 +18,8 @@ export interface Student {
   support_level: number | null;
   gifted: boolean;
   task_approach: string | null;
+  /** The teacher's own words on what helps the pupil in lessons, checked for diagnoses (api/check-needs). */
+  needs_text?: string | null;
 }
 
 export function useStudents() {
@@ -86,6 +88,7 @@ export function useUpdateStudent() {
       support_level?: number | null;
       gifted?: boolean;
       task_approach?: string | null;
+      needs_text?: string;
     }) => {
       // Only the fields given change, so the profile and the needs card can save apart.
       const update = Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined));

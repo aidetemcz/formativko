@@ -25,11 +25,11 @@ import {
 import type { LessonDetail } from "@/hooks/usePlanLessons";
 import { useQueryClient } from "@tanstack/react-query";
 import { getScale } from "@/constants/scales";
-import { supportGroupLabel } from "@/constants/supportNeeds";
+import { TASK_APPROACHES, needsTag } from "@/constants/supportNeeds";
 import { runQueue, type GenerationStatus } from "@/lib/lessonGeneration";
 
-function needsLabel(p: Pick<EligiblePupil, "support_groups" | "gifted">) {
-  return [...p.support_groups.map((g) => g.toUpperCase()), p.gifted ? "nadání" : ""].filter(Boolean).join(" · ");
+function needsLabel(p: Pick<EligiblePupil, "task_approach" | "needs_text">) {
+  return [needsTag(p), p.needs_text?.trim() ? "potřeby" : ""].filter(Boolean).join(" · ");
 }
 
 function PickDialog({
@@ -81,8 +81,8 @@ function PickDialog({
         <DialogHeader>
           <DialogTitle>Individualizovat lekci</DialogTitle>
           <DialogDescription>
-            Pro žáky s podpůrnými opatřeními a nadané žáky navrhne Tiny upravená kritéria, znění škály a poznámky k hodině. AI uvidí
-            jen přezdívku, skupinu, stupeň podpory a volbu podpora/náročnější zadání.
+            Pro žáky, kteří potřebují větší podporu, vítají náročnější zadání nebo mají v profilu potřeby, navrhne Tiny upravená kritéria, znění škály a poznámky k hodině. AI uvidí
+            jen přezdívku a potřeby z profilu (bez diagnóz).
           </DialogDescription>
         </DialogHeader>
         <ul className="max-h-72 space-y-1.5 overflow-y-auto">
@@ -263,8 +263,9 @@ function initials(p: Pick<EligiblePupil, "first_name" | "last_name">) {
   return `${p.first_name?.[0] ?? ""}${p.last_name?.[0] ?? ""}`.toUpperCase();
 }
 
-function needBadges(p: Pick<EligiblePupil, "support_groups" | "gifted">) {
-  return [...p.support_groups.map(supportGroupLabel), ...(p.gifted ? ["Nadání"] : [])];
+function needBadges(p: Pick<EligiblePupil, "task_approach" | "needs_text">) {
+  const choice = needsTag(p) ? TASK_APPROACHES.find((a) => a.code === p.task_approach)?.label : "";
+  return choice ? [choice] : [];
 }
 
 function NoteField({ lessonId, pupil, saved }: { lessonId: string; pupil: EligiblePupil; saved: string }) {
@@ -317,6 +318,7 @@ function PupilRow({ pupil, item, lesson }: { pupil: EligiblePupil; item: Individ
                 </Badge>
               ))}
             </div>
+            {pupil.needs_text?.trim() && <p className="line-clamp-2 text-sm text-muted-foreground">{pupil.needs_text}</p>}
           </div>
         </div>
         <div className="min-w-[16rem] flex-[2] space-y-3">
@@ -332,7 +334,7 @@ function PupilRow({ pupil, item, lesson }: { pupil: EligiblePupil; item: Individ
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Zatím bez úpravy. Návrh vyjde z profilu žáka{pupil.support_level ? ` (stupeň podpory ${pupil.support_level})` : ""} a z vaší poznámky.
+              Zatím bez úpravy. Návrh vyjde z potřeb v profilu žáka a z vaší poznámky.
             </p>
           )}
           <NoteField lessonId={lesson.id} pupil={pupil} saved={item?.teacher_note ?? ""} />
@@ -349,7 +351,7 @@ function PupilRow({ pupil, item, lesson }: { pupil: EligiblePupil; item: Individ
 
 /**
  * Individualizace (zadání v3 kap. 5.8) for the class picked on the lesson
- * page: pupils with support measures or giftedness, what their profile says,
+ * page: pupils who need more support, welcome a challenge or have needs written down,
  * the teacher's own note for this lesson, and the drafts on a click. The
  * pupil's levels stay on the shared criteria; only approved wording reaches
  * the pupil (online and on prints).

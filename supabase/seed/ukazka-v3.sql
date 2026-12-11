@@ -31,7 +31,7 @@ declare
       {"first": "Ema", "last": "Malá"},
       {"first": "Filip", "last": "Novotný"},
       {"first": "Klára", "last": "Pokorná"},
-      {"first": "Tomáš", "last": "Novák", "groups": ["spuch"], "level": 2, "approach": "nizka_sebeduvera"},
+      {"first": "Tomáš", "last": "Novák", "groups": ["spuch"], "level": 2, "approach": "nizka_sebeduvera", "needs": "Delší text mu pomůže rozdělit na kratší části a dát víc času na zápis."},
       {"first": "Viktorie", "last": "Svobodová", "gifted": true, "approach": "zvidavost"}
     ],
     "lessons": [
@@ -66,7 +66,7 @@ declare
     "pupils": [
       {"first": "Jakub", "last": "Beneš"},
       {"first": "Lucie", "last": "Čermáková"},
-      {"first": "Matěj", "last": "Černý", "groups": ["sp"], "level": 2, "approach": "bezna_podpora"},
+      {"first": "Matěj", "last": "Černý", "groups": ["sp"], "level": 2, "approach": "bezna_podpora", "needs": "Sedí v první lavici, zadání potřebuje vidět napsané na tabuli."},
       {"first": "Karolína", "last": "Dvořáková", "gifted": true, "approach": "zvidavost"},
       {"first": "Ondřej", "last": "Fiala"},
       {"first": "Natálie", "last": "Jelínková"},
@@ -105,7 +105,7 @@ declare
     "pupils": [
       {"first": "Anna", "last": "Doležalová"},
       {"first": "David", "last": "Hájek"},
-      {"first": "Eliška", "last": "Kolářová", "groups": ["nks"], "level": 1, "approach": "bezna_podpora"},
+      {"first": "Eliška", "last": "Kolářová", "groups": ["nks"], "level": 1, "approach": "bezna_podpora", "needs": "Odpověď může ukázat písemně nebo na obrázku místo ústního projevu."},
       {"first": "Jan", "last": "Král"},
       {"first": "Tereza", "last": "Němcová"},
       {"first": "Vojtěch", "last": "Šimek", "gifted": true, "approach": "zvidavost"}
@@ -192,13 +192,14 @@ begin
 
     v_pupils := '{}';
     for p in select * from jsonb_array_elements(c->'pupils') loop
-      insert into public.students (teacher_id, first_name, last_name, support_groups, support_level, gifted, task_approach)
+      insert into public.students (teacher_id, first_name, last_name, support_groups, support_level, gifted, task_approach, needs_text)
       values (
         t, p->>'first', p->>'last',
         coalesce(array(select jsonb_array_elements_text(p->'groups')), '{}'),
         (p->>'level')::int,
         coalesce((p->>'gifted')::boolean, false),
-        p->>'approach'
+        p->>'approach',
+        p->>'needs'
       )
       returning id into v_student;
       insert into public.class_students (class_id, student_id) values (v_class, v_student);

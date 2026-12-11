@@ -6,11 +6,12 @@ import { gradeFromClassName, individualizePrompt, individualizeSchema, type Indi
 import { KATALOG } from "./_data/katalog/snapshot.generated.js";
 import { depseudonymize, pseudonymize, type PseudonymPerson } from "../src/lib/pseudonym.js";
 import { isScaleCode, levelCodes, pupilSentence } from "../src/constants/scales.js";
-import { needsForAi } from "../src/constants/supportNeeds.js";
+import { hasNeeds, needsForAi, needsSupport, welcomesChallenge } from "../src/constants/supportNeeds.js";
 
 /**
  * Individual goal and criteria for one pupil of a lesson (zadání v3 kap. 5.8):
- * pupils with a group of the Katalog PO or giftedness only. One pupil per
+ * pupils who need more support, welcome a challenge or have needs written
+ * down in the profile (teacher's decision 11. 12. 2026; no Katalog PO groups). One pupil per
  * call, so a class never hits the function time limit. Saves nothing; the
  * client stores a draft in lesson_individualizations for the teacher to
  * approve.
@@ -42,7 +43,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
         .maybeSingle(),
       db
         .from("students")
-        .select("id, first_name, last_name, nickname, support_groups, support_level, gifted, task_approach, notes")
+        .select("id, first_name, last_name, nickname, task_approach, needs_text, notes")
         .eq("id", studentId)
         .eq("teacher_id", user.id)
         .maybeSingle(),
@@ -58,9 +59,10 @@ export default webHandler(async (req: Request): Promise<Response> => {
       .maybeSingle();
     if (!lesson) throw new BadRequest("Lekce nenalezena.");
     if (!student) throw new BadRequest("Žák nenalezen.");
-    const groups: string[] = (student.support_groups ?? []).filter((g: string) => KATALOG[g]);
-    if (groups.length === 0 && !student.gifted) {
-      throw new BadRequest("Individualizace je pro žáky se skupinou podpůrných opatření nebo s nadáním.");
+    // The profile no longer holds groups of the Katalog PO; the catalogue stays for @individualizace.
+    const groups: string[] = [];
+    if (!hasNeeds(student)) {
+      throw new BadRequest("Individualizace je pro žáky, kteří potřebují větší podporu, vítají náročnější zadání nebo mají v profilu potřeby.");
     }
 
     const goal = (lesson as Row).lesson_goals?.[0]?.educational_goals;
@@ -75,8 +77,9 @@ export default webHandler(async (req: Request): Promise<Response> => {
       nickname: student.nickname,
       grade: gradeFromClassName((lesson as Row).lesson_classes?.[0]?.classes?.name),
       subject: (lesson as Row).subjects?.name ?? "",
-      needs: needsForAi(student),
-      gifted: !!student.gifted,
+      needs: needsForAi(student, anon),
+      gifted: welcomesChallenge(student),
+      support: needsSupport(student) || !!student.needs_text?.trim(),
       supportGroups: groups,
       goal: { teacher: anon(goal.title), pupil: anon(goal.pupil_text ?? ""), level: goal.mk_level, process: goal.mk_process },
       criteria: criteria.map((c: Row) => ({

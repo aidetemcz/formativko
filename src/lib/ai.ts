@@ -6,6 +6,7 @@ export type AiFunction =
   | "extract-names"
   | "formulate-goal"
   | "check-evaluation"
+  | "check-needs"
   | "generate-criteria"
   | "generate-evaluation"
   | "lesson-flow"

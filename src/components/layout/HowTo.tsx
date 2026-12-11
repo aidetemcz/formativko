@@ -40,7 +40,7 @@ const PATH: { title: string; text: string; to: string; link: string }[] = [
   },
   {
     title: "Individualizujte",
-    text: "V detailu lekce na jedno kliknutí vzniknou vlastní cíle a kritéria pro žáky s podpůrnými opatřeními a pro nadané žáky. Schvalujete je vy.",
+    text: "V detailu lekce na jedno kliknutí vzniknou vlastní cíle a kritéria pro žáky, kteří potřebují větší podporu nebo vítají náročnější zadání. Schvalujete je vy.",
     to: "/lekce",
     link: "Vybrat lekci",
   },

@@ -314,7 +314,7 @@ async function designLesson(args: Row, h: AssistantHelpers) {
     zobrazeni:
       "Pod tvou odpovědí se učiteli ukáže celý návrh: přehled, tabulka průběhu, popis aktivit podle E-U-R, příprava, úpravy pro různé žáky a tlačítko Uložit jako lekci. Nic z toho v textu neopakuj.",
     jak_odpovedet:
-      "Napiš jen dvě až tři věty: jednou větou nosný nápad hodiny a jednou větou, že výstup z RVP, cíl, kritéria a u žáků s podpůrnými opatřeními i individualizaci doplní Tiny při uložení" +
+      "Napiš jen dvě až tři věty: jednou větou nosný nápad hodiny a jednou větou, že výstup z RVP, cíl, kritéria a individualizaci pro žáky s potřebami doplní Tiny při uložení" +
       (plan ? ` (lekce se uloží do plánu ${plan.name})` : " (lekce se uloží do knihovny lekcí)") +
       ". Nabídni, že cokoli upravíš. Nepiš tabulku, cíl ani kritéria.",
     nazev: title,

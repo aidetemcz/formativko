@@ -256,7 +256,7 @@ export const BUDDY_TOOLS: ToolDefinition[] = [
   ),
   tool(
     "potreby_zaka",
-    "Potřeby žáka ve výuce z jeho profilu, jen jako kódy: skupina Katalogu podpůrných opatření, stupeň podpory, nadání, zda potřebuje větší podporu, nebo vítá náročnější zadání. Žák pod přezdívkou.",
+    "Potřeby žáka ve výuce z jeho profilu: zda potřebuje větší podporu, standardní podporu, nebo vítá náročnější zadání, a co mu ve výuce pomáhá slovy učitele (bez diagnóz). Žák pod přezdívkou.",
     { prezdivka: { ...str, description: "Přezdívka žáka, jak ji znáš z rozhovoru." } },
   ),
   tool(
@@ -649,11 +649,11 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
         if (!person) throw new ToolError("Žáka s touto přezdívkou nemáte.");
         const { data } = await ctx.db
           .from("students")
-          .select("support_groups, support_level, gifted, task_approach")
+          .select("task_approach, needs_text")
           .eq("id", (person as PseudonymPerson & { id: string }).id)
           .eq("teacher_id", ctx.teacherId)
           .maybeSingle();
-        const needs = data ? needsForAi(data) : "";
+        const needs = data ? needsForAi(data, (t) => pseudonymize(t, ctx.people)) : "";
         return { zak: person.nickname, potreby: needs || "V profilu nemá vyplněné potřeby ve výuce." };
       }
       case "katalog_skupiny": {

@@ -59,7 +59,7 @@ export async function buildEvaluationInput(supabase: SupabaseClient, teacherId: 
   // reach another teacher's rows is filtered by teacher_id explicitly.
   const { data: student } = await supabase
     .from("students")
-    .select("first_name, last_name, nickname, support_groups, support_level, gifted, task_approach, notes")
+    .select("first_name, last_name, nickname, task_approach, needs_text, notes")
     .eq("id", studentId)
     .eq("teacher_id", teacherId)
     .single();
@@ -181,8 +181,8 @@ export async function buildEvaluationInput(supabase: SupabaseClient, teacherId: 
   const profile = [
     // Interests, communication preferences and learning styles are no longer
     // part of the profile (teacher's decision 11. 12. 2026) and never go to a model.
-    // Needs only as codes, level and approach (v3 kap. 5.7), and only when ticked.
-    includeSvp === true && needsForAi(student) && `Potřeby ve výuce: ${needsForAi(student)}`,
+    // The profile's choice and the teacher's checked words (no diagnoses), only when ticked.
+    includeSvp === true && needsForAi(student, anon) && `Potřeby ve výuce: ${needsForAi(student, anon)}`,
     includeNotes === true && student.notes && `Poznámky učitele: ${anon(student.notes)}`,
   ]
     .filter(Boolean)
