@@ -576,6 +576,13 @@ describe("formative loop in the chat", () => {
     expect(result).not.toHaveProperty("cil");
   });
 
+  it("tells Tiny that a short yes means doing what it offered, without repeating itself", async () => {
+    const { buddySystemPrompt } = await import("./buddy.js");
+    const prompt = buddySystemPrompt(null, new Date("2026-12-11"));
+    expect(prompt).toContain("„tak jo“");
+    expect(prompt).toContain("hned udělej, co jsi nabídl");
+  });
+
   it("tells Tiny to design lessons only through the lesson assistant", async () => {
     const { buddySystemPrompt } = await import("./buddy.js");
     const prompt = buddySystemPrompt(null, new Date("2026-12-07"));

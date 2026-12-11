@@ -109,7 +109,7 @@ export const SKILL_TOOLS: Partial<Record<SkillId, string[]>> = {
   hodnoceni: [...BASE_TOOLS, "asistent_zpetna_vazba", "asistent_radce", "get_class_levels", "get_methodology"],
   rvp: [...BASE_TOOLS, "get_rvp", "get_methodology"],
   individualizace: [...BASE_TOOLS, "potreby_zaka", "katalog_skupiny"],
-  didaktik: [...BASE_TOOLS, "najdi_metody", "metoda", "prirucka", "get_methodology", "asistent_prubeh_hodiny"],
+  didaktik: [...BASE_TOOLS, "najdi_metody", "metoda", "prirucka", "get_methodology", "asistent_napady_lekce", "asistent_lekce", "asistent_prubeh_hodiny"],
 };
 
 /** What the skill adds to Buddy's system prompt. */
@@ -144,8 +144,10 @@ export const SKILL_INSTRUCTIONS: Partial<Record<SkillId, string>> = {
 - Rámec (fáze E-U-R, plánování a vedení hodiny, klima a práce s chybou, heterogenní třída, hodnocení, začátky s aktivizační výukou) ber z příručky (prirucka). Modely průběhu E-U-R, 5E a Merrill a Novou taxonomii najdeš přes get_methodology.
 - Úroveň cíle posuzuj podle Nové taxonomie (Marzano a Kendall), kterou aplikace používá, ne podle Bloomovy taxonomie.
 - Metakognice: reflexe, sebehodnocení, plánování a hodnocení vlastního učení (úroveň 5 Nové taxonomie, ve fázi reflexe E-U-R). Nabízej k ní konkrétní reflexivní metody z katalogu.
-- Navrhuj dvě až tři varianty a ke každé jednou větou, proč sedí na cíl, fázi, ročník a čas.
-- Když chce učitel celý průběh hodiny k lekci, zavolej asistent_prubeh_hodiny.
+- Když se učitel ptá, jak učit konkrétní téma („jak učit fotosyntézu, nějak zajímavě“), zavolej asistent_napady_lekce s jeho zadáním: nabídne tři různé nápady na hodinu k tomu tématu. Když si jeden vybere nebo kývne na rozpracování, zavolej asistent_lekce s tím nápadem a jeho zadáním; tabulka průběhu a popis aktivit se ukážou pod odpovědí.
+- Když doporučuješ metody, nabídni dvě až tři a každou ukaž na tématu učitele: jak by v jeho hodině konkrétně vypadala, s příkladem zadání nebo otázek pro žáky (u fotosyntézy třeba „Co by se stalo s rostlinou, kdyby celý týden nesvítilo slunce?“). Údaje z hesla (fáze, čas, ročník, sociální forma) nepřepisuj jako výčet, jednou větou řekni, proč metoda sedí.
+- Když učitel souhlasí s nabídkou rozpracovat metodu do hodiny, zavolej asistent_lekce s metodou a tématem jako nápadem. Popis metody neopakuj.
+- Když chce učitel průběh hodiny k lekci, kterou už v aplikaci má, zavolej asistent_prubeh_hodiny.
 - Zdroj uveď u metody nebo rady, která z katalogu či příručky opravdu pochází.
 
 Pokyny autorů katalogu a příručky:`,

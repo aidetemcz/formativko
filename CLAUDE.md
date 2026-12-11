@@ -158,7 +158,8 @@ npm run test:watch   # Vitest watch mode
   sits at the bottom of the window. Buddy's system prompt carries a map of
   what the app can do and where (it cannot create classes, pupils, subjects or
   plans), and conversation rules: never ask to confirm what was said, ask once
-  for what is really missing, terms (2. pololetí = únor–červen), warn when the
+  for what is really missing, a short yes ("tak jo") does what was offered
+  without repeating it, a closing question makes clear what yes means, terms (2. pololetí = únor–červen), warn when the
   teacher types names of pupils the app does not know. The assistant is called
   **Tiny** in every visible text (it was Buddy; code names keep `buddy`) and
   calls the app "Formativní modul aplikace Tiny"; page titles end with
@@ -186,7 +187,10 @@ npm run test:watch   # Vitest watch mode
   gets so it names methods as the catalogue does): `api/_lib/didactics.ts`
   reads the catalogue into method cards (phase, social form, time, age,
   "Co rozvíjí") and the handbook into sections; Buddy's tools `najdi_metody`,
-  `metoda`, `prirucka`; buddy-chat appends the authors' "Jak má AI asistent…"
+  `metoda`, `prirucka`, plus `asistent_napady_lekce` and `asistent_lekce` (a
+  question how to teach a topic gets three lesson ideas, a yes gets the
+  worked-out lesson; methods are shown on the teacher's topic with example
+  questions, never as the card's list of facts); buddy-chat appends the authors' "Jak má AI asistent…"
   notes word for word. Levels of goals stay on the New Taxonomy, not Bloom. The magnifier shows
   direct hits from `search_everything()` (SQL function, accent-insensitive,
   runs with the caller's rights) only in search mode: the magnifier switches it on (hint "Napište, co hledáte.", typing searches after a pause, Enter searches instead of asking) and off again (teacher's decision 9. 12. 2026); otherwise Enter asks Buddy, and
