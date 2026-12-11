@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { pseudonymize, type PseudonymPerson } from "../src/lib/pseudonym.js";
-import { parseSkill, SKILL_INSTRUCTIONS, SKILL_TOOLS, skillNotReadyInstruction } from "../src/lib/skills.js";
+import { parseSkill, SKILL_INSTRUCTIONS, SKILL_TOOLS, skillForTool, skillNotReadyInstruction } from "../src/lib/skills.js";
 import { didacticsGuidance, handbookContents } from "./_lib/didactics.js";
 import { individualizationPrompt } from "./_lib/individualization-skill.js";
 import { needsForAi } from "../src/constants/supportNeeds.js";
@@ -135,6 +135,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
         const results: SearchHit[] = [];
         const proposals: Proposal[] = [];
         let text = "";
+        let activeSkill = skill?.ready ? skill.id : null;
         // The deploy, so a browser tab on an older build offers a reload.
         send({ type: "conversation", id: conversationId, version: process.env.VERCEL_GIT_COMMIT_SHA ?? "" });
         try {
@@ -155,6 +156,12 @@ export default webHandler(async (req: Request): Promise<Response> => {
             });
             for (const call of answer.toolCalls) {
               send({ type: "tool", name: call.name });
+              // A tool of another skill moves the conversation there; the field's chip follows.
+              const moved = skillForTool(call.name, activeSkill);
+              if (moved) {
+                activeSkill = moved;
+                send({ type: "skill", id: moved });
+              }
               const result = await runTool(call.name, call.arguments, {
                 db,
                 teacherId: user.id,

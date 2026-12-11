@@ -266,7 +266,11 @@ export function BuddyComposer({
             )}
           {/* The picked skill sits in the tools row, after the magnifier. */}
           {picked && (
-            <span className="ml-2 inline-flex min-w-0 max-w-full items-center gap-2 rounded-full bg-primary px-3.5 py-1 text-base text-primary-foreground">
+            // Keyed by the skill, so a switch made by Tiny shows as the chip popping in anew.
+            <span
+              key={picked.id}
+              className="ml-2 inline-flex min-w-0 max-w-full items-center gap-2 rounded-full bg-primary px-3.5 py-1 text-base text-primary-foreground duration-500 animate-in fade-in zoom-in-90"
+            >
               <span className="truncate">@{picked.id} · {picked.label}</span>
               {onSkillChange && (
                 <button type="button" aria-label="Zrušit dovednost" onClick={() => onSkillChange(null)} className="rounded-full hover:bg-primary-foreground/10">

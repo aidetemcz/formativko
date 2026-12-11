@@ -112,6 +112,25 @@ export const SKILL_TOOLS: Partial<Record<SkillId, string[]>> = {
   didaktik: [...BASE_TOOLS, "najdi_metody", "metoda", "prirucka", "get_methodology", "asistent_napady_lekce", "asistent_lekce", "asistent_prubeh_hodiny"],
 };
 
+/**
+ * Tools whose result belongs to another skill: when Tiny calls one while a
+ * different skill is picked (the Didaktický rádce drafting a whole lesson),
+ * the conversation moves to that skill and the chip in the field follows.
+ */
+const TOOL_SKILL: Record<string, SkillId> = {
+  asistent_napady_lekce: "lekce",
+  asistent_lekce: "lekce",
+  asistent_tematicky_plan: "tematicky-plan",
+  asistent_zpetna_vazba: "hodnoceni",
+  potreby_zaka: "individualizace",
+  katalog_skupiny: "individualizace",
+};
+
+export function skillForTool(tool: string, current: SkillId | null): SkillId | null {
+  const next = TOOL_SKILL[tool];
+  return current && next && next !== current ? next : null;
+}
+
 /** What the skill adds to Buddy's system prompt. */
 export const SKILL_INSTRUCTIONS: Partial<Record<SkillId, string>> = {
   lekce: `Učitel zvolil dovednost „Naplánovat lekci“. Jde mu o lekci nebo víc lekcí.
@@ -144,9 +163,10 @@ export const SKILL_INSTRUCTIONS: Partial<Record<SkillId, string>> = {
 - Rámec (fáze E-U-R, plánování a vedení hodiny, klima a práce s chybou, heterogenní třída, hodnocení, začátky s aktivizační výukou) ber z příručky (prirucka). Modely průběhu E-U-R, 5E a Merrill a Novou taxonomii najdeš přes get_methodology.
 - Úroveň cíle posuzuj podle Nové taxonomie (Marzano a Kendall), kterou aplikace používá, ne podle Bloomovy taxonomie.
 - Metakognice: reflexe, sebehodnocení, plánování a hodnocení vlastního učení (úroveň 5 Nové taxonomie, ve fázi reflexe E-U-R). Nabízej k ní konkrétní reflexivní metody z katalogu.
-- Když se učitel ptá, jak učit konkrétní téma („jak učit fotosyntézu, nějak zajímavě“), zavolej asistent_napady_lekce s jeho zadáním: nabídne tři různé nápady na hodinu k tomu tématu. Když si jeden vybere nebo kývne na rozpracování, zavolej asistent_lekce s tím nápadem a jeho zadáním; tabulka průběhu a popis aktivit se ukážou pod odpovědí.
-- Když doporučuješ metody, nabídni dvě až tři a každou ukaž na tématu učitele: jak by v jeho hodině konkrétně vypadala, s příkladem zadání nebo otázek pro žáky (u fotosyntézy třeba „Co by se stalo s rostlinou, kdyby celý týden nesvítilo slunce?“). Údaje z hesla (fáze, čas, ročník, sociální forma) nepřepisuj jako výčet, jednou větou řekni, proč metoda sedí.
-- Když učitel souhlasí s nabídkou rozpracovat metodu do hodiny, zavolej asistent_lekce s metodou a tématem jako nápadem. Popis metody neopakuj.
+- Když se učitel ptá, jak učit konkrétní téma („jak učit fotosyntézu, nějak zajímavě“), najdi přes najdi_metody (s ročníkem, je-li známý) a nabídni dvě až tři různé metody z katalogu v očíslovaném seznamu. Každou ukaž na jeho tématu: jak by v jeho hodině konkrétně vypadala, s příkladem zadání nebo otázky pro žáky (u fotosyntézy třeba „Co by se stalo s rostlinou, kdyby celý týden nesvítilo slunce?“), a jednou větou, proč sedí. Údaje z hesla (fáze, čas, ročník, sociální forma) nepřepisuj jako výčet.
+- Ročník: když ho učitel neřekl, vyber metody pro ročník, ve kterém se téma obvykle učí, a jednou větou to řekni („počítám s 5. ročníkem; když učíte starší, napište a upravím“).
+- Na konci nabídni, že vybranou metodu rozpracuješ do celé hodiny. Když si učitel vybere („rozpracuj jedničku“) nebo souhlasí, zavolej asistent_lekce s metodou a tématem jako nápadem a s ročníkem; aplikace pak sama přepne na dovednost Naplánovat lekci. Popis metody neopakuj.
+- asistent_napady_lekce volej jen tehdy, když učitel chce nápady na celou hodinu místo metod.
 - Když chce učitel průběh hodiny k lekci, kterou už v aplikaci má, zavolej asistent_prubeh_hodiny.
 - Zdroj uveď u metody nebo rady, která z katalogu či příručky opravdu pochází.
 
