@@ -78,8 +78,8 @@ Přepnutí na Gemini:
    (kredity od Google).
 2. **Region.** Vyberte region v EU, kde je zvolený model dostupný (seznam
    je v dokumentaci Vertex AI u modelu, oddíl *Locations*), např.
-   `europe-west4` (Nizozemsko) nebo `europe-west1` (Belgie). Aplikace
-   region mimo EU odmítne.
+   `europe-west3` (Frankfurt) pro Gemini 3.5 Flash, nebo EU multi-region
+   `eu`. Aplikace region mimo EU (i `global`) odmítne.
 3. **Servisní účet** s rolí *Vertex AI User*. Vytvořte mu klíč typu JSON.
 4. **Proměnné ve Vercelu** (Production i Preview):
    - `LLM_PROVIDER` = `gemini`
