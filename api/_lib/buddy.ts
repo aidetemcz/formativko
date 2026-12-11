@@ -256,7 +256,7 @@ export const BUDDY_TOOLS: ToolDefinition[] = [
   ),
   tool(
     "potreby_zaka",
-    "Potřeby žáka ve výuce z jeho profilu, jen jako kódy: skupina Katalogu podpůrných opatření, stupeň podpory, nadání, přístup k úkolům. Žák pod přezdívkou.",
+    "Potřeby žáka ve výuce z jeho profilu, jen jako kódy: skupina Katalogu podpůrných opatření, stupeň podpory, nadání, zda potřebuje větší podporu, nebo vítá náročnější zadání. Žák pod přezdívkou.",
     { prezdivka: { ...str, description: "Přezdívka žáka, jak ji znáš z rozhovoru." } },
   ),
   tool(

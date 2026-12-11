@@ -3,7 +3,6 @@ import { Check, Loader2, Pencil } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useUpdateStudent, type Student } from "@/hooks/useStudents";
 import {
@@ -49,7 +48,8 @@ export function StudentNeedsCard({ student }: { student: Student }) {
 
   const save = async () => {
     try {
-      await update.mutateAsync({ id: student.id, ...draft });
+      const { task_approach: _approach, ...needs } = draft;
+      await update.mutateAsync({ id: student.id, ...needs });
       setEditing(false);
       toast({ title: "Potřeby uloženy" });
     } catch (e) {
@@ -58,7 +58,7 @@ export function StudentNeedsCard({ student }: { student: Student }) {
   };
 
   if (!editing) {
-    const empty = saved.support_groups.length === 0 && !saved.support_level && !saved.gifted && !saved.task_approach;
+    const empty = saved.support_groups.length === 0 && !saved.support_level && !saved.gifted;
     return (
       <div className="space-y-2 text-sm">
         {empty ? (
@@ -84,12 +84,6 @@ export function StudentNeedsCard({ student }: { student: Student }) {
               </div>
             )}
             {saved.gifted && <dd>Nadaný žák</dd>}
-            {saved.task_approach && (
-              <div>
-                <dt className="text-xs text-muted-foreground">Přístup k úkolům (výchozí odhad)</dt>
-                <dd>{TASK_APPROACHES.find((a) => a.code === saved.task_approach)?.label}</dd>
-              </div>
-            )}
           </dl>
         )}
         <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
@@ -103,8 +97,8 @@ export function StudentNeedsCard({ student }: { student: Student }) {
   return (
     <div className="space-y-4 text-sm">
       <p className="rounded-lg bg-muted/60 px-3 py-2 text-muted-foreground">
-        Stačí skupina a stupeň podpory z doporučení ŠPZ, diagnózu sem nepište. AI uvidí jen kód skupiny, stupeň a přístup k
-        úkolům, a to pod přezdívkou.
+        Stačí skupina a stupeň podpory z doporučení ŠPZ, diagnózu sem nepište. AI uvidí jen kód skupiny a stupeň, a to pod
+        přezdívkou.
       </p>
       <div>
         <p className="mb-1.5 font-medium">
@@ -157,24 +151,6 @@ export function StudentNeedsCard({ student }: { student: Student }) {
         <Checkbox checked={draft.gifted} onCheckedChange={(v) => setDraft((d) => ({ ...d, gifted: v === true }))} />
         Nadaný žák
       </label>
-      <div>
-        <Label className="mb-1.5 block">Přístup k úkolům</Label>
-        <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Přístup k úkolům">
-          {TASK_APPROACHES.map((a) => (
-            <Button
-              key={a.code}
-              size="sm"
-              role="radio"
-              aria-checked={draft.task_approach === a.code}
-              variant={draft.task_approach === a.code ? "default" : "outline"}
-              onClick={() => setDraft((d) => ({ ...d, task_approach: d.task_approach === a.code ? null : a.code }))}
-            >
-              {a.label}
-            </Button>
-          ))}
-        </div>
-        <p className="mt-1 text-xs text-muted-foreground">Výchozí odhad. Sebedůvěra se váže k úkolu, ne k dítěti. Žák ho nikde nevidí.</p>
-      </div>
       <div className="flex gap-2">
         <Button size="sm" onClick={save} disabled={update.isPending}>
           {update.isPending ? <Loader2 className="animate-spin" /> : <Check />}
@@ -184,6 +160,39 @@ export function StudentNeedsCard({ student }: { student: Student }) {
           Zrušit
         </Button>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Single choice right in the profile (teacher's decision 11. 12. 2026):
+ * nothing, "Potřebuje větší podporu" or "Vítá náročnější zadání". Saved on a
+ * click; a click on the picked one clears it. Goes to AI only as these words.
+ */
+export function PupilChallengeChoice({ student }: { student: Student }) {
+  const { toast } = useToast();
+  const update = useUpdateStudent();
+  const current = TASK_APPROACHES.some((a) => a.code === student.task_approach) ? student.task_approach : null;
+  const pick = (code: string) =>
+    update.mutate(
+      { id: student.id, task_approach: current === code ? null : code },
+      { onError: (e) => toast({ title: "Nepodařilo se uložit", description: e.message, variant: "destructive" }) },
+    );
+  return (
+    <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Podpora a výzva">
+      {TASK_APPROACHES.map((a) => (
+        <Button
+          key={a.code}
+          size="sm"
+          role="radio"
+          aria-checked={current === a.code}
+          variant={current === a.code ? "default" : "outline"}
+          disabled={update.isPending}
+          onClick={() => pick(a.code)}
+        >
+          {a.label}
+        </Button>
+      ))}
     </div>
   );
 }

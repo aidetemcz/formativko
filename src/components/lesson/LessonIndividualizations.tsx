@@ -82,7 +82,7 @@ function PickDialog({
           <DialogTitle>Individualizovat lekci</DialogTitle>
           <DialogDescription>
             Pro žáky s podpůrnými opatřeními a nadané žáky navrhne Tiny upravená kritéria, znění škály a poznámky k hodině. AI uvidí
-            jen přezdívku, skupinu, stupeň podpory a přístup k úkolům.
+            jen přezdívku, skupinu, stupeň podpory a volbu podpora/náročnější zadání.
           </DialogDescription>
         </DialogHeader>
         <ul className="max-h-72 space-y-1.5 overflow-y-auto">

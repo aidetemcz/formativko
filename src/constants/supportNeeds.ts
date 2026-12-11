@@ -24,10 +24,14 @@ export const SUPPORT_GROUPS: { code: SupportGroup; label: string }[] = [
 export const MAX_SUPPORT_GROUPS = 2;
 export const SUPPORT_LEVELS = [1, 2, 3, 4, 5] as const;
 
+/**
+ * The single choice in the pupil's profile (teacher's decision 11. 12. 2026):
+ * none, "Potřebuje větší podporu" or "Vítá náročnější zadání". It is stored in
+ * `task_approach`; `bezna_podpora` of older profiles reads as none.
+ */
 export const TASK_APPROACHES: { code: TaskApproach; label: string }[] = [
-  { code: "nizka_sebeduvera", label: "Nízká sebedůvěra, potřebuje povzbudit" },
-  { code: "bezna_podpora", label: "Běžná podpora" },
-  { code: "zvidavost", label: "Zvídavost, chce víc" },
+  { code: "nizka_sebeduvera", label: "Potřebuje větší podporu" },
+  { code: "zvidavost", label: "Vítá náročnější zadání" },
 ];
 
 export function supportGroupLabel(code: string): string {
@@ -55,7 +59,7 @@ export function needsForAi(p: Partial<PupilNeeds>): string {
     (p.support_groups?.length ?? 0) > 0 && `skupina PO: ${p.support_groups!.join(", ")}`,
     p.support_level && `stupeň podpory: ${p.support_level}`,
     p.gifted && "nadaný žák",
-    p.task_approach && `přístup k úkolům: ${TASK_APPROACHES.find((a) => a.code === p.task_approach)?.label ?? p.task_approach}`,
+    TASK_APPROACHES.some((a) => a.code === p.task_approach) && TASK_APPROACHES.find((a) => a.code === p.task_approach)!.label.toLowerCase(),
   ].filter(Boolean);
   return parts.join("; ");
 }
