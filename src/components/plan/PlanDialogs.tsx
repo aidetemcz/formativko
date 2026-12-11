@@ -28,7 +28,7 @@ export interface PlanRef {
   classId?: string;
 }
 
-/** "Použít pro jinou třídu": a new plan for that class with the same lessons in the same order. */
+/** "Duplikovat pro třídu": a new plan for that class with the same lessons in the same order. */
 export function ReusePlanDialog({ plan, onOpenChange }: { plan: PlanRef | null; onOpenChange: (open: boolean) => void }) {
   const { data: classes = [] } = useClasses();
   const reuse = useAssignPlanToClass();
@@ -57,7 +57,7 @@ export function ReusePlanDialog({ plan, onOpenChange }: { plan: PlanRef | null; 
       close(false);
       navigate(`/plany/${id}`);
     } catch (e) {
-      toast({ title: "Plán se nepodařilo použít", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
+      toast({ title: "Plán se nepodařilo duplikovat", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
     }
   };
 
@@ -65,7 +65,7 @@ export function ReusePlanDialog({ plan, onOpenChange }: { plan: PlanRef | null; 
     <Dialog open={!!plan} onOpenChange={close}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Použít plán pro jinou třídu</DialogTitle>
+          <DialogTitle>Duplikovat plán pro jinou třídu</DialogTitle>
           <DialogDescription>
             Třída dostane nový plán se stejnými lekcemi ve stejném pořadí, všechny jako naplánované. Lekce jsou sdílené: když
             některou upravíte, změní se v obou třídách. Úrovně a důkazy žáků zůstávají u každé třídy zvlášť.
@@ -88,7 +88,7 @@ export function ReusePlanDialog({ plan, onOpenChange }: { plan: PlanRef | null; 
           </Button>
           <Button onClick={submit} disabled={!chosen || !planName.trim() || reuse.isPending}>
             {reuse.isPending && <Loader2 className="animate-spin" />}
-            Použít plán
+            Duplikovat plán
           </Button>
         </DialogFooter>
       </DialogContent>

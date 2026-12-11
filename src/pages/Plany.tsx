@@ -44,7 +44,7 @@ export default function Plany() {
       <div className="mx-auto max-w-5xl">
         <PageHeader
           title="Učivo"
-          help="Tematické plány všech tříd. Plán z loňska nebo z paralelky použijete pro jinou třídu: dostane nový plán se stejnými lekcemi. Smazáním plánu o lekce nepřijdete, zůstanou v záložce Lekce."
+          help="Tematické plány všech tříd. Plán z loňska nebo z paralelky zduplikujete pro jinou třídu: dostane nový plán se stejnými lekcemi. Smazáním plánu o lekce nepřijdete, zůstanou v záložce Lekce."
           actions={
             <Button asChild>
               <Link to="/courses/create">
@@ -100,7 +100,7 @@ export default function Plany() {
                   <TableCell className="text-muted-foreground">{lessonsLabel(r.lessons)}</TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">
-                      <Button variant="ghost" size="icon" title="Použít pro jinou třídu" aria-label={`Použít plán ${r.name} pro jinou třídu`} onClick={() => setReuse(ref(r.id))}>
+                      <Button variant="ghost" size="icon" title="Duplikovat pro jinou třídu" aria-label={`Duplikovat plán ${r.name} pro jinou třídu`} onClick={() => setReuse(ref(r.id))}>
                         <Copy />
                       </Button>
                       <Button variant="ghost" size="icon" title="Smazat plán" aria-label={`Smazat plán ${r.name}`} onClick={() => setRemove(ref(r.id))}>

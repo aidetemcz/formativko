@@ -25,7 +25,7 @@ npm run test:watch   # Vitest watch mode
   - **A** series: creating pupils and classes, editing a class
   - **B** series: pupils (list, profile, proof detail, add proof)
   - **E02**: capture tool (`/lekce/:id/zaznam`, `/capture/:courseId`)
-  - **F01** classes, **H** subjects, **K02** creating/editing a plan
+  - **F01** classes, **H** subjects, **K02** creating/editing a plan ("Nový tematický plán")
 - `src/components/ui/` — shadcn/ui primitives (50+ components). `Textarea` grows with its text, so no field shows a scrollbar (teacher's decision 11. 12. 2026). Their look comes from the design tokens; button (pills), card, badge, input, textarea, select, dialog, alert-dialog and table were restyled to match the reference dashboard (7. 12. 2026). Do not restyle them per screen.
 - `src/components/layout/` — AppLayout (menu + round Buddy button fixed at the bottom right, hidden on the welcome page; every page but `/` gets the same top padding so its title stands where the greeting does, and every page container is `mx-auto max-w-5xl` — keep new pages on it; titles are `text-3xl font-light md:text-[2.125rem]` as the greeting, breadcrumbs pull themselves above the title with `-mt-9`), AppSidebar (menu of zadání kap. 4.1), PageHeader (breadcrumbs, title, "?" help, main action), PageHelp, HowTo ("Jak na to" dialog)
 - `src/components/shared/` — Reusable domain components (StudentChip, SearchBar, DateField, LevelChip)
@@ -96,10 +96,13 @@ npm run test:watch   # Vitest watch mode
   (`/plany`, `Plany.tsx`: every plan in one table, `filterPlans` in
   `src/lib/plans.ts`; "Smazat plán" deletes only the course — lessons keep
   their `lesson_classes` rows with an empty `course_id`, levels and proofs
-  stay; "Použít pro jinou třídu" (`useAssignPlanToClass`) makes a new course
+  stay; "Duplikovat pro třídu" (`useAssignPlanToClass`) makes a new course
   of the same subject for that class and places the same lessons there in
   order as planned, skipping ones the class already has; lessons stay shared;
-  both dialogs in `src/components/plan/PlanDialogs.tsx`, also on `/plany/:id`)
+  both dialogs in `src/components/plan/PlanDialogs.tsx`, also on `/plany/:id`;
+  the "Nový tematický plán" page, `K02CreateCourse`, offers "Vycházet z
+  plánu" (`?z=<id>`) doing the same with a chosen subject; the UI never says
+  "kurz", a course is always a tematický plán)
   | Lekce (`/lekce`);
   Třídy a žáci — Třídy (`/tridy`) | Žáci (`/zaci`, `B01StudentProfiles`;
   `/student-profiles` redirects). Pages of a part keep its menu item active

@@ -238,7 +238,7 @@ export default function E02CaptureToolAddProofs() {
   return (
     <div className="h-screen bg-background flex flex-col overflow-hidden">
       <CaptureHeader
-        courseName={course?.name || "Kurz"}
+        courseName={course?.name || "Plán"}
         courseDropdownOpen={courseDropdownOpen}
         onCourseDropdownToggle={() => { setCourseDropdownOpen(!courseDropdownOpen); setLessonOpen(false); }}
         allCourses={allCourses}

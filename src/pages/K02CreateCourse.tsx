@@ -1,13 +1,14 @@
 import { useState, useEffect } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { AppBreadcrumb } from "@/components/layout/AppBreadcrumb";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { FilterSelect } from "@/components/shared/FilterSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Plus, Upload, X } from "lucide-react";
 import { useClasses } from "@/hooks/useClasses";
 import { useSubjects, useCreateSubject } from "@/hooks/useSubjects";
-import { useCourse, useCreateCourse, useUpdateCourse } from "@/hooks/useCourses";
+import { useAssignPlanToClass, useCourse, useCourses, useCreateCourse, useUpdateCourse } from "@/hooks/useCourses";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -15,7 +16,7 @@ import { buildUploadPath } from "@/lib/storage";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function K02CreateCourse() {
-  usePageTitle("Kurz");
+  usePageTitle("Tematický plán");
   const { courseId } = useParams<{ courseId: string }>();
   const isEdit = !!courseId;
   const navigate = useNavigate();
@@ -33,6 +34,15 @@ export default function K02CreateCourse() {
   // A plan started from a subject page arrives with ?predmet=<id>.
   const [searchParams] = useSearchParams();
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(searchParams.get("predmet"));
+  const duplicate = useAssignPlanToClass();
+  const { data: plans = [] } = useCourses();
+  // "Vycházet z plánu": a new plan with the same lessons (?z=<plan id> preselects it).
+  const [sourceId, setSourceId] = useState(searchParams.get("z") ?? "");
+  const source = plans.find((p) => p.id === sourceId);
+  const sameClass = !!source && source.class_id === selectedClassId;
+  useEffect(() => {
+    if (source && !selectedSubjectId) setSelectedSubjectId(source.subject_id);
+  }, [source, selectedSubjectId]);
   const [newSubjectName, setNewSubjectName] = useState("");
   const [uploading, setUploading] = useState(false);
   const [planFileName, setPlanFileName] = useState<string | null>(null);
@@ -64,8 +74,8 @@ export default function K02CreateCourse() {
       setPlanFileName(file.name);
       setPlanFileUrl(path);
       toast({ title: "Soubor nahrán" });
-    } catch (err: any) {
-      toast({ title: "Chyba při nahrávání", description: err?.message, variant: "destructive" });
+    } catch (err) {
+      toast({ title: "Chyba při nahrávání", description: err instanceof Error ? err.message : undefined, variant: "destructive" });
     } finally {
       setUploading(false);
     }
@@ -78,7 +88,7 @@ export default function K02CreateCourse() {
 
   const handleSave = async () => {
     if (!name.trim()) {
-      toast({ title: "Zadejte název kurzu", variant: "destructive" });
+      toast({ title: "Zadejte název plánu", variant: "destructive" });
       return;
     }
     if (!selectedClassId) {
@@ -100,8 +110,16 @@ export default function K02CreateCourse() {
           thematicPlanFileName: planFileName,
           thematicPlanFileUrl: planFileUrl,
         });
-        toast({ title: "Kurz upraven" });
+        toast({ title: "Plán upraven" });
         navigate(`/plany/${courseId}`);
+      } else if (source) {
+        if (sameClass) {
+          toast({ title: "Zvolte jinou třídu", description: "Tahle třída už lekce plánu má.", variant: "destructive" });
+          return;
+        }
+        const id = await duplicate.mutateAsync({ courseId: source.id, classId: selectedClassId, subjectId: selectedSubjectId, name: name.trim() });
+        toast({ title: "Plán vytvořen ze zvoleného plánu" });
+        navigate(`/plany/${id}`);
       } else {
         const course = await createCourse.mutateAsync({
           name: name.trim(),
@@ -113,33 +131,62 @@ export default function K02CreateCourse() {
         toast({ title: "Plán vytvořen" });
         navigate(`/plany/${course.id}`);
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error("Course save error:", err);
-      toast({ title: "Chyba při ukládání", description: err?.message, variant: "destructive" });
+      toast({ title: "Chyba při ukládání", description: err instanceof Error ? err.message : undefined, variant: "destructive" });
     }
   };
 
-  const isPending = createCourse.isPending || updateCourse.isPending;
+  const isPending = createCourse.isPending || updateCourse.isPending || duplicate.isPending;
 
   return (
     <AppLayout>
       <div className="max-w-5xl mx-auto">
-        <AppBreadcrumb
-          items={[
-            { label: "Úvod", href: "/" },
-            { label: "Předměty", href: "/predmety" },
-            { label: isEdit ? "Upravit kurz" : "Nový kurz" },
-          ]}
+        <PageHeader
+          breadcrumbs={[{ label: "Tematické plány", href: "/plany" }, { label: isEdit ? "Upravit plán" : "Nový plán" }]}
+          title={isEdit ? "Upravit tematický plán" : "Nový tematický plán"}
+          help="Tematický plán patří jednomu předmětu a jedné třídě. Můžete začít prázdný, nebo vyjít z plánu, který už máte (loňský nebo z paralelky): nový plán dostane stejné lekce ve stejném pořadí."
         />
 
-        <h1 className="text-3xl font-light md:text-[2.125rem] md:leading-tight mb-6">{isEdit ? "Upravit kurz" : "Nový kurz"}</h1>
-
         <div className="space-y-6">
+          {!isEdit && plans.length > 0 && (
+            <div>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-2">Vycházet z plánu</label>
+              <FilterSelect
+                label="Vycházet z plánu"
+                value={sourceId || "none"}
+                onChange={(v) => {
+                  const id = v === "none" ? "" : v;
+                  setSourceId(id);
+                  const p = plans.find((x) => x.id === id);
+                  if (p) setSelectedSubjectId(p.subject_id);
+                }}
+                options={[
+                  { value: "none", label: "Ne, začít s prázdným plánem" },
+                  ...plans.map((p) => ({ value: p.id, label: [p.name, p.subjects?.name, p.classes?.name].filter(Boolean).join(" · ") })),
+                ]}
+                className=""
+              />
+              {source && (
+                <p className="text-sm text-muted-foreground mt-2">
+                  Nový plán dostane stejné lekce ve stejném pořadí jako „{source.name}“, všechny jako naplánované. Lekce jsou sdílené,
+                  úprava lekce se projeví v obou plánech. Lekce, které už vybraná třída má, se přeskočí.
+                </p>
+              )}
+              {sameClass && (
+                <p className="text-sm text-foreground mt-2">
+                  Vybraná třída už lekce tohoto plánu má, nový plán by zůstal prázdný. Zvolte jinou třídu, nebo lekce pro tuto třídu
+                  zkopírujte v záložce Lekce.
+                </p>
+              )}
+            </div>
+          )}
+
           {/* Name */}
           <div>
-            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-2">Název kurzu</label>
+            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-2">Název plánu</label>
             <Input
-              placeholder="Např. Matematika 5.A - jaro 2026..."
+              placeholder="Např. Matematika 5.A 2026/27"
               className="bg-card"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -159,7 +206,7 @@ export default function K02CreateCourse() {
                     onClick={() => setSelectedClassId(c.id)}
                     className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
                       selectedClassId === c.id
-                        ? "border-primary bg-primary/10 text-primary"
+                        ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-card text-muted-foreground hover:border-primary/30"
                     }`}
                   >
@@ -182,7 +229,7 @@ export default function K02CreateCourse() {
                       onClick={() => setSelectedSubjectId(s.id)}
                       className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
                         selectedSubjectId === s.id
-                          ? "border-primary bg-primary/10 text-primary"
+                          ? "border-primary bg-primary text-primary-foreground"
                           : "border-border bg-card text-muted-foreground hover:border-primary/30"
                       }`}
                     >
@@ -237,7 +284,7 @@ export default function K02CreateCourse() {
 
           {/* Thematic plan upload */}
           <div>
-            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-2">Tematický plán</label>
+            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-2">Soubor s plánem (nepovinné)</label>
             {planFileName ? (
               <div className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border">
                 <span className="text-sm flex-1 truncate">{planFileName}</span>
@@ -266,7 +313,7 @@ export default function K02CreateCourse() {
           </div>
 
           <Button className="w-full" size="lg" onClick={handleSave} disabled={isPending}>
-            {isPending ? "Ukládání..." : isEdit ? "Uložit změny" : "Vytvořit kurz"}
+            {isPending ? "Ukládání…" : isEdit ? "Uložit změny" : "Vytvořit plán"}
           </Button>
         </div>
       </div>
