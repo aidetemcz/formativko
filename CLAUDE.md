@@ -377,7 +377,7 @@ npm run test:watch   # Vitest watch mode
   (`PupilNameEditor.tsx`); classes and seats (`useStudentSeats`). Interests,
   communication preferences and learning styles are gone from the UI and
   never go to a model (columns stay). "Potřeby ve výuce": the single choice
-  `PupilChallengeChoice` — "Potřebuje větší podporu" | "Standardní podpora"
+  `PupilChallengeChoice` (radio buttons; the section has no card) — "Potřebuje větší podporu" | "Standardní podpora"
   (also when nothing is picked) | "Vítá náročnější zadání" (it replaced
   "Nadaný žák"), stored in `task_approach` (`nizka_sebeduvera` |
   `bezna_podpora` | `zvidavost`), saved on click — and `StudentNeedsCard`, one
