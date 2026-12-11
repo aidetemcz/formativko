@@ -371,13 +371,17 @@ npm run test:watch   # Vitest watch mode
   picks 1–3 concepts for a lesson (RVP code, else text, by stage) or returns
   concepts by id; the lesson shows them as chips (`LessonConcepts`). The map
   is a support, not verified truth.
-- **Pupil profile** (v3 phase 5, `/zaci/:id`, `B02StudentProfileDetail`):
-  avatar with initials in the class's colour (`classColorClasses`, no
-  photos), nickname with its explanation, classes and seats
-  (`useStudentSeats`). "Potřeby ve výuce" (`StudentNeedsCard`):
-  `students.support_groups` (Katalog PO codes, at most two),
-  `support_level` 1–5, `gifted`, `task_approach` (a default estimate the pupil
-  never sees); no diagnoses — the old `svp`/`svp_details` were moved into
+- **Pupil profile** (v3 phase 5, `/zaci/:id`, `B02StudentProfileDetail`;
+  teacher's decision 11. 12. 2026: no avatar, no print, no edit modal): a click
+  on the name edits first and last name, a click on the nickname edits it
+  (`PupilNameEditor.tsx`); classes and seats (`useStudentSeats`). Interests,
+  communication preferences and learning styles are gone from the UI and
+  never go to a model (columns stay). "Potřeby ve výuce": the single choice
+  `PupilChallengeChoice` — "Potřebuje větší podporu" | "Vítá náročnější
+  zadání" | none, stored in `task_approach` (`nizka_sebeduvera` |
+  `zvidavost`, `bezna_podpora` reads as none), saved on click — and
+  `StudentNeedsCard`: `students.support_groups` (Katalog PO codes, at most
+  two), `support_level` 1–5, `gifted`; no diagnoses — the old `svp`/`svp_details` were moved into
   `notes` and dropped. Lists show `NeedsBadges` (never red). "Cesta učení"
   (`StudentJourney`, logic in `src/lib/journey.ts`, data in
   `useStudentJourney`): timeline of lessons taught in the pupil's classes with

@@ -1,30 +1,18 @@
 import { useState, useMemo } from "react";
-import { PrintMenu } from "@/components/print/PrintMenu";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { AppBreadcrumb } from "@/components/layout/AppBreadcrumb";
 import { SearchBar } from "@/components/shared/SearchBar";
 import { ClassFilterBar } from "@/components/shared/ClassFilterBar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Link, useNavigate } from "react-router-dom";
-import { Pencil, Trash2, Plus, Heart, MessageCircle, BookOpen, AlertCircle, StickyNote, Target, Check, Minus } from "lucide-react";
-import {
-  COMMUNICATION_OPTIONS,
-  LEARNING_STYLE_OPTIONS,
-  parseCommaSeparated,
-  toCommaSeparated,
-  getOptionLabels,
-} from "@/constants/studentProfile";
-import { useStudent, useStudentSeats, useUpdateStudent, useDeleteStudent, getStudentDisplayName, isDuplicateNickname } from "@/hooks/useStudents";
+import { Trash2, Plus } from "lucide-react";
+import { useStudent, useStudentSeats, useDeleteStudent, getStudentDisplayName } from "@/hooks/useStudents";
+import { PupilNameEditor, PupilNicknameEditor } from "@/components/student/PupilNameEditor";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NeedsBadges } from "@/components/student/NeedsBadges";
-import { StudentNeedsCard } from "@/components/student/StudentNeedsCard";
+import { PupilChallengeChoice, StudentNeedsCard } from "@/components/student/StudentNeedsCard";
 import { StudentJourney } from "@/components/student/StudentJourney";
-import { classColorClasses, pupilInitials } from "@/constants/classColors";
-import { cn } from "@/lib/utils";
 import { useStudentClasses } from "@/hooks/useClasses";
 import { useProofsForStudent, useDeleteProof } from "@/hooks/useProofs";
 import { StudentLevels } from "@/components/student/StudentLevels";
@@ -43,13 +31,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function B02StudentProfileDetail() {
@@ -62,23 +43,11 @@ export default function B02StudentProfileDetail() {
   const { data: proofs = [] } = useProofsForStudent(id);
   const { data: seats = [] } = useStudentSeats(id);
   const [tab, setTab] = useState(() => (new URLSearchParams(window.location.search).get("zalozka") === "cesta" ? "cesta" : "prehled"));
-  const updateStudent = useUpdateStudent();
   const deleteStudent = useDeleteStudent();
   const deleteProof = useDeleteProof();
 
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<Record<string, string[]>>({});
-  const [editOpen, setEditOpen] = useState(false);
-  const [editFirst, setEditFirst] = useState("");
-  const [editLast, setEditLast] = useState("");
-  const [editNickname, setEditNickname] = useState("");
-  const [editNotes, setEditNotes] = useState("");
-  const [editInterests, setEditInterests] = useState("");
-  const [editCommPrefs, setEditCommPrefs] = useState<string[]>([]);
-  const [editCommOther, setEditCommOther] = useState("");
-  const [editLearningStyles, setEditLearningStyles] = useState<string[]>([]);
-  const [editLearningOther, setEditLearningOther] = useState("");
-
   const toggleFilter = (group: string, option: string) => {
     setFilters((prev) => {
       const current = prev[group] || [];
@@ -107,55 +76,6 @@ export default function B02StudentProfileDetail() {
     }
     return result;
   }, [proofs, search, filters]);
-
-  const handleEditOpen = () => {
-    if (student) {
-      setEditFirst(student.first_name);
-      setEditLast(student.last_name);
-      setEditNickname(student.nickname ?? "");
-      setEditNotes(student.notes ?? "");
-      setEditInterests(student.interests ?? "");
-      const commValues = parseCommaSeparated(student.communication_preferences ?? "");
-      const knownCommValues: string[] = COMMUNICATION_OPTIONS.map((o) => o.value);
-      setEditCommPrefs(commValues.filter((v) => knownCommValues.includes(v)));
-      setEditCommOther(commValues.filter((v) => !knownCommValues.includes(v)).join(", "));
-      const learnValues = parseCommaSeparated(student.learning_styles ?? "");
-      const knownLearnValues: string[] = LEARNING_STYLE_OPTIONS.map((o) => o.value);
-      setEditLearningStyles(learnValues.filter((v) => knownLearnValues.includes(v)));
-      setEditLearningOther(learnValues.filter((v) => !knownLearnValues.includes(v)).join(", "));
-      setEditOpen(true);
-    }
-  };
-
-  const handleEditSave = async () => {
-    if (!id || !editFirst.trim() || !editLast.trim()) return;
-    const commOtherValues = editCommOther.split(",").map((s) => s.trim()).filter(Boolean);
-    const allCommPrefs = toCommaSeparated([...editCommPrefs, ...commOtherValues]);
-    const learnOtherValues = editLearningOther.split(",").map((s) => s.trim()).filter(Boolean);
-    const allLearnStyles = toCommaSeparated([...editLearningStyles, ...learnOtherValues]);
-    try {
-      await updateStudent.mutateAsync({
-        id,
-        first_name: editFirst.trim(),
-        last_name: editLast.trim(),
-        // Left empty, the database generates a fresh nickname.
-        nickname: editNickname.trim(),
-        notes: editNotes,
-        interests: editInterests,
-        communication_preferences: allCommPrefs,
-        learning_styles: allLearnStyles,
-      });
-      toast({ title: "Profil žáka upraven" });
-      setEditOpen(false);
-    } catch (err) {
-      console.error("Chyba při úpravě", err);
-      toast({
-        title: "Chyba při úpravě",
-        description: isDuplicateNickname(err) ? "Tuto přezdívku už má jiný žák. Zvolte prosím jinou." : undefined,
-        variant: "destructive",
-      });
-    }
-  };
 
   const handleDeleteStudent = async () => {
     if (!id) return;
@@ -195,19 +115,9 @@ export default function B02StudentProfileDetail() {
         />
 
         <div className="mb-6 flex flex-wrap items-start gap-4">
-          {/* Pupils have no photo: initials in the class's colour (zadání v3 kap. 5.7). */}
-          <span
-            className={cn(
-              "flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-lg font-medium",
-              classColorClasses(studentClasses[0]?.id),
-            )}
-            aria-hidden
-          >
-            {pupilInitials(student.first_name, student.last_name)}
-          </span>
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-3xl font-light md:text-[2.125rem] md:leading-tight">{getStudentDisplayName(student)}</h1>
+              <PupilNameEditor student={student} />
               {studentClasses.map((c) => (
                 <Badge key={c.id} variant="secondary">
                   {c.name}
@@ -215,12 +125,7 @@ export default function B02StudentProfileDetail() {
               ))}
               <NeedsBadges pupil={student} />
             </div>
-            {student.nickname && (
-              <p className="text-sm text-muted-foreground">
-                Přezdívka: <span className="font-medium text-foreground">{student.nickname}</span> · Pod přezdívkou žáka vidí AI.
-                Jméno nikdy neopouští aplikaci.
-              </p>
-            )}
+            <PupilNicknameEditor student={student} />
             {seats.length > 0 && (
               <p className="text-sm text-muted-foreground">
                 {seats
@@ -229,139 +134,28 @@ export default function B02StudentProfileDetail() {
               </p>
             )}
           </div>
-          <div className="flex gap-1">
-            {studentClasses[0] && <PrintMenu classId={studentClasses[0].id} studentId={student.id} />}
-            <button onClick={handleEditOpen} className="p-2 hover:bg-accent rounded-lg" title="Upravit jméno">
-              <Pencil className="h-4 w-4 text-muted-foreground" />
-            </button>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <button className="p-2 hover:bg-destructive/10 rounded-lg" title="Smazat žáka">
-                  <Trash2 className="h-4 w-4 text-destructive" />
-                </button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Smazat profil žáka?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Tím smažete profil {getStudentDisplayName(student)} a všechna související data. Tuto akci nelze vrátit zpět.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Zrušit</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleDeleteStudent} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                    Smazat
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </div>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <button className="p-2 hover:bg-destructive/10 rounded-lg" title="Smazat žáka">
+                <Trash2 className="h-4 w-4 text-destructive" />
+              </button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Smazat profil žáka?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Tím smažete profil {getStudentDisplayName(student)} a všechna související data. Tuto akci nelze vrátit zpět.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Zrušit</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDeleteStudent} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                  Smazat
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
-
-        <Dialog open={editOpen} onOpenChange={setEditOpen}>
-          <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Upravit profil žáka</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-5">
-              {/* Jméno */}
-              <div className="space-y-2">
-                <Input placeholder="Jméno" value={editFirst} onChange={(e) => setEditFirst(e.target.value)} />
-                <Input placeholder="Příjmení" value={editLast} onChange={(e) => setEditLast(e.target.value)} />
-              </div>
-
-              {/* Přezdívka */}
-              <div>
-                <label htmlFor="student-nickname" className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-2">Přezdívka</label>
-                <Input
-                  id="student-nickname"
-                  placeholder="Nechte prázdné a aplikace vymyslí novou"
-                  value={editNickname}
-                  onChange={(e) => setEditNickname(e.target.value)}
-                />
-                <p className="text-xs text-muted-foreground mt-1.5">Pod přezdívkou žáka vidí AI. Jméno nikdy neopouští aplikaci.</p>
-              </div>
-
-              {/* Zájmy a motivace */}
-              <div>
-                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-2">Zájmy a motivace</label>
-                <Textarea
-                  placeholder="Co žáka baví, co ho motivuje k učení…"
-                  className="min-h-[60px] bg-card"
-                  value={editInterests}
-                  onChange={(e) => setEditInterests(e.target.value)}
-                />
-              </div>
-
-              {/* Komunikační preference */}
-              <div>
-                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-2">Komunikační preference</label>
-                <div className="space-y-2">
-                  {COMMUNICATION_OPTIONS.map((opt) => (
-                    <label key={opt.value} className="flex items-center gap-2 cursor-pointer select-none">
-                      <Checkbox
-                        checked={editCommPrefs.includes(opt.value)}
-                        onCheckedChange={(checked) =>
-                          setEditCommPrefs((prev) =>
-                            checked ? [...prev, opt.value] : prev.filter((v) => v !== opt.value)
-                          )
-                        }
-                      />
-                      <span className="text-sm">{opt.label}</span>
-                    </label>
-                  ))}
-                </div>
-                <Input
-                  placeholder="Jiné…"
-                  className="mt-2"
-                  value={editCommOther}
-                  onChange={(e) => setEditCommOther(e.target.value)}
-                />
-              </div>
-
-              {/* Preferované styly učení */}
-              <div>
-                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-2">Preferované styly učení</label>
-                <div className="space-y-2">
-                  {LEARNING_STYLE_OPTIONS.map((opt) => (
-                    <label key={opt.value} className="flex items-center gap-2 cursor-pointer select-none">
-                      <Checkbox
-                        checked={editLearningStyles.includes(opt.value)}
-                        onCheckedChange={(checked) =>
-                          setEditLearningStyles((prev) =>
-                            checked ? [...prev, opt.value] : prev.filter((v) => v !== opt.value)
-                          )
-                        }
-                      />
-                      <span className="text-sm">{opt.label}</span>
-                    </label>
-                  ))}
-                </div>
-                <Input
-                  placeholder="Jiné…"
-                  className="mt-2"
-                  value={editLearningOther}
-                  onChange={(e) => setEditLearningOther(e.target.value)}
-                />
-              </div>
-
-              {/* Ostatní poznámky */}
-              <div>
-                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-2">Ostatní poznámky</label>
-                <Textarea
-                  placeholder="Další poznámky k žákovi…"
-                  className="min-h-[60px] bg-card"
-                  value={editNotes}
-                  onChange={(e) => setEditNotes(e.target.value)}
-                />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setEditOpen(false)}>Zrušit</Button>
-              <Button onClick={handleEditSave} disabled={updateStudent.isPending}>Uložit</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
 
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="mb-4">
@@ -376,84 +170,16 @@ export default function B02StudentProfileDetail() {
           <CardHeader>
             <CardTitle>Potřeby ve výuce</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
+            <PupilChallengeChoice student={student} />
             <StudentNeedsCard student={student} />
           </CardContent>
         </Card>
 
-        {(() => {
-          const commValues = parseCommaSeparated(student.communication_preferences ?? "");
-          const commLabels = getOptionLabels(commValues, COMMUNICATION_OPTIONS);
-          const learnValues = parseCommaSeparated(student.learning_styles ?? "");
-          const learnLabels = getOptionLabels(learnValues, LEARNING_STYLE_OPTIONS);
-          const hasProfile = student.interests || commValues.length > 0 || learnValues.length > 0 || student.notes;
-
-          if (!hasProfile) {
-            return (
-              <div className="mb-4 p-4 rounded-xl bg-muted/50 border border-dashed border-border text-center">
-                <p className="text-sm text-muted-foreground mb-2">Vyplňte profil žáka pro lepší hodnocení</p>
-                <Button variant="outline" size="sm" onClick={handleEditOpen}>
-                  <Pencil className="h-3.5 w-3.5 mr-1.5" />
-                  Vyplnit profil
-                </Button>
-              </div>
-            );
-          }
-
-          return (
-            <div className="mb-4 p-4 rounded-xl bg-muted/50 border border-border space-y-2.5">
-              {student.interests && (
-                <div className="flex items-start gap-2">
-                  <Heart className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
-                  <div>
-                    <span className="text-xs font-medium text-muted-foreground">Zájmy a motivace</span>
-                    <p className="text-sm">{student.interests}</p>
-                  </div>
-                </div>
-              )}
-              {commLabels.length > 0 && (
-                <div className="flex items-start gap-2">
-                  <MessageCircle className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
-                  <div>
-                    <span className="text-xs font-medium text-muted-foreground">Komunikační preference</span>
-                    <div className="flex flex-wrap gap-1 mt-0.5">
-                      {commLabels.map((label) => (
-                        <Badge key={label} variant="secondary" className="text-xs">{label}</Badge>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-              {learnLabels.length > 0 && (
-                <div className="flex items-start gap-2">
-                  <BookOpen className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
-                  <div>
-                    <span className="text-xs font-medium text-muted-foreground">Preferované styly učení</span>
-                    <div className="flex flex-wrap gap-1 mt-0.5">
-                      {learnLabels.map((label) => (
-                        <Badge key={label} variant="secondary" className="text-xs">{label}</Badge>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-              {student.notes && (
-                <div className="flex items-start gap-2">
-                  <StickyNote className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
-                  <div>
-                    <span className="text-xs font-medium text-muted-foreground">Ostatní poznámky</span>
-                    <p className="text-sm">{student.notes}</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          );
-        })()}
-
         <div className="mb-4 grid gap-4 lg:grid-cols-2">
           <Card>
             <CardHeader>
-              <CardTitle>Úrovně u kritérií</CardTitle>
+              <CardTitle>Sebehodnocení a vaše hodnocení</CardTitle>
             </CardHeader>
             <CardContent>
               <StudentLevels studentId={student.id} />
@@ -461,7 +187,7 @@ export default function B02StudentProfileDetail() {
           </Card>
           <Card>
             <CardHeader>
-              <CardTitle>Předešlá hodnocení</CardTitle>
+              <CardTitle>Slovní hodnocení</CardTitle>
             </CardHeader>
             <CardContent>
               <StudentEvaluations studentId={student.id} />

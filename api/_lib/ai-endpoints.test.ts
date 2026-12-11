@@ -260,7 +260,7 @@ describe("generate-evaluation", () => {
   it("sends needs as codes and notes only when ticked", async () => {
     await call("generate-evaluation", { studentId: "s1", evalType: "prubezna", includeSvp: true });
     const user = sent.map((s) => s.user).join("\n");
-    expect(user).toContain("Potřeby ve výuce: skupina PO: spuch; stupeň podpory: 2; přístup k úkolům: Nízká sebedůvěra");
+    expect(user).toContain("Potřeby ve výuce: skupina PO: spuch; stupeň podpory: 2; potřebuje větší podporu");
     expect(user).not.toContain("Poznámky učitele");
   });
 

@@ -82,7 +82,7 @@ export function groupCatalogue(code: string): string | null {
 export function individualizationPrompt(groups: string[], pupilNote: string | null): string {
   const head = `${INDIVIDUALIZATION_INSTRUCTIONS}\n\n---\n\n# LEGISLATIVNÍ RÁMEC\n\n${LEGISLATIVA_RAMEC}`;
   const list = INDIVIDUALIZATION_GROUPS.map((g) => `- ${g.code}: ${g.nazev} (${g.cil})`).join("\n");
-  const how = `Jak v aplikaci: Učitel zvolil dovednost „Individualizovat“. Žáky vidíš jen pod přezdívkou. Potřeby žáka (skupina PO, stupeň podpory, nadání, přístup k úkolům) zjistíš nástrojem potreby_zaka, lekci (cíl, kritérium) nástrojem get_lesson. Katalog další skupiny načti nástrojem katalog_skupiny. Když skupinu neznáš, zeptej se, o kterého žáka nebo o jakou skupinu jde. Skupiny katalogu:\n${list}`;
+  const how = `Jak v aplikaci: Učitel zvolil dovednost „Individualizovat“. Žáky vidíš jen pod přezdívkou. Potřeby žáka (skupina PO, stupeň podpory, nadání, větší podpora nebo náročnější zadání) zjistíš nástrojem potreby_zaka, lekci (cíl, kritérium) nástrojem get_lesson. Katalog další skupiny načti nástrojem katalog_skupiny. Když skupinu neznáš, zeptej se, o kterého žáka nebo o jakou skupinu jde. Skupiny katalogu:\n${list}`;
   const known = groups.map(groupCatalogue).filter(Boolean) as string[];
   return [head, how, pupilNote, ...known.map((c) => `---\n\n${c}`)].filter(Boolean).join("\n\n");
 }

@@ -345,7 +345,7 @@ export default function HodnoceniNove() {
               <span>
                 Zohlednit potřeby ve výuce
                 <span className="block text-xs text-muted-foreground">
-                  AI dostane jen skupinu podpůrných opatření, stupeň podpory a přístup k úkolům, pod přezdívkou.
+                  AI dostane jen skupinu podpůrných opatření, stupeň podpory a volbu podpora/náročnější zadání, pod přezdívkou.
                 </span>
               </span>
             </label>
