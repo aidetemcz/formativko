@@ -45,7 +45,8 @@ export function StudentNeedsCard({ student }: { student: Student }) {
       const { data, error } = await invokeAi<NeedsCheck & { error?: string }>("check-needs", { body: { text: pseudonymize(value, pupils) } });
       setChecking(false);
       if (error || data?.error || !data) {
-        toast({ title: "Text se nepodařilo zkontrolovat", description: "Zkuste to prosím za chvíli znovu.", variant: "destructive" });
+        const why = data?.error || error?.message;
+        toast({ title: "Text se nepodařilo zkontrolovat", description: `Zkuste to prosím za chvíli znovu.${why ? ` (${why})` : ""}`, variant: "destructive" });
         return;
       }
       if (!data.ok) {
