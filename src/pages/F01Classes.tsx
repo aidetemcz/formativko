@@ -133,7 +133,10 @@ export default function F01Classes() {
                       to={`/zaci/${p.id}`}
                       className="flex items-center gap-2 rounded-full border bg-card px-4 py-2 text-[0.9375rem] hover:border-foreground"
                     >
-                      <Highlight text={p.name} query={search} />
+                      {/* One span, so the chip's gap does not split the name around the match. */}
+                      <span>
+                        <Highlight text={p.name} query={search} />
+                      </span>
                       <span className="text-sm text-muted-foreground">{p.className}</span>
                     </Link>
                   ))}
