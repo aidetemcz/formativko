@@ -90,7 +90,7 @@ export default function A02CreateStudentProfiles() {
         filled.map((r) => ({ first_name: r.first.trim(), last_name: r.last.trim() }))
       );
       toast({ title: `${filled.length} ${filled.length === 1 ? "profil vytvořen" : "profilů vytvořeno"}` });
-      navigate("/student-profiles");
+      navigate("/zaci");
     } catch (err) {
       console.error("Chyba při vytváření profilů", err);
       toast({ title: "Chyba při vytváření profilů", variant: "destructive" });

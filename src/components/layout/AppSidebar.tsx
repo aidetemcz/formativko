@@ -4,7 +4,8 @@ import { TinyLogo } from "@/components/shared/TinyLogo";
 // The advisor creature without its glow and fireflies, cropped to its body.
 import advisorImage from "@/assets/poradce.svg";
 import { SidebarConversations } from "./SidebarConversations";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { inSection, TRIDY_PATHS, UCIVO_PATHS } from "@/lib/sections";
 import { cn } from "@/lib/utils";
 import { NavLink } from "@/components/NavLink";
 import { TeacherAvatar } from "@/components/shared/TeacherAvatar";
@@ -28,6 +29,8 @@ interface NavItem {
   title: string;
   url: string;
   icon: React.ComponentType<{ className?: string }>;
+  /** Paths whose pages keep this item active (a part with tabs). */
+  section?: string[];
 }
 
 /**
@@ -39,9 +42,9 @@ const NAV_SECTIONS: { label: string; items: NavItem[] }[] = [
   {
     label: "Vaše výuka",
     items: [
-      // v3 kap. 5.3: the lesson library replaces Předměty; plans stay reachable from it.
-      { title: "Lekce", url: "/lekce", icon: Book },
-      { title: "Třídy", url: "/tridy", icon: GraduationCap },
+      // What is taught and who is taught (teacher's decision 11. 12. 2026); tabs split each inside.
+      { title: "Učivo", url: "/lekce", icon: Book, section: UCIVO_PATHS },
+      { title: "Třídy a žáci", url: "/tridy", icon: GraduationCap, section: TRIDY_PATHS },
     ],
   },
   {
@@ -69,6 +72,7 @@ export function AppSidebar() {
   const { profile, displayName, fullName } = useProfile();
   const { data: pending = 0 } = usePendingCount();
   const openHowTo = useOpenHowTo();
+  const { pathname } = useLocation();
   // Collapsed, every icon sits in the middle of its card.
   const link = cn(linkClasses, collapsed && "justify-center gap-0 px-0");
 
@@ -98,7 +102,11 @@ export function AppSidebar() {
                   {section.items.map((item) => (
                     <SidebarMenuItem key={item.url}>
                       <SidebarMenuButton asChild tooltip={item.title} className="h-auto">
-                        <NavLink to={item.url} className={link} activeClassName={activeClasses}>
+                        <NavLink
+                          to={item.url}
+                          className={cn(link, item.section && inSection(pathname, item.section) && activeClasses)}
+                          activeClassName={activeClasses}
+                        >
                           <item.icon className="h-5 w-5 shrink-0" />
                           {!collapsed && <span>{item.title}</span>}
                           {!collapsed && item.url === "/dukazy" && pending > 0 && (

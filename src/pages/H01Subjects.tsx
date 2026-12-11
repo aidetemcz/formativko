@@ -1,6 +1,8 @@
 import { useState, useMemo } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { SectionTabs } from "@/components/layout/SectionTabs";
+import { UCIVO_TABS } from "@/lib/sections";
 import { SearchBar } from "@/components/shared/SearchBar";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
@@ -51,7 +53,7 @@ export default function H01Subjects() {
     <AppLayout>
       <div className="max-w-5xl mx-auto">
         <PageHeader
-          title="Předměty"
+          title="Učivo"
           help="Předměty, které učíte. V každém předmětu jsou tematické plány pro jednotlivé třídy a v nich lekce s cíli a kritérii."
           actions={
             <Button asChild>
@@ -62,6 +64,7 @@ export default function H01Subjects() {
             </Button>
           }
         />
+        <SectionTabs tabs={UCIVO_TABS} label="Učivo" />
 
         <div className="flex flex-col sm:flex-row gap-4 mb-4">
           <SearchBar placeholder="Hledat předmět..." value={search} onChange={setSearch} />

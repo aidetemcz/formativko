@@ -79,7 +79,7 @@ export default function B03aProofOfLearningDetailText() {
         <AppBreadcrumb
           items={[
             { label: "Úvod", href: "/" },
-            { label: "Žáci", href: "/student-profiles" },
+            { label: "Žáci", href: "/zaci" },
             { label: getStudentDisplayName(student), href: `/student-profiles/${student.id}` },
             { label: proof.title },
           ]}

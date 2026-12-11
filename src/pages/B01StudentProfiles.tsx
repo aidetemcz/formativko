@@ -1,7 +1,6 @@
 import { NeedsBadges } from "@/components/student/NeedsBadges";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { AppBreadcrumb } from "@/components/layout/AppBreadcrumb";
 import { SearchBar } from "@/components/shared/SearchBar";
 import { ClassFilterBar } from "@/components/shared/ClassFilterBar";
 import { Badge } from "@/components/ui/badge";
@@ -13,12 +12,15 @@ import { useClasses, useAllClassStudents } from "@/hooks/useClasses";
 import { useStudentProofCounts } from "@/hooks/useProofs";
 import { Pagination } from "@/components/shared/Pagination";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { SectionTabs } from "@/components/layout/SectionTabs";
+import { TRIDY_TABS } from "@/lib/sections";
 import { ListSkeleton } from "@/components/shared/ListSkeleton";
 
 const PAGE_SIZE = 50;
 
 export default function B01StudentProfiles() {
-  usePageTitle("Profily žáků");
+  usePageTitle("Žáci");
   const { data: students = [], isLoading: studentsLoading } = useStudents();
   const { data: classes = [] } = useClasses();
   const [search, setSearch] = useState("");
@@ -115,22 +117,19 @@ export default function B01StudentProfiles() {
   return (
     <AppLayout>
       <div className="max-w-5xl mx-auto">
-        <AppBreadcrumb
-          items={[
-            { label: "Úvod", href: "/" },
-            { label: "Žáci" },
-          ]}
+        <PageHeader
+          title="Třídy a žáci"
+          help="Všichni vaši žáci s třídami, potřebami ve výuce a počtem důkazů o učení."
+          actions={
+            <Button asChild>
+              <Link to="/create-student-profiles">
+                <Plus />
+                Nový žák
+              </Link>
+            </Button>
+          }
         />
-
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-3xl font-light md:text-[2.125rem] md:leading-tight">Profily žáků</h1>
-          <Button asChild size="sm">
-            <Link to="/create-student-profiles">
-              <Plus className="h-4 w-4 mr-1" />
-              Nový žák
-            </Link>
-          </Button>
-        </div>
+        <SectionTabs tabs={TRIDY_TABS} label="Třídy a žáci" />
 
         <div className="flex flex-col sm:flex-row gap-4 mb-4">
           <SearchBar placeholder="Hledat žáka..." value={search} onChange={setSearch} />
@@ -181,7 +180,7 @@ export default function B01StudentProfiles() {
               return (
                 <Link
                   key={student.id}
-                  to={`/student-profiles/${student.id}`}
+                  to={`/zaci/${student.id}`}
                   className="block p-4 rounded-xl bg-card border border-border hover:border-primary/30 hover:shadow-sm transition-all"
                 >
                   <div className="flex items-center justify-between gap-3">
