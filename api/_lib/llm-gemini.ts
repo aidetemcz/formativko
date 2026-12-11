@@ -13,6 +13,10 @@ import { toGeminiSchema } from "./llm-schema.js";
 let client: GoogleGenAI | null = null;
 let clientKey = "";
 
+export function isEuLocation(location: string): boolean {
+  return location === "eu" || location.startsWith("europe-");
+}
+
 function config() {
   const model = process.env.GEMINI_MODEL;
   const project = process.env.GOOGLE_CLOUD_PROJECT;
@@ -21,8 +25,8 @@ function config() {
   if (!model || !project || !location || !key) {
     throw new AiError("Gemini is not configured (GEMINI_MODEL, GOOGLE_CLOUD_PROJECT, GOOGLE_CLOUD_LOCATION, GOOGLE_SERVICE_ACCOUNT_KEY)", 500);
   }
-  if (!location.startsWith("europe-")) {
-    // Pupils' data is processed in the EU only.
+  if (!isEuLocation(location)) {
+    // Pupils' data is processed in the EU only: an EU region or the EU multi-region ("eu").
     throw new AiError(`GOOGLE_CLOUD_LOCATION must be an EU region, not ${location}`, 500);
   }
   return { model, project, location, key };

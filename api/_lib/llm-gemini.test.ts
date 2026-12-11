@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { geminiReason } from "./llm-gemini.js";
+import { geminiReason, isEuLocation } from "./llm-gemini.js";
 
 describe("geminiReason", () => {
   it("passes on what Vertex AI said", () => {
@@ -9,5 +9,14 @@ describe("geminiReason", () => {
   });
   it("keeps a plain message", () => {
     expect(geminiReason(new Error("fetch failed"))).toBe("fetch failed");
+  });
+});
+
+describe("isEuLocation", () => {
+  it("takes EU regions and the EU multi-region, nothing else", () => {
+    expect(isEuLocation("europe-west3")).toBe(true);
+    expect(isEuLocation("eu")).toBe(true);
+    expect(isEuLocation("global")).toBe(false);
+    expect(isEuLocation("us-central1")).toBe(false);
   });
 });
