@@ -89,6 +89,15 @@ npm run test:watch   # Vitest watch mode
   token, class and the lesson's criteria; pupils listed as "Adam B."). Paper
   sheets go through the "Ke schválení" queue (phase 8, below). The lesson's
   "Propustky" card lists tickets with pupil and teacher comments.
+- **Třídy** (`/tridy`, `F01Classes`, variant B of the teacher's Claude
+  Design canvas, 11. 12. 2026): one table — class, pupils, subjects (two,
+  the rest behind "+N dalších"), one bar per class whose width is the lessons
+  taught and whose yellow part is those with evidence (a proof or level of a
+  pupil of the class), last activity; no class icons. One search over
+  classes, pupils and subjects, accent-insensitive, with the match in yellow:
+  pupils as chips to their profile, classes with "Proč se ukazuje". Data in
+  `useClassesList`, logic in `src/lib/classList.ts` (`classRows`,
+  `searchClasses`).
 - **Důkazy a Nápady**: `/dukazy` is one feed of proofs and levels
   (`useEvidenceFeed`, filters in `src/lib/evidence.ts`; levels that came with a
   proof show as that proof). `/napady` asks about pupil × criterion pairs of
