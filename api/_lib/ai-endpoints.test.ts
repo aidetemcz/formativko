@@ -889,6 +889,21 @@ describe("check-needs", () => {
     expect(sent[0].schema).toBe("kontrola_potreb");
   });
 
+  it("falls back to the usual model when the small one fails", async () => {
+    answers.kontrola_potreb = { ok: true, problem: "", guidance: "", suggestion: "" };
+    const real = globalThis.fetch;
+    let calls = 0;
+    vi.stubGlobal("fetch", async (url: string, init: { body: string }) => {
+      calls += 1;
+      if (JSON.parse(init.body).model === "gpt-4.1-nano") return new Response(JSON.stringify({ error: { message: "model not allowed" } }), { status: 403 });
+      return real(url, init as never);
+    });
+    const { status, body } = await call("check-needs", { text: "Při sčítání potřebuje více času." });
+    expect(status).toBe(200);
+    expect(body.ok).toBe(true);
+    expect(calls).toBe(2);
+  });
+
   it("lets concrete needs through", async () => {
     answers.kontrola_potreb = { ok: true, problem: "", guidance: "", suggestion: "" };
     const { body } = await call("check-needs", { text: "Při sčítání potřebuje více času." });
