@@ -92,7 +92,9 @@ npm run test:watch   # Vitest watch mode
 - **Menu: Učivo and Třídy a žáci** (teacher's decision 11. 12. 2026): the
   menu's "Vaše výuka" has two parts, what is taught and who is taught, each
   split by tabs (`SectionTabs`, parts in `src/lib/sections.ts`): Učivo —
-  Předměty (`/predmety`, create, rename, delete, plans) | Tematické plány
+  Předměty (`/predmety`, create, rename, delete, plans; each row shows plans
+  and lessons of the subject, `subjectCounts` — goals belong to lessons, not
+  subjects; deleting a subject deletes its plans, lessons stay) | Tematické plány
   (`/plany`, `Plany.tsx`: every plan in one table, `filterPlans` in
   `src/lib/plans.ts`; "Smazat plán" deletes only the course — lessons keep
   their `lesson_classes` rows with an empty `course_id`, levels and proofs

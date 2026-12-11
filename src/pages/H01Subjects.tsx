@@ -20,14 +20,17 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useSubjects, useDeleteSubject } from "@/hooks/useSubjects";
-import { useGoals } from "@/hooks/useGoals";
+import { useCourses } from "@/hooks/useCourses";
+import { useLessonLibrary } from "@/hooks/useLessonLibrary";
+import { subjectCounts, subjectCountsLabel } from "@/lib/plans";
 import { useToast } from "@/hooks/use-toast";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function H01Subjects() {
   usePageTitle("Předměty");
   const { data: subjects = [], isLoading } = useSubjects();
-  const { data: goals = [] } = useGoals();
+  const { data: plans = [] } = useCourses();
+  const { data: lessons = [] } = useLessonLibrary();
   const deleteSubject = useDeleteSubject();
   const { toast } = useToast();
   const [search, setSearch] = useState("");
@@ -39,22 +42,14 @@ export default function H01Subjects() {
     return subjects.filter((s) => s.name.toLowerCase().includes(q));
   }, [subjects, search]);
 
-  const goalCountMap = useMemo(() => {
-    const map: Record<string, number> = {};
-    for (const g of goals) {
-      if (g.subject_id) {
-        map[g.subject_id] = (map[g.subject_id] || 0) + 1;
-      }
-    }
-    return map;
-  }, [goals]);
+  const counts = useMemo(() => subjectCounts(plans, lessons), [plans, lessons]);
 
   return (
     <AppLayout>
       <div className="max-w-5xl mx-auto">
         <PageHeader
           title="Učivo"
-          help="Předměty, které učíte. V každém předmětu jsou tematické plány pro jednotlivé třídy a v nich lekce s cíli a kritérii."
+          help="Předměty, které učíte. U každého vidíte, kolik má tematických plánů a lekcí. Cíle a kritéria patří k jednotlivým lekcím."
           actions={
             <Button asChild>
               <Link to="/subjects/create">
@@ -89,7 +84,6 @@ export default function H01Subjects() {
         ) : (
           <div className="space-y-2">
             {filteredSubjects.map((subject) => {
-              const goalCount = goalCountMap[subject.id] || 0;
               return (
                 <div key={subject.id} className="flex items-center gap-2">
                   <Link
@@ -101,7 +95,7 @@ export default function H01Subjects() {
                         {subject.name}
                       </Badge>
                       <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                        <span>{goalCount} {goalCount === 1 ? "cíl" : goalCount >= 2 && goalCount <= 4 ? "cíle" : "cílů"}</span>
+                        <span>{subjectCountsLabel(counts.get(subject.id))}</span>
                       </div>
                     </div>
                   </Link>
@@ -131,8 +125,8 @@ export default function H01Subjects() {
               <AlertDialogTitle>Smazat předmět</AlertDialogTitle>
               <AlertDialogDescription>
                 Opravdu chcete smazat předmět &bdquo;{deleteTarget?.name}&ldquo;?{" "}
-                Cíle s tímto předmětem{" "}
-                zůstanou zachovány, ale nebudou mít přiřazený předmět.
+                {(counts.get(deleteTarget?.id ?? "")?.plans ?? 0) > 0 && "Smažou se i jeho tematické plány. "}
+                Lekce zůstanou v záložce Lekce i ve třídách, jen nebudou mít předmět.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
