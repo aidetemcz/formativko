@@ -6,6 +6,7 @@
  */
 export const UCIVO_TABS = [
   { label: "Předměty", to: "/predmety" },
+  { label: "Tematické plány", to: "/plany" },
   { label: "Lekce", to: "/lekce" },
 ];
 export const TRIDY_TABS = [

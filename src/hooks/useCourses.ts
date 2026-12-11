@@ -173,3 +173,78 @@ export function useSaveCourseSeating() {
     },
   });
 }
+
+const AFTER_PLAN_CHANGE = ["courses", "plans_list", "plan_lessons", "lesson_library", "classes_list"];
+
+/**
+ * Delete a thematic plan. Its lessons stay in the library and in their
+ * classes (their `course_id` becomes empty), with pupils' levels and proofs.
+ */
+export function useDeleteCourse() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (courseId: string) => {
+      const { error } = await supabase.from("courses").delete().eq("id", courseId);
+      if (error) throw error;
+    },
+    onSuccess: () => AFTER_PLAN_CHANGE.forEach((key) => queryClient.invalidateQueries({ queryKey: [key] })),
+  });
+}
+
+/**
+ * Use a plan for another class (next year, a parallel class): a new plan of
+ * the same subject for that class, holding the same lessons in the same order,
+ * all "planned". The lessons are shared, as everywhere in the library; a
+ * lesson the class already has keeps its place.
+ */
+export function useAssignPlanToClass() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ courseId, classId, name }: { courseId: string; classId: string; name: string }): Promise<string> => {
+      const { data: source, error } = await supabase.from("courses").select("subject_id, school_year, period").eq("id", courseId).single();
+      if (error) throw error;
+      const { data: rows, error: rowsError } = await supabase
+        .from("lesson_classes")
+        .select("lesson_id, position")
+        .eq("course_id", courseId)
+        .order("position", { ascending: true, nullsFirst: false });
+      if (rowsError) throw rowsError;
+      const { data: created, error: createError } = await supabase
+        .from("courses")
+        .insert({ teacher_id: user!.id, class_id: classId, subject_id: source.subject_id, name, period: source.period })
+        .select("id")
+        .single();
+      if (createError) throw createError;
+      if (rows?.length) {
+        const { error: insertError } = await supabase.from("lesson_classes").upsert(
+          rows.map((r, i) => ({ teacher_id: user!.id, lesson_id: r.lesson_id, class_id: classId, course_id: created.id, position: i + 1, status: "planned" })),
+          { onConflict: "lesson_id,class_id", ignoreDuplicates: true },
+        );
+        if (insertError) throw insertError;
+      }
+      return created.id as string;
+    },
+    onSuccess: () => AFTER_PLAN_CHANGE.forEach((key) => queryClient.invalidateQueries({ queryKey: [key] })),
+  });
+}
+
+/** All plans with their subject, class and number of lessons (Učivo → Tematické plány). */
+export function usePlansList() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["plans_list"],
+    enabled: !!user,
+    queryFn: async () => {
+      const [courses, rows] = await Promise.all([
+        supabase.from("courses").select("id, name, class_id, subject_id, updated_at, classes(id, name), subjects(id, name)").order("name"),
+        supabase.from("lesson_classes").select("course_id").not("course_id", "is", null),
+      ]);
+      if (courses.error) throw courses.error;
+      if (rows.error) throw rows.error;
+      const count = new Map<string, number>();
+      for (const r of rows.data ?? []) count.set(r.course_id!, (count.get(r.course_id!) ?? 0) + 1);
+      return ((courses.data ?? []) as unknown as (Course & { updated_at: string })[]).map((c) => ({ ...c, lessons: count.get(c.id) ?? 0 }));
+    },
+  });
+}
