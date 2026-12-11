@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Check, Loader2, Pencil, Sparkles, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,6 +63,147 @@ const PHASE_TINTS = [
   { box: "bg-phase-2", text: "text-phase-2-foreground" },
   { box: "bg-phase-3", text: "text-phase-3-foreground" },
 ];
+
+/** One colour per phase name, in order of appearance (two E-U-R "Evokace" activities share one). */
+function phaseTints(flow: Pick<LessonFlow, "phases">) {
+  const order: string[] = [];
+  for (const p of flow.phases) if (!order.includes(p.name)) order.push(p.name);
+  return (name: string) => PHASE_TINTS[Math.max(0, order.indexOf(name)) % PHASE_TINTS.length];
+}
+
+function PhasePill({ name, tint }: { name: string; tint: (typeof PHASE_TINTS)[number] }) {
+  return (
+    <span className={cn("inline-block rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wider", tint.box, tint.text)}>{name}</span>
+  );
+}
+
+/**
+ * The course of the lesson as in the chat's write-up (variant B of the
+ * teacher's Claude Design canvas, 11. 12. 2026): a table of time, phase,
+ * teacher and pupils; the activities described by phase below it; materials,
+ * preparation and adjustments in three columns at the end.
+ */
+function FlowTable({ flow }: { flow: LessonFlow }) {
+  const tintOf = phaseTints(flow);
+  let t = 0;
+  const times = flow.phases.map((p) => {
+    const from = t;
+    t += Number(p.minutes) || 0;
+    return `${from}–${t} min`;
+  });
+  const cell = "border-b border-border/40 px-3 py-4 align-top";
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[40rem] border-collapse text-[0.9375rem] leading-relaxed">
+        <thead>
+          <tr className="text-left text-sm text-muted-foreground">
+            <th className="w-24 border-b border-border px-3 py-2.5 font-medium">Čas</th>
+            <th className="w-56 border-b border-border px-3 py-2.5 font-medium">Fáze</th>
+            <th className="border-b border-border px-3 py-2.5 font-medium">Co dělá vyučující</th>
+            <th className="border-b border-border px-3 py-2.5 font-medium">Co dělají žáci</th>
+          </tr>
+        </thead>
+        <tbody>
+          {flow.phases.map((p, i) => (
+            <tr key={i} className="[&:last-child>td]:border-b-0">
+              <td className={cn(cell, "whitespace-nowrap text-muted-foreground")}>{times[i]}</td>
+              <td className={cell}>
+                <PhasePill name={p.name} tint={tintOf(p.name)} />
+                {p.method && <span className="mt-1.5 block">{p.method}</span>}
+              </td>
+              <td className={cn(cell, "text-muted-foreground")}>{p.teacher}</td>
+              <td className={cn(cell, "text-muted-foreground")}>
+                {p.pupils}
+                {p.evidence.length > 0 && <span className="mt-1 block text-xs">Důkaz: {p.evidence.map((e) => e.technique).join("; ")}</span>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** "Popis aktivit": how to lead each activity, by phase (lessons worked out in the chat carry it). */
+function FlowDescriptions({ flow }: { flow: LessonFlow }) {
+  const tintOf = phaseTints(flow);
+  const described = flow.phases.filter((p) => p.description || p.steps?.length || p.prompts?.length);
+  if (!described.length) return null;
+  return (
+    <div className="space-y-5 pt-2">
+      <h3 className="text-xl font-light">Popis aktivit</h3>
+      <div className="grid gap-x-7 gap-y-6 sm:grid-cols-[9rem_minmax(0,1fr)]">
+        {described.map((p, i) => (
+          <Fragment key={i}>
+            <div className={cn("pt-0.5 text-xs font-semibold uppercase tracking-wider", tintOf(p.name).text)}>{p.name}</div>
+            <div className="space-y-1.5 text-[0.9375rem] leading-relaxed">
+              <p className="font-medium">
+                {p.method} <span className="font-normal text-muted-foreground">· {p.minutes} min</span>
+              </p>
+              {p.description && <p className="text-muted-foreground">{p.description}</p>}
+              {(p.steps?.length ?? 0) > 0 && (
+                <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
+                  {p.steps!.map((x, j) => (
+                    <li key={j}>{x}</li>
+                  ))}
+                </ol>
+              )}
+              {(p.prompts?.length ?? 0) > 0 && (
+                <ul className="space-y-1 border-l-2 border-border pl-3 text-muted-foreground">
+                  {p.prompts!.map((x, j) => (
+                    <li key={j}>{x}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </Fragment>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Materials, preparation and adjustments side by side; tips under them. */
+function FlowExtras({ flow }: { flow: LessonFlow }) {
+  const columns = [
+    { label: "Pomůcky", items: flow.materials },
+    { label: "Příprava před hodinou", items: flow.preparation ?? [] },
+    {
+      label: "Pro různé žáky",
+      items: [...(flow.faster ?? []).map((x) => `Rychlejší: ${x}`), ...(flow.support ?? []).map((x) => `S podporou: ${x}`)],
+    },
+  ].filter((c) => c.items.length > 0);
+  const tips = flow.tips ?? [];
+  if (!columns.length && !tips.length) return null;
+  return (
+    <div className="space-y-5 border-t border-border/40 pt-6">
+      {columns.length > 0 && (
+        <div className="grid gap-7 md:grid-cols-3">
+          {columns.map((c) => (
+            <div key={c.label} className="text-sm leading-relaxed">
+              <p className="mb-1.5 font-medium">{c.label}</p>
+              <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+                {c.items.map((x, j) => (
+                  <li key={j}>{x}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+      {tips.length > 0 && (
+        <div className="text-sm leading-relaxed">
+          <p className="mb-1.5 font-medium">Tipy z praxe</p>
+          <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+            {tips.map((x, j) => (
+              <li key={j}>{x}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function LessonFlowCard({ lesson }: { lesson: LessonDetail }) {
   const { toast } = useToast();
@@ -167,49 +308,7 @@ export function LessonFlowCard({ lesson }: { lesson: LessonDetail }) {
           ))}
         </ol>
       ) : (
-        <ol className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))]">
-          {flow.phases.map((p, i) => {
-            const tint = PHASE_TINTS[i % PHASE_TINTS.length];
-            return (
-              <li key={i} className={cn("flex flex-col gap-2 rounded-2xl p-5", tint.box)}>
-                <div className={cn("flex items-baseline justify-between gap-2 text-xs font-semibold uppercase tracking-wider", tint.text)}>
-                  <span>{p.name}</span>
-                  <span className="normal-case tracking-normal">{p.minutes} min</span>
-                </div>
-                {p.method && <h3 className="font-semibold leading-snug">{p.method}</h3>}
-                {p.pupils && <p className="text-sm leading-relaxed">{p.pupils}</p>}
-                {p.teacher && <p className="text-sm leading-relaxed text-muted-foreground">Učitel: {p.teacher}</p>}
-                {(p.description || (p.steps?.length ?? 0) > 0 || (p.prompts?.length ?? 0) > 0) && (
-                  <details className="text-sm leading-relaxed">
-                    <summary className="cursor-pointer text-xs font-medium text-muted-foreground">Jak aktivitu vést</summary>
-                    <div className="mt-2 space-y-2">
-                      {p.description && <p>{p.description}</p>}
-                      {(p.steps?.length ?? 0) > 0 && (
-                        <ol className="list-decimal space-y-1 pl-5">
-                          {p.steps!.map((x, j) => (
-                            <li key={j}>{x}</li>
-                          ))}
-                        </ol>
-                      )}
-                      {(p.prompts?.length ?? 0) > 0 && (
-                        <ul className="space-y-1 border-l-2 border-border pl-3 text-muted-foreground">
-                          {p.prompts!.map((x, j) => (
-                            <li key={j}>{x}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  </details>
-                )}
-                {p.evidence.length > 0 && (
-                  <p className="mt-auto pt-1 text-xs text-muted-foreground">
-                    Důkaz: {p.evidence.map((e) => e.technique).join("; ")}
-                  </p>
-                )}
-              </li>
-            );
-          })}
-        </ol>
+        <FlowTable flow={flow} />
       )}
       {flow.why && !editing && (
         <p className="text-sm text-muted-foreground">
@@ -219,30 +318,8 @@ export function LessonFlowCard({ lesson }: { lesson: LessonDetail }) {
       <p className={cn("text-xs", sum === flow.minutes ? "text-muted-foreground" : "text-foreground")}>
         Celkem {sum} min{sum !== flow.minutes ? ` z ${flow.minutes} – upravte minuty fází` : ""}.
       </p>
-
-      {flow.materials.length > 0 && (
-        <div className="text-sm">
-          <p className="text-xs font-medium text-muted-foreground">Pomůcky</p>
-          <p>{flow.materials.join(", ")}</p>
-        </div>
-      )}
-      {[
-        ["Příprava před hodinou", flow.preparation],
-        ["Pro rychlejší žáky", flow.faster],
-        ["Pro žáky, kteří potřebují víc podpory", flow.support],
-        ["Tipy z praxe", flow.tips],
-      ].map(([label, items]) =>
-        (items as string[] | undefined)?.length ? (
-          <div key={label as string} className="text-sm">
-            <p className="text-xs font-medium text-muted-foreground">{label as string}</p>
-            <ul className="mt-1 list-disc space-y-0.5 pl-5">
-              {(items as string[]).map((x, j) => (
-                <li key={j}>{x}</li>
-              ))}
-            </ul>
-          </div>
-        ) : null,
-      )}
+      {!editing && <FlowDescriptions flow={flow} />}
+      {!editing && <FlowExtras flow={flow} />}
       {flow.watch_out.length > 0 && (
         <div className="rounded-lg bg-muted/50 p-3 text-sm">
           <p className="text-xs font-medium text-muted-foreground">Pozor na</p>

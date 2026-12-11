@@ -475,8 +475,11 @@ npm run test:watch   # Vitest watch mode
   compensating margin holds). No hex values or pixel sizes in screens.
 - **Lessons (new)**: live inside thematic plans — `/plany/:id` lists them by
   month, `/lekce/:id` (layout of 7. 12. 2026, designed on a Claude Design canvas:
-  title, pupil goal and chips; "Průběh hodiny" as tinted phase boxes
-  (`phase-1…3` tokens); "Přiřadit třídě" with the class's pupils and
+  title, pupil goal and chips; "Průběh hodiny" as in the chat's write-up —
+  variant B of the teacher's Claude Design canvas, 11. 12. 2026: a table of
+  time, phase pill (`phase-1…3` tokens), teacher and pupils, then "Popis
+  aktivit" by phase, then materials, preparation and adjustments in three
+  columns (`FlowTable`, `FlowDescriptions`, `FlowExtras` in `LessonFlowCard`); "Přiřadit třídě" with the class's pupils and
   individualization; "Vygenerovat do hodiny" — arch, propustky, QR; then
   closed `LessonFold`s for levels, tickets, goal and criterion, info and
   history, `src/components/lesson/LessonSection.tsx`) edits one (goal for teacher and pupil, one criterion
