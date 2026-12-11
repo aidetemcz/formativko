@@ -57,7 +57,26 @@ function aiError(e: unknown): AiError {
   const status = (e as { status?: number })?.status;
   if (status === 429) return new AiError("Příliš mnoho požadavků, zkuste to znovu za chvíli.", 429);
   console.error("Gemini error:", e);
-  return new AiError("AI gateway error", 502);
+  return new AiError(`Gemini: ${geminiReason(e)}`, 502);
+}
+
+/**
+ * Why Vertex AI refused, in a line the teacher can pass on ("403
+ * PERMISSION_DENIED: …", "404 NOT_FOUND: Publisher Model … was not found").
+ * Never the key: the SDK's messages carry the API's error, not credentials.
+ */
+export function geminiReason(e: unknown): string {
+  const status = (e as { status?: number })?.status;
+  const raw = e instanceof Error ? e.message : String(e ?? "");
+  let text = raw;
+  try {
+    const parsed = JSON.parse(raw.slice(raw.indexOf("{")));
+    const err = parsed?.error ?? parsed;
+    text = [err?.status, err?.message].filter(Boolean).join(": ") || raw;
+  } catch {
+    // Not JSON: keep the message as it is.
+  }
+  return `${status ? `${status} ` : ""}${text}`.replace(/\s+/g, " ").trim().slice(0, 300) || "neznámá chyba";
 }
 
 function dataUrl(url: string): { mimeType: string; data: string } | null {
