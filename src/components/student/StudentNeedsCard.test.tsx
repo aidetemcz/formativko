@@ -15,7 +15,7 @@ import { StudentNeedsCard } from "./StudentNeedsCard";
 const student = { id: "s1", first_name: "Adam", last_name: "Bílý", nickname: "Modrá vydra", needs_text: "" } as never;
 
 function type(text: string) {
-  fireEvent.click(screen.getByRole("button", { name: /Vyplnit/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Upravit potřeby ve výuce" }));
   fireEvent.change(screen.getByLabelText("Potřeby ve výuce"), { target: { value: text } });
   fireEvent.click(screen.getByRole("button", { name: /Uložit/ }));
 }
