@@ -166,7 +166,7 @@ export default function B02StudentProfileDetail() {
             <StudentJourney student={student} />
           </TabsContent>
           <TabsContent value="prehled">
-        <section className="my-12 space-y-4">
+        <section className="mb-12 mt-6 space-y-4">
           <h2 className="text-lg font-medium">Potřeby ve výuce</h2>
           <PupilChallengeChoice student={student} />
           <StudentNeedsCard student={student} />
