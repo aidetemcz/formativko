@@ -97,7 +97,7 @@ export default function Dukazy() {
   const [toDelete, setToDelete] = useState<EvidenceItem | null>(null);
 
   const { data: items = [], isLoading } = useEvidenceFeed(period);
-  const { data: classes = [] } = useClasses();
+  const { data: classes = [] } = useClasses({ withArchived: true });
   const { data: subjects = [] } = useSubjects();
   const { data: memberships = [] } = useAllClassStudents();
   const deleteProof = useDeleteProof();

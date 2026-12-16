@@ -6,21 +6,94 @@ export interface SchoolClass {
   id: string;
   name: string;
   teacher_id: string;
+  /** Set when the teacher archived the class (a past school year); it then leaves pickers and lists. */
+  archived_at?: string | null;
 }
 
-export function useClasses() {
+/**
+ * The teacher's classes. Archived ones are left out unless `withArchived`:
+ * the class page, prints and the evidence feed still need them.
+ */
+export function useClasses({ withArchived = false }: { withArchived?: boolean } = {}) {
   const { user } = useAuth();
   return useQuery({
-    queryKey: ["classes", user?.id],
+    queryKey: ["classes", user?.id, withArchived],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("classes")
-        .select("*")
-        .order("name");
+      const { data, error } = await supabase.from("classes").select("*").order("name");
       if (error) throw error;
-      return data as SchoolClass[];
+      const all = data as SchoolClass[];
+      return withArchived ? all : all.filter((c) => !c.archived_at);
     },
     enabled: !!user,
+  });
+}
+
+const AFTER_CLASS_CHANGE = ["classes", "classes_list", "class_students", "student_classes", "all_class_students", "class_overview", "eligible_pupils"];
+
+function invalidateClasses(queryClient: ReturnType<typeof useQueryClient>) {
+  AFTER_CLASS_CHANGE.forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
+}
+
+export function useRenameClass() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ classId, name }: { classId: string; name: string }) => {
+      const { error } = await supabase.from("classes").update({ name }).eq("id", classId);
+      if (error) throw error;
+    },
+    onSuccess: () => invalidateClasses(queryClient),
+  });
+}
+
+/** Archive a class (keeps pupils, lessons, levels and proofs) or bring it back. */
+export function useArchiveClass() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ classId, archived }: { classId: string; archived: boolean }) => {
+      const { error } = await supabase
+        .from("classes")
+        .update({ archived_at: archived ? new Date().toISOString() : null } as never)
+        .eq("id", classId);
+      if (error) throw error;
+    },
+    onSuccess: () => invalidateClasses(queryClient),
+  });
+}
+
+/** Put pupils the teacher already has into a class (those already in it are skipped). */
+export function useLinkPupilsToClass() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ classId, studentIds }: { classId: string; studentIds: string[] }) => {
+      if (studentIds.length === 0) return 0;
+      const { error } = await supabase
+        .from("class_students")
+        .upsert(studentIds.map((sid) => ({ class_id: classId, student_id: sid })), { onConflict: "class_id,student_id", ignoreDuplicates: true });
+      if (error) throw error;
+      return studentIds.length;
+    },
+    onSuccess: () => invalidateClasses(queryClient),
+  });
+}
+
+/** Take a pupil out of a class and its groups; the pupil, levels and proofs stay. */
+export function useRemovePupilFromClass() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ classId, studentId }: { classId: string; studentId: string }) => {
+      const { data: groups } = await supabase.from("student_groups").select("id").eq("class_id", classId);
+      const ids = (groups ?? []).map((g) => g.id);
+      if (ids.length) {
+        const { error: gErr } = await supabase.from("student_group_members").delete().eq("student_id", studentId).in("group_id", ids);
+        if (gErr) throw gErr;
+      }
+      const { error } = await supabase.from("class_students").delete().eq("class_id", classId).eq("student_id", studentId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      invalidateClasses(queryClient);
+      queryClient.invalidateQueries({ queryKey: ["student_groups"] });
+    },
   });
 }
 
@@ -77,29 +150,6 @@ export function useCreateClass() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["classes"] });
       queryClient.invalidateQueries({ queryKey: ["class_students"] });
-    },
-  });
-}
-
-export function useUpdateClass() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ classId, name, studentIds }: { classId: string; name: string; studentIds: string[] }) => {
-      const { error } = await supabase.from("classes").update({ name }).eq("id", classId);
-      if (error) throw error;
-      const { error: delErr } = await supabase.from("class_students").delete().eq("class_id", classId);
-      if (delErr) throw delErr;
-      if (studentIds.length > 0) {
-        const rows = studentIds.map((sid) => ({ class_id: classId, student_id: sid }));
-        const { error: insErr } = await supabase.from("class_students").insert(rows);
-        if (insErr) throw insErr;
-      }
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["classes"] });
-      queryClient.invalidateQueries({ queryKey: ["class_students"] });
-      queryClient.invalidateQueries({ queryKey: ["student_classes"] });
-      queryClient.invalidateQueries({ queryKey: ["all_class_students"] });
     },
   });
 }

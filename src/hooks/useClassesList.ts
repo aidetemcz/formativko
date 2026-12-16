@@ -16,7 +16,7 @@ export function useClassesList() {
     enabled: !!user,
     queryFn: async (): Promise<ClassListInput> => {
       const [classes, pupils, courses, taught] = await Promise.all([
-        supabase.from("classes").select("id, name"),
+        supabase.from("classes").select("id, name, archived_at").order("name"),
         supabase.from("class_students").select("class_id, students(id, first_name, last_name)"),
         supabase.from("courses").select("class_id, subjects(name)"),
         supabase.from("lesson_classes").select("class_id, lesson_id, taught_on, updated_at").eq("status", "taught"),
@@ -33,7 +33,10 @@ export function useClassesList() {
       if (proofs.error) throw proofs.error;
       type ProofRow = { lesson_id: string | null; created_at: string; proof_students: { student_id: string }[] | null };
       return {
-        classes: classes.data ?? [],
+        classes: ((classes.data ?? []) as unknown as { id: string; name: string; archived_at: string | null }[]).filter((c) => !c.archived_at),
+        archived: ((classes.data ?? []) as unknown as { id: string; name: string; archived_at: string | null }[])
+          .filter((c) => c.archived_at)
+          .map((c) => ({ id: c.id, name: c.name })),
         pupils: ((pupils.data ?? []) as unknown as { class_id: string; students: ClassListInput["pupils"][number]["student"] | null }[])
           .filter((p) => p.students)
           .map((p) => ({ class_id: p.class_id, student: p.students! })),

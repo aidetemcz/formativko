@@ -39,7 +39,7 @@ export default function IslandMapPrint() {
   const projector = params.get("projektor") === "1";
   usePageTitle(projector ? "Ostrůvky na projektor" : "Mapa ostrůvků");
 
-  const { data: classes = [] } = useClasses();
+  const { data: classes = [] } = useClasses({ withArchived: true });
   const { data: all = [] } = useClassPrintLessons(classId);
 
   const set = (key: string, value: string | null) =>
