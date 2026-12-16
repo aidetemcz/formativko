@@ -76,7 +76,7 @@ export default function H02CreateSubject() {
             />
           </div>
 
-          <Button className="w-full" size="lg" onClick={handleSave} disabled={isPending}>
+          <Button className="self-start" size="lg" onClick={handleSave} disabled={isPending}>
             {isPending ? "Ukládání..." : isEdit ? "Uložit změny" : "Vytvořit předmět"}
           </Button>
         </div>

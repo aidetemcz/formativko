@@ -168,7 +168,7 @@ export default function A02CreateStudentProfiles() {
           )}
         </div>
 
-        <Button className="w-full" size="lg" onClick={handleSave} disabled={createStudents.isPending || isProcessing}>
+        <Button className="self-start" size="lg" onClick={handleSave} disabled={createStudents.isPending || isProcessing}>
           {createStudents.isPending ? "Ukládání…" : "Uložit profily"}
         </Button>
       </div>

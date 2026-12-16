@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Badge } from "@/components/ui/badge";
+import { FilterChip } from "@/components/shared/FilterChip";
 import { Input } from "@/components/ui/input";
 import {
   Popover,
@@ -34,23 +34,13 @@ export function ClassFilterBar({ groups, selectedValues = {}, onToggle, vertical
           {group.options.map((option) => {
             const isSelected = selectedValues[group.label]?.includes(option);
             return (
-              <Badge
-                key={option}
-                variant={isSelected ? "default" : "secondary"}
-                className={`cursor-pointer transition-colors ${
-                  isSelected ? "" : "hover:bg-accent"
-                }`}
-                onClick={() => onToggle?.(group.label, option)}
-              >
-                {option}
-                {isSelected && <X className="h-3 w-3 ml-1" />}
-              </Badge>
+              <FilterChip key={option} label={option} active={!!isSelected} onToggle={() => onToggle?.(group.label, option)} />
             );
           })}
           {addHref[group.label] ? (
             <Link
               to={addHref[group.label]}
-              className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors hover:bg-accent text-foreground gap-1"
+              className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border px-3.5 py-1 text-sm text-sidebar-foreground transition-colors hover:border-foreground hover:text-foreground"
             >
               <Plus className="h-3 w-3" />
               Přidat
@@ -66,7 +56,7 @@ export function ClassFilterBar({ groups, selectedValues = {}, onToggle, vertical
               <PopoverTrigger asChild>
                 <button
                   type="button"
-                  className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors hover:bg-accent text-foreground cursor-pointer gap-1"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-border px-3.5 py-1 text-sm text-sidebar-foreground transition-colors hover:border-foreground hover:text-foreground"
                 >
                   <Plus className="h-3 w-3" />
                   Přidat

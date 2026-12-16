@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useCreateStudentGroup, useDeleteStudentGroup, useStudentGroups, useUpdateStudentGroup } from "@/hooks/useStudentGroups";
-import { cn } from "@/lib/utils";
+import { FilterChip } from "@/components/shared/FilterChip";
 
 interface Pupil {
   id: string;
@@ -98,18 +98,12 @@ export function ClassGroups({ classId, pupils }: { classId: string; pupils: Pupi
                 {pupils.map((p) => {
                   const on = members.includes(p.id);
                   return (
-                    <button
+                    <FilterChip
                       key={p.id}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => setMembers((prev) => (on ? prev.filter((x) => x !== p.id) : [...prev, p.id]))}
-                      className={cn(
-                        "rounded-full border px-3 py-1 text-sm transition-colors",
-                        on ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-foreground hover:text-foreground",
-                      )}
-                    >
-                      {name(p)}
-                    </button>
+                      label={name(p)}
+                      active={on}
+                      onToggle={() => setMembers((prev) => (on ? prev.filter((x) => x !== p.id) : [...prev, p.id]))}
+                    />
                   );
                 })}
               </div>

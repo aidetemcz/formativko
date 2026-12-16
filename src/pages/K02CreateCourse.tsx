@@ -8,7 +8,9 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Plus, Upload, X } from "lucide-react";
 import { useClasses } from "@/hooks/useClasses";
 import { useSubjects, useCreateSubject } from "@/hooks/useSubjects";
-import { useAssignPlanToClass, useCourse, useCourses, useCreateCourse, useUpdateCourse } from "@/hooks/useCourses";
+import { MAX_PLAN_FILES, planFilesOf, useAssignPlanToClass, useCourse, useCourses, useCreateCourse, useUpdateCourse, type PlanFile } from "@/hooks/useCourses";
+import { FilterChip } from "@/components/shared/FilterChip";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -44,36 +46,37 @@ export default function K02CreateCourse() {
     if (source && !selectedSubjectId) setSelectedSubjectId(source.subject_id);
   }, [source, selectedSubjectId]);
   const [newSubjectName, setNewSubjectName] = useState("");
+  const [subjectOpen, setSubjectOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [planFileName, setPlanFileName] = useState<string | null>(null);
-  const [planFileUrl, setPlanFileUrl] = useState<string | null>(null);
+  const [files, setFiles] = useState<PlanFile[]>([]);
 
   useEffect(() => {
     if (existingCourse) {
       setName(existingCourse.name);
       setSelectedClassId(existingCourse.class_id);
       setSelectedSubjectId(existingCourse.subject_id);
-      setPlanFileName(existingCourse.thematic_plan_file_name);
-      setPlanFileUrl(existingCourse.thematic_plan_file_url);
+      setFiles(planFilesOf(existingCourse));
     }
   }, [existingCourse]);
 
+  /** Up to MAX_PLAN_FILES files; several can be picked at once. */
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+    const picked = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (picked.length === 0) return;
+    const room = MAX_PLAN_FILES - files.length;
+    if (picked.length > room) toast({ title: `Plán může mít nejvýš ${MAX_PLAN_FILES} souborů`, description: room > 0 ? `Nahraji jen ${room}.` : undefined });
     setUploading(true);
     try {
       if (!user) throw new Error("Nahrání souboru vyžaduje přihlášení.");
-      const path = buildUploadPath(user.id, file.name);
-      const { error } = await supabase.storage
-        .from("course-files")
-        .upload(path, file);
-      if (error) throw error;
-
-      setPlanFileName(file.name);
-      setPlanFileUrl(path);
-      toast({ title: "Soubor nahrán" });
+      const added: PlanFile[] = [];
+      for (const file of picked.slice(0, Math.max(room, 0))) {
+        const path = buildUploadPath(user.id, file.name);
+        const { error } = await supabase.storage.from("course-files").upload(path, file);
+        if (error) throw error;
+        added.push({ name: file.name, path });
+      }
+      setFiles((prev) => [...prev, ...added]);
     } catch (err) {
       toast({ title: "Chyba při nahrávání", description: err instanceof Error ? err.message : undefined, variant: "destructive" });
     } finally {
@@ -81,9 +84,20 @@ export default function K02CreateCourse() {
     }
   };
 
-  const handleRemoveFile = () => {
-    setPlanFileName(null);
-    setPlanFileUrl(null);
+  const createNewSubject = () => {
+    const n = newSubjectName.trim();
+    if (!n) return;
+    createSubject.mutate(
+      { name: n },
+      {
+        onSuccess: (data) => {
+          setSelectedSubjectId(data.id);
+          setNewSubjectName("");
+          setSubjectOpen(false);
+        },
+        onError: (e) => toast({ title: "Předmět se nepodařilo vytvořit", description: e.message, variant: "destructive" }),
+      },
+    );
   };
 
   const handleSave = async () => {
@@ -107,8 +121,7 @@ export default function K02CreateCourse() {
           name: name.trim(),
           classId: selectedClassId,
           subjectId: selectedSubjectId,
-          thematicPlanFileName: planFileName,
-          thematicPlanFileUrl: planFileUrl,
+          files,
         });
         toast({ title: "Plán upraven" });
         navigate(`/plany/${courseId}`);
@@ -125,8 +138,7 @@ export default function K02CreateCourse() {
           name: name.trim(),
           classId: selectedClassId,
           subjectId: selectedSubjectId,
-          thematicPlanFileName: planFileName,
-          thematicPlanFileUrl: planFileUrl,
+          files,
         });
         toast({ title: "Plán vytvořen" });
         navigate(`/plany/${course.id}`);
@@ -201,17 +213,7 @@ export default function K02CreateCourse() {
                 <p className="text-sm text-muted-foreground">Zatím nemáte žádné třídy.</p>
               ) : (
                 classes.map((c) => (
-                  <button
-                    key={c.id}
-                    onClick={() => setSelectedClassId(c.id)}
-                    className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
-                      selectedClassId === c.id
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-card text-muted-foreground hover:border-primary/30"
-                    }`}
-                  >
-                    {c.name}
-                  </button>
+                  <FilterChip key={c.id} label={c.name} active={selectedClassId === c.id} onToggle={() => setSelectedClassId(selectedClassId === c.id ? null : c.id)} />
                 ))
               )}
             </div>
@@ -220,103 +222,96 @@ export default function K02CreateCourse() {
           {/* Subject */}
           <div>
             <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-2">Předmět</label>
-            {subjects.length > 0 ? (
-              <>
-                <div className="flex flex-wrap gap-2">
-                  {subjects.map((s) => (
-                    <button
-                      key={s.id}
-                      onClick={() => setSelectedSubjectId(s.id)}
-                      className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
-                        selectedSubjectId === s.id
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-card text-muted-foreground hover:border-primary/30"
-                      }`}
-                    >
-                      {s.name}
-                    </button>
-                  ))}
-                </div>
-                <p className="text-xs text-muted-foreground mt-3 mb-1.5">Nebo vytvořte nový předmět:</p>
-              </>
-            ) : (
-              <p className="text-sm text-muted-foreground mb-2">Zatím nemáte žádné předměty. Vytvořte svůj první:</p>
-            )}
-            <div className="flex items-center gap-2">
-              <Input
-                placeholder="Název předmětu..."
-                className="bg-card flex-1"
-                value={newSubjectName}
-                onChange={(e) => setNewSubjectName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    if (newSubjectName.trim()) {
-                      createSubject.mutate({ name: newSubjectName.trim() }, {
-                        onSuccess: (data) => {
-                          setSelectedSubjectId(data.id);
-                          setNewSubjectName("");
-                        },
-                      });
-                    }
-                  }
-                }}
-              />
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={!newSubjectName.trim() || createSubject.isPending}
-                onClick={() => {
-                  if (newSubjectName.trim()) {
-                    createSubject.mutate({ name: newSubjectName.trim() }, {
-                      onSuccess: (data) => {
-                        setSelectedSubjectId(data.id);
-                        setNewSubjectName("");
-                      },
-                    });
-                  }
-                }}
+            <div className="flex flex-wrap gap-2">
+              {subjects.map((sub) => (
+                <FilterChip
+                  key={sub.id}
+                  label={sub.name}
+                  active={selectedSubjectId === sub.id}
+                  onToggle={() => setSelectedSubjectId(selectedSubjectId === sub.id ? null : sub.id)}
+                />
+              ))}
+              <button
+                type="button"
+                onClick={() => setSubjectOpen(true)}
+                aria-label="Nový předmět"
+                title="Nový předmět"
+                className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border px-3.5 py-1 text-sm text-sidebar-foreground transition-colors hover:border-foreground hover:text-foreground"
               >
-                {createSubject.isPending ? "..." : "Vytvořit"}
-              </Button>
+                <Plus className="h-4 w-4" />
+                {subjects.length === 0 ? "Vytvořit první předmět" : "Nový předmět"}
+              </button>
             </div>
           </div>
 
-          {/* Thematic plan upload */}
+          {/* Files of the plan */}
           <div>
-            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-2">Soubor s plánem (nepovinné)</label>
-            {planFileName ? (
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border">
-                <span className="text-sm flex-1 truncate">{planFileName}</span>
-                <button
-                  onClick={handleRemoveFile}
-                  className="p-1 rounded text-muted-foreground hover:text-destructive transition-colors"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            ) : (
-              <label className="flex items-center gap-3 p-4 rounded-xl border border-dashed border-border bg-card hover:border-primary/30 transition-colors cursor-pointer">
-                <Upload className="h-5 w-5 text-muted-foreground" />
-                <span className="text-sm text-muted-foreground">
-                  {uploading ? "Nahrávání..." : "Nahrát tematický plán (PDF, DOC, ...)"}
-                </span>
-                <input
-                  type="file"
-                  className="hidden"
-                  onChange={handleFileUpload}
-                  disabled={uploading}
-                  accept=".pdf,.doc,.docx,.xls,.xlsx,.odt,.ods,.txt"
-                />
-              </label>
-            )}
+            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-2">
+              Soubory s plánem (nepovinné, nejvýš {MAX_PLAN_FILES})
+            </label>
+            <div className="space-y-2">
+              {files.map((f) => (
+                <div key={f.path} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
+                  <span className="flex-1 truncate text-sm">{f.name}</span>
+                  <button
+                    type="button"
+                    aria-label={`Odebrat ${f.name}`}
+                    onClick={() => setFiles((prev) => prev.filter((x) => x.path !== f.path))}
+                    className="rounded p-1 text-muted-foreground transition-colors hover:text-destructive"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+              {files.length < MAX_PLAN_FILES && (
+                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-border bg-card p-4 transition-colors hover:border-primary/30">
+                  <Upload className="h-5 w-5 text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground">
+                    {uploading ? "Nahrávání…" : files.length === 0 ? "Nahrát tematický plán (PDF, DOC, XLS…)" : "Přidat další soubor"}
+                  </span>
+                  <input
+                    type="file"
+                    multiple
+                    className="hidden"
+                    onChange={handleFileUpload}
+                    disabled={uploading}
+                    accept=".pdf,.doc,.docx,.xls,.xlsx,.odt,.ods,.txt,.csv"
+                  />
+                </label>
+              )}
+            </div>
           </div>
 
-          <Button className="w-full" size="lg" onClick={handleSave} disabled={isPending}>
-            {isPending ? "Ukládání…" : isEdit ? "Uložit změny" : "Vytvořit plán"}
-          </Button>
+          <div>
+            <Button size="lg" onClick={handleSave} disabled={isPending || uploading}>
+              {isPending ? "Ukládání…" : isEdit ? "Uložit změny" : "Vytvořit plán"}
+            </Button>
+          </div>
         </div>
       </div>
+      <Dialog open={subjectOpen} onOpenChange={setSubjectOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Nový předmět</DialogTitle>
+          </DialogHeader>
+          <Input
+            aria-label="Název předmětu"
+            autoFocus
+            placeholder="Např. Prvouka"
+            value={newSubjectName}
+            onChange={(e) => setNewSubjectName(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && createNewSubject()}
+          />
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setSubjectOpen(false)}>
+              Zrušit
+            </Button>
+            <Button onClick={createNewSubject} disabled={!newSubjectName.trim() || createSubject.isPending}>
+              Vytvořit předmět
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AppLayout>
   );
 }

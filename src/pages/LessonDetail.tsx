@@ -244,21 +244,21 @@ export default function LessonDetail() {
           >
             <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))]">
               <MakeCard icon={ClipboardList} title="Záznamový arch" text="Tabulka žáků se škálou pro zápis během hodiny.">
-                <Button asChild variant="outline" className="w-full">
+                <Button asChild variant="outline" className="self-start">
                   <Link to={printLink("arch")} target="_blank" aria-disabled={!canPrint} className={!canPrint ? "pointer-events-none opacity-50" : undefined}>
                     Vytisknout arch
                   </Link>
                 </Button>
               </MakeCard>
               <MakeCard icon={Ticket} title="Propustky" text="Papírové propustky s přezdívkou a QR, i upravené verze pro žáky s úpravou.">
-                <Button asChild variant="outline" className="w-full">
+                <Button asChild variant="outline" className="self-start">
                   <Link to={printLink("propustky")} target="_blank" aria-disabled={!canPrint} className={!canPrint ? "pointer-events-none opacity-50" : undefined}>
                     Vytisknout propustky
                   </Link>
                 </Button>
               </MakeCard>
               <MakeCard icon={QrCode} title="Sebehodnoticí škála (QR)" text="Žáci naskenují QR a ohodnotí se na mobilu. Výsledky přijdou sem.">
-                <Button variant="outline" className="w-full" disabled={!canPrint} onClick={() => setQrOpen(true)}>
+                <Button variant="outline" className="self-start" disabled={!canPrint} onClick={() => setQrOpen(true)}>
                   Ukázat QR
                 </Button>
               </MakeCard>

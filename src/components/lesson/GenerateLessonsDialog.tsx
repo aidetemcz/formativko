@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FilterChip } from "@/components/shared/FilterChip";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
@@ -60,11 +61,12 @@ export function GenerateLessonsDialog({ open, onOpenChange, lessons, onConfirm }
             {months.map((m) => {
               const on = picked.has(m);
               return (
-                <button
+                <FilterChip
                   key={m || "none"}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() =>
+                  label={m || "bez měsíce"}
+                  count={countFor(m)}
+                  active={on}
+                  onToggle={() =>
                     setPicked((prev) => {
                       const next = new Set(prev);
                       if (on) next.delete(m);
@@ -72,13 +74,7 @@ export function GenerateLessonsDialog({ open, onOpenChange, lessons, onConfirm }
                       return next;
                     })
                   }
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors ${
-                    on ? "border-brand bg-brand-soft text-brand-strong" : "bg-card text-muted-foreground hover:border-input"
-                  }`}
-                >
-                  {m || "bez měsíce"}
-                  <span className="text-xs opacity-75">{countFor(m)}</span>
-                </button>
+                />
               );
             })}
           </div>

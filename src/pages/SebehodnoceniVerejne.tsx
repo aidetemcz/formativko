@@ -248,7 +248,7 @@ export default function SebehodnoceniVerejne() {
         </div>
 
         {sendError && <p className="text-sm text-destructive">{sendError}</p>}
-        <Button size="lg" className="w-full" disabled={!complete || sending} onClick={send}>
+        <Button size="lg" className="self-start" disabled={!complete || sending} onClick={send}>
           {sending && <Loader2 className="animate-spin" />}
           Odeslat
         </Button>

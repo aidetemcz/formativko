@@ -22,7 +22,7 @@ export default function E03CaptureToolSettings({ open, onClose }: E03CaptureTool
 
         <h2 className="text-lg font-semibold mb-8 text-foreground">Nastavení</h2>
 
-        <Button asChild variant="destructive" className="w-full" size="lg">
+        <Button asChild variant="destructive" className="self-start" size="lg">
           <Link to="/">Ukončit lekci</Link>
         </Button>
       </div>

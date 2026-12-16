@@ -311,7 +311,7 @@ export default function B04AddProofOfLearning() {
               ) : (
                 <Button
                   variant="outline"
-                  className="w-full gap-2 h-16 text-base"
+                  className="h-16 gap-2 px-8 text-base"
                   onClick={() => cameraInput.current?.click()}
                 >
                   <Camera className="h-5 w-5" />
@@ -490,7 +490,7 @@ export default function B04AddProofOfLearning() {
           )}
 
           <Button
-            className="w-full"
+            className="self-start"
             size="lg"
             onClick={handleSave}
             disabled={createProof.isPending || uploading}

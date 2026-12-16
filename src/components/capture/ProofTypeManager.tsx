@@ -314,14 +314,14 @@ export default function ProofTypeManager({ proofTypes, onClose }: ProofTypeManag
         <Button
           variant="outline"
           size="sm"
-          className="w-full gap-1"
+          className="gap-1"
           onClick={handleAdd}
           disabled={createType.isPending}
         >
           <Plus className="h-4 w-4" />
           Přidat typ důkazu
         </Button>
-        <Button size="sm" className="w-full" onClick={onClose}>
+        <Button size="sm" className="self-start" onClick={onClose}>
           Hotovo
         </Button>
       </div>
