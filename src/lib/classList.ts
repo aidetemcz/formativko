@@ -6,7 +6,9 @@
  */
 
 export interface ClassListInput {
+  /** Active classes; archived ones are apart in `archived`. */
   classes: { id: string; name: string }[];
+  archived?: { id: string; name: string }[];
   /** Pupils of each class. */
   pupils: { class_id: string; student: { id: string; first_name: string; last_name: string } }[];
   /** Plans (courses) of each class with their subject's name. */

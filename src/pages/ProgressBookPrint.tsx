@@ -31,7 +31,7 @@ export default function ProgressBookPrint() {
   const period = periods.find((p) => p.id === params.get("obdobi")) ?? periods[0];
   const from = params.get("od");
 
-  const { data: classes = [] } = useClasses();
+  const { data: classes = [] } = useClasses({ withArchived: true });
   const { data: pupils = [] } = useClassPupils(classId);
   const { data: all = [], isLoading } = useClassPrintLessons(classId);
   const { profile } = useProfile();

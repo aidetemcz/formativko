@@ -22,7 +22,7 @@ npm run test:watch   # Vitest watch mode
   `PlanDetail`, `LessonDetail`, `LessonPrint`, `ClassDetail`, `Dukazy`,
   `Napady`, `Hodnoceni*`, `Nastaveni`, `SebehodnoceniVerejne`); older ones
   keep a letter prefix until rebuilt:
-  - **A** series: creating pupils and classes, editing a class
+  - **A** series: creating pupils and classes (editing a class is a dialog on the class page)
   - **B** series: pupils (list, profile, proof detail, add proof)
   - **E02**: capture tool (`/lekce/:id/zaznam`, `/capture/:courseId`)
   - **F01** classes, **H** subjects, **K02** creating/editing a plan ("Nový tematický plán")
@@ -118,6 +118,18 @@ npm run test:watch   # Vitest watch mode
   pupils as chips to their profile, classes with "Proč se ukazuje". Data in
   `useClassesList`, logic in `src/lib/classList.ts` (`classRows`,
   `searchClasses`).
+- **Třída** (`/tridy/:id`, `ClassDetail`; teacher's decision 16. 12. 2026):
+  pupils and groups are managed on the class page — "Přidat žáky"
+  (`ImportPupilsDialog`: tab "Vaši žáci" ticks pupils the teacher already has,
+  several at once, `useLinkPupilsToClass`; or new ones from a list or a
+  photo), a row's "Odebrat ze třídy" (`useRemovePupilFromClass`, also out of
+  the class's groups; pupil, levels and proofs stay) and "Skupiny žáků"
+  (`ClassGroups`). "Upravit třídu" is a dialog (`EditClassDialog`, also
+  `?upravit=1`, the old `/tridy/:id/upravit` redirects): name, archive or
+  restore, delete. `classes.archived_at`: an archived class leaves the class
+  list (shown under "Archivované třídy") and the pickers — `useClasses()`
+  returns active classes, `useClasses({ withArchived: true })` all (class
+  page, prints, Důkazy); its data stay and the class page offers "Obnovit".
 - **Důkazy a Nápady**: `/dukazy` is one feed of proofs and levels
   (`useEvidenceFeed`, filters in `src/lib/evidence.ts`; levels that came with a
   proof show as that proof). `/napady` asks about pupil × criterion pairs of

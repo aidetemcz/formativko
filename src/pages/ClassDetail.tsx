@@ -1,7 +1,20 @@
 import { NeedsBadges } from "@/components/student/NeedsBadges";
 import { useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { Camera, FileText, Lightbulb, Mic, Paperclip, Pencil, UserPlus, Users } from "lucide-react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Archive, Camera, FileText, Lightbulb, Mic, Paperclip, Pencil, UserMinus, UserPlus, Users } from "lucide-react";
+import { EditClassDialog } from "@/components/class/EditClassDialog";
+import { ClassGroups } from "@/components/class/ClassGroups";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
 import { ImportPupilsDialog } from "@/components/shared/ImportPupilsDialog";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -12,7 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useClasses } from "@/hooks/useClasses";
+import { useArchiveClass, useClasses, useRemovePupilFromClass } from "@/hooks/useClasses";
 import { useClassOverview, type ProofKind } from "@/hooks/useClassOverview";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { currentPeriod, schoolPeriods } from "@/constants/schoolYear";
@@ -33,7 +46,7 @@ const SUMMARY_ORDER: Readiness[] = ["ready", "partial", "missing"];
  */
 export default function ClassDetail() {
   const { classId } = useParams<{ classId: string }>();
-  const { data: classes = [] } = useClasses();
+  const { data: classes = [] } = useClasses({ withArchived: true });
   const cls = classes.find((c) => c.id === classId);
   usePageTitle(cls?.name ?? "Třída");
 
@@ -42,6 +55,14 @@ export default function ClassDetail() {
   const period = periods.find((p) => p.id === periodId) ?? periods[0];
   const { data, isLoading } = useClassOverview(classId, period);
   const [importOpen, setImportOpen] = useState(false);
+  // "Upravit třídu" is a dialog; the old /tridy/:id/upravit opens it through ?upravit=1.
+  const [params, setParams] = useSearchParams();
+  const editOpen = params.get("upravit") === "1";
+  const setEditOpen = (o: boolean) => setParams(o ? { upravit: "1" } : {}, { replace: true });
+  const archive = useArchiveClass();
+  const removePupil = useRemovePupilFromClass();
+  const { toast } = useToast();
+  const [toRemove, setToRemove] = useState<{ id: string; name: string } | null>(null);
   const addPupils = (
     <Button variant="outline" onClick={() => setImportOpen(true)}>
       <UserPlus />
@@ -64,11 +85,9 @@ export default function ClassDetail() {
           help="Žáci třídy s počty důkazů o učení a semaforem připravenosti. Žák je připravený na hodnocení, když od vás má úroveň u všech kritérií lekcí, které jste v období probrali."
           actions={
             <>
-              <Button asChild variant="ghost">
-                <Link to={`/tridy/${classId}/upravit`}>
-                  <Pencil />
-                  Upravit třídu
-                </Link>
+              <Button variant="ghost" onClick={() => setEditOpen(true)}>
+                <Pencil />
+                Upravit třídu
               </Button>
               {data && data.rows.length > 0 && addPupils}
               {anyMissing && (
@@ -82,6 +101,18 @@ export default function ClassDetail() {
             </>
           }
         />
+
+        {cls?.archived_at && (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/60 px-4 py-3 text-sm">
+            <span className="flex items-center gap-2 text-muted-foreground">
+              <Archive className="h-4 w-4" />
+              Třída je archivovaná. V nabídkách se neukazuje, data zůstávají.
+            </span>
+            <Button size="sm" variant="outline" disabled={archive.isPending} onClick={() => archive.mutate({ classId: cls.id, archived: false })}>
+              Obnovit třídu
+            </Button>
+          </div>
+        )}
 
         <div className="mb-5 flex flex-wrap items-center gap-3">
           <Select value={periodId} onValueChange={setPeriodId}>
@@ -141,6 +172,9 @@ export default function ClassDetail() {
                       </TableHead>
                     ))}
                     <TableHead>Připravenost</TableHead>
+                    <TableHead className="w-12">
+                      <span className="sr-only">Odebrat</span>
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -160,15 +194,55 @@ export default function ClassDetail() {
                       <TableCell>
                         <ReadinessBadge result={readiness} />
                       </TableCell>
+                      <TableCell>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          title="Odebrat ze třídy"
+                          aria-label={`Odebrat ${pupil.first_name} ${pupil.last_name} ze třídy`}
+                          onClick={() => setToRemove({ id: pupil.id, name: `${pupil.first_name} ${pupil.last_name}` })}
+                        >
+                          <UserMinus />
+                        </Button>
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
             </div>
+            <div className="mt-12">
+              <ClassGroups classId={classId!} pupils={data.rows.map((r) => r.pupil)} />
+            </div>
           </>
         )}
       </div>
       {classId && <ImportPupilsDialog classId={classId} open={importOpen} onOpenChange={setImportOpen} />}
+      <EditClassDialog cls={cls} open={editOpen} onOpenChange={setEditOpen} />
+      <AlertDialog open={!!toRemove} onOpenChange={(o) => !o && setToRemove(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Odebrat {toRemove?.name} ze třídy?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Žák zůstane mezi vašimi žáky i se svými úrovněmi a důkazy, jen už nebude v této třídě a jejích skupinách.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Zrušit</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (toRemove && classId)
+                  removePupil.mutate(
+                    { classId, studentId: toRemove.id },
+                    { onError: (e) => toast({ title: "Žáka se nepodařilo odebrat", description: e.message, variant: "destructive" }) },
+                  );
+                setToRemove(null);
+              }}
+            >
+              Odebrat
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AppLayout>
   );
 }

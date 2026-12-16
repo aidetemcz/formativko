@@ -31,7 +31,6 @@ const Nastaveni = lazy(() => import("./pages/Nastaveni"));
 const SebehodnoceniVerejne = lazy(() => import("./pages/SebehodnoceniVerejne"));
 const A02CreateStudentProfiles = lazy(() => import("./pages/A02CreateStudentProfiles"));
 const A03CreateClass = lazy(() => import("./pages/A03CreateClass"));
-const A04EditClass = lazy(() => import("./pages/A04EditClass"));
 const B01StudentProfiles = lazy(() => import("./pages/B01StudentProfiles"));
 const B02StudentProfileDetail = lazy(() => import("./pages/B02StudentProfileDetail"));
 const B03aProofOfLearningDetailText = lazy(() => import("./pages/B03aProofOfLearningDetailText"));
@@ -93,7 +92,7 @@ const App = () => (
               <Route path="/q/:code" element={<ProtectedRoute><PrintSheetRedirect /></ProtectedRoute>} />
               <Route path="/tridy" element={<ProtectedRoute><F01Classes /></ProtectedRoute>} />
               <Route path="/tridy/:classId" element={<ProtectedRoute><ClassDetail /></ProtectedRoute>} />
-              <Route path="/tridy/:classId/upravit" element={<ProtectedRoute><A04EditClass /></ProtectedRoute>} />
+              <Route path="/tridy/:classId/upravit" element={<LegacyRedirect to="/tridy/:classId?upravit=1" />} />
               <Route path="/zaci" element={<ProtectedRoute><B01StudentProfiles /></ProtectedRoute>} />
               <Route path="/zaci/:id" element={<ProtectedRoute><B02StudentProfileDetail /></ProtectedRoute>} />
               <Route path="/dukazy" element={<ProtectedRoute><Dukazy /></ProtectedRoute>} />
@@ -107,7 +106,7 @@ const App = () => (
 
               {/* Old addresses that have a new home. */}
               <Route path="/classes" element={<LegacyRedirect to="/tridy" />} />
-              <Route path="/edit-class/:classId" element={<LegacyRedirect to="/tridy/:classId/upravit" />} />
+              <Route path="/edit-class/:classId" element={<LegacyRedirect to="/tridy/:classId?upravit=1" />} />
               <Route path="/student-profiles/:id" element={<LegacyRedirect to="/zaci/:id" />} />
               <Route path="/evaluations" element={<LegacyRedirect to="/hodnoceni" />} />
               <Route path="/evaluations/create" element={<LegacyRedirect to="/hodnoceni/nove" />} />

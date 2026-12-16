@@ -210,6 +210,22 @@ export default function F01Classes() {
                 </div>
               </section>
             ) : null}
+            {!search.trim() && (data?.archived?.length ?? 0) > 0 && (
+              <details className="text-sm">
+                <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
+                  Archivované třídy ({data!.archived!.length})
+                </summary>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {data!.archived!.map((c) => (
+                    <li key={c.id}>
+                      <Link to={`/tridy/${c.id}`} className="inline-block rounded-full border border-border px-3 py-1 text-muted-foreground hover:border-foreground hover:text-foreground">
+                        {c.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </div>
         )}
       </div>
