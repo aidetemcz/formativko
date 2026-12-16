@@ -1,5 +1,4 @@
 import { NeedsBadges } from "@/components/student/NeedsBadges";
-import { PrintMenu } from "@/components/print/PrintMenu";
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Camera, FileText, Lightbulb, Mic, Paperclip, Pencil, UserPlus, Users } from "lucide-react";
@@ -71,7 +70,6 @@ export default function ClassDetail() {
                   Upravit třídu
                 </Link>
               </Button>
-              <PrintMenu classId={classId} />
               {data && data.rows.length > 0 && addPupils}
               {anyMissing && (
                 <Button asChild>
