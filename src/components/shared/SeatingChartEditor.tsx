@@ -309,7 +309,7 @@ export default function SeatingChartEditor({ students, initialPositions = [], on
         </div>
       )}
 
-      <Button className="w-full" onClick={handleSave} disabled={saving}>
+      <Button className="self-start" onClick={handleSave} disabled={saving}>
         {saving ? "Ukládání…" : "Uložit rozmístění"}
       </Button>
     </div>

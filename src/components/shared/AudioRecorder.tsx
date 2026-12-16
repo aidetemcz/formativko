@@ -84,13 +84,13 @@ export function AudioRecorder({ onChange }: { onChange: (file: File | null) => v
   return (
     <div className="space-y-2">
       {state === "idle" && (
-        <Button type="button" variant="outline" className="h-14 w-full text-base" onClick={start}>
+        <Button type="button" variant="outline" className="h-14 self-start px-8 text-base" onClick={start}>
           <Mic />
           Nahrát hlasovou poznámku
         </Button>
       )}
       {state === "recording" && (
-        <Button type="button" variant="destructive" className="h-14 w-full text-base" onClick={stop}>
+        <Button type="button" variant="destructive" className="h-14 self-start px-8 text-base" onClick={stop}>
           <Square />
           Zastavit · {time}
         </Button>

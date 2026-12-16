@@ -73,7 +73,7 @@ export function PhotoUpload({ token, studentId }: { token: string; studentId: st
         </p>
       )}
       {left > 0 ? (
-        <Button size="lg" variant={sent > 0 ? "outline" : "default"} className="w-full" disabled={sending} onClick={() => input.current?.click()}>
+        <Button size="lg" variant={sent > 0 ? "outline" : "default"} className="self-start" disabled={sending} onClick={() => input.current?.click()}>
           {sending ? <Loader2 className="animate-spin" /> : <Camera />}
           {sent > 0 ? "Přidat další fotku" : "Přidat fotku své práce"}
         </Button>

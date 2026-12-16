@@ -307,7 +307,7 @@ export default function CapturePanel({
       {/* Save button (not for instant types, which auto-save, nor for levels, saved on tap) */}
       {!isInstant && !(hasLevel && !hasText && !hasImage && !hasAudio) && (
         <Button
-          className="w-full gap-1"
+          className="gap-1"
           onClick={handleSave}
           disabled={saving || uploading}
         >

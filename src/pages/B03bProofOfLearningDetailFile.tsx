@@ -88,7 +88,7 @@ export default function B03bProofOfLearningDetailFile() {
             <Textarea className="min-h-[120px] bg-card" defaultValue={proof.note || ""} />
           </div>
 
-          <Button className="w-full" size="lg">
+          <Button className="self-start" size="lg">
             Uložit
           </Button>
         </div>

@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionTabs } from "@/components/layout/SectionTabs";
 import { UCIVO_TABS } from "@/lib/sections";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { FilterChip } from "@/components/shared/FilterChip";
 import { ListSkeleton } from "@/components/shared/ListSkeleton";
 import { AssignClassDialog } from "@/components/library/AssignClassDialog";
 import { NewLessonDialog } from "@/components/library/NewLessonDialog";
@@ -29,25 +30,6 @@ import { cn } from "@/lib/utils";
 
 const STATUS_LABELS: Record<LessonClassStatus, string> = { planned: "Naplánováno", taught: "Probráno" };
 const SECTION_LABEL = "mb-3 text-small uppercase tracking-[0.12em] text-muted-foreground";
-
-/** A filter chip as in the design: picked ones yellow with a cross, the others outlined with a plus. */
-function FilterChip({ label, active, onToggle }: { label: string; active: boolean; onToggle: () => void }) {
-  const Icon = active ? CircleX : CirclePlus;
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onToggle}
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border py-1 pl-3.5 pr-1.5 text-sm transition-colors",
-        active ? "border-primary bg-primary text-primary-foreground" : "border-border text-sidebar-foreground hover:border-foreground hover:text-foreground",
-      )}
-    >
-      {label}
-      <Icon className="h-4 w-4" aria-hidden="true" />
-    </button>
-  );
-}
 
 function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (

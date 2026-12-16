@@ -2,6 +2,19 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
+export interface PlanFile {
+  name: string;
+  path: string;
+}
+
+export const MAX_PLAN_FILES = 5;
+
+/** The plan's files, also from plans saved before several files were possible. */
+export function planFilesOf(c: Pick<Course, "plan_files" | "thematic_plan_file_name" | "thematic_plan_file_url">): PlanFile[] {
+  if (c.plan_files && c.plan_files.length) return c.plan_files;
+  return c.thematic_plan_file_url ? [{ name: c.thematic_plan_file_name ?? "Soubor", path: c.thematic_plan_file_url }] : [];
+}
+
 export interface Course {
   id: string;
   teacher_id: string;
@@ -10,6 +23,8 @@ export interface Course {
   name: string;
   thematic_plan_file_name: string | null;
   thematic_plan_file_url: string | null;
+  /** Files attached to the plan (at most MAX_PLAN_FILES); the first is also in thematic_plan_file_*. */
+  plan_files?: PlanFile[] | null;
   created_at: string;
   updated_at: string;
   classes?: { id: string; name: string } | null;
@@ -54,11 +69,9 @@ export function useCreateCourse() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({
-      name, classId, subjectId,
-      thematicPlanFileName, thematicPlanFileUrl,
+      name, classId, subjectId, files = [],
     }: {
-      name: string; classId: string; subjectId: string;
-      thematicPlanFileName?: string | null; thematicPlanFileUrl?: string | null;
+      name: string; classId: string; subjectId: string; files?: PlanFile[];
     }) => {
       const { data, error } = await supabase
         .from("courses")
@@ -67,9 +80,10 @@ export function useCreateCourse() {
           class_id: classId,
           subject_id: subjectId,
           teacher_id: user!.id,
-          thematic_plan_file_name: thematicPlanFileName || null,
-          thematic_plan_file_url: thematicPlanFileUrl || null,
-        })
+          thematic_plan_file_name: files[0]?.name ?? null,
+          thematic_plan_file_url: files[0]?.path ?? null,
+          plan_files: files,
+        } as never)
         .select("*, classes(id, name), subjects(id, name)")
         .single();
       if (error) throw error;
@@ -85,20 +99,19 @@ export function useUpdateCourse() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({
-      id, name, classId, subjectId,
-      thematicPlanFileName, thematicPlanFileUrl,
+      id, name, classId, subjectId, files,
     }: {
-      id: string; name: string; classId: string; subjectId: string;
-      thematicPlanFileName?: string | null; thematicPlanFileUrl?: string | null;
+      id: string; name: string; classId: string; subjectId: string; files?: PlanFile[];
     }) => {
-      const update: Record<string, any> = {
+      const update: Record<string, unknown> = {
         name,
         class_id: classId,
         subject_id: subjectId,
       };
-      if (thematicPlanFileName !== undefined) {
-        update.thematic_plan_file_name = thematicPlanFileName;
-        update.thematic_plan_file_url = thematicPlanFileUrl || null;
+      if (files !== undefined) {
+        update.thematic_plan_file_name = files[0]?.name ?? null;
+        update.thematic_plan_file_url = files[0]?.path ?? null;
+        update.plan_files = files;
       }
       const { error } = await supabase
         .from("courses")

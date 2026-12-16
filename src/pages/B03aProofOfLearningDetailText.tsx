@@ -144,7 +144,7 @@ export default function B03aProofOfLearningDetailText() {
             />
           </div>
 
-          <Button className="w-full" size="lg" onClick={handleSave} disabled={updateProof.isPending}>
+          <Button className="self-start" size="lg" onClick={handleSave} disabled={updateProof.isPending}>
             {updateProof.isPending ? "Ukládání…" : "Uložit"}
           </Button>
         </div>

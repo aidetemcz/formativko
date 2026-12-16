@@ -32,6 +32,7 @@ import { generateLessonContent, runQueue, type GenerationStatus, type LessonToGe
 import { buildUploadPath, createSignedUrl, EDGE_FUNCTION_URL_TTL_SECONDS } from "@/lib/storage";
 import { SCHOOL_MONTHS, gradeFromClassName } from "@/constants/schoolYear";
 import { cn } from "@/lib/utils";
+import { FilterChip } from "@/components/shared/FilterChip";
 
 interface SourceRow {
   month: string;
@@ -481,12 +482,11 @@ export default function LessonPlanWizard() {
                   <p className="mb-1.5 text-sm font-medium">Období</p>
                   <div className="flex flex-wrap gap-2">
                     {SCHOOL_MONTHS.filter((m) => source.rows.some((r) => r.month === m)).map((m) => (
-                      <Button
+                      <FilterChip
                         key={m}
-                        size="sm"
-                        variant={months.has(m) ? "default" : "outline"}
-                        aria-pressed={months.has(m)}
-                        onClick={() =>
+                        label={m}
+                        active={months.has(m)}
+                        onToggle={() =>
                           setMonths((prev) => {
                             const next = new Set(prev);
                             if (next.has(m)) next.delete(m);
@@ -494,9 +494,7 @@ export default function LessonPlanWizard() {
                             return next;
                           })
                         }
-                      >
-                        {m}
-                      </Button>
+                      />
                     ))}
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">

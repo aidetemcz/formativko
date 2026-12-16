@@ -244,7 +244,7 @@ export default function A03CreateClass() {
           </Button>
         </div>
 
-        <Button className="w-full" size="lg" onClick={handleCreate} disabled={isPending || isProcessing}>
+        <Button className="self-start" size="lg" onClick={handleCreate} disabled={isPending || isProcessing}>
           {isPending ? "Vytváření…" : "Vytvořit třídu"}
         </Button>
       </div>
