@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -36,6 +37,8 @@ interface PlanImportDialogProps {
     subjects?: { name: string } | null;
   };
   startPosition: number;
+  /** Files already on the plan: one can be read without uploading it again. */
+  storedFiles?: { name: string; path: string }[];
 }
 
 const NO_MONTH = "–";
@@ -45,13 +48,15 @@ const NO_MONTH = "–";
  * paste the text or upload a PDF or photo, check the rows the AI read, keep
  * the ones that fit. Goals and criteria come afterwards, lesson by lesson.
  */
-export function PlanImportDialog({ open, onOpenChange, course, startPosition }: PlanImportDialogProps) {
+export function PlanImportDialog({ open, onOpenChange, course, startPosition, storedFiles = [] }: PlanImportDialogProps) {
   const { user } = useAuth();
   const { toast } = useToast();
   const addLessons = useAddPlanLessons();
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
-  const [source, setSource] = useState<"text" | "file">("text");
+  const [source, setSource] = useState<"stored" | "text" | "file">(storedFiles.length ? "stored" : "text");
+  const [storedPath, setStoredPath] = useState(storedFiles[0]?.path ?? "");
+  const chosenStored = storedFiles.some((f) => f.path === storedPath) ? storedPath : storedFiles[0]?.path ?? "";
   const [hoursPerLesson, setHoursPerLesson] = useState("1");
   const [reading, setReading] = useState(false);
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -66,7 +71,10 @@ export function PlanImportDialog({ open, onOpenChange, course, startPosition }: 
     setReading(true);
     try {
       let fileUrl: string | null = null;
-      if (source === "file") {
+      if (source === "stored") {
+        if (!chosenStored) throw new Error("Vyberte soubor s plánem.");
+        fileUrl = await createSignedUrl("course-files", chosenStored, EDGE_FUNCTION_URL_TTL_SECONDS);
+      } else if (source === "file") {
         if (!file || !user) throw new Error("Vyberte soubor s plánem.");
         const path = buildUploadPath(user.id, file.name);
         const { error } = await supabase.storage.from("course-files").upload(path, file);
@@ -138,11 +146,24 @@ export function PlanImportDialog({ open, onOpenChange, course, startPosition }: 
 
         {!rows ? (
           <div className="space-y-4">
-            <Tabs value={source} onValueChange={(v) => setSource(v as "text" | "file")}>
+            <Tabs value={source} onValueChange={(v) => setSource(v as "stored" | "text" | "file")}>
               <TabsList>
+                {storedFiles.length > 0 && <TabsTrigger value="stored">Nahrané soubory</TabsTrigger>}
                 <TabsTrigger value="text">Vložit text</TabsTrigger>
                 <TabsTrigger value="file">Nahrát soubor</TabsTrigger>
               </TabsList>
+              {storedFiles.length > 0 && (
+                <TabsContent value="stored">
+                  <RadioGroup value={chosenStored} onValueChange={setStoredPath} className="gap-2">
+                    {storedFiles.map((f) => (
+                      <label key={f.path} className="flex cursor-pointer items-center gap-3 rounded-xl border border-input px-4 py-3 text-sm">
+                        <RadioGroupItem value={f.path} />
+                        <span className="min-w-0 truncate">{f.name}</span>
+                      </label>
+                    ))}
+                  </RadioGroup>
+                </TabsContent>
+              )}
               <TabsContent value="text">
                 <Textarea
                   aria-label="Text tematického plánu"
@@ -181,7 +202,7 @@ export function PlanImportDialog({ open, onOpenChange, course, startPosition }: 
               <Button
                 variant="brand"
                 onClick={read}
-                disabled={reading || (source === "text" ? !text.trim() : !file)}
+                disabled={reading || (source === "text" ? !text.trim() : source === "file" ? !file : !chosenStored)}
               >
                 {reading ? <Loader2 className="animate-spin" /> : <Sparkles />}
                 {reading ? "Čtu plán…" : "Přečíst plán"}

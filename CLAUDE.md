@@ -535,8 +535,17 @@ npm run test:watch   # Vitest watch mode
   sign-in fields scale by 1.125 while that preview lasts
   (`useAutofillPreview`, `PREVIEW_SCALE`; wrappers are `flow-root` so the
   compensating margin holds). No hex values or pixel sizes in screens.
-- **Lessons (new)**: live inside thematic plans — `/plany/:id` lists them by
-  month, `/lekce/:id` (layout of 7. 12. 2026, designed on a Claude Design canvas:
+- **Lessons (new)**: live inside thematic plans — `/plany/:id` (`PlanDetail`,
+  variant A of the teacher's Claude Design canvas, 16. 12. 2026: a pencil by
+  the title opens `EditPlanDialog` — name, class, subject, "Duplikovat pro
+  třídu", "Smazat plán"; then three boxes: "Soubory s plánem"
+  (`PlanFilesBox`: the plan's files, opened by a signed link, removed,
+  "Přidat další soubor" up to five, `useSetPlanFiles`), "Lekce" by month with
+  "+ Nová lekce", "Vygenerovat lekce ze souboru" (`PlanImportDialog` reads a
+  file already on the plan, tab "Nahrané soubory", or pasted text or a new
+  upload) and "Doplnit cíle a kritéria" for lessons without a goal, and
+  "Doprovodné materiály": Kniha pokroku and Mapa učebního pokroku, enabled
+  once the plan has lessons) lists them by month, `/lekce/:id` (layout of 7. 12. 2026, designed on a Claude Design canvas:
   title, pupil goal and chips; "Průběh hodiny" as in the chat's write-up —
   variant B of the teacher's Claude Design canvas, 11. 12. 2026: a table of
   time, phase pill (`phase-1…3` tokens), teacher and pupils, then "Popis

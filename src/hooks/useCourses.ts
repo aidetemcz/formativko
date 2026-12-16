@@ -261,3 +261,19 @@ export function usePlansList() {
     },
   });
 }
+
+/** Replace the plan's files (at most MAX_PLAN_FILES); the first also goes to thematic_plan_file_*. */
+export function useSetPlanFiles() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, files }: { id: string; files: PlanFile[] }) => {
+      const kept = files.slice(0, MAX_PLAN_FILES);
+      const { error } = await supabase
+        .from("courses")
+        .update({ plan_files: kept, thematic_plan_file_name: kept[0]?.name ?? null, thematic_plan_file_url: kept[0]?.path ?? null } as never)
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["courses"] }),
+  });
+}
