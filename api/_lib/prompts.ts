@@ -329,7 +329,7 @@ export const READ_SCAN_PAGE_SCHEMA: JsonSchema = {
  */
 export function readScanPagePrompt(lessonTitle: string, criteria: string[]): string {
   return `Na fotografii je jedna stránka žákovské práce (sešit, pracovní list) z lekce „${lessonTitle}“. Přečti:
-- name: jméno nebo přezdívka žáka napsané na stránce, přesně jak je napsané. Když tam žádné není, nech prázdné.
+- name: jméno, přezdívka nebo kód žáka (např. B01) napsané na stránce, přesně jak je napsané. Když tam žádné není, nech prázdné.
 - continues: true, když stránka nemá jméno a vypadá jako pokračování předchozí stránky (stejná práce, číslo stránky, navazující text). Jinak false.
 - summary: jedna krátká věcná věta, co na stránce je (např. „Pracovní list: popis částí rostliny s obrázkem“). Bez hodnocení.
 - unclear: krátce, co se nedalo přečíst jistě. Jinak prázdné.
