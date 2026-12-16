@@ -435,8 +435,8 @@ npm run test:watch   # Vitest watch mode
   pupil, subject, term, `od` for supplementary pages; cover with the name,
   inner pages via `bookPages`) and `/tisk/ostrovky` (A3 or two A4 halves,
   `?projektor=1` highlights taught islands; `lessons.island_text`, else the
-  pupil goal). `PrintMenu` opens the book and the map from the library,
-  class, plan and pupil. `name-match` also matches the printed nickname.
+  pupil goal). `PrintMenu` opens the book and the map from the library
+  and the plan (not from the class or pupil pages, teacher's decision 2026-12). `name-match` also matches the printed nickname.
 - **Ke schválení** (v3 phase 8): everything AI read or a pupil sent waits in
   `pending_items` (`kind` propustka | kniha | sken | hlas | foto, `payload`
   shapes in `src/lib/pending.ts`, `needs_review` when no QR) until the teacher
