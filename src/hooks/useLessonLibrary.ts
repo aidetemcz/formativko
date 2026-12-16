@@ -177,3 +177,28 @@ export function useFinishGeneratedLessons() {
     onSuccess: () => invalidateAll(queryClient),
   });
 }
+
+/** "Nová lekce" in the library: one lesson of a subject, in no class yet (it is assigned on its page). */
+export function useCreateLibraryLesson() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { title: string; subjectId: string | null; month: string | null; description: string }) => {
+      const { data, error } = await supabase
+        .from("lessons")
+        .insert({
+          teacher_id: user!.id,
+          title: input.title,
+          subject_id: input.subjectId,
+          month: input.month,
+          description: input.description,
+          status: "ready",
+        })
+        .select("id")
+        .single();
+      if (error) throw error;
+      return data.id as string;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["lesson_library"] }),
+  });
+}

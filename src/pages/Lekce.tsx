@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
-import { PrintMenu } from "@/components/print/PrintMenu";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { BookOpen, Check, ChevronDown, CirclePlus, CircleX, Copy, MoreHorizontal, Plus, Search, Sparkles, Undo2 } from "lucide-react";
+import { BookOpen, Check, ChevronDown, CirclePlus, CircleX, Copy, MoreHorizontal, Plus, Search, Undo2 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionTabs } from "@/components/layout/SectionTabs";
@@ -9,6 +8,7 @@ import { UCIVO_TABS } from "@/lib/sections";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ListSkeleton } from "@/components/shared/ListSkeleton";
 import { AssignClassDialog } from "@/components/library/AssignClassDialog";
+import { NewLessonDialog } from "@/components/library/NewLessonDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -172,6 +172,7 @@ export default function Lekce() {
   const { data: lessons = [], isLoading } = useLessonLibrary();
   const { data: classes = [] } = useClasses();
   const { data: subjects = [] } = useSubjects();
+  const [newOpen, setNewOpen] = useState(false);
 
   const update = (key: string, value: string | null) =>
     setParams(
@@ -209,24 +210,14 @@ export default function Lekce() {
           title="Učivo"
           help="Všechny vaše lekce na jednom místě. Jednu lekci můžete učit ve více třídách: úpravy se projeví všude, „probráno“, QR a úrovně žáků má každá třída své."
           actions={
-            <div className="flex flex-wrap gap-2">
-              <PrintMenu />
-              <Button asChild variant="outline">
-                <Link to="/predmety">
-                  <BookOpen />
-                  Tematické plány
-                </Link>
-              </Button>
-              <Button asChild>
-                <Link to="/lekce/novy-plan">
-                  <Sparkles />
-                  Naplánovat lekce
-                </Link>
-              </Button>
-            </div>
+            <Button onClick={() => setNewOpen(true)}>
+              <Plus />
+              Nová lekce
+            </Button>
           }
         />
         <SectionTabs tabs={UCIVO_TABS} label="Učivo" />
+        <NewLessonDialog open={newOpen} onOpenChange={setNewOpen} />
 
         {isLoading ? (
           <ListSkeleton />
@@ -235,12 +226,18 @@ export default function Lekce() {
             icon={BookOpen}
             title="Zatím žádné lekce"
             action={
-              <Button asChild>
-                <Link to="/lekce/novy-plan">Naplánovat lekce z plánu</Link>
-              </Button>
+              <>
+                <Button onClick={() => setNewOpen(true)}>
+                  <Plus />
+                  Nová lekce
+                </Button>
+                <Button asChild variant="outline">
+                  <Link to="/lekce/novy-plan">Naplánovat lekce z plánu</Link>
+                </Button>
+              </>
             }
           >
-            Nahrajte tematický plán nebo svou část ŠVP a Tiny navrhne lekce s cíli, kritérii a průběhem hodiny.
+            Vytvořte lekci, nebo nahrajte tematický plán či svou část ŠVP a Tiny navrhne lekce s cíli, kritérii a průběhem hodiny.
           </EmptyState>
         ) : (
           <div className="space-y-10">
