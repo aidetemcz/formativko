@@ -22,7 +22,7 @@ vi.mock("@google/genai", () => ({
 import { BUDDY_TOOLS } from "./buddy.js";
 import { chatRound, llmProvider, structuredCompletion } from "./llm.js";
 import { toContents, toFunctionDeclarations, toParts } from "./llm-gemini.js";
-import { toGeminiSchema } from "./llm-schema.js";
+import { restoreEmpty, toGeminiSchema } from "./llm-schema.js";
 import * as prompts from "./prompts.js";
 import type { JsonSchema } from "./llm.js";
 
@@ -54,6 +54,8 @@ describe("schemas for Gemini", () => {
     const all = JSON.stringify([...schemas.map((s) => toGeminiSchema(s.schema)), ...toFunctionDeclarations(BUDDY_TOOLS)]);
     expect(all).not.toContain("additionalProperties");
     expect(all).not.toContain('"null"');
+    // Gemini refuses an empty enum value ("response_schema.* cannot be empty").
+    expect(all).not.toContain('""');
     expect(all).not.toMatch(/"type":"(string|object|array|number|boolean)"/);
   });
 
@@ -65,6 +67,12 @@ describe("schemas for Gemini", () => {
       propertyOrdering: ["b", "a"],
       required: ["b", "a"],
     });
+  });
+
+  it("drops an empty enum value and gives it back in the answer", () => {
+    const schema = { type: "object", properties: { month: { type: "string", enum: ["září", ""] }, rows: { type: "array", items: { type: "object", properties: { level: { type: "string", enum: ["T", ""] } } } } } };
+    expect(toGeminiSchema(schema).properties.month).toEqual({ type: "STRING", nullable: true, enum: ["září"] });
+    expect(restoreEmpty(schema, { month: null, rows: [{ level: null }, { level: "T" }] })).toEqual({ month: "", rows: [{ level: "" }, { level: "T" }] });
   });
 
   it("leaves out parameters of a tool that takes none", () => {

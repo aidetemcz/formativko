@@ -27,7 +27,9 @@ export function toGeminiSchema(schema: Json): Json {
   if (types.includes("null")) out.nullable = true;
   if (schema.description) out.description = schema.description;
   if (Array.isArray(schema.enum)) {
-    const values = schema.enum.filter((v: unknown) => v !== null);
+    // Gemini refuses null and "" among enum values: both become "may be null"
+    // (restoreEmpty turns a null back into "" where the schema allowed "").
+    const values = schema.enum.filter((v: unknown) => v !== null && v !== "");
     if (values.length !== schema.enum.length) out.nullable = true;
     out.enum = values.map(String);
   }
@@ -39,4 +41,20 @@ export function toGeminiSchema(schema: Json): Json {
   }
   if (schema.items) out.items = toGeminiSchema(schema.items);
   return out;
+}
+
+/**
+ * Gemini answers null where our schema allowed "" in an enum (see
+ * toGeminiSchema); put the "" back so callers see what OpenAI would send.
+ */
+export function restoreEmpty(schema: Json, value: Json): Json {
+  if (!schema || typeof schema !== "object") return value;
+  if (Array.isArray(schema.enum) && schema.enum.includes("") && (value === null || value === undefined)) return "";
+  if (schema.items && Array.isArray(value)) return value.map((v) => restoreEmpty(schema.items, v));
+  if (schema.properties && value && typeof value === "object" && !Array.isArray(value)) {
+    const out: Json = { ...value };
+    for (const [k, sub] of Object.entries(schema.properties)) if (k in out || (sub as Json)?.enum?.includes?.("")) out[k] = restoreEmpty(sub, out[k]);
+    return out;
+  }
+  return value;
 }
