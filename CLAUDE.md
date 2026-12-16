@@ -321,8 +321,11 @@ npm run test:watch   # Vitest watch mode
   Stav, several at once, picked ones yellow, in the URL as
   `?predmet=a,b&trida=…&mesic=…&stav=…` — and one table, `libraryRows` in
   `src/lib/library.ts`, sortable by name or date via `?razeni=`; with exactly
-  one class picked a row offers "Probráno v této třídě"; no "Přidat lekci",
-  the yellow button above does that; hooks in
+  one class picked a row offers "Probráno v této třídě"; the header has only
+  the yellow "Nová lekce" (`NewLessonDialog`: name, subject, month,
+  description → `useCreateLibraryLesson`, a lesson in no class, then its page;
+  a link inside leads to the generator), no print or plans button (teacher's
+  decision 16. 12. 2026); hooks in
   `src/hooks/useLessonLibrary.ts`) and can be used in several classes. `lesson_classes` holds one row per lesson × class:
   the class's course (plan), `status` planned | taught ("probráno"),
   `taught_on` and `position`. Everything that needs a class or "probráno" reads
