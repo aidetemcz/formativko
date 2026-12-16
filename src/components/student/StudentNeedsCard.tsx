@@ -65,12 +65,14 @@ export function StudentNeedsCard({ student }: { student: Student }) {
   };
 
   if (!editing) {
+    // A box like a field with a pencil on the right, so it reads as something to rewrite.
     return (
-      <div className="space-y-2 text-sm">
-        {saved ? <p className="whitespace-pre-line">{saved}</p> : <p className="text-muted-foreground">Zatím nevyplněno.</p>}
-        <Button size="sm" variant="outline" onClick={open}>
+      <div className="flex items-start gap-3 rounded-xl border border-input bg-background/50 py-2.5 pl-3.5 pr-1.5 text-sm">
+        <button type="button" onClick={open} className="min-w-0 flex-1 cursor-text whitespace-pre-line text-left">
+          {saved || <span className="text-muted-foreground">Napište, co žákovi ve výuce pomáhá…</span>}
+        </button>
+        <Button size="icon" variant="ghost" className="h-7 w-7 shrink-0" aria-label="Upravit potřeby ve výuce" title="Upravit" onClick={open}>
           <Pencil />
-          {saved ? "Upravit" : "Vyplnit"}
         </Button>
       </div>
     );

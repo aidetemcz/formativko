@@ -26,7 +26,7 @@ npm run test:watch   # Vitest watch mode
   - **B** series: pupils (list, profile, proof detail, add proof)
   - **E02**: capture tool (`/lekce/:id/zaznam`, `/capture/:courseId`)
   - **F01** classes, **H** subjects, **K02** creating/editing a plan ("Nový tematický plán")
-- `src/components/ui/` — shadcn/ui primitives (50+ components). `Textarea` grows with its text, so no field shows a scrollbar (teacher's decision 11. 12. 2026). Their look comes from the design tokens; button (pills), card, badge, input, textarea, select, dialog, alert-dialog and table were restyled to match the reference dashboard (7. 12. 2026). Dialogs and alert dialogs have roomy padding (`p-8`) and a mid-violet outline (`border-input`) (teacher's decision 16. 12. 2026). Do not restyle them per screen.
+- `src/components/ui/` — shadcn/ui primitives (50+ components). `Textarea` grows with its text, so no field shows a scrollbar (teacher's decision 11. 12. 2026). Their look comes from the design tokens; button (pills), card, badge, input, textarea, select, dialog, alert-dialog and table were restyled to match the reference dashboard (7. 12. 2026). Dialogs and alert dialogs have roomy padding (`p-8`) and a mid-violet outline (`border-input`) (teacher's decision 16. 12. 2026). A focused input, textarea or select shows one outline only: its border turns yellow (`focus-visible:border-primary/70`), no extra ring. Do not restyle them per screen.
 - `src/components/layout/` — AppLayout (menu + round Buddy button fixed at the bottom right, hidden on the welcome page; every page but `/` gets the same top padding so its title stands where the greeting does, and every page container is `mx-auto max-w-5xl` — keep new pages on it; titles are `text-3xl font-light md:text-[2.125rem]` as the greeting, breadcrumbs pull themselves above the title with `-mt-9`), AppSidebar (menu of zadání kap. 4.1), PageHeader (breadcrumbs, title, "?" help, main action), PageHelp, HowTo ("Jak na to" dialog)
 - `src/components/shared/` — Reusable domain components (StudentChip, SearchBar, DateField, LevelChip)
 - `src/hooks/` — Data fetching hooks wrapping Supabase + React Query (useStudents, useClasses, useEvaluations, useProofs, usePlanLessons)
@@ -397,7 +397,9 @@ npm run test:watch   # Vitest watch mode
   "Nadaný žák"), stored in `task_approach` (`nizka_sebeduvera` |
   `bezna_podpora` | `zvidavost`), saved on click — and `StudentNeedsCard`, one
   field `students.needs_text` with the teacher's words on what helps
-  (`NEEDS_HINT`). It may never hold a diagnosis: `diagnosisTerms`
+  (`NEEDS_HINT`), shown as a field-like box with a pencil on the right. Below,
+  two cards: "Sebehodnocení žáka" (`StudentLevels source="self"`) and "Vaše
+  hodnocení" (`source="teacher"` plus the verbal evaluations). It may never hold a diagnosis: `diagnosisTerms`
   (`src/lib/needsCheck.ts`) stops plain diagnoses at once, the rest goes
   pseudonymised to `api/check-needs` (a small model: `structuredCompletion`
   `small: true` → `OPENAI_SMALL_MODEL`, default gpt-4.1-nano, or
