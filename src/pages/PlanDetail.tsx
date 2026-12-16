@@ -1,14 +1,14 @@
 import { useProfile } from "@/hooks/useProfile";
-import { PrintMenu } from "@/components/print/PrintMenu";
 import { useCallback, useEffect, useState } from "react";
 import { groupByMonth } from "@/lib/lessons";
 import { SCHOOL_MONTHS, gradeFromClassName, schoolMonthOf } from "@/constants/schoolYear";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { AlertCircle, BookOpen, CheckCircle2, Copy, FileUp, Loader2, Pencil, Plus, RotateCcw, Sparkles, Trash2 } from "lucide-react";
+import { AlertCircle, BookOpen, CheckCircle2, Loader2, Map as MapIcon, Pencil, Plus, RotateCcw, Sparkles } from "lucide-react";
+import { PlanFilesBox } from "@/components/plan/PlanFilesBox";
+import { EditPlanDialog } from "@/components/plan/EditPlanDialog";
 import { DeletePlanDialog, ReusePlanDialog, type PlanRef } from "@/components/plan/PlanDialogs";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { EmptyState } from "@/components/shared/EmptyState";
 import { ListSkeleton } from "@/components/shared/ListSkeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { useCourse } from "@/hooks/useCourses";
+import { planFilesOf, useCourse } from "@/hooks/useCourses";
 import { saveLessonCriteria, saveLessonGoal, useCreatePlanLesson, usePlanLessons } from "@/hooks/usePlanLessons";
 import { detailsFromVariant } from "@/lib/taxonomy";
 import { useQueryClient } from "@tanstack/react-query";
@@ -30,6 +30,42 @@ import { GenerateLessonsDialog } from "@/components/lesson/GenerateLessonsDialog
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 import { subjectChipClasses } from "@/constants/subjectColors";
+
+/** A print made from the plan's lessons (Doprovodné materiály). */
+function MaterialCard({
+  icon: Icon,
+  title,
+  text,
+  to,
+  action,
+  disabled,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  text: string;
+  to: string;
+  action: string;
+  disabled: boolean;
+}) {
+  return (
+    <article className="flex flex-col gap-3 rounded-xl border p-5">
+      <Icon className="h-7 w-7 text-brand-strong" aria-hidden="true" />
+      <h3 className="font-medium">{title}</h3>
+      <p className="flex-1 text-sm leading-relaxed text-muted-foreground">{text}</p>
+      {disabled ? (
+        <Button variant="outline" className="self-start" disabled>
+          {action}
+        </Button>
+      ) : (
+        <Button asChild variant="outline" className="self-start">
+          <Link to={to} target="_blank">
+            {action}
+          </Link>
+        </Button>
+      )}
+    </article>
+  );
+}
 
 /** Where a lesson is in the generation queue, with a retry after an error. */
 function GenerationBadge({
@@ -92,6 +128,7 @@ export default function PlanDetail() {
   const [generateOpen, setGenerateOpen] = useState(false);
   const [reuse, setReuse] = useState<PlanRef | null>(null);
   const [remove, setRemove] = useState<PlanRef | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
   const { user } = useAuth();
   const { scale: teacherScale } = useProfile();
   const queryClient = useQueryClient();
@@ -169,57 +206,30 @@ export default function PlanDetail() {
   const groups = groupByMonth(lessons);
   const withoutGoal = lessons.filter((l) => !l.goalTitle && status[l.id]?.state !== "done");
 
-  const importPlan = (
-    <Button variant="outline" onClick={() => setImportOpen(true)}>
-      <FileUp />
-      Načíst plán
-    </Button>
-  );
+  const files = course ? planFilesOf(course) : [];
+  const printQuery = new URLSearchParams();
+  if (course?.class_id) printQuery.set("trida", course.class_id);
+  if (course?.subject_id) printQuery.set("predmet", course.subject_id);
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-5xl space-y-10 pb-12">
         <PageHeader
           breadcrumbs={[
             { label: "Tematické plány", href: "/plany" },
             { label: course?.name ?? "…" },
           ]}
-          title={course?.name ?? "Plán"}
-          help="Tematický plán třídy po měsících. Každá lekce má jeden výukový cíl a jedno kritérium hodnocení ve verzi pro učitele i pro žáky. Přes Tisk vytisknete knihu pokroku a mapu ostrůvků."
-          actions={
-            <>
-              <Button asChild variant="ghost">
-                <Link to={`/courses/${courseId}/edit`}>
+          title={
+            <span className="inline-flex items-center gap-3">
+              {course?.name ?? "Plán"}
+              {course && (
+                <Button variant="outline" size="icon" aria-label="Upravit plán" title="Upravit plán" onClick={() => setEditOpen(true)}>
                   <Pencil />
-                  Upravit plán
-                </Link>
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={() => course && setReuse({ id: course.id, name: course.name, subject: subject?.name, classId: course.class_id })}
-              >
-                <Copy />
-                Duplikovat pro třídu
-              </Button>
-              <Button
-                variant="ghost"
-                aria-label="Smazat plán"
-                title="Smazat plán"
-                onClick={() => course && setRemove({ id: course.id, name: course.name })}
-              >
-                <Trash2 />
-              </Button>
-              <PrintMenu classId={course?.class_id} subjectId={course?.subject_id} />
-              {importPlan}
-              {withoutGoal.length > 0 && (
-                <Button variant="brand" onClick={() => setGenerateOpen(true)} disabled={running}>
-                  {running ? <Loader2 className="animate-spin" /> : <Sparkles />}
-                  {running ? "Generuji lekce…" : "Vygenerovat lekce"}
                 </Button>
               )}
-              {newLesson}
-            </>
+            </span>
           }
+          help="Tematický plán třídy: soubory, ze kterých vychází, jeho lekce po měsících a materiály pro žáky. Každá lekce má jeden výukový cíl a jedno kritérium hodnocení ve verzi pro učitele i pro žáky."
           description={
             <span className="inline-flex flex-wrap items-center gap-1.5">
               {subject && (
@@ -232,63 +242,129 @@ export default function PlanDetail() {
           }
         />
 
-        {isLoading ? (
-          <ListSkeleton variant="row" />
-        ) : lessons.length === 0 ? (
-          <EmptyState
-            icon={BookOpen}
-            title="Plán zatím nemá lekce"
-            action={
-              <>
-                {importPlan}
-                {newLesson}
-              </>
-            }
-          >
-            Načtěte tematický plán, který už máte (text, PDF nebo fotku), a AI z něj udělá lekce po měsících. Nebo vytvořte
-            první lekci ručně.
-          </EmptyState>
-        ) : (
-          <div className="space-y-6">
-            {groups.map((g) => (
-              <section key={g.month}>
-                <h2 className="mb-2 text-sm font-medium capitalize text-muted-foreground">{g.month}</h2>
-                <div className="divide-y overflow-hidden rounded-xl border bg-card">
-                  {g.lessons.map((l) => (
-                    <Link key={l.id} to={`/lekce/${l.id}?trida=${l.class_id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40">
-                      <div className="min-w-0 flex-1">
-                        <p className="font-medium">{l.title}</p>
-                        <p className="truncate text-sm text-muted-foreground">
-                          {l.goalTitle ?? <span className="italic">Zatím bez cíle</span>}
-                        </p>
-                      </div>
-                      <GenerationBadge
-                        state={status[l.id]}
-                        onRetry={(e) => {
-                          e.preventDefault();
-                          generate([l.id]);
-                        }}
-                      />
-                      {l.hours != null && <span className="shrink-0 text-xs text-muted-foreground">{l.hours} h</span>}
-                      {l.taught && (
-                        <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-                          <CheckCircle2 className="h-4 w-4" />
-                          Probráno
-                        </span>
-                      )}
-                    </Link>
-                  ))}
-                </div>
-              </section>
-            ))}
+        {course && <PlanFilesBox courseId={course.id} files={files} />}
+
+        <section className="space-y-5 rounded-2xl border bg-card p-6 md:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="space-y-1">
+              <h2 className="text-xl font-medium">Lekce</h2>
+              <p className="text-sm text-muted-foreground">
+                {lessons.length === 0
+                  ? "Plán zatím nemá lekce."
+                  : `${lessons.length} ${lessons.length === 1 ? "lekce" : lessons.length < 5 ? "lekce" : "lekcí"} · ${lessons.filter((l) => l.taught).length} probraných${withoutGoal.length ? ` · ${withoutGoal.length} bez cíle` : ""}`}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {withoutGoal.length > 0 && (
+                <Button variant="outline" onClick={() => setGenerateOpen(true)} disabled={running}>
+                  {running ? <Loader2 className="animate-spin" /> : <Sparkles />}
+                  {running ? "Doplňuji cíle…" : "Doplnit cíle a kritéria"}
+                </Button>
+              )}
+              <Button variant="outline" onClick={() => setImportOpen(true)}>
+                <Sparkles />
+                Vygenerovat lekce ze souboru
+              </Button>
+              {newLesson}
+            </div>
           </div>
-        )}
+
+          {isLoading ? (
+            <ListSkeleton variant="row" />
+          ) : lessons.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Vygenerujte lekce ze souboru s plánem (nebo z vloženého textu), nebo přidejte první lekci ručně.
+            </p>
+          ) : (
+            <div className="space-y-6">
+              {groups.map((g) => (
+                <div key={g.month} className="space-y-2">
+                  <h3 className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">{g.month}</h3>
+                  <div className="space-y-2">
+                    {g.lessons.map((l) => (
+                      <Link
+                        key={l.id}
+                        to={`/lekce/${l.id}?trida=${l.class_id}`}
+                        className="flex items-center gap-3 rounded-xl border border-border/60 px-4 py-3 transition-colors hover:border-foreground/50"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="font-medium">{l.title}</p>
+                          <p className="truncate text-sm text-muted-foreground">
+                            {l.goalTitle ?? <span className="italic">Zatím bez cíle</span>}
+                          </p>
+                        </div>
+                        <GenerationBadge
+                          state={status[l.id]}
+                          onRetry={(e) => {
+                            e.preventDefault();
+                            generate([l.id]);
+                          }}
+                        />
+                        {l.hours != null && <span className="shrink-0 text-xs text-muted-foreground">{l.hours} h</span>}
+                        {l.taught ? (
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/60 px-2.5 py-0.5 text-xs text-primary">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            Probráno
+                          </span>
+                        ) : (
+                          <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground">Naplánováno</span>
+                        )}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="space-y-5 rounded-2xl border bg-card p-6 md:p-8">
+          <div className="space-y-1">
+            <h2 className="text-xl font-medium">Doprovodné materiály</h2>
+            <p className="text-sm text-muted-foreground">
+              {lessons.length === 0 ? "Vytvoříte je, jakmile plán bude mít lekce." : "Vzniknou z lekcí plánu, s přezdívkami a QR kódy žáků."}
+            </p>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <MaterialCard
+              icon={BookOpen}
+              title="Kniha pokroku"
+              text="Sešit pro každého žáka: cíle lekcí, škála a místo na sebehodnocení."
+              to={`/tisk/kniha?${printQuery}`}
+              action="Vytvořit knihu pokroku"
+              disabled={lessons.length === 0}
+            />
+            <MaterialCard
+              icon={MapIcon}
+              title="Mapa učebního pokroku"
+              text="Ostrůvky lekcí na A3 nebo na projektor. Probrané ostrůvky se zvýrazní."
+              to={`/tisk/ostrovky?${printQuery}`}
+              action="Vytvořit mapu"
+              disabled={lessons.length === 0}
+            />
+          </div>
+        </section>
       </div>
 
+      {course && (
+        <EditPlanDialog
+          course={course}
+          open={editOpen}
+          onOpenChange={setEditOpen}
+          onDuplicate={() => {
+            setEditOpen(false);
+            setReuse({ id: course.id, name: course.name, subject: subject?.name, classId: course.class_id });
+          }}
+          onDelete={() => {
+            setEditOpen(false);
+            setRemove({ id: course.id, name: course.name });
+          }}
+        />
+      )}
       <ReusePlanDialog plan={reuse} onOpenChange={(o) => !o && setReuse(null)} />
       <DeletePlanDialog plan={remove} onOpenChange={(o) => !o && setRemove(null)} onDeleted={() => navigate("/plany")} />
       {course && (
-        <PlanImportDialog open={importOpen} onOpenChange={setImportOpen} course={course} startPosition={lessons.length + 1} />
+        <PlanImportDialog open={importOpen} onOpenChange={setImportOpen} course={course} startPosition={lessons.length + 1} storedFiles={files} />
       )}
       <GenerateLessonsDialog open={generateOpen} onOpenChange={setGenerateOpen} lessons={withoutGoal} onConfirm={generate} />
 
