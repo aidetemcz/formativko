@@ -205,7 +205,7 @@ export function PlanImportDialog({ open, onOpenChange, course, startPosition, st
                 disabled={reading || (source === "text" ? !text.trim() : source === "file" ? !file : !chosenStored)}
               >
                 {reading ? <Loader2 className="animate-spin" /> : <Sparkles />}
-                {reading ? "Čtu plán…" : "Přečíst plán"}
+                {reading ? "Navrhuji lekce…" : "Načíst soubory a navrhnout lekce"}
               </Button>
             </div>
           </div>
