@@ -529,7 +529,7 @@ npm run test:watch   # Vitest watch mode
   tools: colours Darker_Violet #241832, Primary_Violet #342546,
   Violet_Pale #958BB7, Violet_Pale_Soft #AFA6CA, Violet_Light_Neutral
   #70558D, Yellow_Bold #FFF062; light mode Violet Light_Primary #633572 and
-  Violet Light_Back #F4F0FF. Autofilled fields keep the page colours
+  Violet Light_Back #F4F0FF. Scrollbars are styled app-wide in `index.css` (thin lavender pill on no track, yellow on hover; Firefox gets only `scrollbar-color`, inside `@supports (-moz-appearance: none)` so Chrome keeps the `::-webkit-scrollbar` rules). Autofilled fields keep the page colours
   (`input:-webkit-autofill` in `index.css`); Chrome draws a value it filled on
   load in its own unstylable ~13.33px font until the first click, so the
   sign-in fields scale by 1.125 while that preview lasts

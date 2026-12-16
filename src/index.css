@@ -468,6 +468,37 @@
     @apply bg-background text-foreground antialiased;
     font-family: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
   }
+
+  /*
+   * Scrollbars in the app's colours (teacher's decision 16. 12. 2026): a thin
+   * lavender pill on no track, yellow under the pointer. Chrome, Edge and
+   * Safari take the ::-webkit-scrollbar rules; Firefox only knows colour and
+   * width, so it gets those alone (in Chrome they would switch the rules
+   * above off).
+   */
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--input) / 0.75);
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--primary) / 0.85);
+  }
+  @supports (-moz-appearance: none) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: hsl(var(--input) / 0.75) transparent;
+    }
+  }
 }
 
 /*
