@@ -10,7 +10,7 @@ import { FilterSelect } from "@/components/shared/FilterSelect";
 import { useSubjects } from "@/hooks/useSubjects";
 import { useCreateLibraryLesson } from "@/hooks/useLessonLibrary";
 import { useToast } from "@/hooks/use-toast";
-import { SCHOOL_MONTHS } from "@/constants/schoolYear";
+import { SCHOOL_MONTHS, schoolMonthOf } from "@/constants/schoolYear";
 
 const NONE = "none";
 
@@ -27,7 +27,8 @@ export function NewLessonDialog({ open, onOpenChange }: { open: boolean; onOpenC
   const { toast } = useToast();
   const [title, setTitle] = useState("");
   const [subjectId, setSubjectId] = useState(NONE);
-  const [month, setMonth] = useState(NONE);
+  // The month running now by default (July and August count as September).
+  const [month, setMonth] = useState<string>(() => schoolMonthOf(new Date()));
   const [description, setDescription] = useState("");
 
   const submit = async () => {

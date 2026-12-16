@@ -8,6 +8,7 @@ vi.mock("@/hooks/useLessonLibrary", () => ({ useCreateLibraryLesson: () => ({ mu
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
 
 import { NewLessonDialog } from "./NewLessonDialog";
+import { schoolMonthOf } from "@/constants/schoolYear";
 
 describe("NewLessonDialog", () => {
   it("creates a library lesson and opens it", async () => {
@@ -22,7 +23,7 @@ describe("NewLessonDialog", () => {
     expect(screen.getByRole("link", { name: "Naplánovat lekce z plánu" })).toHaveAttribute("href", "/lekce/novy-plan");
     fireEvent.change(screen.getByLabelText("Název lekce"), { target: { value: " Zlomky " } });
     fireEvent.click(screen.getByRole("button", { name: "Vytvořit lekci" }));
-    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith({ title: "Zlomky", subjectId: null, month: null, description: "" }));
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith({ title: "Zlomky", subjectId: null, month: schoolMonthOf(new Date()), description: "" }));
     expect(await screen.findByText("detail lekce")).toBeInTheDocument();
   });
 });
