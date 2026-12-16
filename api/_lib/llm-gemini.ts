@@ -1,6 +1,6 @@
 import { GoogleGenAI, type Content, type Part } from "@google/genai";
 import { AiError, type ChatMessage, type ContentPart, type JsonSchema, type ToolCall, type ToolDefinition } from "./llm-common.js";
-import { toGeminiSchema } from "./llm-schema.js";
+import { restoreEmpty, toGeminiSchema } from "./llm-schema.js";
 
 /**
  * Gemini through Vertex AI in an EU region (zadání v3, kap. 4.2). Chosen with
@@ -146,7 +146,7 @@ export async function structuredCompletion<T>({
     throw aiError(e);
   }
   try {
-    return JSON.parse(text ?? "") as T;
+    return restoreEmpty(schema.schema, JSON.parse(text ?? "")) as T;
   } catch {
     throw new AiError("AI returned invalid JSON", 502);
   }
