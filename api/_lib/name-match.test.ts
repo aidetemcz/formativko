@@ -33,3 +33,21 @@ describe("nickname on a printed propustka", () => {
     expect(matchPupil("Modrá", pupils)).toBeNull();
   });
 });
+
+describe("pupil codes used as nicknames", () => {
+  const pupils = Array.from({ length: 13 }, (_, i) => ({
+    id: `p${i + 1}`,
+    first_name: `Jméno${i}`,
+    last_name: `Příjmení${i}`,
+    nickname: `B${String(i + 1).padStart(2, "0")}`,
+  }));
+  it("tells B01 from B11 and finds the code among other words on the sheet", () => {
+    expect(matchPupil("B01", pupils)).toBe("p1");
+    expect(matchPupil("B11", pupils)).toBe("p11");
+    expect(matchPupil("ŽLUTÁ TŘÍDA B02", pupils)).toBe("p2");
+    expect(matchPupil("Kód B.2", pupils)).toBe("p2");
+    expect(matchPupil("B 1", pupils)).toBe("p1");
+    expect(matchPupil("B", pupils)).toBeNull();
+    expect(matchPupil("b1", pupils)).toBe("p1");
+  });
+});
