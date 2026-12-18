@@ -238,6 +238,7 @@ function lessonFacts(lesson: Row) {
     title: lesson.title as string,
     goal: goal?.title ?? "",
     successCriterion: goal?.success_criterion ?? "",
+    contexts: ((goal?.learning_contexts ?? []) as string[]).filter(Boolean),
     criteria: [...(goal?.evaluation_criteria ?? [])].sort(byPosition) as Row[],
   };
 }
@@ -265,7 +266,13 @@ function goalVariants(out: GoalOutput) {
 /** The approved goal and evaluation criterion of an existing lesson, for the prompts. */
 function approvedGoal(facts: ReturnType<typeof lessonFacts> | null): string {
   if (!facts?.goal) return "";
-  return [`Cíl: ${facts.goal}`, facts.successCriterion ? `Kritérium hodnocení: ${facts.successCriterion}` : ""].filter(Boolean).join("\n");
+  return [
+    `Cíl: ${facts.goal}`,
+    facts.successCriterion ? `Kritérium hodnocení: ${facts.successCriterion}` : "",
+    facts.contexts.length ? `Kontext učení, který učitel zvolil (nápady stav na něm, každý nápad na jednom z nich): ${facts.contexts.join(" | ")}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 async function lessonIdeas(args: Row, h: AssistantHelpers) {

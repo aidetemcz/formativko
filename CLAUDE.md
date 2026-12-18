@@ -317,8 +317,10 @@ npm run test:watch   # Vitest watch mode
   the model: `RUN_LIVE_AI=1 npx vitest run api/_lib/methodology.live.test.ts`.
 - **Lesson goal (v3 phase 1)**: by the New Taxonomy (Marzano & Kendall).
   `formulate-goal` returns up to three variants with `level` 1–6, `process`
-  and `dimension` (YAML slugs, cleaned by `cleanTaxonomy`), two learning
-  contexts, a success criterion and competences; `mode: "check"` places the
+  and `dimension` (YAML slugs, cleaned by `cleanTaxonomy`), three ideas
+  for the learning context (teacher's decision 18. 12. 2026; they drive
+  Tiny's lesson ideas and are edited with the goal in `GoalEditor`, as is
+  the success criterion, shown as "Kritérium hodnocení"), a success criterion and competences; `mode: "check"` places the
   teacher's own goal and suggests rewrites ("Zkontrolovat cíl" in
   `GoalEditor`). Stored on `educational_goals` (`mk_level`, `mk_process`,
   `mk_dimension`, `learning_contexts`, `success_criterion`, `competences`);
@@ -543,7 +545,9 @@ npm run test:watch   # Vitest watch mode
   "Přidat další soubor" up to five, `useSetPlanFiles`), "Lekce" by month with
   "+ Nová lekce", "Vygenerovat lekce ze souboru" (`PlanImportDialog` reads a
   file already on the plan, tab "Nahrané soubory", or pasted text or a new
-  upload) and "Doplnit cíle a kritéria" for lessons without a goal, and
+  upload; the lessons it adds get their goal, criterion and context ideas
+  right away through `onImported` → `generateFor`, teacher's decision
+  18. 12. 2026) and "Doplnit cíle a kritéria" for lessons without a goal, and
   "Doprovodné materiály": Kniha pokroku and Mapa učebního pokroku, enabled
   once the plan has lessons) lists them by month, `/lekce/:id` (layout of 7. 12. 2026, designed on a Claude Design canvas:
   title, pupil goal and chips; "Průběh hodiny" as in the chat's write-up —

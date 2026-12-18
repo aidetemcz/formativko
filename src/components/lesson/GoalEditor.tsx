@@ -283,7 +283,7 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
         )}
         {goal.learning_contexts.length > 0 && (
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Kontext učení</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Kontext učení (nápady)</p>
             <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm">
               {goal.learning_contexts.map((c, i) => (
                 <li key={i}>{c}</li>
@@ -320,7 +320,7 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
             <Pencil />
-            Upravit cíl
+            Upravit cíl, kritérium a kontext
           </Button>
           <Button variant="outline" size="sm" onClick={() => runCheck(goal.title)} disabled={checking}>
             {checking ? <Loader2 className="animate-spin" /> : <ClipboardCheck />}
@@ -411,9 +411,41 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
           <Label htmlFor="goal-pupil">Cíl pro žáky</Label>
           <Textarea id="goal-pupil" className="mt-2.5 min-h-[50px]" placeholder="Např. Porovnám dvě rostliny podle tří znaků." value={pupil} onChange={(e) => setPupil(e.target.value)} />
         </div>
+        <div>
+          <Label htmlFor="goal-success">Kritérium hodnocení</Label>
+          <Textarea
+            id="goal-success"
+            className="mt-2.5"
+            placeholder="Podle čeho poznáte, že žák cíl splnil."
+            value={details.success_criterion}
+            onChange={(e) => setDetails((d) => ({ ...d, success_criterion: e.target.value }))}
+          />
+        </div>
+        <div className="space-y-3">
+          <Label>Kontext učení</Label>
+          <p className="text-sm text-muted-foreground">Tři nápady, ve které situaci žáci cíl naplní. Podle nich Tiny navrhuje průběh hodiny; přepište je, jak potřebujete.</p>
+          {[0, 1, 2].map((i) => (
+            <Textarea
+              key={i}
+              aria-label={`Kontext učení ${i + 1}`}
+              placeholder={`Nápad ${i + 1}`}
+              value={details.learning_contexts[i] ?? ""}
+              onChange={(e) =>
+                setDetails((d) => {
+                  const next = [0, 1, 2].map((j) => d.learning_contexts[j] ?? "");
+                  next[i] = e.target.value;
+                  return { ...d, learning_contexts: next };
+                })
+              }
+            />
+          ))}
+        </div>
         {check && <GoalCheckResult check={check} onUse={useSuggestion} />}
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => persist({ teacher, pupil, details })} disabled={saveGoal.isPending}>
+          <Button
+            onClick={() => persist({ teacher, pupil, details: { ...details, learning_contexts: details.learning_contexts.map((c) => c.trim()).filter(Boolean) } })}
+            disabled={saveGoal.isPending}
+          >
             {saveGoal.isPending ? <Loader2 className="animate-spin" /> : <Check />}
             Uložit cíl
           </Button>

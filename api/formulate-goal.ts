@@ -107,7 +107,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
         teacher: g.teacher.trim(),
         pupil: (g.pupil ?? "").trim(),
         ...cleanTaxonomy(g.level, g.process, g.dimension),
-        contexts: (g.contexts ?? []).filter(Boolean).slice(0, 2),
+        contexts: (g.contexts ?? []).filter(Boolean).slice(0, 3),
         success_criterion: (g.success_criterion ?? "").trim(),
         competences: (g.competences ?? []).filter((c) => c?.name?.trim()),
         why: (g.why ?? "").trim(),

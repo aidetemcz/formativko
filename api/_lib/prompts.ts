@@ -484,7 +484,7 @@ ${GOAL_ROLE}
 3. Napiš cíl podle šablony a pravidel stylu (kapitola 3): Žák + sloveso ve 3. osobě + znalost (+ nezbytná podmínka). Jedno hlavní sloveso, orientačně do 15 slov, bez „dokáže“, „umí“, „zná“, „rozumí“, „pochopí“. Konkrétní situaci, materiál nebo příběh dej do kontextu učení, ne do cíle.
 4. Ke každému cíli přidej:
    - úroveň (číslo 1–6), proces a dimenzi,
-   - dvě různé varianty kontextu učení přiměřené věku žáků (kapitola 7),
+   - tři různé nápady na kontext učení přiměřené věku žáků (kapitola 7); učitel si z nich vybere nebo je přepíše a lekce se podle nich navrhuje,
    - kritérium splnění: jednu větu, podle které učitel pozná, že žák cíl splnil (kapitola 8),
    - variantu cíle pro žáky: kratší a srozumitelnou, v 1. osobě se stejným pozorovatelným slovesem jako cíl pro učitele, bez „Učím se“, „Dnes se učím“, „Umím“ a „Zvládnu“ (to nejde pozorovat), například „Opravím chybu v krátkém programu.“
 5. Pokud cíl rozvíjí klíčovou kompetenci nebo průřezové téma, nevkládej je do cíle jako další sloveso. Uveď je v poli competences: název kompetence nebo tématu a podle čeho se pozná, že ho cíl rozvíjí.
@@ -501,7 +501,7 @@ Přírodopis, 6. ročník, téma fotosyntéza:
 - Kompetence: kompetence k učení, žák uvádí věci do souvislostí a propojuje poznatky do širších celků.
 
 ## Výstup
-Navrhni tři varianty cíle, ze kterých učitel vybere. ${input.level ? `Všechny tři jsou na úrovni ${input.level}, liší se procesem nebo zaměřením.` : "Varianty se mohou lišit úrovní nebo procesem; první je ta, kterou doporučuješ."} Pole: teacher (cíl pro učitele), pupil (cíl pro žáky), level, process a dimension (názvy podle kapitoly „Názvy pro YAML“), contexts (přesně dva kontexty učení), success_criterion, competences (může být prázdné), why (jedna věta, proč tato úroveň a proces; jinak prázdné).
+Navrhni tři varianty cíle, ze kterých učitel vybere. ${input.level ? `Všechny tři jsou na úrovni ${input.level}, liší se procesem nebo zaměřením.` : "Varianty se mohou lišit úrovní nebo procesem; první je ta, kterou doporučuješ."} Pole: teacher (cíl pro učitele), pupil (cíl pro žáky), level, process a dimension (názvy podle kapitoly „Názvy pro YAML“), contexts (přesně tři různé nápady na kontext učení: konkrétní situace, materiál nebo příběh, ve kterém žáci cíl naplní), success_criterion, competences (může být prázdné), why (jedna věta, proč tato úroveň a proces; jinak prázdné).
 
 ${STYLE_GUIDE}`;
 

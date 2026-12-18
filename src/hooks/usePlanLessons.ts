@@ -456,7 +456,7 @@ export function useAddPlanLessons() {
       startPosition: number;
       sourceText?: string;
     }) => {
-      const { error } = await supabase.from("lessons").insert(
+      const { data: inserted, error } = await supabase.from("lessons").insert(
         rows.map((r, i) => ({
           teacher_id: user!.id,
           course_id: course.id,
@@ -470,12 +470,14 @@ export function useAddPlanLessons() {
           position: startPosition + i,
           status: "ready",
         })),
-      );
+      ).select("id, title, description, rvp_outcome, class_id");
       if (error) throw error;
       if (sourceText) {
         // Where the plan came from (zadání kap. 2.3, courses.source_text).
         await supabase.from("courses").update({ source_text: sourceText }).eq("id", course.id);
       }
+      // The new lessons, so goals and criteria can be written for them right away.
+      return inserted ?? [];
     },
     onSuccess: (_, v) => queryClient.invalidateQueries({ queryKey: ["plan_lessons", v.course.id] }),
   });
