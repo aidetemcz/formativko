@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { BookOpen, Check, ChevronDown, CirclePlus, CircleX, Copy, MoreHorizontal, Plus, Search, Trash2, Undo2 } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { BookOpen, Check, ChevronDown, CirclePlus, CircleX, Plus, Search, Undo2 } from "lucide-react";
 import { DeleteLessonDialog } from "@/components/lesson/DeleteLessonDialog";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -9,24 +9,17 @@ import { UCIVO_TABS } from "@/lib/sections";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { FilterChip } from "@/components/shared/FilterChip";
 import { ListSkeleton } from "@/components/shared/ListSkeleton";
-import { AssignClassDialog } from "@/components/library/AssignClassDialog";
+import { LessonRowActions } from "@/components/lesson/LessonRowActions";
 import { NewLessonDialog } from "@/components/library/NewLessonDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useToast } from "@/hooks/use-toast";
 import { useClasses } from "@/hooks/useClasses";
 import { useSubjects } from "@/hooks/useSubjects";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { useCopyLesson, useLessonLibrary, useSetLessonClassStatus } from "@/hooks/useLessonLibrary";
+import { useLessonLibrary, useSetLessonClassStatus } from "@/hooks/useLessonLibrary";
 import { monthOrder } from "@/constants/schoolYear";
-import { libraryRows, type LessonClassStatus, type LibraryLesson, type LibraryRow, type LibrarySort } from "@/lib/library";
+import { libraryRows, type LessonClassStatus, type LibraryRow, type LibrarySort } from "@/lib/library";
 import { cn } from "@/lib/utils";
 
 const STATUS_LABELS: Record<LessonClassStatus, string> = { planned: "Naplánováno", taught: "Probráno" };
@@ -46,23 +39,10 @@ function dateLabel(row: LibraryRow) {
   return row.lesson.month ?? "";
 }
 
-function LessonRow({ row, onAssign, onDelete }: { row: LibraryRow; onAssign: (lesson: LibraryLesson) => void; onDelete: (row: LibraryRow) => void }) {
+function LessonRow({ row, onDelete }: { row: LibraryRow; onDelete: (row: LibraryRow) => void }) {
   const { lesson, placement, placements } = row;
   const setStatus = useSetLessonClassStatus();
-  const copy = useCopyLesson();
-  const { toast } = useToast();
-  const navigate = useNavigate();
   const href = placement ? `/lekce/${lesson.id}?trida=${placement.class_id}` : `/lekce/${lesson.id}`;
-
-  const makeCopy = async () => {
-    try {
-      const id = await copy.mutateAsync({ lessonId: lesson.id });
-      toast({ title: "Kopie je v knihovně" });
-      navigate(`/lekce/${id}`);
-    } catch (e) {
-      toast({ title: "Kopii se nepodařilo vytvořit", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
-    }
-  };
 
   return (
     <TableRow>
@@ -99,24 +79,7 @@ function LessonRow({ row, onAssign, onDelete }: { row: LibraryRow; onAssign: (le
               {placement.status === "taught" ? "Probráno" : "Probráno v této třídě"}
             </Button>
           )}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button size="icon" variant="ghost" aria-label={`Akce s lekcí ${lesson.title}`}>
-                <MoreHorizontal />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => onAssign(lesson)}>
-                <Plus className="h-4 w-4" /> Přiřadit třídě
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={makeCopy}>
-                <Copy className="h-4 w-4" /> Udělat kopii
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => onDelete(row)} className="text-destructive focus:text-destructive">
-                <Trash2 className="h-4 w-4" /> Smazat lekci
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <LessonRowActions lesson={lesson} onDelete={() => onDelete(row)} />
         </div>
       </TableCell>
     </TableRow>
@@ -153,7 +116,6 @@ export default function Lekce() {
   const statuses = listParam(params, "stav") as LessonClassStatus[];
   const sort = (["nazev", "-nazev", "datum", "-datum"].includes(params.get("razeni") ?? "") ? params.get("razeni") : "nazev") as LibrarySort;
   const [query, setQuery] = useState("");
-  const [assigning, setAssigning] = useState<LibraryLesson | null>(null);
   const [deleting, setDeleting] = useState<LibraryRow | null>(null);
 
   const { data: lessons = [], isLoading } = useLessonLibrary();
@@ -292,7 +254,7 @@ export default function Lekce() {
                   </TableHeader>
                   <TableBody>
                     {rows.map((row) => (
-                      <LessonRow key={row.lesson.id} row={row} onAssign={setAssigning} onDelete={setDeleting} />
+                      <LessonRow key={row.lesson.id} row={row} onDelete={setDeleting} />
                     ))}
                   </TableBody>
                 </Table>
@@ -302,15 +264,6 @@ export default function Lekce() {
         )}
       </div>
 
-      {assigning && (
-        <AssignClassDialog
-          lessonId={assigning.id}
-          lessonTitle={assigning.title}
-          usedIn={assigning.lesson_classes.map((p) => p.class_id)}
-          open
-          onOpenChange={(o) => !o && setAssigning(null)}
-        />
-      )}
       <DeleteLessonDialog
         lesson={deleting ? { id: deleting.lesson.id, title: deleting.lesson.title } : null}
         classNames={(deleting?.placements ?? []).map((p) => p.classes?.name ?? "").filter(Boolean)}
