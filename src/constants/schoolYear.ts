@@ -23,7 +23,9 @@ export function schoolMonthOf(date: Date): SchoolMonth {
 
 /** "7.B" → "7. ročník"; anything without a leading number stays as it is. */
 export function gradeFromClassName(className: string | null | undefined): string {
-  const m = (className ?? "").trim().match(/^(\d{1,2})/);
+  const name = (className ?? "").trim();
+  // "3.A", "7 B", but also "Žlutá třída 3." (a number with a dot anywhere).
+  const m = name.match(/^(\d{1,2})/) ?? name.match(/(?:^|\s)(\d{1,2})\.(?!\d)/);
   return m ? `${m[1]}. ročník` : (className ?? "").trim();
 }
 

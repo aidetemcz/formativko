@@ -550,7 +550,9 @@ npm run test:watch   # Vitest watch mode
   18. 12. 2026; a lesson without an RVP outcome gets one picked from RVP ZV
   2025 with its goal — `generateLessonContent` `saveRvp`, `formulate-goal`
   `pickRvp` + `rvpContext` — and lessons that have a goal but no outcome
-  get "Doplnit výstupy z RVP", `formulate-goal` `mode: "rvp"`) and "Doplnit cíle a kritéria" for lessons without a goal, and
+  get "Doplnit výstupy z RVP", `formulate-goal` `mode: "rvp"`; a lesson made with "+ Nová lekce" goes through the same
+  generation and the teacher stays on the plan; `gradeFromClassName` also
+  reads "Žlutá třída 3." as 3. ročník) and "Doplnit cíle a kritéria" for lessons without a goal, and
   "Doprovodné materiály": Kniha pokroku and Mapa učebního pokroku, enabled
   once the plan has lessons) lists them by month, `/lekce/:id` (layout of 7. 12. 2026, designed on a Claude Design canvas:
   title, pupil goal and chips; "Průběh hodiny" as in the chat's write-up —
