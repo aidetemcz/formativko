@@ -233,7 +233,7 @@ function lessonFacts(lesson: Row) {
   const goal = lesson.lesson_goals?.[0]?.educational_goals ?? null;
   return {
     subject: lesson.courses?.subjects?.name ?? "",
-    grade: gradeFromClassName(lesson.courses?.classes?.name ?? lesson.lesson_classes?.[0]?.classes?.name),
+    grade: gradeFromClassName(lesson.courses?.classes ?? lesson.lesson_classes?.[0]?.classes),
     rvp: lesson.rvp_outcome ?? "",
     title: lesson.title as string,
     goal: goal?.title ?? "",
@@ -314,7 +314,7 @@ async function designLesson(args: Row, h: AssistantHelpers) {
   const subject = String(args.predmet ?? "") || facts?.subject || plan?.subjects?.name || "";
   const grade = String(args.rocnik ?? "")
     ? gradeFromClassName(String(args.rocnik)) || String(args.rocnik)
-    : facts?.grade || gradeFromClassName(plan?.classes?.name);
+    : facts?.grade || gradeFromClassName(plan?.classes);
   const minutes = args.minuty === 90 ? 90 : 45;
   const { system, user } = lessonDesignPrompt({
     idea,

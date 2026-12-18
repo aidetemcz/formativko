@@ -138,7 +138,7 @@ export default function LessonDetail() {
   };
 
   const flow = flowFromMaterials(lesson.materials);
-  const grade = gradeFromClassName(active?.classes?.name ?? lesson.courses?.classes?.name);
+  const grade = gradeFromClassName(active?.classes ?? lesson.courses?.classes);
   const chips = [
     subject?.name,
     grade,

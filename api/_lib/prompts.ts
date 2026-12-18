@@ -1024,11 +1024,8 @@ ${input.text}`;
   return { system, user };
 }
 
-/** "7.B" → "7. ročník"; anything without a leading number stays as it is. */
-export function gradeFromClassName(className: string | null | undefined): string {
-  const m = (className ?? "").trim().match(/^(\d{1,2})/);
-  return m ? `${m[1]}. ročník` : (className ?? "").trim();
-}
+/** The grade of a class (its `grade`, else read from its name); one definition for the app and the functions. */
+export { gradeFromClassName } from "../../src/constants/schoolYear.js";
 
 // ─── 06 · Průběh hodiny ───────────────────────────────────────────────────────
 

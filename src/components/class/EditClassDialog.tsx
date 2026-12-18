@@ -16,11 +16,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { GradeSelect } from "@/components/class/GradeSelect";
 import { useArchiveClass, useDeleteClass, useRenameClass, type SchoolClass } from "@/hooks/useClasses";
 
 /**
- * "Upravit třídu" (teacher's decision 16. 12. 2026): only the name, archiving
- * and deleting. Pupils and groups are managed right on the class page.
+ * "Upravit třídu" (teacher's decision 16. 12. 2026): the name, the grade
+ * (required since 18. 12. 2026), archiving and deleting. Pupils and groups are managed right on the class page.
  */
 export function EditClassDialog({ cls, open, onOpenChange }: { cls: SchoolClass | undefined; open: boolean; onOpenChange: (open: boolean) => void }) {
   const { toast } = useToast();
@@ -29,11 +30,15 @@ export function EditClassDialog({ cls, open, onOpenChange }: { cls: SchoolClass 
   const archive = useArchiveClass();
   const remove = useDeleteClass();
   const [name, setName] = useState("");
+  const [grade, setGrade] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const archived = !!cls?.archived_at;
 
   useEffect(() => {
-    if (open && cls) setName(cls.name);
+    if (open && cls) {
+      setName(cls.name);
+      setGrade(cls.grade ?? "");
+    }
   }, [open, cls]);
 
   if (!cls) return null;
@@ -41,9 +46,9 @@ export function EditClassDialog({ cls, open, onOpenChange }: { cls: SchoolClass 
     toast({ title, description: e instanceof Error ? e.message : undefined, variant: "destructive" });
 
   const save = () => {
-    if (!name.trim()) return;
+    if (!name.trim() || !grade) return;
     rename.mutate(
-      { classId: cls.id, name: name.trim() },
+      { classId: cls.id, name: name.trim(), grade },
       { onSuccess: () => onOpenChange(false), onError: fail("Název se nepodařilo uložit") },
     );
   };
@@ -77,9 +82,16 @@ export function EditClassDialog({ cls, open, onOpenChange }: { cls: SchoolClass 
             <DialogTitle>Upravit třídu</DialogTitle>
             <DialogDescription>Žáky a skupiny přidáte přímo na stránce třídy.</DialogDescription>
           </DialogHeader>
-          <div className="space-y-1.5">
+          <div>
             <Label htmlFor="class-name">Název třídy</Label>
-            <Input id="class-name" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} />
+            <Input id="class-name" className="mt-2.5" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} />
+          </div>
+          <div>
+            <Label htmlFor="class-grade">Ročník</Label>
+            <div className="mt-2.5">
+              <GradeSelect id="class-grade" value={grade} onChange={setGrade} invalid={!grade} />
+            </div>
+            {!grade && <p className="mt-2 text-sm text-muted-foreground">Vyberte ročník, podle něj Tiny vybírá výstupy z RVP.</p>}
           </div>
           <div className="space-y-3 border-t pt-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -105,7 +117,7 @@ export function EditClassDialog({ cls, open, onOpenChange }: { cls: SchoolClass 
             <Button variant="ghost" onClick={() => onOpenChange(false)}>
               Zrušit
             </Button>
-            <Button onClick={save} disabled={!name.trim() || rename.isPending}>
+            <Button onClick={save} disabled={!name.trim() || !grade || rename.isPending}>
               {rename.isPending && <Loader2 className="animate-spin" />}
               Uložit
             </Button>

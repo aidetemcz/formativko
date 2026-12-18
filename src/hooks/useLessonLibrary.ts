@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import type { LessonClassStatus, LibraryLesson } from "@/lib/library";
 
-const PLACEMENT = "id, class_id, course_id, status, taught_on, position, classes(id, name), courses(id, name)";
+const PLACEMENT = "id, class_id, course_id, status, taught_on, position, classes(id, name, grade), courses(id, name)";
 
 /** Every lesson of the teacher with the classes it is used in (zadání v3 kap. 5.3). */
 export function useLessonLibrary() {

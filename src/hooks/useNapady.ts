@@ -25,7 +25,7 @@ export function useNapadyQuestions(filters: { classId?: string; subjectId?: stri
       let query = supabase
         .from("lesson_classes")
         .select(
-          "class_id, taught_on, classes(name), lessons!inner(id, title, month, subject_id, subjects(name), lesson_goals(educational_goals(title, evaluation_criteria(id, teacher_text, pupil_text, description, scale, level_scale, position, sort_order))))",
+          "class_id, taught_on, classes(name, grade), lessons!inner(id, title, month, subject_id, subjects(name), lesson_goals(educational_goals(title, evaluation_criteria(id, teacher_text, pupil_text, description, scale, level_scale, position, sort_order))))",
         )
         .eq("status", "taught");
       if (classId) query = query.eq("class_id", classId);

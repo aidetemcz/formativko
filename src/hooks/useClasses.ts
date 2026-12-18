@@ -8,6 +8,8 @@ export interface SchoolClass {
   teacher_id: string;
   /** Set when the teacher archived the class (a past school year); it then leaves pickers and lists. */
   archived_at?: string | null;
+  /** Grade code (`GRADE_GROUPS` in schoolYear.ts); required for new classes, older ones are asked on their page. */
+  grade?: string | null;
 }
 
 /**
@@ -37,8 +39,11 @@ function invalidateClasses(queryClient: ReturnType<typeof useQueryClient>) {
 export function useRenameClass() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ classId, name }: { classId: string; name: string }) => {
-      const { error } = await supabase.from("classes").update({ name }).eq("id", classId);
+    mutationFn: async ({ classId, name, grade }: { classId: string; name?: string; grade?: string | null }) => {
+      const patch: Record<string, unknown> = {};
+      if (name !== undefined) patch.name = name;
+      if (grade !== undefined) patch.grade = grade;
+      const { error } = await supabase.from("classes").update(patch as never).eq("id", classId);
       if (error) throw error;
     },
     onSuccess: () => invalidateClasses(queryClient),
@@ -120,7 +125,7 @@ export function useStudentClasses(studentId: string | undefined) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("class_students")
-        .select("class_id, classes(id, name)")
+        .select("class_id, classes(id, name, grade)")
         .eq("student_id", studentId!);
       if (error) throw error;
       return data.map((r: any) => r.classes).filter(Boolean) as SchoolClass[];
@@ -133,10 +138,10 @@ export function useCreateClass() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ name, studentIds }: { name: string; studentIds: string[] }) => {
+    mutationFn: async ({ name, grade, studentIds }: { name: string; grade: string; studentIds: string[] }) => {
       const { data: cls, error } = await supabase
         .from("classes")
-        .insert({ name, teacher_id: user!.id })
+        .insert({ name, grade, teacher_id: user!.id } as never)
         .select()
         .single();
       if (error) throw error;

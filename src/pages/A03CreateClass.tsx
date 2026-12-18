@@ -11,6 +11,7 @@ import { useCreateClass } from "@/hooks/useClasses";
 import { StudentPicker } from "@/components/shared/StudentPicker";
 import { parseNamesFromText, isTextFile, processFileWithAI } from "@/utils/nameParser";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { GradeSelect } from "@/components/class/GradeSelect";
 
 export default function A03CreateClass() {
   usePageTitle("Vytvořit třídu");
@@ -22,6 +23,8 @@ export default function A03CreateClass() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [className, setClassName] = useState("");
+  const [grade, setGrade] = useState("");
+  const [gradeMissing, setGradeMissing] = useState(false);
   const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
 
   // New student rows
@@ -102,6 +105,11 @@ export default function A03CreateClass() {
       toast({ title: "Zadejte název třídy", variant: "destructive" });
       return;
     }
+    if (!grade) {
+      setGradeMissing(true);
+      toast({ title: "Vyberte ročník třídy", description: "Podle něj Tiny vybírá výstupy z RVP a přizpůsobuje cíle věku žáků.", variant: "destructive" });
+      return;
+    }
 
     const filledNewRows = newRows.filter((r) => r.first.trim() && r.last.trim());
     if (selectedStudentIds.length === 0 && filledNewRows.length === 0) {
@@ -121,7 +129,7 @@ export default function A03CreateClass() {
 
       // 2. Create class with all student IDs
       const allStudentIds = [...selectedStudentIds, ...newStudentIds];
-      await createClass.mutateAsync({ name: className.trim(), studentIds: allStudentIds });
+      await createClass.mutateAsync({ name: className.trim(), grade, studentIds: allStudentIds });
 
       const totalStudents = allStudentIds.length;
       toast({
@@ -156,6 +164,21 @@ export default function A03CreateClass() {
             value={className}
             onChange={(e) => setClassName(e.target.value)}
             className="bg-card max-w-xs"
+          />
+        </div>
+
+        <div className="mb-6">
+          <label htmlFor="class-grade" className="text-xs font-medium text-muted-foreground uppercase tracking-wide block mb-2">
+            Ročník
+          </label>
+          <GradeSelect
+            id="class-grade"
+            value={grade}
+            invalid={gradeMissing && !grade}
+            onChange={(code) => {
+              setGrade(code);
+              setGradeMissing(false);
+            }}
           />
         </div>
 

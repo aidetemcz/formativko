@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import type { SchoolPeriod } from "@/constants/schoolYear";
 import type { EvidenceItem, EvidenceKind } from "@/lib/evidence";
 
-const LESSON = "lessons(id, title, class_id, subject_id, classes(name), subjects(name))";
+const LESSON = "lessons(id, title, class_id, subject_id, classes(name, grade), subjects(name))";
 const PROOF_KINDS: EvidenceKind[] = ["text", "camera", "voice", "file"];
 
 /**

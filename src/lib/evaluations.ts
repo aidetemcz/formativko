@@ -100,6 +100,8 @@ export async function generateEvaluation(
     dateFrom: string | null;
     dateTo: string | null;
     className: string;
+    /** The class's grade as the prompts read it (`gradeFromClassName`); optional. */
+    grade?: string;
     subjectId: string | null;
     subjectName: string;
     settings: EvaluationSettings;
@@ -112,6 +114,7 @@ export async function generateEvaluation(
       dateFrom: input.dateFrom,
       dateTo: input.dateTo,
       className: input.className,
+      ...(input.grade ? { grade: input.grade } : {}),
       subjectId: input.subjectId,
       subject: input.subjectName,
       tone: input.settings.tone,

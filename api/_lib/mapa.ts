@@ -584,6 +584,9 @@ export interface RvpSearchResult {
 /** "7. ročník", "sedmička", "2. stupeň" → the RVP stage ("1" or "2"); RVP ZV 2025 sets outcomes for the end of grades 3, 5 and 9. */
 export function rvpStageOf(text: string | null | undefined): "1" | "2" | null {
   const s = fold(text ?? "");
+  // Secondary school and the upper years of a multi-year gymnázium are not RVP ZV.
+  if (/\bss\b|stredn|kvint|sext|septim|oktav/.test(s)) return null;
+  if (/\bprim|sekund|tercie|kvart/.test(s)) return "2";
   if (/\b2\.? ?stup|druh\w* stup/.test(s)) return "2";
   if (/\b1\.? ?stup|prv\w* stup/.test(s)) return "1";
   const grade = Number(s.match(/\b([1-9])\.? ?(roc|tr|trid)/)?.[1] ?? s.match(/\b([1-9])\.[a-z]\b/)?.[1] ?? NaN);

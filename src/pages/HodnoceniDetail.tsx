@@ -1,3 +1,4 @@
+import { gradeFromClassName } from "@/constants/schoolYear";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
@@ -102,6 +103,7 @@ export default function HodnoceniDetail() {
             dateFrom: batch.date_from,
             dateTo: batch.date_to,
             className: batch.classes?.name ?? "",
+            grade: gradeFromClassName(batch.classes),
             subjectId: batch.subject_id,
             subjectName: batch.subjects?.name ?? "",
             settings,

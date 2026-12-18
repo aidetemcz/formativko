@@ -118,6 +118,17 @@ npm run test:watch   # Vitest watch mode
   pupils as chips to their profile, classes with "Proč se ukazuje". Data in
   `useClassesList`, logic in `src/lib/classList.ts` (`classRows`,
   `searchClasses`).
+- **Ročník třídy** (teacher's decision 18. 12. 2026, migration
+  `20261218120000_class_grade.sql`): `classes.grade` is a code — `zs-1…9`
+  (1.–9. třída ZŠ), `gym-1…8` (prima–oktáva), `ss-1…4` (SŠ) — from
+  `GRADE_GROUPS` in `src/constants/schoolYear.ts` (`gradeLabel` for the UI,
+  `gradeForAi` for prompts: "3. ročník ZŠ", "prima víceletého gymnázia
+  (odpovídá 6. ročníku ZŠ)"). It is required when creating a class
+  (`A03CreateClass`) and in `EditClassDialog` (`GradeSelect`); a class
+  without it shows "Doplňte ročník třídy" on its page. `gradeFromClassName`
+  takes the class object (selects carry `classes(…, grade)`) and falls back
+  to the name; `api/_lib/prompts.ts` re-exports it. `rvpStageOf` gives
+  prima–kvarta stage 2 and SŠ/kvinta+ no RVP ZV stage.
 - **Třída** (`/tridy/:id`, `ClassDetail`; teacher's decision 16. 12. 2026):
   pupils and groups are managed on the class page — "Přidat žáky"
   (`ImportPupilsDialog`: tab "Vaši žáci" ticks pupils the teacher already has,

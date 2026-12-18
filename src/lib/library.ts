@@ -14,7 +14,7 @@ export interface LibraryPlacement {
   status: LessonClassStatus;
   taught_on: string | null;
   position: number | null;
-  classes: { id: string; name: string } | null;
+  classes: { id: string; name: string; grade?: string | null } | null;
   courses: { id: string; name: string } | null;
 }
 

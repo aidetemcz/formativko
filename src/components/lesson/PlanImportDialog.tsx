@@ -88,7 +88,7 @@ export function PlanImportDialog({ open, onOpenChange, course, startPosition, st
           text: source === "text" ? text : "",
           fileUrl: fileUrl ?? "",
           subject: course.subjects?.name,
-          grade: gradeFromClassName(course.classes?.name),
+          grade: gradeFromClassName(course.classes),
           hoursPerLesson: Number(hoursPerLesson),
         },
       });

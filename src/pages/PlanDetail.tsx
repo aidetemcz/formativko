@@ -150,7 +150,7 @@ export default function PlanDetail() {
   const generateFor = useCallback(
     async (items: { id: string; title: string; description: string | null; rvp_outcome: string | null; class_id?: string | null }[]) => {
       if (!course || !user) return;
-      const ctx = { subject: course.subjects?.name ?? "", grade: gradeFromClassName(course.classes?.name), scale: teacherScale };
+      const ctx = { subject: course.subjects?.name ?? "", grade: gradeFromClassName(course.classes), scale: teacherScale };
       await runQueue(
         items.map((l) => ({ ...l, description: l.description ?? "" })),
         (lesson) =>
@@ -229,7 +229,7 @@ export default function PlanDetail() {
   const fillRvp = async () => {
     if (!course) return;
     const subject = course.subjects?.name ?? "";
-    const grade = gradeFromClassName(course.classes?.name);
+    const grade = gradeFromClassName(course.classes);
     await runQueue(
       withoutRvp,
       async (l) => {

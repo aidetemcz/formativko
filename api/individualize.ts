@@ -36,7 +36,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
       db
         .from("lessons")
         .select(
-          "id, title, subjects(name), lesson_classes(classes(name)), lesson_goals(educational_goals(title, pupil_text, mk_level, mk_process, evaluation_criteria(id, teacher_text, pupil_text, description, scale, level_scale, position, sort_order)))",
+          "id, title, subjects(name), lesson_classes(classes(name, grade)), lesson_goals(educational_goals(title, pupil_text, mk_level, mk_process, evaluation_criteria(id, teacher_text, pupil_text, description, scale, level_scale, position, sort_order)))",
         )
         .eq("id", lessonId)
         .eq("teacher_id", user.id)
@@ -75,7 +75,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
     const anon = (s: string) => pseudonymize(s ?? "", (people ?? []) as PseudonymPerson[]);
     const { system, user: prompt } = individualizePrompt({
       nickname: student.nickname,
-      grade: gradeFromClassName((lesson as Row).lesson_classes?.[0]?.classes?.name),
+      grade: gradeFromClassName((lesson as Row).lesson_classes?.[0]?.classes),
       subject: (lesson as Row).subjects?.name ?? "",
       needs: needsForAi(student, anon),
       gifted: welcomesChallenge(student),

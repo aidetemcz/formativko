@@ -391,6 +391,10 @@ describe("RVP for Tiny", () => {
     const { rvpStageOf, rvpOutcomeDetail } = await import("./mapa.js");
     expect(rvpStageOf("7. ročník")).toBe("2");
     expect(rvpStageOf("3.A")).toBe("1");
+    expect(rvpStageOf("3. ročník ZŠ")).toBe("1");
+    expect(rvpStageOf("prima víceletého gymnázia (odpovídá 6. ročníku ZŠ)")).toBe("2");
+    expect(rvpStageOf("kvinta víceletého gymnázia (odpovídá 1. ročníku SŠ)")).toBeNull();
+    expect(rvpStageOf("2. ročník SŠ")).toBeNull();
     expect(rvpStageOf("druhý stupeň")).toBe("2");
     expect(rvpStageOf("informatika")).toBeNull();
     const d = await rvpOutcomeDetail("inf-inf-003-zv9-009");
