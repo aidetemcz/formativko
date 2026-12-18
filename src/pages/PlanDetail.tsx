@@ -3,8 +3,9 @@ import { useCallback, useEffect, useState } from "react";
 import { groupByMonth } from "@/lib/lessons";
 import { SCHOOL_MONTHS, gradeFromClassName, schoolMonthOf } from "@/constants/schoolYear";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { AlertCircle, BookOpen, CheckCircle2, Loader2, Map as MapIcon, Pencil, Plus, RotateCcw, Sparkles, Trash2 } from "lucide-react";
+import { AlertCircle, BookOpen, CheckCircle2, Loader2, Map as MapIcon, Pencil, Plus, RotateCcw, Sparkles } from "lucide-react";
 import { DeleteLessonDialog } from "@/components/lesson/DeleteLessonDialog";
+import { LessonRowActions } from "@/components/lesson/LessonRowActions";
 import { PlanFilesBox } from "@/components/plan/PlanFilesBox";
 import { EditPlanDialog } from "@/components/plan/EditPlanDialog";
 import { DeletePlanDialog, ReusePlanDialog, type PlanRef } from "@/components/plan/PlanDialogs";
@@ -350,20 +351,7 @@ export default function PlanDetail() {
                         ) : (
                           <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground">Naplánováno</span>
                         )}
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="shrink-0 text-muted-foreground hover:text-destructive"
-                          aria-label={`Smazat lekci ${l.title}`}
-                          title="Smazat lekci"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            setDeletingLesson({ id: l.id, title: l.title });
-                          }}
-                        >
-                          <Trash2 />
-                        </Button>
+                        <LessonRowActions lesson={l} onDelete={() => setDeletingLesson({ id: l.id, title: l.title })} />
                       </Link>
                     ))}
                   </div>
