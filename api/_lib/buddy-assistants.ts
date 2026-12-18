@@ -37,6 +37,7 @@ import { buildEvaluationInput } from "./evaluation-input.js";
 import { SCHOOL_MONTHS, schoolPeriods } from "../../src/constants/schoolYear.js";
 import { rvpStageOf, searchRvp } from "./mapa.js";
 import { levelCodes, type ScaleCode } from "../../src/constants/scales.js";
+import { isRvpOutcome } from "../../src/lib/outcomes.js";
 
 /**
  * The formative loop as TinyBuddy's tools (metodika „Využití chatbotů pro
@@ -234,7 +235,8 @@ function lessonFacts(lesson: Row) {
   return {
     subject: lesson.courses?.subjects?.name ?? "",
     grade: gradeFromClassName(lesson.courses?.classes ?? lesson.lesson_classes?.[0]?.classes),
-    rvp: lesson.rvp_outcome ?? "",
+    // Only a coded outcome is RVP; an uncoded one is the school's ŠVP.
+    rvp: isRvpOutcome(lesson.rvp_outcome) ? lesson.rvp_outcome : "",
     title: lesson.title as string,
     goal: goal?.title ?? "",
     successCriterion: goal?.success_criterion ?? "",

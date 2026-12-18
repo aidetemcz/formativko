@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { generateLessonContent, runQueue, type GenerationDeps } from "./lessonGeneration";
 
-const lesson = { id: "l1", title: "Části rostliny", description: "Pozorujeme rostlinu.", rvp_outcome: "Popisuje rostliny." };
+const lesson = { id: "l1", title: "Části rostliny", description: "Pozorujeme rostlinu.", rvp_outcome: "PRV-PRV-001-ZV5-001 Popisuje rostliny." };
 const ctx = { subject: "Prvouka", grade: "3. ročník" };
 
 function deps(over: Partial<GenerationDeps> = {}): GenerationDeps {
@@ -18,6 +18,23 @@ function deps(over: Partial<GenerationDeps> = {}): GenerationDeps {
 }
 
 describe("generateLessonContent", () => {
+  it("treats an uncoded outcome from the plan as ŠVP and still picks one from RVP", async () => {
+    const saveRvp = vi.fn(async () => {});
+    const d = deps({
+      saveRvp,
+      invoke: vi.fn(async (name) =>
+        name === "formulate-goal"
+          ? { data: { goals: [{ teacher: "Cíl", pupil: "Násobím", level: 1 }], rvpOutcome: "MAT-MAT-001-ZV5-001 Řeší problémy." }, error: null }
+          : { data: { criteria: [{ teacher: "K1", pupil: "P1", scale: {}, svp_variants: [] }] }, error: null },
+      ),
+    });
+    await generateLessonContent({ ...lesson, rvp_outcome: "Písemné algoritmy násobení" }, ctx, d);
+    expect(d.invoke).toHaveBeenNthCalledWith(1, "formulate-goal", {
+      body: expect.objectContaining({ rvpOutcome: "", pickRvp: true, context: expect.stringContaining("výstup ŠVP: Písemné algoritmy násobení") }),
+    });
+    expect(saveRvp).toHaveBeenCalledWith("l1", "MAT-MAT-001-ZV5-001 Řeší problémy.", "Písemné algoritmy násobení");
+  });
+
   it("picks an RVP outcome for a lesson without one and saves it", async () => {
     const saveRvp = vi.fn(async () => {});
     const d = deps({
@@ -32,14 +49,14 @@ describe("generateLessonContent", () => {
     expect(d.invoke).toHaveBeenNthCalledWith(1, "formulate-goal", {
       body: expect.objectContaining({ pickRvp: true, rvpContext: "Části rostliny\nPozorujeme rostlinu." }),
     });
-    expect(saveRvp).toHaveBeenCalledWith("l1", "PRV-1 Pojmenuje části rostlin.");
+    expect(saveRvp).toHaveBeenCalledWith("l1", "PRV-1 Pojmenuje části rostlin.", null);
   });
 
   it("asks for the goal from the lesson, then criteria from the goal, and saves both", async () => {
     const d = deps();
     await generateLessonContent(lesson, ctx, d);
     expect(d.invoke).toHaveBeenNthCalledWith(1, "formulate-goal", {
-      body: { context: "Části rostliny — Pozorujeme rostlinu.", rvpOutcome: "Popisuje rostliny.", subject: "Prvouka", grade: "3. ročník" },
+      body: { context: "Části rostliny — Pozorujeme rostlinu.", rvpOutcome: "PRV-PRV-001-ZV5-001 Popisuje rostliny.", subject: "Prvouka", grade: "3. ročník" },
     });
     expect(d.saveGoal).toHaveBeenCalledWith("l1", expect.objectContaining({ teacher: "Cíl", pupil: "Učím se", level: 2 }));
     // The criteria are derived from the goal's process (assistant 02).

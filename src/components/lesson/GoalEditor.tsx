@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { invokeAi } from "@/lib/ai";
 import { lessonScale, saveLessonCriteria, useSaveLessonGoal, useUpdateLessonInfo, type LessonDetail } from "@/hooks/usePlanLessons";
 import { useProfile } from "@/hooks/useProfile";
+import { lessonOutcomes } from "@/lib/outcomes";
 import { useQueryClient } from "@tanstack/react-query";
 import { gradeFromClassName } from "@/constants/schoolYear";
 import {
@@ -129,7 +130,11 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
   const [pupil, setPupil] = useState(goal?.pupil_text ?? "");
   const [details, setDetails] = useState<GoalDetails>(goal ?? EMPTY_GOAL_DETAILS);
   const [context, setContext] = useState(lesson.description || lesson.title);
-  const [rvpOutcome, setRvpOutcome] = useState(lesson.rvp_outcome ?? "");
+  // Only a coded outcome is RVP; an uncoded one came from the school's plan and is ŠVP.
+  const outcomes = lessonOutcomes(lesson);
+  const [rvpOutcome, setRvpOutcome] = useState(outcomes.rvp);
+  const [svpOutcome, setSvpOutcome] = useState(outcomes.svp);
+  const [pickingRvp, setPickingRvp] = useState(false);
   const [competences, setCompetences] = useState("");
   // "tiny" lets the model pick, else the level 1–6 of the New Taxonomy.
   const [level, setLevel] = useState("tiny");
@@ -145,11 +150,24 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
     setEditing(!goal);
     setCheck(null);
   }, [goal]);
+  useEffect(() => {
+    const o = lessonOutcomes({ rvp_outcome: lesson.rvp_outcome, svp_outcome: lesson.svp_outcome });
+    setRvpOutcome(o.rvp);
+    setSvpOutcome(o.svp);
+  }, [lesson.rvp_outcome, lesson.svp_outcome]);
 
   const suggest = async () => {
     setAsking(true);
     const { data, error } = await invokeAi<{ goals: GoalVariant[]; rvpOutcome?: string }>("formulate-goal", {
-      body: { context, rvpOutcome, competences, subject, grade, level: level === "tiny" ? null : Number(level), pickRvp: true },
+      body: {
+        context: [context, svpOutcome.trim() ? `Výstup ŠVP: ${svpOutcome.trim()}` : ""].filter(Boolean).join("\n"),
+        rvpOutcome,
+        competences,
+        subject,
+        grade,
+        level: level === "tiny" ? null : Number(level),
+        pickRvp: true,
+      },
     });
     setAsking(false);
     if (error) {
@@ -160,7 +178,7 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
     // Tiny picked the RVP outcome for an empty field: show it and keep it on the lesson.
     if (data?.rvpOutcome && !rvpOutcome.trim()) {
       setRvpOutcome(data.rvpOutcome);
-      if (!lesson.rvp_outcome) updateLesson.mutate({ id: lesson.id, rvp_outcome: data.rvpOutcome });
+      if (!outcomes.rvp) updateLesson.mutate({ id: lesson.id, rvp_outcome: data.rvpOutcome, svp_outcome: svpOutcome.trim() || null });
     }
   };
 
@@ -193,6 +211,10 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
       setCheck(null);
       setEditing(false);
       toast({ title: "Cíl uložen" });
+      // The outcomes the teacher typed or changed in the form.
+      if ((rvpOutcome.trim() || null) !== (lesson.rvp_outcome?.trim() || null) || (svpOutcome.trim() || null) !== (lesson.svp_outcome?.trim() || null)) {
+        updateLesson.mutate({ id: lesson.id, rvp_outcome: rvpOutcome.trim() || null, svp_outcome: svpOutcome.trim() || null });
+      }
       if (lesson.criteria.length === 0) await writeCriterion(goalId, next.teacher.trim(), next.details);
     } catch (e) {
       toast({ title: "Cíl se nepodařilo uložit", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
@@ -256,6 +278,26 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
     }
   };
 
+  /** Pick only the RVP outcome for a lesson that has a goal (the view's "Vybrat výstup z RVP"). */
+  const pickRvpOnly = async () => {
+    setPickingRvp(true);
+    const { data, error } = await invokeAi<{ rvpOutcome?: string }>("formulate-goal", {
+      body: {
+        mode: "rvp",
+        lesson: [lesson.title, lesson.description, goal?.title, outcomes.svp ? `Výstup ŠVP: ${outcomes.svp}` : ""].filter(Boolean).join("\n"),
+        subject,
+        grade,
+      },
+    });
+    setPickingRvp(false);
+    if (error || !data?.rvpOutcome) {
+      toast({ title: "Výstup z RVP se nepodařilo najít", description: error?.message ?? "Zkuste ho vložit ručně v úpravě cíle.", variant: "destructive" });
+      return;
+    }
+    setRvpOutcome(data.rvpOutcome);
+    updateLesson.mutate({ id: lesson.id, rvp_outcome: data.rvpOutcome, svp_outcome: outcomes.svp || null });
+  };
+
   const adoptCheckedTaxonomy = () => {
     if (!check || check.verdict !== "bez-uprav") return;
     persist({ teacher, pupil, details: { ...details, mk_level: check.level, mk_process: check.process, mk_dimension: check.dimension } });
@@ -275,6 +317,26 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Pro žáky</p>
           <p className="mt-1">{goal.pupil_text || <span className="text-muted-foreground">Zatím chybí.</span>}</p>
         </div>
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Výstup z RVP ZV 2025</p>
+          {outcomes.rvp ? (
+            <p className="mt-1 text-sm">{outcomes.rvp}</p>
+          ) : (
+            <div className="mt-1 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+              Zatím není vybraný.
+              <Button size="sm" variant="outline" onClick={pickRvpOnly} disabled={pickingRvp}>
+                {pickingRvp ? <Loader2 className="animate-spin" /> : <Sparkles />}
+                {pickingRvp ? "Hledám v RVP…" : "Vybrat výstup z RVP"}
+              </Button>
+            </div>
+          )}
+        </div>
+        {outcomes.svp && (
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Výstup ze ŠVP</p>
+            <p className="mt-1 text-sm">{outcomes.svp}</p>
+          </div>
+        )}
         {goal.success_criterion && (
           <div>
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Kritérium hodnocení</p>
@@ -339,16 +401,26 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
           <Textarea id="goal-context" className="mt-2.5 min-h-[60px]" value={context} onChange={(e) => setContext(e.target.value)} />
         </div>
         <div>
-          <Label htmlFor="goal-rvp">Výstup z RVP nebo ŠVP (nepovinné)</Label>
-          <Input
+          <Label htmlFor="goal-rvp">Výstup z RVP ZV 2025</Label>
+          <Textarea
             id="goal-rvp"
             className="mt-2.5"
-            placeholder="Doplní se z RVP ZV 2025 při navržení cíle, nebo sem vložte vlastní výstup z RVP či ŠVP"
+            placeholder="Doplní ho Tiny při navržení cíle, i s kódem"
             value={rvpOutcome}
             onChange={(e) => setRvpOutcome(e.target.value)}
           />
         </div>
         <div>
+          <Label htmlFor="goal-svp">Výstup ze ŠVP (nepovinné)</Label>
+          <Textarea
+            id="goal-svp"
+            className="mt-2.5"
+            placeholder="Výstup ze školního vzdělávacího programu, pokud ho máte"
+            value={svpOutcome}
+            onChange={(e) => setSvpOutcome(e.target.value)}
+          />
+        </div>
+        <div className="sm:col-span-2">
           <Label htmlFor="goal-competences">Rozvíjené kompetence (nepovinné)</Label>
           <Input id="goal-competences" className="mt-2.5" placeholder="např. k učení, komunikační" value={competences} onChange={(e) => setCompetences(e.target.value)} />
         </div>

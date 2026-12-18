@@ -3,6 +3,7 @@ import type { ScaleCode } from "@/constants/scales";
 import type { CriterionDraft } from "@/hooks/usePlanLessons";
 import type { LessonFlow } from "@/lib/lessonFlow";
 import { MK_LEVEL_LABELS } from "@/lib/taxonomy";
+import { lessonOutcomes } from "@/lib/outcomes";
 
 /** Where one lesson is in the generation queue. */
 export type GenerationStatus = "waiting" | "running" | "done" | "error";
@@ -59,8 +60,8 @@ export interface GenerationDeps {
   saveConcepts?: (lessonId: string, conceptIds: string[]) => Promise<void>;
   /** The course of the lesson (prompt 06); skipped when absent. */
   saveFlow?: (lessonId: string, flow: LessonFlow) => Promise<void>;
-  /** The RVP ZV 2025 outcome Tiny picked for a lesson that had none; without it no outcome is picked. */
-  saveRvp?: (lessonId: string, outcome: string) => Promise<void>;
+  /** The RVP ZV 2025 outcome Tiny picked for a lesson that had none (`previous` is what sat there, maybe an ŠVP outcome); without it no outcome is picked. */
+  saveRvp?: (lessonId: string, outcome: string, previous?: string | null) => Promise<void>;
 }
 
 /** Concept chosen for a lesson, with the text the prompts get. */
@@ -110,29 +111,30 @@ export async function generateLessonContent(
   }
   const conceptText = concepts.map((c) => c.promptText || c.nazev).join("\n\n");
 
-  // 2. Goal (assistant 01).
+  // 2. Goal (assistant 01). Only a coded outcome is RVP; an uncoded one is the school's ŠVP.
+  const outcomes = lessonOutcomes(lesson);
   const goalRes = await deps.invoke("formulate-goal", {
     body: {
       context: [
         [lesson.title, lesson.description].filter(Boolean).join(" — "),
         lesson.topic ? `Téma plánu: ${lesson.topic}` : "",
-        lesson.svp_outcome ? `Ukončení učiva / výstup ŠVP: ${lesson.svp_outcome}` : "",
+        outcomes.svp ? `Ukončení učiva / výstup ŠVP: ${outcomes.svp}` : "",
         conceptText ? `Koncepty z mapy konceptů (opora, ne hotová pravda):\n${conceptText}` : "",
         progressionHint(ctx.levelsSoFar ?? []),
       ]
         .filter(Boolean)
         .join("\n"),
-      rvpOutcome: lesson.rvp_outcome ?? "",
+      rvpOutcome: outcomes.rvp,
       subject: ctx.subject,
       grade: ctx.grade,
       // A lesson without an outcome gets one picked from RVP ZV 2025 (teacher's decision 18. 12. 2026).
-      ...(deps.saveRvp && !lesson.rvp_outcome?.trim()
-        ? { pickRvp: true, rvpContext: lessonRvpText(lesson) }
+      ...(deps.saveRvp && !outcomes.rvp
+        ? { pickRvp: true, rvpContext: lessonRvpText({ ...lesson, svp_outcome: outcomes.svp }) }
         : {}),
     },
   });
   if (goalRes.error) throw goalRes.error;
-  if (deps.saveRvp && goalRes.data?.rvpOutcome && !lesson.rvp_outcome?.trim()) await deps.saveRvp(lesson.id, goalRes.data.rvpOutcome);
+  if (deps.saveRvp && goalRes.data?.rvpOutcome && !outcomes.rvp) await deps.saveRvp(lesson.id, goalRes.data.rvpOutcome, lesson.rvp_outcome);
   const goal: GoalVariant | undefined = goalRes.data?.goals?.[0];
   if (!goal?.teacher) throw new Error("AI nevrátila cíl.");
   const goalId = await deps.saveGoal(lesson.id, goal);

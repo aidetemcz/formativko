@@ -1,3 +1,4 @@
+import { isRvpOutcome } from "@/lib/outcomes";
 import type { LessonFlow } from "@/lib/lessonFlow";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -96,7 +97,7 @@ export function usePlanLessons(courseId: string | undefined) {
       const { data, error } = await supabase
         .from("lesson_classes")
         .select(
-          "class_id, course_id, status, taught_on, position, lessons(id, title, description, month, hours, rvp_outcome, status, subject_id, lesson_goals(educational_goals(id, title)))",
+          "class_id, course_id, status, taught_on, position, lessons(id, title, description, month, hours, rvp_outcome, svp_outcome, status, subject_id, lesson_goals(educational_goals(id, title)))",
         )
         .eq("course_id", courseId!);
       if (error) throw error;
@@ -224,6 +225,7 @@ export function useUpdateLessonInfo() {
       month?: string | null;
       hours?: number | null;
       rvp_outcome?: string | null;
+      svp_outcome?: string | null;
       status?: string;
       planned_activities?: string;
       island_text?: string;
@@ -235,9 +237,13 @@ export function useUpdateLessonInfo() {
   });
 }
 
-/** Store the RVP ZV 2025 outcome Tiny picked for a lesson. */
-export async function saveLessonRvp(lessonId: string, outcome: string): Promise<void> {
-  const { error } = await supabase.from("lessons").update({ rvp_outcome: outcome }).eq("id", lessonId);
+/**
+ * Store the RVP ZV 2025 outcome Tiny picked for a lesson. An uncoded text that
+ * sat in `rvp_outcome` (an ŠVP outcome from the plan) moves to `svp_outcome`.
+ */
+export async function saveLessonRvp(lessonId: string, outcome: string, previous?: string | null): Promise<void> {
+  const svp = previous?.trim() && !isRvpOutcome(previous) ? { svp_outcome: previous.trim() } : {};
+  const { error } = await supabase.from("lessons").update({ rvp_outcome: outcome, ...svp }).eq("id", lessonId);
   if (error) throw error;
 }
 
@@ -472,11 +478,13 @@ export function useAddPlanLessons() {
           description: r.description,
           month: r.month,
           hours: r.hours,
-          rvp_outcome: r.rvp_outcome,
+          // An outcome with an RVP code is RVP; anything else from the plan is the school's ŠVP.
+          rvp_outcome: isRvpOutcome(r.rvp_outcome) ? r.rvp_outcome : null,
+          svp_outcome: r.rvp_outcome && !isRvpOutcome(r.rvp_outcome) ? r.rvp_outcome : null,
           position: startPosition + i,
           status: "ready",
         })),
-      ).select("id, title, description, rvp_outcome, class_id");
+      ).select("id, title, description, rvp_outcome, svp_outcome, class_id");
       if (error) throw error;
       if (sourceText) {
         // Where the plan came from (zadání kap. 2.3, courses.source_text).

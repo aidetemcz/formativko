@@ -5,6 +5,7 @@ import { SCHOOL_MONTHS, gradeFromClassName, schoolMonthOf } from "@/constants/sc
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { AlertCircle, BookOpen, CheckCircle2, Loader2, Map as MapIcon, Pencil, Plus, RotateCcw, Sparkles } from "lucide-react";
 import { setGenerationStatus, useGenerationStatus } from "@/lib/generationStore";
+import { isRvpOutcome, lessonOutcomes } from "@/lib/outcomes";
 import { DeleteLessonDialog } from "@/components/lesson/DeleteLessonDialog";
 import { LessonRowActions } from "@/components/lesson/LessonRowActions";
 import { PlanFilesBox } from "@/components/plan/PlanFilesBox";
@@ -227,7 +228,7 @@ export default function PlanDetail() {
   const groups = groupByMonth(lessons);
   const withoutGoal = lessons.filter((l) => !l.goalTitle && status[l.id]?.state !== "done");
   // Lessons with a goal but no RVP outcome (from before outcomes were picked with the goal).
-  const withoutRvp = lessons.filter((l) => l.goalTitle && !l.rvp_outcome?.trim() && status[l.id]?.state !== "done");
+  const withoutRvp = lessons.filter((l) => l.goalTitle && !isRvpOutcome(l.rvp_outcome) && status[l.id]?.state !== "done");
   const fillRvp = async () => {
     if (!course) return;
     const subject = course.subjects?.name ?? "";
@@ -236,11 +237,11 @@ export default function PlanDetail() {
       withoutRvp,
       async (l) => {
         const { data, error } = await invokeAi<{ rvpOutcome?: string }>("formulate-goal", {
-          body: { mode: "rvp", lesson: lessonRvpText(l), subject, grade },
+          body: { mode: "rvp", lesson: lessonRvpText({ ...l, svp_outcome: lessonOutcomes(l).svp }), subject, grade },
         });
         if (error) throw error;
         if (!data?.rvpOutcome) throw new Error("V RVP se k lekci nenašel výstup.");
-        await saveLessonRvp(l.id, data.rvpOutcome);
+        await saveLessonRvp(l.id, data.rvpOutcome, l.rvp_outcome);
         queryClient.invalidateQueries({ queryKey: ["plan_lessons", course.id] });
       },
       (id, state, error) => setGenerationStatus((prev) => ({ ...prev, [id]: { state, error } })),
