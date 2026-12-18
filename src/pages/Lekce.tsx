@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { BookOpen, Check, ChevronDown, CirclePlus, CircleX, Copy, MoreHorizontal, Plus, Search, Undo2 } from "lucide-react";
+import { BookOpen, Check, ChevronDown, CirclePlus, CircleX, Copy, MoreHorizontal, Plus, Search, Trash2, Undo2 } from "lucide-react";
+import { DeleteLessonDialog } from "@/components/lesson/DeleteLessonDialog";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionTabs } from "@/components/layout/SectionTabs";
@@ -45,7 +46,7 @@ function dateLabel(row: LibraryRow) {
   return row.lesson.month ?? "";
 }
 
-function LessonRow({ row, onAssign }: { row: LibraryRow; onAssign: (lesson: LibraryLesson) => void }) {
+function LessonRow({ row, onAssign, onDelete }: { row: LibraryRow; onAssign: (lesson: LibraryLesson) => void; onDelete: (row: LibraryRow) => void }) {
   const { lesson, placement, placements } = row;
   const setStatus = useSetLessonClassStatus();
   const copy = useCopyLesson();
@@ -111,6 +112,9 @@ function LessonRow({ row, onAssign }: { row: LibraryRow; onAssign: (lesson: Libr
               <DropdownMenuItem onSelect={makeCopy}>
                 <Copy className="h-4 w-4" /> Udělat kopii
               </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => onDelete(row)} className="text-destructive focus:text-destructive">
+                <Trash2 className="h-4 w-4" /> Smazat lekci
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -150,6 +154,7 @@ export default function Lekce() {
   const sort = (["nazev", "-nazev", "datum", "-datum"].includes(params.get("razeni") ?? "") ? params.get("razeni") : "nazev") as LibrarySort;
   const [query, setQuery] = useState("");
   const [assigning, setAssigning] = useState<LibraryLesson | null>(null);
+  const [deleting, setDeleting] = useState<LibraryRow | null>(null);
 
   const { data: lessons = [], isLoading } = useLessonLibrary();
   const { data: classes = [] } = useClasses();
@@ -287,7 +292,7 @@ export default function Lekce() {
                   </TableHeader>
                   <TableBody>
                     {rows.map((row) => (
-                      <LessonRow key={row.lesson.id} row={row} onAssign={setAssigning} />
+                      <LessonRow key={row.lesson.id} row={row} onAssign={setAssigning} onDelete={setDeleting} />
                     ))}
                   </TableBody>
                 </Table>
@@ -306,6 +311,11 @@ export default function Lekce() {
           onOpenChange={(o) => !o && setAssigning(null)}
         />
       )}
+      <DeleteLessonDialog
+        lesson={deleting ? { id: deleting.lesson.id, title: deleting.lesson.title } : null}
+        classNames={(deleting?.placements ?? []).map((p) => p.classes?.name ?? "").filter(Boolean)}
+        onOpenChange={(open) => !open && setDeleting(null)}
+      />
     </AppLayout>
   );
 }
