@@ -36,7 +36,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
     if (!student) throw new BadRequest("Žák nenalezen.");
 
     const [{ data: links }, { data: levels }, { data: people }] = await Promise.all([
-      db.from("class_students").select("class_id, classes(name)").eq("student_id", studentId),
+      db.from("class_students").select("class_id, classes(name, grade)").eq("student_id", studentId),
       db.from("current_criterion_levels").select("criterion_id, source, level, level_scale").eq("student_id", studentId).eq("teacher_id", user.id),
       db.from("students").select("first_name, last_name, nickname").eq("teacher_id", user.id),
     ]);
@@ -78,7 +78,7 @@ export default webHandler(async (req: Request): Promise<Response> => {
 
     const { system, user: prompt } = journeySummaryPrompt({
       nickname: student.nickname,
-      grade: gradeFromClassName(((links ?? [])[0] as Row)?.classes?.name),
+      grade: gradeFromClassName(((links ?? [])[0] as Row)?.classes),
       levels: lines.slice(0, 80),
     });
     const r = await structuredCompletion<{ text: string }>({ system, user: prompt, schema: JOURNEY_SUMMARY_SCHEMA });

@@ -194,7 +194,7 @@ export async function buildEvaluationInput(supabase: SupabaseClient, teacherId: 
   const input = {
     mode,
     nickname: pupil.nickname,
-    grade: gradeFromClassName(className),
+    grade: field(body.grade, 100) || gradeFromClassName(className),
     subject: g?.subjects?.name ?? field(body.subject, 100),
     period: `${dateFrom || "neurčeno"} – ${dateTo || "neurčeno"}`,
     goal: g ? anon([g.title, g.description].filter(Boolean).join(" — ")) : "",

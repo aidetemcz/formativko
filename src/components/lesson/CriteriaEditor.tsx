@@ -81,7 +81,7 @@ export function CriteriaEditor({ lesson }: { lesson: LessonDetail }) {
         dimension: goal.mk_dimension,
         successCriterion: goal.success_criterion,
         scale: levelScale,
-        grade: gradeFromClassName(lesson.courses?.classes?.name),
+        grade: gradeFromClassName(lesson.courses?.classes),
         subject: lesson.courses?.subjects?.name,
         notes,
         svpNeeds: svpNeeds.split(/[,;\n]/).map((s) => s.trim()).filter(Boolean),

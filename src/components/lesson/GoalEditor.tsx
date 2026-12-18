@@ -122,7 +122,7 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
   const [criterionBusy, setCriterionBusy] = useState(false);
   const goal = lesson.goal;
   const subject = lesson.courses?.subjects?.name;
-  const grade = gradeFromClassName(lesson.courses?.classes?.name);
+  const grade = gradeFromClassName(lesson.courses?.classes);
 
   const [editing, setEditing] = useState(!goal);
   const [teacher, setTeacher] = useState(goal?.title ?? "");

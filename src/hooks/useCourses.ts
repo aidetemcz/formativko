@@ -27,7 +27,7 @@ export interface Course {
   plan_files?: PlanFile[] | null;
   created_at: string;
   updated_at: string;
-  classes?: { id: string; name: string } | null;
+  classes?: { id: string; name: string; grade?: string | null } | null;
   subjects?: { id: string; name: string } | null;
 }
 
@@ -38,10 +38,10 @@ export function useCourses() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("courses")
-        .select("*, classes(id, name), subjects(id, name)")
+        .select("*, classes(id, name, grade), subjects(id, name)")
         .order("name");
       if (error) throw error;
-      return data as Course[];
+      return data as unknown as Course[];
     },
     enabled: !!user,
   });
@@ -54,11 +54,11 @@ export function useCourse(courseId: string | undefined) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("courses")
-        .select("*, classes(id, name), subjects(id, name)")
+        .select("*, classes(id, name, grade), subjects(id, name)")
         .eq("id", courseId!)
         .single();
       if (error) throw error;
-      return data as Course;
+      return data as unknown as Course;
     },
     enabled: !!user && !!courseId,
   });
@@ -84,10 +84,10 @@ export function useCreateCourse() {
           thematic_plan_file_url: files[0]?.path ?? null,
           plan_files: files,
         } as never)
-        .select("*, classes(id, name), subjects(id, name)")
+        .select("*, classes(id, name, grade), subjects(id, name)")
         .single();
       if (error) throw error;
-      return data as Course;
+      return data as unknown as Course;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["courses"] });
@@ -250,7 +250,7 @@ export function usePlansList() {
     enabled: !!user,
     queryFn: async () => {
       const [courses, rows] = await Promise.all([
-        supabase.from("courses").select("id, name, class_id, subject_id, updated_at, classes(id, name), subjects(id, name)").order("name"),
+        supabase.from("courses").select("id, name, class_id, subject_id, updated_at, classes(id, name, grade), subjects(id, name)").order("name"),
         supabase.from("lesson_classes").select("course_id").not("course_id", "is", null),
       ]);
       if (courses.error) throw courses.error;

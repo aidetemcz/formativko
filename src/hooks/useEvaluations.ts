@@ -19,7 +19,7 @@ export interface EvaluationBatchSummary {
   date_from: string | null;
   date_to: string | null;
   created_at: string;
-  classes: { id: string; name: string } | null;
+  classes: { id: string; name: string; grade?: string | null } | null;
   subjects: { id: string; name: string } | null;
   evaluations: { id: string; status: string }[];
 }
@@ -50,7 +50,7 @@ export interface EvaluationBatch {
   settings: EvaluationSettings;
   class_id: string | null;
   subject_id: string | null;
-  classes: { id: string; name: string } | null;
+  classes: { id: string; name: string; grade?: string | null } | null;
   subjects: { id: string; name: string } | null;
   evaluations: BatchEvaluation[];
 }
@@ -62,7 +62,7 @@ export function useEvaluationBatches() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("evaluation_groups")
-        .select("id, name, mode, type, date_from, date_to, created_at, classes(id, name), subjects(id, name), evaluations(id, status)")
+        .select("id, name, mode, type, date_from, date_to, created_at, classes(id, name, grade), subjects(id, name), evaluations(id, status)")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data as unknown as EvaluationBatchSummary[];
@@ -79,7 +79,7 @@ export function useEvaluationBatch(groupId: string | undefined) {
       const { data, error } = await supabase
         .from("evaluation_groups")
         .select(
-          "id, name, mode, type, date_from, date_to, created_at, settings, class_id, subject_id, classes(id, name), subjects(id, name), evaluations(id, student_id, status, text, period, sentences, review, recommendations_outside, to_verify, approved_at, updated_at, students(id, first_name, last_name))",
+          "id, name, mode, type, date_from, date_to, created_at, settings, class_id, subject_id, classes(id, name, grade), subjects(id, name), evaluations(id, student_id, status, text, period, sentences, review, recommendations_outside, to_verify, approved_at, updated_at, students(id, first_name, last_name))",
         )
         .eq("id", groupId!)
         .maybeSingle();

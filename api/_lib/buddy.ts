@@ -341,7 +341,7 @@ function byPosition<T extends { position: number | null; sort_order: number }>(a
 }
 
 const LESSON_SELECT =
-  "id, title, topic, description, month, hours, status, planned_activities, rvp_outcome, course_id, class_id, courses(id, name, classes(name), subjects(name)), lesson_classes(status, classes(name)), lesson_goals(educational_goals(id, title, pupil_text, success_criterion, learning_contexts, evaluation_criteria(id, teacher_text, pupil_text, description, scale, level_scale, position, sort_order)))";
+  "id, title, topic, description, month, hours, status, planned_activities, rvp_outcome, course_id, class_id, courses(id, name, classes(name, grade), subjects(name)), lesson_classes(status, classes(name, grade)), lesson_goals(educational_goals(id, title, pupil_text, success_criterion, learning_contexts, evaluation_criteria(id, teacher_text, pupil_text, description, scale, level_scale, position, sort_order)))";
 
 async function loadLesson(ctx: ToolContext, lessonId: string): Promise<Row> {
   const { data } = await ctx.db.from("lessons").select(LESSON_SELECT).eq("id", lessonId).eq("teacher_id", ctx.teacherId).maybeSingle();
@@ -478,7 +478,7 @@ async function classLevels(ctx: ToolContext, classId: string, from: string | nul
 async function newGoal(lesson: Row, instruction: string, current: LessonSnapshot) {
   const { system, user } = goalPrompt({
     subject: lesson.courses?.subjects?.name ?? "",
-    grade: gradeFromClassName(lesson.courses?.classes?.name),
+    grade: gradeFromClassName(lesson.courses?.classes),
     rvpOutcome: lesson.rvp_outcome ?? "",
     context: [
       `${current.title}${current.description ? ` — ${current.description}` : ""}`,
@@ -499,7 +499,7 @@ async function newCriteria(lesson: Row, goal: string, instruction: string, curre
   const { system, user } = criteriaPrompt({
     scale,
     goal,
-    grade: gradeFromClassName(lesson.courses?.classes?.name),
+    grade: gradeFromClassName(lesson.courses?.classes),
     subject: lesson.courses?.subjects?.name ?? "",
     notes: [
       current.criteria.length ? `Současná kritéria: ${current.criteria.map((c) => c.teacher).join(" | ")}` : "",
@@ -551,7 +551,7 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
         );
       }
       case "list_plans": {
-        const { data } = await ctx.db.from("courses").select("id, name, classes(id, name), subjects(name)").eq("teacher_id", ctx.teacherId).order("name");
+        const { data } = await ctx.db.from("courses").select("id, name, classes(id, name, grade), subjects(name)").eq("teacher_id", ctx.teacherId).order("name");
         return (data ?? []).map((c: Row) => ({ id: c.id, name: c.name, class: c.classes?.name, class_id: c.classes?.id, subject: c.subjects?.name }));
       }
       case "list_classes": {
@@ -561,7 +561,7 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
       case "get_plan": {
         const { data: plan } = await ctx.db
           .from("courses")
-          .select("id, name, classes(name), subjects(name)")
+          .select("id, name, classes(name, grade), subjects(name)")
           .eq("id", args.plan_id)
           .eq("teacher_id", ctx.teacherId)
           .maybeSingle();
@@ -725,7 +725,7 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
       case "propose_lesson_create": {
         const { data: plan } = await ctx.db
           .from("courses")
-          .select("id, name, classes(name), subjects(name)")
+          .select("id, name, classes(name, grade), subjects(name)")
           .eq("id", args.plan_id)
           .eq("teacher_id", ctx.teacherId)
           .maybeSingle();
@@ -830,7 +830,7 @@ export async function runTool(name: string, rawArgs: string, ctx: ToolContext): 
             onLessonProposal: (p) => ctx.onProposal({ id: newId(), type: "lesson_draft", status: "pending", ...p }),
             onThematicPlanProposal: (p) => ctx.onProposal({ id: newId(), type: "thematic_plan", status: "pending", ...p }),
             loadPlan: async (id) => {
-              const { data } = await ctx.db.from("courses").select("id, name, classes(name), subjects(name)").eq("id", id).eq("teacher_id", ctx.teacherId).maybeSingle();
+              const { data } = await ctx.db.from("courses").select("id, name, classes(name, grade), subjects(name)").eq("id", id).eq("teacher_id", ctx.teacherId).maybeSingle();
               if (!data) throw new ToolError("Plán nenalezen.");
               return data;
             },

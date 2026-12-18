@@ -51,7 +51,7 @@ export function LessonConcepts({ lesson }: { lesson: LessonDetail }) {
     const { data, error } = await invokeAi<{ concepts: Concept[] }>("concepts", {
       body: {
         subject,
-        grade: gradeFromClassName(lesson.courses?.classes?.name),
+        grade: gradeFromClassName(lesson.courses?.classes),
         rvpCodes: lesson.rvp_outcome ? [lesson.rvp_outcome] : [],
         text: [lesson.title, lesson.topic, lesson.description, lesson.svp_outcome, lesson.goal?.title].filter(Boolean).join(" "),
       },

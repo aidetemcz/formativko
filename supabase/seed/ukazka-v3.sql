@@ -23,7 +23,7 @@ declare
   spec jsonb := $spec$
 [
   {
-    "class": "3.A (ukázka)", "subject": "Prvouka", "scale": "jctu", "topic": "Rostliny",
+    "class": "3.A (ukázka)", "grade": "zs-3", "subject": "Prvouka", "scale": "jctu", "topic": "Rostliny",
     "pupils": [
       {"first": "Adam", "last": "Bílý"},
       {"first": "Bára", "last": "Horáková"},
@@ -62,7 +62,7 @@ declare
     ]
   },
   {
-    "class": "7.B (ukázka)", "subject": "Matematika", "scale": "jctu", "topic": "Zlomky",
+    "class": "7.B (ukázka)", "grade": "zs-7", "subject": "Matematika", "scale": "jctu", "topic": "Zlomky",
     "pupils": [
       {"first": "Jakub", "last": "Beneš"},
       {"first": "Lucie", "last": "Čermáková"},
@@ -101,7 +101,7 @@ declare
     ]
   },
   {
-    "class": "2.G (ukázka)", "subject": "Biologie", "scale": "eduvia", "topic": "Buňka",
+    "class": "2.G (ukázka)", "grade": "ss-2", "subject": "Biologie", "scale": "eduvia", "topic": "Buňka",
     "pupils": [
       {"first": "Anna", "last": "Doležalová"},
       {"first": "David", "last": "Hájek"},
@@ -185,7 +185,7 @@ begin
     if v_subject is null then
       insert into public.subjects (teacher_id, name) values (t, c->>'subject') returning id into v_subject;
     end if;
-    insert into public.classes (teacher_id, name) values (t, c->>'class') returning id into v_class;
+    insert into public.classes (teacher_id, name, grade) values (t, c->>'class', c->>'grade') returning id into v_class;
     insert into public.courses (teacher_id, class_id, subject_id, name, school_year, period)
     values (t, v_class, v_subject, (c->>'subject') || ' ' || split_part(c->>'class', ' ', 1), '2026/27', 'celý rok')
     returning id into v_course;

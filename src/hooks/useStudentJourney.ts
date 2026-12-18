@@ -24,7 +24,7 @@ export function useStudentJourney(studentId: string | undefined) {
           ? supabase
               .from("lesson_classes")
               .select(
-                "class_id, taught_on, classes(name), lessons(id, title, month, topic, concept_ids, subjects(name), lesson_goals(educational_goals(title, pupil_text, mk_level, competences, evaluation_criteria(id, teacher_text, pupil_text, description, level_scale, position, sort_order))))",
+                "class_id, taught_on, classes(name, grade), lessons(id, title, month, topic, concept_ids, subjects(name), lesson_goals(educational_goals(title, pupil_text, mk_level, competences, evaluation_criteria(id, teacher_text, pupil_text, description, level_scale, position, sort_order))))",
               )
               .in("class_id", classIds)
               .eq("status", "taught")

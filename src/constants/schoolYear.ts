@@ -21,12 +21,58 @@ export function schoolMonthOf(date: Date): SchoolMonth {
   return map[m];
 }
 
-/** "7.B" → "7. ročník"; anything without a leading number stays as it is. */
-export function gradeFromClassName(className: string | null | undefined): string {
-  const name = (className ?? "").trim();
+// ─── Grades (classes.grade, teacher's decision 18. 12. 2026) ───────────────────
+
+export type GradeCode = `zs-${number}` | `gym-${number}` | `ss-${number}`;
+
+const GYM_NAMES = ["prima", "sekunda", "tercie", "kvarta", "kvinta", "sexta", "septima", "oktáva"];
+
+/** The grades a class can have, grouped as in the pickers. */
+export const GRADE_GROUPS: { label: string; grades: { code: string; label: string }[] }[] = [
+  { label: "Základní škola", grades: Array.from({ length: 9 }, (_, i) => ({ code: `zs-${i + 1}`, label: `${i + 1}. třída` })) },
+  {
+    label: "Víceleté gymnázium",
+    grades: GYM_NAMES.map((n, i) => ({ code: `gym-${i + 1}`, label: n.charAt(0).toUpperCase() + n.slice(1) })),
+  },
+  { label: "Střední škola", grades: Array.from({ length: 4 }, (_, i) => ({ code: `ss-${i + 1}`, label: `${i + 1}. ročník SŠ` })) },
+];
+
+/** "3. třída", "Prima", "2. ročník SŠ"; "" for an unknown code. */
+export function gradeLabel(code: string | null | undefined): string {
+  for (const g of GRADE_GROUPS) {
+    const hit = g.grades.find((x) => x.code === code);
+    if (hit) return g.label === "Základní škola" ? `${hit.label} ZŠ` : hit.label;
+  }
+  return "";
+}
+
+/**
+ * The grade as the prompts and the RVP lookup read it: "3. ročník ZŠ",
+ * "prima víceletého gymnázia (odpovídá 6. ročníku ZŠ)", "2. ročník SŠ".
+ */
+export function gradeForAi(code: string | null | undefined): string {
+  const m = (code ?? "").match(/^(zs|gym|ss)-(\d)$/);
+  if (!m) return "";
+  const n = Number(m[2]);
+  if (m[1] === "zs") return `${n}. ročník ZŠ`;
+  if (m[1] === "ss") return `${n}. ročník SŠ`;
+  const name = GYM_NAMES[n - 1];
+  return n <= 4 ? `${name} víceletého gymnázia (odpovídá ${n + 5}. ročníku ZŠ)` : `${name} víceletého gymnázia (odpovídá ${n - 4}. ročníku SŠ)`;
+}
+
+/**
+ * The grade of a class: from its `grade` when set, else read from the name
+ * ("7.B" → "7. ročník", also "Žlutá třída 3."); anything else stays as it is.
+ */
+export function gradeFromClassName(cls: string | { name?: string | null; grade?: string | null } | null | undefined): string {
+  if (cls && typeof cls === "object") {
+    const fromGrade = gradeForAi(cls.grade);
+    if (fromGrade) return fromGrade;
+  }
+  const name = (typeof cls === "string" ? cls : cls?.name ?? "").trim();
   // "3.A", "7 B", but also "Žlutá třída 3." (a number with a dot anywhere).
   const m = name.match(/^(\d{1,2})/) ?? name.match(/(?:^|\s)(\d{1,2})\.(?!\d)/);
-  return m ? `${m[1]}. ročník` : (className ?? "").trim();
+  return m ? `${m[1]}. ročník` : name;
 }
 
 /** The pupil's first name and the initial of the last name: "Adam B." */

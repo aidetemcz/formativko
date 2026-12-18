@@ -25,7 +25,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useArchiveClass, useClasses, useRemovePupilFromClass } from "@/hooks/useClasses";
+import { useArchiveClass, useClasses, useRemovePupilFromClass, useRenameClass } from "@/hooks/useClasses";
+import { GradeSelect } from "@/components/class/GradeSelect";
+import { gradeLabel } from "@/constants/schoolYear";
 import { useClassOverview, type ProofKind } from "@/hooks/useClassOverview";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { currentPeriod, schoolPeriods } from "@/constants/schoolYear";
@@ -60,6 +62,7 @@ export default function ClassDetail() {
   const editOpen = params.get("upravit") === "1";
   const setEditOpen = (o: boolean) => setParams(o ? { upravit: "1" } : {}, { replace: true });
   const archive = useArchiveClass();
+  const setGrade = useRenameClass();
   const removePupil = useRemovePupilFromClass();
   const { toast } = useToast();
   const [toRemove, setToRemove] = useState<{ id: string; name: string } | null>(null);
@@ -101,6 +104,27 @@ export default function ClassDetail() {
             </>
           }
         />
+
+        {cls && !cls.grade ? (
+          // Every class needs its grade (teacher's decision 18. 12. 2026); older ones are asked here.
+          <div className="mb-8 space-y-4 rounded-2xl border border-primary/60 p-6">
+            <div className="space-y-1">
+              <p className="font-medium">Doplňte ročník třídy</p>
+              <p className="text-sm text-muted-foreground">Podle něj Tiny vybírá výstupy z RVP a přizpůsobuje cíle i lekce věku žáků.</p>
+            </div>
+            <GradeSelect
+              value=""
+              onChange={(grade) =>
+                setGrade.mutate(
+                  { classId: cls.id, grade },
+                  { onSuccess: () => toast({ title: `Ročník uložen: ${gradeLabel(grade)}` }) },
+                )
+              }
+            />
+          </div>
+        ) : cls?.grade ? (
+          <p className="-mt-2 mb-6 text-sm text-muted-foreground">Ročník: {gradeLabel(cls.grade)}</p>
+        ) : null}
 
         {cls?.archived_at && (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/60 px-4 py-3 text-sm">

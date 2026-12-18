@@ -171,7 +171,7 @@ export default function LessonPlanWizard() {
   const cls = classes.find((c) => c.id === classId);
   const subject = subjects.find((s) => s.id === subjectId);
   useEffect(() => {
-    if (cls) setGrade(gradeFromClassName(cls.name));
+    if (cls) setGrade(gradeFromClassName(cls));
   }, [cls]);
 
   const chosenRows = useMemo(
