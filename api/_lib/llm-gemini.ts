@@ -193,7 +193,7 @@ export function toContents(messages: ChatMessage[]): { system: string; contents:
     else if (m.role === "user") push("user", { text: m.content });
     else if (m.role === "assistant") {
       if (m.content) push("model", { text: m.content });
-      for (const call of m.tool_calls ?? []) {
+      for (const [i, call] of (m.tool_calls ?? []).entries()) {
         names.set(call.id, call.function.name);
         let args: Record<string, unknown> = {};
         try {
@@ -203,7 +203,9 @@ export function toContents(messages: ChatMessage[]): { system: string; contents:
         }
         push("model", {
           functionCall: { id: call.id, name: call.function.name, args },
-          ...(call.signature ? { thoughtSignature: call.signature } : {}),
+          // The first call of a step must carry a signature; when none came back
+          // (an older turn, another provider), Google's documented placeholder skips the check.
+          ...(call.signature ? { thoughtSignature: call.signature } : i === 0 ? { thoughtSignature: "skip_thought_signature_validator" } : {}),
         });
       }
     } else if (m.role === "tool") {
@@ -249,6 +251,7 @@ export async function chatRound({
   const { system, contents } = toContents(messages);
   let text = "";
   const toolCalls: ToolCall[] = [];
+  let pendingSignature = "";
   const run = async (model: string) => {
     const stream = await ai.models.generateContentStream({
       model,
@@ -262,12 +265,17 @@ export async function chatRound({
           onText(part.text);
         }
         if (part.functionCall?.name) {
+          const signature = part.thoughtSignature || pendingSignature;
+          pendingSignature = "";
           toolCalls.push({
             id: part.functionCall.id || `call_${toolCalls.length + 1}`,
             name: part.functionCall.name,
             arguments: JSON.stringify(part.functionCall.args ?? {}),
-            ...(part.thoughtSignature ? { signature: part.thoughtSignature } : {}),
+            ...(signature ? { signature } : {}),
           });
+        } else if (part.thoughtSignature) {
+          // A signature may stream on its own part just before the call it belongs to.
+          pendingSignature = part.thoughtSignature;
         }
       }
     }

@@ -232,7 +232,7 @@ npm run test:watch   # Vitest watch mode
   offers "Obnovit stránku" above the field. `asistent_tematicky_plan`
   takes `hodin_celkem` ("10 lekcí") as well as `hodin_tydne`. Buddy's chat can
   run on its own model: `OPENAI_CHAT_MODEL` (else `OPENAI_MODEL`, default
-  gpt-4.1-mini), on Gemini `GEMINI_CHAT_MODEL` (else `GEMINI_MODEL`; a chat model the project or region does not have, 404, falls back to `GEMINI_MODEL`). When Tiny
+  gpt-4.1-mini), on Gemini `GEMINI_CHAT_MODEL` (else `GEMINI_MODEL`; a chat model the project or region does not have, 404, falls back to `GEMINI_MODEL`; each tool call's Gemini thought signature travels back with it — `buddy-chat` keeps `signature` on `tool_calls` — and a call with none gets Google's placeholder `skip_thought_signature_validator`). When Tiny
   calls a tool of another skill (`skillForTool` in `skills.ts`: the advisor
   drafting a lesson → `lekce`), the stream sends a `skill` event and the
   field's chip switches, popping in anew. The Didaktický rádce answers "how to

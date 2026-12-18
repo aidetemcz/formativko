@@ -152,7 +152,13 @@ export default webHandler(async (req: Request): Promise<Response> => {
             messages.push({
               role: "assistant",
               content: answer.text || null,
-              tool_calls: answer.toolCalls.map((c) => ({ id: c.id, type: "function", function: { name: c.name, arguments: c.arguments } })),
+              // Gemini's thought signature must travel back with each call, or the next round is refused (400).
+              tool_calls: answer.toolCalls.map((c) => ({
+                id: c.id,
+                type: "function",
+                function: { name: c.name, arguments: c.arguments },
+                ...(c.signature ? { signature: c.signature } : {}),
+              })),
             });
             for (const call of answer.toolCalls) {
               send({ type: "tool", name: call.name });
