@@ -273,7 +273,7 @@ export function ProposalCard({
         <div className="flex flex-wrap items-center gap-2">
           {proposal.status === "saved" ? (
             <span className="flex items-center gap-1.5 text-sm">
-              <Check className="h-4 w-4" /> Lekce uložena.
+              <Check className="h-4 w-4" /> {proposal.lesson_id ? "Průběh uložen do lekce." : "Lekce uložena."}
             </span>
           ) : proposal.status !== "pending" ? (
             <span className="text-sm text-muted-foreground">Zahozeno</span>
@@ -284,9 +284,9 @@ export function ProposalCard({
               {/* Violet, in the answer's text size, so it does not outshine the text. */}
               <Button variant="secondary" onClick={onSave} disabled={saving} className="text-[0.9375rem]">
                 {saving ? <Loader2 className="animate-spin" /> : <Check />}
-                {savingStep || "Uložit jako lekci"}
+                {savingStep || (proposal.lesson_id ? "Uložit do lekce" : "Uložit jako lekci")}
               </Button>
-              {savingStep && <span className="text-sm text-muted-foreground">Doplňuji výstup z RVP, cíl, kritérium a individualizaci. Chvíli to potrvá.</span>}
+              {savingStep && !proposal.lesson_id && <span className="text-sm text-muted-foreground">Doplňuji výstup z RVP, cíl, kritérium a individualizaci. Chvíli to potrvá.</span>}
             </>
           )}
         </div>

@@ -9,7 +9,9 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { invokeAi } from "@/lib/ai";
-import { useSaveLessonGoal, useUpdateLessonInfo, type LessonDetail } from "@/hooks/usePlanLessons";
+import { lessonScale, saveLessonCriteria, useSaveLessonGoal, useUpdateLessonInfo, type LessonDetail } from "@/hooks/usePlanLessons";
+import { useProfile } from "@/hooks/useProfile";
+import { useQueryClient } from "@tanstack/react-query";
 import { gradeFromClassName } from "@/constants/schoolYear";
 import {
   EMPTY_GOAL_DETAILS,
@@ -115,6 +117,9 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
   const { toast } = useToast();
   const saveGoal = useSaveLessonGoal();
   const updateLesson = useUpdateLessonInfo();
+  const queryClient = useQueryClient();
+  const { scale: teacherScale } = useProfile();
+  const [criterionBusy, setCriterionBusy] = useState(false);
   const goal = lesson.goal;
   const subject = lesson.courses?.subjects?.name;
   const grade = gradeFromClassName(lesson.courses?.classes?.name);
@@ -183,13 +188,55 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
       return;
     }
     try {
-      await saveGoal.mutateAsync({ lesson, goalId: goal?.id ?? null, teacher: next.teacher.trim(), pupil: next.pupil.trim(), details: next.details });
+      const goalId = await saveGoal.mutateAsync({ lesson, goalId: goal?.id ?? null, teacher: next.teacher.trim(), pupil: next.pupil.trim(), details: next.details });
       setVariants([]);
       setCheck(null);
       setEditing(false);
       toast({ title: "Cíl uložen" });
+      if (lesson.criteria.length === 0) await writeCriterion(goalId, next.teacher.trim(), next.details);
     } catch (e) {
       toast({ title: "Cíl se nepodařilo uložit", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
+    }
+  };
+
+  /**
+   * The lesson's criterion with its scale, written from the goal and its
+   * "Kritérium hodnocení" (teacher's decision 18. 12. 2026: the teacher no
+   * longer edits criteria; prints, levels and individualizations still hang
+   * on this one criterion, and each pupil's version comes from their needs).
+   */
+  const writeCriterion = async (goalId: string, teacherGoal: string, d: GoalDetails) => {
+    setCriterionBusy(true);
+    const levelScale = lessonScale(lesson.criteria, teacherScale);
+    const { data, error } = await invokeAi<{ criteria?: { teacher: string; pupil: string; scale: Record<string, string>; svp_variants?: unknown[] }[] }>(
+      "generate-criteria",
+      {
+        body: {
+          goal: teacherGoal,
+          level: d.mk_level,
+          process: d.mk_process,
+          dimension: d.mk_dimension,
+          successCriterion: d.success_criterion,
+          scale: levelScale,
+          grade,
+          subject,
+        },
+      },
+    );
+    const criterion = (data?.criteria ?? []).find((c) => c.teacher?.trim());
+    try {
+      if (error || !criterion) throw new Error(error?.message ?? "Tiny kritérium nenapsal.");
+      await saveLessonCriteria({
+        goalId,
+        existingIds: [],
+        levelScale,
+        criteria: [{ teacher: criterion.teacher, pupil: criterion.pupil, scale: criterion.scale, svp_variants: (criterion.svp_variants ?? []) as never }],
+      });
+      queryClient.invalidateQueries({ queryKey: ["lesson_detail", lesson.id] });
+    } catch (e) {
+      toast({ title: "Škálu ke kritériu se nepodařilo připravit", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
+    } finally {
+      setCriterionBusy(false);
     }
   };
 
@@ -230,7 +277,7 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
         </div>
         {goal.success_criterion && (
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Kritérium splnění</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Kritérium hodnocení</p>
             <p className="mt-1 text-sm">{goal.success_criterion}</p>
           </div>
         )}
@@ -251,6 +298,17 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
                 {c.name}
               </Badge>
             ))}
+          </div>
+        )}
+        {lesson.criteria.length === 0 && (
+          <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+            {criterionBusy ? "Připravuji škálu ke kritériu hodnocení…" : "Ke kritériu hodnocení zatím chybí škála pro arch, propustky a úrovně žáků."}
+            {!criterionBusy && (
+              <Button size="sm" variant="outline" onClick={() => writeCriterion(goal.id, goal.title, goal)}>
+                <Sparkles />
+                Připravit škálu
+              </Button>
+            )}
           </div>
         )}
         {check && <GoalCheckResult check={check} onUse={useSuggestion} />}
@@ -328,7 +386,7 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
                 <TaxonomyChip level={v.level} process={v.process} dimension={v.dimension} />
               </span>
               <span className="mt-1 block text-muted-foreground">{v.pupil}</span>
-              {v.success_criterion && <span className="mt-1 block text-xs text-muted-foreground">Kritérium splnění: {v.success_criterion}</span>}
+              {v.success_criterion && <span className="mt-1 block text-xs text-muted-foreground">Kritérium hodnocení: {v.success_criterion}</span>}
               {v.why && <span className="mt-1 block text-xs text-muted-foreground">{v.why}</span>}
             </button>
           ))}

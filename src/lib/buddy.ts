@@ -75,6 +75,9 @@ export type Proposal =
       type: "lesson_draft";
       status: ProposalStatus;
       summary: string;
+      /** Set when the course was asked for from an existing lesson: saving fills that lesson's course. */
+      lesson_id?: string | null;
+      lesson_title?: string;
       plan_id: string | null;
       plan_name: string;
       lesson: {

@@ -390,6 +390,17 @@ export function useSaveProposal() {
       } else if (proposal.type === "lesson_create") {
         lessonId = await createLessonFromSnapshot(user!.id, proposal.plan_id, proposal.after, proposal.summary);
         if (proposal.flow) await saveLessonFlow(lessonId, proposal.flow);
+      } else if (proposal.type === "lesson_draft" && proposal.lesson_id) {
+        // The course for an existing lesson (its page's "Navrhnout průběh hodiny"): goal and criterion stay.
+        if (!proposal.design) throw new Error("Tento starší návrh už uložit nejde. Požádejte Tinyho o nový.");
+        onStep?.("Ukládám průběh do lekce…");
+        await saveLessonFlow(proposal.lesson_id, flowFromDesign(proposal.design, proposal.lesson.minutes));
+        const { error } = await supabase
+          .from("lessons")
+          .update({ planned_activities: designAsText(proposal.design) })
+          .eq("id", proposal.lesson_id);
+        if (error) throw error;
+        lessonId = proposal.lesson_id;
       } else if (proposal.type === "lesson_draft") {
         const saved = await saveLessonDraft(user!.id, proposal, onStep);
         lessonId = saved.lessonId;

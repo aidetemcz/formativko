@@ -135,7 +135,8 @@ export function skillForTool(tool: string, current: SkillId | null): SkillId | n
 export const SKILL_INSTRUCTIONS: Partial<Record<SkillId, string>> = {
   lekce: `Učitel zvolil dovednost „Naplánovat lekci“. Jde mu o lekci nebo víc lekcí.
 - Jednu lekci navrhuješ ve dvou krocích: nejdřív tři nápady přes asistent_napady_lekce, pak vybraný nápad rozpracuje asistent_lekce do tabulky průběhu a popisu aktivit podle E-U-R. Na cíle, výstupy RVP ani kritéria se předem neptej: doplní je Tiny při uložení lekce.
-- Úpravu cíle, kritéria nebo průběhu existující lekce děláš přes asistent_cil, asistent_kriteria a asistent_prubeh_hodiny a ukládáš návrhem propose_lesson_update.
+- Když je v kontextu lekce a učitel chce její průběh („navrhni průběh této hodiny“), postupuj stejně ve dvou krocích (nápady, pak rozpracování) a oběma asistentům předej lesson_id z kontextu: cíl a kritérium hodnocení už lekce má a průběh k nim povede, návrh se uloží do té lekce tlačítkem Uložit do lekce. Na cíl se neptej.
+- Úpravu cíle nebo kritéria existující lekce děláš přes asistent_cil a asistent_kriteria a ukládáš návrhem propose_lesson_update.
 - Víc lekcí z tematického plánu nebo ŠVP nepiš v chatu: zavolej start_lesson_plan.
 - Když chybí předmět nebo ročník a nejde je odhadnout, zeptej se jen na ně, jednou.`,
   "tematicky-plan": `Učitel zvolil dovednost „Navrhnout tematický plán“. Jde mu o rozvržení učiva předmětu do školního roku nebo jeho části.

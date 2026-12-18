@@ -341,7 +341,7 @@ function byPosition<T extends { position: number | null; sort_order: number }>(a
 }
 
 const LESSON_SELECT =
-  "id, title, topic, description, month, hours, status, planned_activities, rvp_outcome, course_id, class_id, courses(id, name, classes(name), subjects(name)), lesson_classes(status, classes(name)), lesson_goals(educational_goals(id, title, pupil_text, evaluation_criteria(id, teacher_text, pupil_text, description, scale, level_scale, position, sort_order)))";
+  "id, title, topic, description, month, hours, status, planned_activities, rvp_outcome, course_id, class_id, courses(id, name, classes(name), subjects(name)), lesson_classes(status, classes(name)), lesson_goals(educational_goals(id, title, pupil_text, success_criterion, evaluation_criteria(id, teacher_text, pupil_text, description, scale, level_scale, position, sort_order)))";
 
 async function loadLesson(ctx: ToolContext, lessonId: string): Promise<Row> {
   const { data } = await ctx.db.from("lessons").select(LESSON_SELECT).eq("id", lessonId).eq("teacher_id", ctx.teacherId).maybeSingle();

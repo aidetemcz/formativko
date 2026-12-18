@@ -8,7 +8,7 @@ import { HitList } from "@/components/buddy/HitList";
 import { ProposalCard } from "@/components/buddy/ProposalCard";
 import { PlanAttachmentCard } from "@/components/buddy/PlanAttachment";
 import { SkillMenu } from "@/components/buddy/SkillMenu";
-import { SKILLS, parseSkill, type SkillId } from "@/lib/skills";
+import { SKILLS, parseSkill, withSkill, type SkillId } from "@/lib/skills";
 import { usePlanAttachment } from "@/hooks/usePlanAttachment";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -147,6 +147,18 @@ export default function Uvod() {
 
   const plan = usePlanAttachment();
   const send = (text: string) => chat.send(text, conversationId, conversationId ? null : context);
+
+  // A page can open Tiny with a skill and a first message (the lesson's
+  // "Navrhnout průběh hodiny"): the conversation starts at once, as if typed.
+  const started = useRef(false);
+  useEffect(() => {
+    const state = location.state as { buddyContext?: BuddyContext; buddySkill?: SkillId; buddyStart?: string } | null;
+    if (started.current || conversationId || !state?.buddyStart) return;
+    started.current = true;
+    if (state.buddySkill) setSkill(state.buddySkill);
+    chat.send(withSkill(state.buddySkill ?? null, state.buddyStart), null, state.buddyContext ?? null);
+    navigate(".", { replace: true, state: null });
+  }, [location.state, conversationId, chat, navigate]);
 
   const save = async (messageId: string | null, proposal: Proposal) => {
     setSavingId(proposal.id);

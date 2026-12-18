@@ -87,6 +87,9 @@ export interface ThematicPlanProposal {
  * when the teacher saves it (teacher's decision 9. 12. 2026).
  */
 export interface LessonDraftProposal {
+  /** The lesson the course is for (the lesson page's "Navrhnout průběh hodiny"); saving fills its course instead of creating a lesson. */
+  lesson_id?: string | null;
+  lesson_title?: string;
   plan_id: string | null;
   plan_name: string;
   summary: string;
@@ -127,6 +130,7 @@ export const ASSISTANT_TOOLS: ToolDefinition[] = [
       rocnik: nullableStr,
       minuty: { type: "integer", enum: [45, 90] },
       uz_navrzene: { type: "array", items: str, description: "Názvy nápadů, které už učitel v tomto rozhovoru viděl (když chce další)." },
+      lesson_id: { ...nullableStr, description: "Existující lekce z kontextu, ke které se průběh navrhuje; doplní předmět, ročník a schválený cíl. Jinak null." },
     },
   ),
   tool(
@@ -137,6 +141,7 @@ export const ASSISTANT_TOOLS: ToolDefinition[] = [
       zadani: { ...nullableStr, description: "Co učitel původně napsal." },
       upravy: { ...nullableStr, description: "Úpravy, které učitel chce oproti předchozímu návrhu; jinak null." },
       plan_id: { ...nullableStr, description: "Tematický plán třídy z list_plans, když učitel jmenoval třídu a předmět. Jinak null (lekce se uloží do knihovny)." },
+      lesson_id: { ...nullableStr, description: "Existující lekce z kontextu, pro kterou se navrhuje průběh; návrh se pak uloží do ní (tlačítko Uložit do lekce). Jinak null." },
       predmet: nullableStr,
       rocnik: nullableStr,
       minuty: { type: "integer", enum: [45, 90] },
@@ -232,6 +237,7 @@ function lessonFacts(lesson: Row) {
     rvp: lesson.rvp_outcome ?? "",
     title: lesson.title as string,
     goal: goal?.title ?? "",
+    successCriterion: goal?.success_criterion ?? "",
     criteria: [...(goal?.evaluation_criteria ?? [])].sort(byPosition) as Row[],
   };
 }
@@ -256,14 +262,23 @@ function goalVariants(out: GoalOutput) {
 }
 
 /** Ideas first (teacher's decision 9. 12. 2026): three lessons to pick from, nothing formal yet. */
-async function lessonIdeas(args: Row) {
-  const request = String(args.zadani ?? "").trim();
+/** The approved goal and evaluation criterion of an existing lesson, for the prompts. */
+function approvedGoal(facts: ReturnType<typeof lessonFacts> | null): string {
+  if (!facts?.goal) return "";
+  return [`Cíl: ${facts.goal}`, facts.successCriterion ? `Kritérium hodnocení: ${facts.successCriterion}` : ""].filter(Boolean).join("\n");
+}
+
+async function lessonIdeas(args: Row, h: AssistantHelpers) {
+  const lesson = args.lesson_id ? await h.loadLesson(String(args.lesson_id)) : null;
+  const facts = lesson ? lessonFacts(lesson) : null;
+  const request = String(args.zadani ?? "").trim() || (facts ? `Průběh hodiny k lekci ${facts.title}` : "");
   if (!request) throw new AssistantError("Chybí, co chce učitel učit.");
   const minutes = args.minuty === 90 ? 90 : 45;
   const { system, user } = lessonIdeasPrompt({
-    request,
-    subject: String(args.predmet ?? ""),
-    grade: String(args.rocnik ?? ""),
+    request: facts ? `${request}\nLekce: ${facts.title}${lesson?.description ? ` – ${lesson.description}` : ""}` : request,
+    subject: String(args.predmet ?? "") || facts?.subject || "",
+    grade: String(args.rocnik ?? "") || facts?.grade || "",
+    goal: approvedGoal(facts),
     minutes,
     avoid: (Array.isArray(args.uz_navrzene) ? args.uz_navrzene : []).map(String).filter(Boolean),
   });
@@ -286,9 +301,13 @@ async function lessonIdeas(args: Row) {
 async function designLesson(args: Row, h: AssistantHelpers) {
   const idea = String(args.napad ?? "").trim();
   if (!idea) throw new AssistantError("Chybí nápad, který se má rozpracovat.");
-  const plan = args.plan_id ? await h.loadPlan(String(args.plan_id)) : null;
-  const subject = String(args.predmet ?? "") || plan?.subjects?.name || "";
-  const grade = String(args.rocnik ?? "") ? gradeFromClassName(String(args.rocnik)) || String(args.rocnik) : gradeFromClassName(plan?.classes?.name);
+  const target = args.lesson_id ? await h.loadLesson(String(args.lesson_id)) : null;
+  const facts = target ? lessonFacts(target) : null;
+  const plan = !target && args.plan_id ? await h.loadPlan(String(args.plan_id)) : null;
+  const subject = String(args.predmet ?? "") || facts?.subject || plan?.subjects?.name || "";
+  const grade = String(args.rocnik ?? "")
+    ? gradeFromClassName(String(args.rocnik)) || String(args.rocnik)
+    : facts?.grade || gradeFromClassName(plan?.classes?.name);
   const minutes = args.minuty === 90 ? 90 : 45;
   const { system, user } = lessonDesignPrompt({
     idea,
@@ -297,11 +316,32 @@ async function designLesson(args: Row, h: AssistantHelpers) {
     grade,
     minutes,
     changes: String(args.upravy ?? ""),
+    goal: approvedGoal(facts),
   });
   const design = cleanLessonDesign(await structuredCompletion<LessonDesignOutput>({ system, user, schema: LESSON_DESIGN_SCHEMA }), minutes);
   if (!design.phases.length) throw new AssistantError("Lekci se nepodařilo rozpracovat.");
-  const title = design.title || idea.split(/[.:\n]/)[0].slice(0, 80);
+  const title = facts?.title || design.title || idea.split(/[.:\n]/)[0].slice(0, 80);
   const scale = await h.teacherScale();
+  if (target) {
+    h.onLessonProposal({
+      lesson_id: String(target.id),
+      lesson_title: facts!.title,
+      plan_id: target.course_id ?? null,
+      plan_name: target.courses?.name ?? "",
+      summary: `Průběh hodiny: ${title}`,
+      lesson: { title, topic: design.topic, subject_name: subject, grade, minutes, level_scale: scale },
+      design: { ...design, title },
+    });
+    return {
+      asistent: "Asistent pro návrh lekce",
+      zobrazeni:
+        "Pod tvou odpovědí se učiteli ukáže celý průběh: tabulka, popis aktivit podle E-U-R, příprava, úpravy pro různé žáky a tlačítko Uložit do lekce. Nic z toho v textu neopakuj.",
+      jak_odpovedet: `Napiš jen dvě až tři věty: jednou větou nosný nápad hodiny a jednou větou, že tlačítkem Uložit do lekce se průběh uloží do lekce ${facts!.title} (cíl a kritérium zůstanou, jak je učitel schválil). Nabídni, že cokoli upravíš. Nepiš tabulku, cíl ani kritéria.`,
+      nazev: title,
+      prehled: design.overview,
+      faze: design.phases.map((p) => `${p.name} (${p.minutes} min)`),
+    };
+  }
   h.onLessonProposal({
     plan_id: plan?.id ?? null,
     plan_name: plan?.name ?? "Knihovna lekcí",
@@ -325,7 +365,7 @@ async function designLesson(args: Row, h: AssistantHelpers) {
 
 export async function runAssistantTool(name: string, args: Row, h: AssistantHelpers): Promise<unknown> {
   if (name === "asistent_lekce") return designLesson(args, h);
-  if (name === "asistent_napady_lekce") return lessonIdeas(args);
+  if (name === "asistent_napady_lekce") return lessonIdeas(args, h);
   const lesson = args.lesson_id ? await h.loadLesson(args.lesson_id) : null;
   const facts = lesson ? lessonFacts(lesson) : null;
   const subject = String(args.predmet ?? "") || facts?.subject || "";

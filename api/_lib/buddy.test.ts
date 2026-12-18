@@ -575,6 +575,27 @@ describe("formative loop in the chat", () => {
     expect(result).not.toHaveProperty("cil");
   });
 
+  it("works out the course of an existing lesson towards its approved goal and saves it into that lesson", async () => {
+    tables.profiles = [{ pedagogical_model: "vysvedceni_jinak" }];
+    tables.lessons = [{ ...LESSON, course_id: "c1", lesson_goals: [{ educational_goals: { ...LESSON.lesson_goals[0].educational_goals, success_criterion: "Ukáže a pojmenuje tři části." } }] }];
+    structured.navrh_lekce = {
+      title: "Jiný název", topic: "rostliny", overview: "Žáci skládají rostlinu.", develops: "", social_form: "dvojice",
+      materials: [], preparation: [],
+      phases: [{ eur: "uvedomeni", name: "Skládačka", minutes: 45, teacher: "Rozdá části.", pupils: "Skládají.", description: "", steps: [], prompts: [] }],
+      faster: [], support: [], tips: [],
+    };
+    const proposals: Record<string, unknown>[] = [];
+    const result = await run(
+      "asistent_lekce",
+      { napad: "Skládačka rostliny", zadani: null, upravy: null, plan_id: null, lesson_id: "l1", predmet: null, rocnik: null, minuty: 45 },
+      proposals as never,
+    );
+    expect(requests[0].messages[1].content).toContain("Žák pojmenuje části rostliny.");
+    expect(requests[0].messages[1].content).toContain("Kritérium hodnocení: Ukáže a pojmenuje tři části.");
+    expect(proposals[0]).toMatchObject({ type: "lesson_draft", lesson_id: "l1", lesson_title: "Části rostliny", lesson: { title: "Části rostliny", subject_name: "Prvouka" } });
+    expect(result.jak_odpovedet).toContain("Uložit do lekce");
+  });
+
   it("tells Tiny that a short yes means doing what it offered, without repeating itself", async () => {
     const { buddySystemPrompt } = await import("./buddy.js");
     const prompt = buddySystemPrompt(null, new Date("2026-12-11"));
