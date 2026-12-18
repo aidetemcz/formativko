@@ -18,6 +18,23 @@ function deps(over: Partial<GenerationDeps> = {}): GenerationDeps {
 }
 
 describe("generateLessonContent", () => {
+  it("picks an RVP outcome for a lesson without one and saves it", async () => {
+    const saveRvp = vi.fn(async () => {});
+    const d = deps({
+      saveRvp,
+      invoke: vi.fn(async (name) =>
+        name === "formulate-goal"
+          ? { data: { goals: [{ teacher: "Cíl", pupil: "Pojmenuji", level: 1 }], rvpOutcome: "PRV-1 Pojmenuje části rostlin." }, error: null }
+          : { data: { criteria: [{ teacher: "K1", pupil: "P1", scale: {}, svp_variants: [] }] }, error: null },
+      ),
+    });
+    await generateLessonContent({ ...lesson, rvp_outcome: null }, ctx, d);
+    expect(d.invoke).toHaveBeenNthCalledWith(1, "formulate-goal", {
+      body: expect.objectContaining({ pickRvp: true, rvpContext: "Části rostliny\nPozorujeme rostlinu." }),
+    });
+    expect(saveRvp).toHaveBeenCalledWith("l1", "PRV-1 Pojmenuje části rostlin.");
+  });
+
   it("asks for the goal from the lesson, then criteria from the goal, and saves both", async () => {
     const d = deps();
     await generateLessonContent(lesson, ctx, d);

@@ -76,10 +76,15 @@ export default webHandler(async (req: Request): Promise<Response> => {
       pickedOutcome = await pickRvp(lesson);
       body.rvpOutcome = pickedOutcome;
       body.context = `Lekce, ke které se cíl píše (činnosti patří do kontextu učení, ne do formulace cíle):\n${lesson}`;
-    } else if (body.pickRvp && !field(body.rvpOutcome) && field(body.context, 9000)) {
-      // The goal editor left the outcome empty: Tiny picks it from RVP
-      // (teacher's decision 18. 12. 2026); a failed pick only leaves it empty.
-      pickedOutcome = await pickRvp(field(body.context, 9000)).catch(() => "");
+    } else if (body.mode === "rvp") {
+      // Only the outcome, for lessons that already have a goal (the plan's "Doplnit výstupy z RVP").
+      const lesson = field(body.lesson, 8000);
+      if (!lesson) throw new BadRequest("Chybí popis lekce.");
+      return json({ rvpOutcome: await pickRvp(lesson) });
+    } else if (body.pickRvp && !field(body.rvpOutcome) && (field(body.rvpContext, 8000) || field(body.context, 9000))) {
+      // The outcome was left empty (goal editor, lessons from a plan): Tiny picks it
+      // from RVP (teacher's decision 18. 12. 2026); a failed pick only leaves it empty.
+      pickedOutcome = await pickRvp(field(body.rvpContext, 8000) || field(body.context, 9000)).catch(() => "");
       body.rvpOutcome = pickedOutcome;
     }
 

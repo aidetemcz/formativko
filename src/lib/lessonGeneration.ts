@@ -59,6 +59,8 @@ export interface GenerationDeps {
   saveConcepts?: (lessonId: string, conceptIds: string[]) => Promise<void>;
   /** The course of the lesson (prompt 06); skipped when absent. */
   saveFlow?: (lessonId: string, flow: LessonFlow) => Promise<void>;
+  /** The RVP ZV 2025 outcome Tiny picked for a lesson that had none; without it no outcome is picked. */
+  saveRvp?: (lessonId: string, outcome: string) => Promise<void>;
 }
 
 /** Concept chosen for a lesson, with the text the prompts get. */
@@ -123,9 +125,14 @@ export async function generateLessonContent(
       rvpOutcome: lesson.rvp_outcome ?? "",
       subject: ctx.subject,
       grade: ctx.grade,
+      // A lesson without an outcome gets one picked from RVP ZV 2025 (teacher's decision 18. 12. 2026).
+      ...(deps.saveRvp && !lesson.rvp_outcome?.trim()
+        ? { pickRvp: true, rvpContext: lessonRvpText(lesson) }
+        : {}),
     },
   });
   if (goalRes.error) throw goalRes.error;
+  if (deps.saveRvp && goalRes.data?.rvpOutcome && !lesson.rvp_outcome?.trim()) await deps.saveRvp(lesson.id, goalRes.data.rvpOutcome);
   const goal: GoalVariant | undefined = goalRes.data?.goals?.[0];
   if (!goal?.teacher) throw new Error("AI nevrátila cíl.");
   const goalId = await deps.saveGoal(lesson.id, goal);
@@ -171,6 +178,13 @@ export async function generateLessonContent(
     if (flowRes.data?.flow) await deps.saveFlow(lesson.id, flowRes.data.flow as LessonFlow);
   }
   return { level: goal.level ?? null };
+}
+
+/** What the RVP pick reads about a lesson. */
+export function lessonRvpText(lesson: { title: string; description?: string | null; topic?: string; svp_outcome?: string }): string {
+  return [lesson.title, lesson.description, lesson.topic ? `Téma: ${lesson.topic}` : "", lesson.svp_outcome ? `Výstup ŠVP: ${lesson.svp_outcome}` : ""]
+    .filter(Boolean)
+    .join("\n");
 }
 
 /**

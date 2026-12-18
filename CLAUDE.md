@@ -547,7 +547,10 @@ npm run test:watch   # Vitest watch mode
   file already on the plan, tab "Nahrané soubory", or pasted text or a new
   upload; the lessons it adds get their goal, criterion and context ideas
   right away through `onImported` → `generateFor`, teacher's decision
-  18. 12. 2026) and "Doplnit cíle a kritéria" for lessons without a goal, and
+  18. 12. 2026; a lesson without an RVP outcome gets one picked from RVP ZV
+  2025 with its goal — `generateLessonContent` `saveRvp`, `formulate-goal`
+  `pickRvp` + `rvpContext` — and lessons that have a goal but no outcome
+  get "Doplnit výstupy z RVP", `formulate-goal` `mode: "rvp"`) and "Doplnit cíle a kritéria" for lessons without a goal, and
   "Doprovodné materiály": Kniha pokroku and Mapa učebního pokroku, enabled
   once the plan has lessons) lists them by month, `/lekce/:id` (layout of 7. 12. 2026, designed on a Claude Design canvas:
   title, pupil goal and chips; "Průběh hodiny" as in the chat's write-up —
