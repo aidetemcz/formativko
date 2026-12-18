@@ -17,5 +17,7 @@ describe("school year", () => {
   it("reads the grade from a class name", () => {
     expect(gradeFromClassName("7.B")).toBe("7. ročník");
     expect(gradeFromClassName("Prima")).toBe("Prima");
+    expect(gradeFromClassName("Žlutá třída 3.")).toBe("3. ročník");
+    expect(gradeFromClassName("Třída 2.0")).toBe("Třída 2.0");
   });
 });

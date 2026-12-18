@@ -199,7 +199,10 @@ export default function PlanDetail() {
         position: lessons.length + 1,
       });
       setOpen(false);
-      navigate(`/lekce/${lesson.id}`);
+      // A new lesson gets its goal, criterion, context ideas and RVP outcome
+      // like lessons from a file (teacher's decision 18. 12. 2026); the row shows the progress.
+      toast({ title: "Lekce přidána", description: "Tiny jí teď píše cíl, kritérium hodnocení a výstup z RVP. Hotovou otevřete kliknutím." });
+      generateFor([{ id: lesson.id, title: title.trim(), description: description.trim(), rvp_outcome: null, class_id: course.class_id ?? null }]);
     } catch (e) {
       toast({ title: "Lekci se nepodařilo vytvořit", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
     }
