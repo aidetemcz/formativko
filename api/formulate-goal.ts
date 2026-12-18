@@ -57,20 +57,30 @@ export default webHandler(async (req: Request): Promise<Response> => {
       });
     }
 
+    // The RVP ZV 2025 outcome the lesson moves pupils towards, verbatim with
+    // its code, or "" when the subject has no outcomes or none fits.
+    const pickRvp = async (lesson: string) => {
+      const found = await searchRvp({ subject: subject || null, stage: rvpStageOf(grade), limit: 120 }).catch(() => null);
+      if (!found?.subject || !found.outcomes.length) return "";
+      const { system, user } = rvpPickPrompt({ lesson, subject: found.subject.name, grade, outcomes: found.outcomes });
+      const pick = await structuredCompletion<RvpPickOutput>({ system, user, schema: RVP_PICK_SCHEMA, temperature: 0.2 });
+      const outcome = found.outcomes.find((o) => o.code === (pick.code ?? "").trim());
+      return outcome ? `${outcome.code} ${outcome.text}` : "";
+    };
+
     // The outcome for a lesson worked out from an idea (teacher's decision 9. 12. 2026).
     let pickedOutcome = "";
     if (body.mode === "lesson") {
       const lesson = field(body.lesson, 8000);
       if (!lesson) throw new BadRequest("Chybí popis lekce.");
-      const found = await searchRvp({ subject: subject || null, stage: rvpStageOf(grade), limit: 120 }).catch(() => null);
-      if (found?.subject && found.outcomes.length) {
-        const { system, user } = rvpPickPrompt({ lesson, subject: found.subject.name, grade, outcomes: found.outcomes });
-        const pick = await structuredCompletion<RvpPickOutput>({ system, user, schema: RVP_PICK_SCHEMA, temperature: 0.2 });
-        const outcome = found.outcomes.find((o) => o.code === (pick.code ?? "").trim());
-        if (outcome) pickedOutcome = `${outcome.code} ${outcome.text}`;
-      }
+      pickedOutcome = await pickRvp(lesson);
       body.rvpOutcome = pickedOutcome;
       body.context = `Lekce, ke které se cíl píše (činnosti patří do kontextu učení, ne do formulace cíle):\n${lesson}`;
+    } else if (body.pickRvp && !field(body.rvpOutcome) && field(body.context, 9000)) {
+      // The goal editor left the outcome empty: Tiny picks it from RVP
+      // (teacher's decision 18. 12. 2026); a failed pick only leaves it empty.
+      pickedOutcome = await pickRvp(field(body.context, 9000)).catch(() => "");
+      body.rvpOutcome = pickedOutcome;
     }
 
     const level = Number(body.level);

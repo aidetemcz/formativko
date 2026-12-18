@@ -5,11 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { invokeAi } from "@/lib/ai";
-import { useSaveLessonGoal, type LessonDetail } from "@/hooks/usePlanLessons";
+import { useSaveLessonGoal, useUpdateLessonInfo, type LessonDetail } from "@/hooks/usePlanLessons";
 import { gradeFromClassName } from "@/constants/schoolYear";
 import {
   EMPTY_GOAL_DETAILS,
@@ -42,8 +43,6 @@ interface GoalCheck {
   suggestions: { teacher: string; pupil: string; level: number | null; process: string | null; dimension: string | null }[];
   note: string;
 }
-
-const ANY = "any";
 
 /** "Úroveň 3 · porovnávání · deklarativní znalosti" with what the level means. */
 export function TaxonomyChip({ level, process, dimension, estimate }: { level: number | null; process: string | null; dimension: string | null; estimate?: boolean }) {
@@ -116,6 +115,7 @@ function GoalCheckResult({ check, onUse }: { check: GoalCheck; onUse: (s: GoalCh
 export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
   const { toast } = useToast();
   const saveGoal = useSaveLessonGoal();
+  const updateLesson = useUpdateLessonInfo();
   const goal = lesson.goal;
   const subject = lesson.courses?.subjects?.name;
   const grade = gradeFromClassName(lesson.courses?.classes?.name);
@@ -127,7 +127,8 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
   const [context, setContext] = useState(lesson.description || lesson.title);
   const [rvpOutcome, setRvpOutcome] = useState(lesson.rvp_outcome ?? "");
   const [competences, setCompetences] = useState("");
-  const [level, setLevel] = useState(ANY);
+  const [levelMode, setLevelMode] = useState<"tiny" | "own">("tiny");
+  const [level, setLevel] = useState("3");
   const [variants, setVariants] = useState<GoalVariant[]>([]);
   const [check, setCheck] = useState<GoalCheck | null>(null);
   const [asking, setAsking] = useState(false);
@@ -143,8 +144,8 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
 
   const suggest = async () => {
     setAsking(true);
-    const { data, error } = await invokeAi<{ goals: GoalVariant[] }>("formulate-goal", {
-      body: { context, rvpOutcome, competences, subject, grade, level: level === ANY ? null : Number(level) },
+    const { data, error } = await invokeAi<{ goals: GoalVariant[]; rvpOutcome?: string }>("formulate-goal", {
+      body: { context, rvpOutcome, competences, subject, grade, level: levelMode === "own" ? Number(level) : null, pickRvp: true },
     });
     setAsking(false);
     if (error) {
@@ -152,6 +153,11 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
       return;
     }
     setVariants(data?.goals ?? []);
+    // Tiny picked the RVP outcome for an empty field: show it and keep it on the lesson.
+    if (data?.rvpOutcome && !rvpOutcome.trim()) {
+      setRvpOutcome(data.rvpOutcome);
+      if (!lesson.rvp_outcome) updateLesson.mutate({ id: lesson.id, rvp_outcome: data.rvpOutcome });
+    }
   };
 
   const runCheck = async (text: string) => {
@@ -270,42 +276,64 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-3 rounded-lg bg-muted/50 p-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <Label htmlFor="goal-context">Téma: co se žáci učí</Label>
           <Textarea id="goal-context" className="mt-1.5 min-h-[60px]" value={context} onChange={(e) => setContext(e.target.value)} />
         </div>
         <div>
           <Label htmlFor="goal-rvp">Výstup z RVP nebo ŠVP (nepovinné)</Label>
-          <Input id="goal-rvp" className="mt-1.5" value={rvpOutcome} onChange={(e) => setRvpOutcome(e.target.value)} />
+          <Input
+            id="goal-rvp"
+            className="mt-1.5"
+            placeholder="Necháte-li prázdné, vybere ho Tiny z RVP ZV 2025"
+            value={rvpOutcome}
+            onChange={(e) => setRvpOutcome(e.target.value)}
+          />
         </div>
         <div>
           <Label htmlFor="goal-competences">Rozvíjené kompetence (nepovinné)</Label>
           <Input id="goal-competences" className="mt-1.5" placeholder="např. k učení, komunikační" value={competences} onChange={(e) => setCompetences(e.target.value)} />
         </div>
-        <div>
-          <Label>Úroveň Nové taxonomie</Label>
-          <Select value={level} onValueChange={setLevel}>
-            <SelectTrigger className="mt-1.5" aria-label="Úroveň">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ANY}>Navrhne Tiny</SelectItem>
-              {Object.entries(MK_LEVEL_LABELS).map(([n, label]) => (
-                <SelectItem key={n} value={n}>
-                  {n} {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="flex items-end">
-          <Button variant="brand" onClick={suggest} disabled={asking || (!context.trim() && !rvpOutcome.trim())}>
-            {asking ? <Loader2 className="animate-spin" /> : <Sparkles />}
-            Navrhnout cíl
-          </Button>
+        <div className="space-y-2 sm:col-span-2">
+          <Label id="goal-level">Úroveň Nové taxonomie</Label>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <RadioGroup
+              aria-labelledby="goal-level"
+              value={levelMode}
+              onValueChange={(v) => setLevelMode(v as "tiny" | "own")}
+              className="flex flex-wrap gap-x-6 gap-y-2"
+            >
+              <label className="flex cursor-pointer items-center gap-2 text-sm">
+                <RadioGroupItem value="tiny" />
+                Navrhne Tiny
+              </label>
+              <label className="flex cursor-pointer items-center gap-2 text-sm">
+                <RadioGroupItem value="own" />
+                Podle kognitivní úrovně (Marzano a Kendall)
+              </label>
+            </RadioGroup>
+            {levelMode === "own" && (
+              <Select value={level} onValueChange={setLevel}>
+                <SelectTrigger className="w-auto min-w-[14rem]" aria-label="Úroveň">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(MK_LEVEL_LABELS).map(([n, label]) => (
+                    <SelectItem key={n} value={n}>
+                      {n} {label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </div>
         </div>
       </div>
+      <Button variant="brand" className="self-start" onClick={suggest} disabled={asking || (!context.trim() && !rvpOutcome.trim())}>
+        {asking ? <Loader2 className="animate-spin" /> : <Sparkles />}
+        {asking && !rvpOutcome.trim() ? "Hledám výstup v RVP a navrhuji cíl…" : "Navrhnout cíl"}
+      </Button>
 
       {variants.length > 0 && (
         <div className="space-y-2">
