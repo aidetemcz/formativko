@@ -123,6 +123,22 @@ describe("provider choice", () => {
 });
 
 describe("Gemini messages", () => {
+  it("sends each call's thought signature back, and a placeholder when the first has none", () => {
+    const { contents } = toContents([
+      { role: "user", content: "Ahoj" },
+      {
+        role: "assistant",
+        content: null,
+        tool_calls: [
+          { id: "a", type: "function", function: { name: "get_lesson", arguments: "{}" } },
+          { id: "b", type: "function", function: { name: "list_plans", arguments: "{}" }, signature: "sig-b" },
+        ],
+      },
+    ]);
+    const parts = contents.flatMap((c) => c.parts ?? []).filter((p) => p.functionCall);
+    expect(parts.map((p) => p.thoughtSignature)).toEqual(["skip_thought_signature_validator", "sig-b"]);
+  });
+
   it("sends images and PDFs inline, fetching signed URLs", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(new Uint8Array([1, 2, 3]), { headers: { "content-type": "image/png" } })));
     const parts = await toParts([
