@@ -565,7 +565,20 @@ npm run test:watch   # Vitest watch mode
   (default) | Vybavování | Porozumění | … | Já-systém (`MK_LEVEL_LABELS`), then
   "Navrhnout cíl"; an empty outcome is picked by Tiny from RVP ZV 2025
   (`formulate-goal` `pickRvp: true`, the same `rvpPickPrompt` as mode
-  `lesson`), shown in the field and stored on `lessons.rvp_outcome`) edits one (goal for teacher and pupil, one criterion
+  `lesson`), shown in the field and stored on `lessons.rvp_outcome`. The
+  goal's `success_criterion` is shown as "Kritérium hodnocení"; there is no
+  criteria editor and no map concepts on the page (teacher's decision
+  18. 12. 2026): saving a goal of a lesson with no criterion writes its one
+  criterion and scale through `generate-criteria` (`writeCriterion` in
+  `GoalEditor`, "Připravit škálu" if it failed), since prints, levels and
+  individualizations still hang on it. "Průběh hodiny" is made with Tiny:
+  "Navrhnout průběh hodiny s Tiny" (once the lesson has a goal) opens `/`
+  with `state` `{buddyContext, buddySkill: "lekce", buddyStart}`, which
+  `Uvod` sends at once; `asistent_napady_lekce` and `asistent_lekce` take
+  `lesson_id`, bring the approved goal and criterion into the prompts, and
+  the `lesson_draft` proposal carries `lesson_id`, so "Uložit do lekce"
+  stores the design as that lesson's `lesson_flow` and `planned_activities`
+  instead of creating a lesson) edits one (goal for teacher and pupil, one criterion
   with its scale — prompt 02 writes exactly one and the editor allows one,
   teacher's decision 7. 12. 2026; older lessons keep theirs — levels overview), `/lekce/:id/tisk/arch|propustky` prints the
   sheet and propustky through the browser's print dialog (`?trida=` picks

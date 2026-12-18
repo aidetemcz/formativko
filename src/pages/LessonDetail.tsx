@@ -15,13 +15,11 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { ListSkeleton } from "@/components/shared/ListSkeleton";
 import { Button } from "@/components/ui/button";
 import { GoalEditor } from "@/components/lesson/GoalEditor";
-import { CriteriaEditor } from "@/components/lesson/CriteriaEditor";
 import { LessonFlowCard } from "@/components/lesson/LessonFlowCard";
 import { LessonClassPupils } from "@/components/lesson/LessonIndividualizations";
 import { LessonFold, LessonSection } from "@/components/lesson/LessonSection";
 import { FLOW_MODEL_LABELS, flowFromMaterials } from "@/lib/lessonFlow";
 import { gradeFromClassName } from "@/constants/schoolYear";
-import { LessonConcepts, MAP_SUBJECT } from "@/components/lesson/LessonConcepts";
 import { LessonInfoEditor } from "@/components/lesson/LessonInfoEditor";
 import { LessonLevelsOverview } from "@/components/lesson/LessonLevelsOverview";
 import { LessonExitTickets } from "@/components/lesson/LessonExitTickets";
@@ -149,7 +147,7 @@ export default function LessonDetail() {
     lesson.month,
   ].filter(Boolean) as string[];
   const canPrint = ready && !!classId;
-  const needs = !ready ? "Nejdřív doplňte cíl a kritérium (nahoře na stránce)." : !classId ? "Nejdřív přiřaďte lekci třídě (níže v části Třída a žáci)." : null;
+  const needs = !ready ? "Nejdřív uložte cíl a kritérium hodnocení (nahoře na stránce)." : !classId ? "Nejdřív přiřaďte lekci třídě (níže v části Třída a žáci)." : null;
   const printLink = (path: string) => (canPrint ? `/lekce/${lesson.id}/tisk/${path}${classQuery}` : "#");
 
   return (
@@ -163,7 +161,7 @@ export default function LessonDetail() {
             { label: lesson.title },
           ]}
           title={lesson.title}
-          help="Nahoře je cíl a kritérium hodnocení, pod nimi průběh hodiny a co si do hodiny vygenerovat: arch, propustky a QR. Dole lekci přiřadíte třídě, uvidíte žáky, kteří potřebují větší podporu nebo vítají náročnější zadání, a necháte Tinyho navrhnout úpravy."
+          help="Nahoře je cíl a kritérium hodnocení, pod nimi průběh hodiny, který navrhnete s Tiny, a co si do hodiny vygenerovat: arch, propustky a QR. Dole lekci přiřadíte třídě, uvidíte žáky, kteří potřebují větší podporu nebo vítají náročnější zadání, a necháte Tinyho navrhnout úpravy."
           actions={
             active ? (
               <Button variant={done ? "secondary" : "outline"} onClick={toggleDone} disabled={setStatus.isPending}>
@@ -187,20 +185,8 @@ export default function LessonDetail() {
         </div>
 
         <div className="space-y-12">
-          <LessonSection id="cil" title="Cíl a kritérium hodnocení" hint="Pro učitele i pro žáky, s úrovní Nové taxonomie a škálou." plain>
-            <div className="space-y-12">
-              <GoalEditor lesson={lesson} />
-              <div className="space-y-5 border-t pt-10">
-                <h3 className="font-semibold">Kritérium hodnocení</h3>
-                <CriteriaEditor lesson={lesson} />
-              </div>
-              {(MAP_SUBJECT.test(lesson.courses?.subjects?.name ?? "") || (lesson.concept_ids?.length ?? 0) > 0) && (
-                <div className="space-y-5 border-t pt-10">
-                  <h3 className="font-semibold">Koncepty z mapy</h3>
-                  <LessonConcepts lesson={lesson} />
-                </div>
-              )}
-            </div>
+          <LessonSection id="cil" title="Cíl a kritérium hodnocení" hint="Pro učitele i pro žáky, s kognitivní úrovní." plain>
+            <GoalEditor lesson={lesson} />
           </LessonSection>
 
           <LessonSection id="prubeh" title="Průběh hodiny">

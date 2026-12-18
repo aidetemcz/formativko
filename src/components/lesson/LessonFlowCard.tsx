@@ -1,15 +1,13 @@
 import { Fragment, useEffect, useState } from "react";
-import { Check, Loader2, Pencil, Sparkles, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Check, Pencil, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { invokeAi } from "@/lib/ai";
-import { gradeFromClassName } from "@/constants/schoolYear";
 import {
   FLOW_MODEL_LABELS,
   flowFromMaterials,
-  lessonFlowRequest,
   totalMinutes,
   type FlowPhase,
   type LessonFlow,
@@ -215,38 +213,24 @@ export function LessonFlowCard({ lesson }: { lesson: LessonDetail }) {
   const save = useSaveLessonFlow();
   const saved = flowFromMaterials(lesson.materials);
   const [draft, setDraft] = useState<LessonFlow | null>(null);
-  const [asking, setAsking] = useState(false);
   // The lesson's length stays what it was; a new course is 45 minutes (the length toggle is gone, teacher's decision 11. 12. 2026).
   const minutes: 45 | 90 = saved?.minutes === 90 ? 90 : 45;
   useEffect(() => setDraft(null), [lesson.id]);
 
-  const ready = !!lesson.goal && lesson.criteria.length > 0;
+  const navigate = useNavigate();
+  const ready = !!lesson.goal;
   const flow = draft ?? saved;
 
-  const generate = async () => {
-    if (!lesson.goal) return;
-    if (saved && !window.confirm("Nahradit současný průběh hodiny novým návrhem?")) return;
-    setAsking(true);
-    const { data, error } = await invokeAi<{ flow: LessonFlow }>("lesson-flow", {
-      body: lessonFlowRequest({
-        goal: lesson.goal,
-        criteria: lesson.criteria,
-        subject: lesson.courses?.subjects?.name ?? "",
-        grade: gradeFromClassName(lesson.courses?.classes?.name),
-        minutes,
-        textbook: lesson.textbook,
-      }),
+  // The course comes from Tiny's @lekce skill, as on the welcome page (teacher's
+  // decision 18. 12. 2026): three ideas, the picked one worked out, "Uložit do lekce".
+  const askTiny = () =>
+    navigate("/", {
+      state: {
+        buddyContext: { kind: "lesson", id: lesson.id, label: lesson.title },
+        buddySkill: "lekce",
+        buddyStart: saved ? "Navrhni mi jiný průběh této hodiny." : "Navrhni mi průběh této hodiny.",
+      },
     });
-    setAsking(false);
-    if (error || !data?.flow) {
-      toast({ title: "Průběh hodiny se nepodařilo navrhnout", description: error?.message, variant: "destructive" });
-      return;
-    }
-    save.mutate(
-      { lessonId: lesson.id, flow: data.flow },
-      { onError: (e) => toast({ title: "Průběh se nepodařilo uložit", description: e.message, variant: "destructive" }) },
-    );
-  };
 
   const persist = () =>
     draft &&
@@ -263,14 +247,14 @@ export function LessonFlowCard({ lesson }: { lesson: LessonDetail }) {
 
   // A lesson saved from the chat keeps its course even before it has a goal and criterion.
   if (!ready && !saved) {
-    return <p className="text-sm text-muted-foreground">Průběh hodiny navrhnete, až bude mít lekce cíl a kritérium. Najdete je dole v části „Cíl a kritérium hodnocení“.</p>;
+    return <p className="text-sm text-muted-foreground">Průběh hodiny navrhnete s Tiny, až uložíte cíl a kritérium hodnocení (nahoře).</p>;
   }
 
   const controls = (
     <div className="flex flex-wrap items-center gap-2">
-      <Button size="sm" variant="brand" onClick={generate} disabled={asking || save.isPending}>
-        {asking ? <Loader2 className="animate-spin" /> : <Sparkles />}
-        {saved ? "Navrhnout znovu" : "Navrhnout průběh hodiny"}
+      <Button size="sm" variant="brand" onClick={askTiny} disabled={!ready || save.isPending}>
+        <Sparkles />
+        {saved ? "Navrhnout jiný průběh s Tiny" : "Navrhnout průběh hodiny s Tiny"}
       </Button>
     </div>
   );
@@ -279,8 +263,8 @@ export function LessonFlowCard({ lesson }: { lesson: LessonDetail }) {
     return (
       <div className="space-y-3">
         <p className="text-sm text-muted-foreground">
-          Tiny navrhne průběh hodiny podle modelu E-U-R, 5E nebo Merrillových principů: fáze s minutami, metodou, kdy sbíráte důkaz ke
-          kterému kritériu, na co si dát pozor a na konci propustku.
+          Stejně jako u dovednosti Naplánovat lekci vám Tiny nabídne tři nápady na hodinu, vybraný rozpracuje do průběhu podle E-U-R
+          k vašemu cíli a vy ho uložíte do této lekce. O hodině si s ním můžete i popovídat.
         </p>
         {controls}
       </div>

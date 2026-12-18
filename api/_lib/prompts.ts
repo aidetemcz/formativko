@@ -1198,6 +1198,8 @@ export interface LessonIdeasInput {
   minutes: number;
   /** Titles of ideas already offered, so "vymysli další" brings new ones. */
   avoid: string[];
+  /** The lesson's approved goal and evaluation criterion, when the ideas are for an existing lesson. */
+  goal?: string;
 }
 
 export interface LessonIdea {
@@ -1244,6 +1246,9 @@ Vystupuj jako tvořivý a zkušený učitel, který kolegovi rád nabídne nápa
 - Když jsou uvedené nápady, které učitel už viděl, navrhni jiné.
 - Konkrétně: místo „žáci pracují s mapou“ napiš „jeden má jen mapu, druhý jen jízdní řád a do cíle se dostanou, jen když se domluví“.
 
+## Schválený cíl
+Když je v zadání schválený cíl hodiny a kritérium hodnocení, hodina vede právě k nim: hlavní aktivita dá žákům příležitost cíl naplnit a reflexe ověří kritérium hodnocení. Cíl ani kritérium nepřepisuj a nevymýšlej nové.
+
 ## Jazyk
 Piš česky, srozumitelně a s chutí, jako kolega kolegovi. Bez obecných frází („žáci se aktivně zapojí“).
 
@@ -1253,6 +1258,7 @@ ${STYLE_GUIDE}`;
     ["Předmět", input.subject],
     ["Ročník a věk žáků", input.grade],
     ["Délka hodiny", `${input.minutes} minut`],
+    ["Schválený cíl hodiny a kritérium hodnocení", input.goal ?? ""],
     ["Nápady, které učitel už viděl (nenavrhuj je znovu)", input.avoid.join("; ")],
   ]);
   return { system, user };
@@ -1268,6 +1274,8 @@ export interface LessonDesignInput {
   minutes: number;
   /** Changes the teacher asked for in an earlier draft. */
   changes: string;
+  /** The lesson's approved goal and evaluation criterion, when the course is for an existing lesson. */
+  goal?: string;
 }
 
 export interface LessonDesignPhase {
@@ -1352,6 +1360,9 @@ Vystupuj jako zkušený učitel a didaktik. Učitel si vybral nápad na hodinu. 
 - Žáci tvoří, mluví a rozhodují víc než učitel. Porozumění se ověřuje úlohou, ne otázkou „Rozumíte?“.
 - U mladších žáků (zhruba do 5. ročníku) jde ukázka před samostatným pokusem a víc příběhu a hry.
 
+## Schválený cíl
+Když je v zadání schválený cíl hodiny a kritérium hodnocení, hodina vede právě k nim: hlavní aktivita dá žákům příležitost cíl naplnit a reflexe ověří kritérium hodnocení. Cíl ani kritérium nepřepisuj a nevymýšlej nové.
+
 ## Jazyk
 Piš česky, věcně a srozumitelně, jako zkušený kolega. Činnosti popisuj konkrétně (co přesně, s čím a jak dlouho). Bez obecných frází.
 
@@ -1362,6 +1373,7 @@ ${STYLE_GUIDE}`;
     ["Předmět", input.subject],
     ["Ročník a věk žáků", input.grade],
     ["Délka hodiny", `${input.minutes} minut`],
+    ["Schválený cíl hodiny a kritérium hodnocení", input.goal ?? ""],
     ["Úpravy, které učitel chce", input.changes],
   ]);
   return { system, user };
