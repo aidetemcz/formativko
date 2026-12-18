@@ -338,7 +338,7 @@ npm run test:watch   # Vitest watch mode
   one class picked a row offers "Probráno v této třídě"; the header has only
   the yellow "Nová lekce" (`NewLessonDialog`: name, subject, month,
   description, the running month by default → `useCreateLibraryLesson`, a lesson in no class, then its page;
-  a link inside leads to the generator), no print or plans button (teacher's
+  a link inside leads to the generator), each row's "…" menu also offers "Smazat lekci" (`DeleteLessonDialog`, also the bin on each lesson row of `/plany/:id`; teacher's decision 18. 12. 2026), no print or plans button (teacher's
   decision 16. 12. 2026); hooks in
   `src/hooks/useLessonLibrary.ts`) and can be used in several classes. `lesson_classes` holds one row per lesson × class:
   the class's course (plan), `status` planned | taught ("probráno"),
