@@ -24,9 +24,9 @@ export function LessonSection({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className={cn("space-y-5", !plain && "border-t pt-8")}>
+    <section aria-labelledby={id} className={cn("space-y-7", !plain && "border-t pt-12")}>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
+        <div className="space-y-2">
           <h2 id={id} className="text-xl font-normal">
             {title}
           </h2>
@@ -63,7 +63,7 @@ export function LessonFold({
         </span>
         <ChevronDown className={cn("h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180")} aria-hidden="true" />
       </summary>
-      <div className="pb-6">{children}</div>
+      <div className="pb-10 pt-2">{children}</div>
     </details>
   );
 }

@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { invokeAi } from "@/lib/ai";
@@ -127,8 +126,8 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
   const [context, setContext] = useState(lesson.description || lesson.title);
   const [rvpOutcome, setRvpOutcome] = useState(lesson.rvp_outcome ?? "");
   const [competences, setCompetences] = useState("");
-  const [levelMode, setLevelMode] = useState<"tiny" | "own">("tiny");
-  const [level, setLevel] = useState("3");
+  // "tiny" lets the model pick, else the level 1–6 of the New Taxonomy.
+  const [level, setLevel] = useState("tiny");
   const [variants, setVariants] = useState<GoalVariant[]>([]);
   const [check, setCheck] = useState<GoalCheck | null>(null);
   const [asking, setAsking] = useState(false);
@@ -145,7 +144,7 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
   const suggest = async () => {
     setAsking(true);
     const { data, error } = await invokeAi<{ goals: GoalVariant[]; rvpOutcome?: string }>("formulate-goal", {
-      body: { context, rvpOutcome, competences, subject, grade, level: levelMode === "own" ? Number(level) : null, pickRvp: true },
+      body: { context, rvpOutcome, competences, subject, grade, level: level === "tiny" ? null : Number(level), pickRvp: true },
     });
     setAsking(false);
     if (error) {
@@ -217,7 +216,7 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
 
   if (goal && !editing) {
     return (
-      <div className="space-y-3">
+      <div className="space-y-5">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Pro učitele</p>
@@ -275,59 +274,36 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2">
+    <div className="space-y-8">
+      <div className="grid gap-x-6 gap-y-7 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <Label htmlFor="goal-context">Téma: co se žáci učí</Label>
-          <Textarea id="goal-context" className="mt-1.5 min-h-[60px]" value={context} onChange={(e) => setContext(e.target.value)} />
+          <Textarea id="goal-context" className="mt-2.5 min-h-[60px]" value={context} onChange={(e) => setContext(e.target.value)} />
         </div>
         <div>
           <Label htmlFor="goal-rvp">Výstup z RVP nebo ŠVP (nepovinné)</Label>
           <Input
             id="goal-rvp"
-            className="mt-1.5"
-            placeholder="Necháte-li prázdné, vybere ho Tiny z RVP ZV 2025"
+            className="mt-2.5"
+            placeholder="Doplní se z RVP ZV 2025 při navržení cíle, nebo sem vložte vlastní výstup z RVP či ŠVP"
             value={rvpOutcome}
             onChange={(e) => setRvpOutcome(e.target.value)}
           />
         </div>
         <div>
           <Label htmlFor="goal-competences">Rozvíjené kompetence (nepovinné)</Label>
-          <Input id="goal-competences" className="mt-1.5" placeholder="např. k učení, komunikační" value={competences} onChange={(e) => setCompetences(e.target.value)} />
+          <Input id="goal-competences" className="mt-2.5" placeholder="např. k učení, komunikační" value={competences} onChange={(e) => setCompetences(e.target.value)} />
         </div>
-        <div className="space-y-2 sm:col-span-2">
-          <Label id="goal-level">Úroveň Nové taxonomie</Label>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <RadioGroup
-              aria-labelledby="goal-level"
-              value={levelMode}
-              onValueChange={(v) => setLevelMode(v as "tiny" | "own")}
-              className="flex flex-wrap gap-x-6 gap-y-2"
-            >
-              <label className="flex cursor-pointer items-center gap-2 text-sm">
-                <RadioGroupItem value="tiny" />
-                Navrhne Tiny
+        <div className="space-y-3 sm:col-span-2">
+          <Label id="goal-level">Kognitivní úroveň</Label>
+          <RadioGroup aria-labelledby="goal-level" value={level} onValueChange={setLevel} className="flex flex-wrap gap-x-7 gap-y-3">
+            {[["tiny", "Navrhne Tiny"], ...Object.entries(MK_LEVEL_LABELS)].map(([value, label]) => (
+              <label key={value} className="flex cursor-pointer items-center gap-2 text-sm" title={value === "tiny" ? undefined : MK_LEVEL_HELP[Number(value)]}>
+                <RadioGroupItem value={value} />
+                {label}
               </label>
-              <label className="flex cursor-pointer items-center gap-2 text-sm">
-                <RadioGroupItem value="own" />
-                Podle kognitivní úrovně (Marzano a Kendall)
-              </label>
-            </RadioGroup>
-            {levelMode === "own" && (
-              <Select value={level} onValueChange={setLevel}>
-                <SelectTrigger className="w-auto min-w-[14rem]" aria-label="Úroveň">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.entries(MK_LEVEL_LABELS).map(([n, label]) => (
-                    <SelectItem key={n} value={n}>
-                      {n} {label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </div>
+            ))}
+          </RadioGroup>
         </div>
       </div>
       <Button variant="brand" className="self-start" onClick={suggest} disabled={asking || (!context.trim() && !rvpOutcome.trim())}>
@@ -336,7 +312,7 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
       </Button>
 
       {variants.length > 0 && (
-        <div className="space-y-2">
+        <div className="space-y-3">
           <p className="text-sm text-muted-foreground">Vyberte variantu, kterou pak můžete upravit:</p>
           {variants.map((v, i) => (
             <button
@@ -359,7 +335,7 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
         </div>
       )}
 
-      <div className="space-y-3">
+      <div className="space-y-6">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <Label htmlFor="goal-teacher">Cíl pro učitele</Label>
@@ -367,7 +343,7 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
           </div>
           <Textarea
             id="goal-teacher"
-            className="mt-1.5 min-h-[70px]"
+            className="mt-2.5 min-h-[70px]"
             placeholder="Žák + sloveso + znalost, např. Žák porovná…"
             value={teacher}
             onChange={(e) => setTeacher(e.target.value)}
@@ -375,7 +351,7 @@ export function GoalEditor({ lesson }: { lesson: LessonDetail }) {
         </div>
         <div>
           <Label htmlFor="goal-pupil">Cíl pro žáky</Label>
-          <Textarea id="goal-pupil" className="mt-1.5 min-h-[50px]" placeholder="Např. Porovnám dvě rostliny podle tří znaků." value={pupil} onChange={(e) => setPupil(e.target.value)} />
+          <Textarea id="goal-pupil" className="mt-2.5 min-h-[50px]" placeholder="Např. Porovnám dvě rostliny podle tří znaků." value={pupil} onChange={(e) => setPupil(e.target.value)} />
         </div>
         {check && <GoalCheckResult check={check} onUse={useSuggestion} />}
         <div className="flex flex-wrap gap-2">

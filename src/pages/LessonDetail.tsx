@@ -173,7 +173,7 @@ export default function LessonDetail() {
             ) : undefined
           }
         />
-        <div className="-mt-4 mb-6 space-y-3">
+        <div className="-mt-2 mb-12 space-y-4">
           {lesson.goal && <p className="max-w-3xl text-lg leading-relaxed">{lesson.goal.pupil_text || lesson.goal.title}</p>}
           {chips.length > 0 && (
             <div className="flex flex-wrap gap-2">
@@ -186,16 +186,16 @@ export default function LessonDetail() {
           )}
         </div>
 
-        <div className="space-y-8">
+        <div className="space-y-12">
           <LessonSection id="cil" title="Cíl a kritérium hodnocení" hint="Pro učitele i pro žáky, s úrovní Nové taxonomie a škálou." plain>
-            <div className="space-y-8">
+            <div className="space-y-12">
               <GoalEditor lesson={lesson} />
-              <div className="space-y-3 border-t pt-6">
+              <div className="space-y-5 border-t pt-10">
                 <h3 className="font-semibold">Kritérium hodnocení</h3>
                 <CriteriaEditor lesson={lesson} />
               </div>
               {(MAP_SUBJECT.test(lesson.courses?.subjects?.name ?? "") || (lesson.concept_ids?.length ?? 0) > 0) && (
-                <div className="space-y-3 border-t pt-6">
+                <div className="space-y-5 border-t pt-10">
                   <h3 className="font-semibold">Koncepty z mapy</h3>
                   <LessonConcepts lesson={lesson} />
                 </div>
