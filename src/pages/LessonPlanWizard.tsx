@@ -24,7 +24,7 @@ import {
   useFinishGeneratedLessons,
   type DraftLessonInput,
 } from "@/hooks/useLessonLibrary";
-import { saveLessonCriteria, saveLessonFlow, saveLessonGoal } from "@/hooks/usePlanLessons";
+import { saveLessonCriteria, saveLessonFlow, saveLessonGoal, saveLessonRvp } from "@/hooks/usePlanLessons";
 import { supabase } from "@/integrations/supabase/client";
 import { invokeAi } from "@/lib/ai";
 import { detailsFromVariant } from "@/lib/taxonomy";
@@ -276,6 +276,7 @@ export default function LessonPlanWizard() {
           saveCriteria: (goalId, criteria) => saveLessonCriteria({ goalId, existingIds: [], criteria, levelScale: scale }),
           saveConcepts: useMap ? setLessonConcepts : undefined,
           saveFlow: saveLessonFlow,
+          saveRvp: saveLessonRvp,
         });
         if (level) levels.current = [...levels.current, level];
       },

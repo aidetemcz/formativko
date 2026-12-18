@@ -235,6 +235,12 @@ export function useUpdateLessonInfo() {
   });
 }
 
+/** Store the RVP ZV 2025 outcome Tiny picked for a lesson. */
+export async function saveLessonRvp(lessonId: string, outcome: string): Promise<void> {
+  const { error } = await supabase.from("lessons").update({ rvp_outcome: outcome }).eq("id", lessonId);
+  if (error) throw error;
+}
+
 /** Store the course of the lesson (prompt 06) next to the other materials. */
 export async function saveLessonFlow(lessonId: string, flow: LessonFlow | null): Promise<void> {
   const { data, error } = await supabase.from("lessons").select("materials").eq("id", lessonId).single();

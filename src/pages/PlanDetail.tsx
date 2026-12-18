@@ -20,12 +20,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { planFilesOf, useCourse } from "@/hooks/useCourses";
-import { saveLessonCriteria, saveLessonGoal, useCreatePlanLesson, usePlanLessons } from "@/hooks/usePlanLessons";
+import { saveLessonCriteria, saveLessonGoal, saveLessonRvp, useCreatePlanLesson, usePlanLessons } from "@/hooks/usePlanLessons";
 import { detailsFromVariant } from "@/lib/taxonomy";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { invokeAi } from "@/lib/ai";
-import { generateLessonContent, runQueue, type GenerationStatus } from "@/lib/lessonGeneration";
+import { generateLessonContent, lessonRvpText, runQueue, type GenerationStatus } from "@/lib/lessonGeneration";
 import { PlanImportDialog } from "@/components/lesson/PlanImportDialog";
 import { GenerateLessonsDialog } from "@/components/lesson/GenerateLessonsDialog";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -170,6 +170,7 @@ export default function PlanDetail() {
                 details: detailsFromVariant(goal),
               }),
             saveCriteria: (goalId, criteria) => saveLessonCriteria({ goalId, existingIds: [], criteria, levelScale: teacherScale }),
+            saveRvp: saveLessonRvp,
           }).then(() => queryClient.invalidateQueries({ queryKey: ["plan_lessons", course.id] })),
         (id, state, error) => setStatus((prev) => ({ ...prev, [id]: { state, error } })),
       );
@@ -219,6 +220,26 @@ export default function PlanDetail() {
   const subject = course?.subjects;
   const groups = groupByMonth(lessons);
   const withoutGoal = lessons.filter((l) => !l.goalTitle && status[l.id]?.state !== "done");
+  // Lessons with a goal but no RVP outcome (from before outcomes were picked with the goal).
+  const withoutRvp = lessons.filter((l) => l.goalTitle && !l.rvp_outcome?.trim() && status[l.id]?.state !== "done");
+  const fillRvp = async () => {
+    if (!course) return;
+    const subject = course.subjects?.name ?? "";
+    const grade = gradeFromClassName(course.classes?.name);
+    await runQueue(
+      withoutRvp,
+      async (l) => {
+        const { data, error } = await invokeAi<{ rvpOutcome?: string }>("formulate-goal", {
+          body: { mode: "rvp", lesson: lessonRvpText(l), subject, grade },
+        });
+        if (error) throw error;
+        if (!data?.rvpOutcome) throw new Error("V RVP se k lekci nenašel výstup.");
+        await saveLessonRvp(l.id, data.rvpOutcome);
+        queryClient.invalidateQueries({ queryKey: ["plan_lessons", course.id] });
+      },
+      (id, state, error) => setStatus((prev) => ({ ...prev, [id]: { state, error } })),
+    );
+  };
 
   const files = course ? planFilesOf(course) : [];
   const printQuery = new URLSearchParams();
@@ -273,6 +294,12 @@ export default function PlanDetail() {
                 <Button variant="outline" onClick={() => setGenerateOpen(true)} disabled={running}>
                   {running ? <Loader2 className="animate-spin" /> : <Sparkles />}
                   {running ? "Doplňuji cíle…" : "Doplnit cíle a kritéria"}
+                </Button>
+              )}
+              {withoutRvp.length > 0 && (
+                <Button variant="outline" onClick={fillRvp} disabled={running}>
+                  {running ? <Loader2 className="animate-spin" /> : <Sparkles />}
+                  Doplnit výstupy z RVP
                 </Button>
               )}
               <Button variant="outline" onClick={() => setImportOpen(true)}>
