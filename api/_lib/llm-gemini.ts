@@ -249,7 +249,7 @@ export async function chatRound({
   const { system, contents } = toContents(messages);
   let text = "";
   const toolCalls: ToolCall[] = [];
-  try {
+  const run = async (model: string) => {
     const stream = await ai.models.generateContentStream({
       model,
       contents,
@@ -271,8 +271,23 @@ export async function chatRound({
         }
       }
     }
+  };
+  try {
+    await run(model);
   } catch (e) {
-    throw aiError(e);
+    // GEMINI_CHAT_MODEL may not exist for the project or region (404 NOT_FOUND):
+    // Tiny answers on GEMINI_MODEL instead of failing, if nothing streamed yet.
+    const status = (e as { status?: number })?.status;
+    if (model !== main && status === 404 && !text && !toolCalls.length) {
+      console.error(`Gemini chat model ${model} not found, using ${main}:`, geminiReason(e));
+      try {
+        await run(main);
+      } catch (e2) {
+        throw aiError(e2);
+      }
+    } else {
+      throw aiError(e);
+    }
   }
   return { text, toolCalls };
 }

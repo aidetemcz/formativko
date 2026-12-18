@@ -186,4 +186,19 @@ describe("Gemini messages", () => {
     expect(out).toEqual({ text: "Ahoj Jano.", toolCalls: [{ id: "call_1", name: "search", arguments: '{"query":"x"}', signature: "s1" }] });
     expect(generateContentStream.mock.calls[0][0].config.tools[0].functionDeclarations.length).toBe(BUDDY_TOOLS.length);
   });
+
+  it("falls back to GEMINI_MODEL when the chat model does not exist", async () => {
+    Object.assign(process.env, GEMINI_ENV, { GEMINI_CHAT_MODEL: "gemini-missing" });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    generateContentStream
+      .mockRejectedValueOnce(Object.assign(new Error('{"error":{"code":404,"status":"NOT_FOUND","message":"not found"}}'), { status: 404 }))
+      .mockResolvedValueOnce(
+        (async function* () {
+          yield { candidates: [{ content: { parts: [{ text: "Ahoj" }] } }] };
+        })(),
+      );
+    const out = await chatRound({ messages: [{ role: "user", content: "Ahoj" }], tools: BUDDY_TOOLS, onText: () => {} });
+    expect(out.text).toBe("Ahoj");
+    expect(generateContentStream.mock.calls.map((c) => c[0].model)).toEqual(["gemini-missing", "gemini-test"]);
+  });
 });
