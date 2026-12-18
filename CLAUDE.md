@@ -551,12 +551,21 @@ npm run test:watch   # Vitest watch mode
   time, phase pill (`phase-1…3` tokens), teacher and pupils, then "Popis
   aktivit" by phase, then materials, preparation and adjustments in three
   columns (`FlowTable`, `FlowDescriptions`, `FlowExtras` in `LessonFlowCard`),
-  on the page without a card (`LessonSection plain`), below "Přiřadit třídě"
-  with the class's pupils and individualization; editing shows only the
+  editing shows only the
   fields under small uppercase phase headings, no length toggle and no
-  delete (teacher's decision 11. 12. 2026); "Vygenerovat do hodiny" — arch, propustky, QR; then
-  closed `LessonFold`s for levels, tickets, goal and criterion, info and
-  history, `src/components/lesson/LessonSection.tsx`) edits one (goal for teacher and pupil, one criterion
+  delete (teacher's decision 11. 12. 2026). Order since 18. 12. 2026 (teacher's
+  decision): "Cíl a kritérium hodnocení" first and open, "Průběh hodiny",
+  "Vygenerovat do hodiny" — arch, propustky, QR; "Třída a žáci" (class chips,
+  pupils and individualization; low on the page so a long class list never
+  stands between the teacher and the lesson); then closed `LessonFold`s for
+  levels, tickets, info and history. No section has a frame, only a thin
+  line between them — boxes are kept only for what the teacher fills in
+  (`src/components/lesson/LessonSection.tsx`). `GoalEditor`: topic, RVP/ŠVP
+  outcome, competences, the taxonomy level as radio buttons "Navrhne Tiny"
+  (default) | "Podle kognitivní úrovně" with a level picker, then "Navrhnout
+  cíl"; an empty outcome is picked by Tiny from RVP ZV 2025
+  (`formulate-goal` `pickRvp: true`, the same `rvpPickPrompt` as mode
+  `lesson`), shown in the field and stored on `lessons.rvp_outcome`) edits one (goal for teacher and pupil, one criterion
   with its scale — prompt 02 writes exactly one and the editor allows one,
   teacher's decision 7. 12. 2026; older lessons keep theirs — levels overview), `/lekce/:id/tisk/arch|propustky` prints the
   sheet and propustky through the browser's print dialog (`?trida=` picks

@@ -35,7 +35,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 /** One of the three things to make for the lesson: icon, name, one line and its button. */
 function MakeCard({ icon: Icon, title, text, children }: { icon: LucideIcon; title: string; text: string; children: ReactNode }) {
   return (
-    <article className="flex flex-col gap-3 rounded-xl border p-5">
+    <article className="flex flex-col gap-3">
       <Icon className="h-7 w-7 text-brand-strong" aria-hidden="true" />
       <h3 className="font-semibold">{title}</h3>
       <p className="flex-1 text-sm leading-relaxed text-muted-foreground">{text}</p>
@@ -149,7 +149,7 @@ export default function LessonDetail() {
     lesson.month,
   ].filter(Boolean) as string[];
   const canPrint = ready && !!classId;
-  const needs = !ready ? "Nejdřív doplňte cíl a kritérium (dole na stránce)." : !classId ? "Nejdřív přiřaďte lekci třídě." : null;
+  const needs = !ready ? "Nejdřív doplňte cíl a kritérium (nahoře na stránce)." : !classId ? "Nejdřív přiřaďte lekci třídě (níže v části Třída a žáci)." : null;
   const printLink = (path: string) => (canPrint ? `/lekce/${lesson.id}/tisk/${path}${classQuery}` : "#");
 
   return (
@@ -163,7 +163,7 @@ export default function LessonDetail() {
             { label: lesson.title },
           ]}
           title={lesson.title}
-          help="Nahoře je průběh hodiny. Pak lekci přiřadíte třídě, uvidíte žáky, kteří potřebují větší podporu nebo vítají náročnější zadání, a necháte Tinyho navrhnout úpravy. Nakonec si vygenerujete arch, propustky a QR. Cíl a kritérium jsou schované dole."
+          help="Nahoře je cíl a kritérium hodnocení, pod nimi průběh hodiny a co si do hodiny vygenerovat: arch, propustky a QR. Dole lekci přiřadíte třídě, uvidíte žáky, kteří potřebují větší podporu nebo vítají náročnější zadání, a necháte Tinyho navrhnout úpravy."
           actions={
             active ? (
               <Button variant={done ? "secondary" : "outline"} onClick={toggleDone} disabled={setStatus.isPending}>
@@ -186,54 +186,24 @@ export default function LessonDetail() {
           )}
         </div>
 
-        <div className="space-y-5">
-          <LessonSection
-            id="trida"
-            title="Přiřadit třídě"
-            hint={placements.length === 0 ? "Vyberte třídu. Ukážou se žáci a návrhy úprav podle jejich profilu." : shared || undefined}
-          >
-            <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Třída">
-              {placements.map((p) => (
-                <Button
-                  key={p.class_id}
-                  role="radio"
-                  aria-checked={p.class_id === classId}
-                  variant={p.class_id === classId ? "default" : "outline"}
-                  onClick={() => pickClass(p.class_id)}
-                >
-                  {p.classes?.name}
-                  {p.status === "taught" && (
-                    <Badge variant="secondary" className="ml-1 bg-ready px-1.5 text-ready-foreground">
-                      probráno
-                    </Badge>
-                  )}
-                </Button>
-              ))}
-              <Button variant={placements.length === 0 ? "default" : "ghost"} onClick={() => setAssignOpen(true)}>
-                <Plus />
-                {placements.length === 0 ? "Přiřadit třídě" : "Další třída"}
-              </Button>
-            </div>
-            {classId ? (
-              <LessonClassPupils lesson={lesson} classId={classId} />
-            ) : (
-              <p className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">Lekce zatím není v žádné třídě.</p>
-            )}
-            {placements.length > 1 && active && (
-              <div className="flex flex-wrap gap-2 border-t pt-3">
-                <Button size="sm" variant="ghost" onClick={separateCopy} disabled={copy.isPending}>
-                  <Copy />
-                  Samostatná kopie pro {active.classes?.name}
-                </Button>
-                <Button size="sm" variant="ghost" onClick={takeOutOfClass} disabled={removeFromClass.isPending}>
-                  <X />
-                  Odebrat z {active.classes?.name}
-                </Button>
+        <div className="space-y-8">
+          <LessonSection id="cil" title="Cíl a kritérium hodnocení" hint="Pro učitele i pro žáky, s úrovní Nové taxonomie a škálou." plain>
+            <div className="space-y-8">
+              <GoalEditor lesson={lesson} />
+              <div className="space-y-3 border-t pt-6">
+                <h3 className="font-semibold">Kritérium hodnocení</h3>
+                <CriteriaEditor lesson={lesson} />
               </div>
-            )}
+              {(MAP_SUBJECT.test(lesson.courses?.subjects?.name ?? "") || (lesson.concept_ids?.length ?? 0) > 0) && (
+                <div className="space-y-3 border-t pt-6">
+                  <h3 className="font-semibold">Koncepty z mapy</h3>
+                  <LessonConcepts lesson={lesson} />
+                </div>
+              )}
+            </div>
           </LessonSection>
 
-          <LessonSection id="prubeh" title="Průběh hodiny" plain>
+          <LessonSection id="prubeh" title="Průběh hodiny">
             <LessonFlowCard lesson={lesson} />
           </LessonSection>
 
@@ -286,6 +256,52 @@ export default function LessonDetail() {
             </div>
           </LessonSection>
 
+          <LessonSection
+            id="trida"
+            title="Třída a žáci"
+            hint={placements.length === 0 ? "Vyberte třídu. Ukážou se žáci a návrhy úprav podle jejich profilu." : shared || undefined}
+          >
+            <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Třída">
+              {placements.map((p) => (
+                <Button
+                  key={p.class_id}
+                  role="radio"
+                  aria-checked={p.class_id === classId}
+                  variant={p.class_id === classId ? "default" : "outline"}
+                  onClick={() => pickClass(p.class_id)}
+                >
+                  {p.classes?.name}
+                  {p.status === "taught" && (
+                    <Badge variant="secondary" className="ml-1 bg-ready px-1.5 text-ready-foreground">
+                      probráno
+                    </Badge>
+                  )}
+                </Button>
+              ))}
+              <Button variant={placements.length === 0 ? "default" : "ghost"} onClick={() => setAssignOpen(true)}>
+                <Plus />
+                {placements.length === 0 ? "Přiřadit třídě" : "Další třída"}
+              </Button>
+            </div>
+            {classId ? (
+              <LessonClassPupils lesson={lesson} classId={classId} />
+            ) : (
+              <p className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">Lekce zatím není v žádné třídě.</p>
+            )}
+            {placements.length > 1 && active && (
+              <div className="flex flex-wrap gap-2 border-t pt-3">
+                <Button size="sm" variant="ghost" onClick={separateCopy} disabled={copy.isPending}>
+                  <Copy />
+                  Samostatná kopie pro {active.classes?.name}
+                </Button>
+                <Button size="sm" variant="ghost" onClick={takeOutOfClass} disabled={removeFromClass.isPending}>
+                  <X />
+                  Odebrat z {active.classes?.name}
+                </Button>
+              </div>
+            )}
+          </LessonSection>
+
           {classId && (
             <LessonFold title="Kdo je kde" hint={`Úrovně žáků ${active?.classes?.name ?? ""} u kritéria`}>
               <LessonLevelsOverview lesson={lesson} classId={classId} />
@@ -293,21 +309,6 @@ export default function LessonDetail() {
           )}
           <LessonFold title="Vyplněné propustky" hint="Co žáci napsali a jak se ohodnotili">
             <LessonExitTickets lessonId={lesson.id} criteria={lesson.criteria} />
-          </LessonFold>
-          <LessonFold title="Cíl a kritérium hodnocení" hint="Pro učitele, s úrovní Nové taxonomie a škálou pro žáky" defaultOpen={!ready}>
-            <div className="space-y-8">
-              <GoalEditor lesson={lesson} />
-              <div className="space-y-3 border-t pt-6">
-                <h3 className="font-semibold">Kritérium hodnocení</h3>
-                <CriteriaEditor lesson={lesson} />
-              </div>
-              {(MAP_SUBJECT.test(lesson.courses?.subjects?.name ?? "") || (lesson.concept_ids?.length ?? 0) > 0) && (
-                <div className="space-y-3 border-t pt-6">
-                  <h3 className="font-semibold">Koncepty z mapy</h3>
-                  <LessonConcepts lesson={lesson} />
-                </div>
-              )}
-            </div>
           </LessonFold>
           <LessonFold title="O lekci" hint="Název, popis, téma, výstup RVP a učebnice">
             <LessonInfoEditor lesson={lesson} />

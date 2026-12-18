@@ -2,7 +2,11 @@ import type { ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** A main block of the lesson page: a white card with a heading and one line under it. */
+/**
+ * A main block of the lesson page: a heading and one line under it, on the
+ * page with no frame — only what the teacher fills in has a box (teacher's
+ * decision 18. 12. 2026). Blocks are parted by a thin line.
+ */
 export function LessonSection({
   id,
   title,
@@ -15,12 +19,12 @@ export function LessonSection({
   title: string;
   hint?: ReactNode;
   aside?: ReactNode;
-  /** No card: the block sits on the page, aligned with the header (the course of the lesson). */
+  /** The first block: no dividing line above it. */
   plain?: boolean;
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className={cn("space-y-4", plain ? "pt-4" : "rounded-2xl border bg-card p-5 sm:p-7")}>
+    <section aria-labelledby={id} className={cn("space-y-5", !plain && "border-t pt-8")}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <h2 id={id} className="text-xl font-normal">
@@ -51,7 +55,7 @@ export function LessonFold({
   children: ReactNode;
 }) {
   return (
-    <details className="group rounded-2xl border bg-card px-5 sm:px-7" open={defaultOpen}>
+    <details className="group border-t" open={defaultOpen}>
       <summary className="flex min-h-[4.5rem] cursor-pointer list-none items-center justify-between gap-3 py-4 [&::-webkit-details-marker]:hidden">
         <span className="space-y-0.5">
           <span className="block text-lg font-normal">{title}</span>
