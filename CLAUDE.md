@@ -562,7 +562,9 @@ npm run test:watch   # Vitest watch mode
   2025 with its goal — `generateLessonContent` `saveRvp`, `formulate-goal`
   `pickRvp` + `rvpContext` — and lessons that have a goal but no outcome
   get "Doplnit výstupy z RVP", `formulate-goal` `mode: "rvp"`; a lesson made with "+ Nová lekce" goes through the same
-  generation and the teacher stays on the plan; `gradeFromClassName` also
+  generation and the teacher stays on the plan; the queue's per-lesson status lives in
+  `src/lib/generationStore.ts`, outside the page, so the spinners are still
+  there after the teacher leaves the plan and comes back; `gradeFromClassName` also
   reads "Žlutá třída 3." as 3. ročník) and "Doplnit cíle a kritéria" for lessons without a goal, and
   "Doprovodné materiály": Kniha pokroku and Mapa učebního pokroku, enabled
   once the plan has lessons) lists them by month, `/lekce/:id` (layout of 7. 12. 2026, designed on a Claude Design canvas:

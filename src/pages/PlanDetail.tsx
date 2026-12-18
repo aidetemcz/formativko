@@ -4,6 +4,7 @@ import { groupByMonth } from "@/lib/lessons";
 import { SCHOOL_MONTHS, gradeFromClassName, schoolMonthOf } from "@/constants/schoolYear";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { AlertCircle, BookOpen, CheckCircle2, Loader2, Map as MapIcon, Pencil, Plus, RotateCcw, Sparkles } from "lucide-react";
+import { setGenerationStatus, useGenerationStatus } from "@/lib/generationStore";
 import { DeleteLessonDialog } from "@/components/lesson/DeleteLessonDialog";
 import { LessonRowActions } from "@/components/lesson/LessonRowActions";
 import { PlanFilesBox } from "@/components/plan/PlanFilesBox";
@@ -136,7 +137,8 @@ export default function PlanDetail() {
   const { scale: teacherScale } = useProfile();
   const queryClient = useQueryClient();
   /** Generation status per lesson; lessons not in the map are idle. */
-  const [status, setStatus] = useState<Record<string, { state: GenerationStatus; error?: string }>>({});
+  // Kept outside the page, so spinners survive leaving the plan and coming back.
+  const status = useGenerationStatus();
   const running = Object.values(status).some((s) => s.state === "waiting" || s.state === "running");
 
   // Closing the tab stops the queue; say so before it happens.
@@ -173,7 +175,7 @@ export default function PlanDetail() {
             saveCriteria: (goalId, criteria) => saveLessonCriteria({ goalId, existingIds: [], criteria, levelScale: teacherScale }),
             saveRvp: saveLessonRvp,
           }).then(() => queryClient.invalidateQueries({ queryKey: ["plan_lessons", course.id] })),
-        (id, state, error) => setStatus((prev) => ({ ...prev, [id]: { state, error } })),
+        (id, state, error) => setGenerationStatus((prev) => ({ ...prev, [id]: { state, error } })),
       );
     },
     [course, user, queryClient, teacherScale],
@@ -241,7 +243,7 @@ export default function PlanDetail() {
         await saveLessonRvp(l.id, data.rvpOutcome);
         queryClient.invalidateQueries({ queryKey: ["plan_lessons", course.id] });
       },
-      (id, state, error) => setStatus((prev) => ({ ...prev, [id]: { state, error } })),
+      (id, state, error) => setGenerationStatus((prev) => ({ ...prev, [id]: { state, error } })),
     );
   };
 
