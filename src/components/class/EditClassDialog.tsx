@@ -93,7 +93,7 @@ export function EditClassDialog({ cls, open, onOpenChange }: { cls: SchoolClass 
             </div>
             {!grade && <p className="mt-2 text-sm text-muted-foreground">Vyberte ročník, podle něj Tiny vybírá výstupy z RVP.</p>}
           </div>
-          <div className="space-y-3 border-t pt-5">
+          <div className="space-y-8 border-t pt-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="max-w-xs text-sm text-muted-foreground">
                 {archived
