@@ -144,19 +144,24 @@ export default function PlanDetail() {
     return () => window.removeEventListener("beforeunload", warn);
   }, [running]);
 
-  const generate = useCallback(
-    async (ids: string[]) => {
+  const generateFor = useCallback(
+    async (items: { id: string; title: string; description: string | null; rvp_outcome: string | null; class_id?: string | null }[]) => {
       if (!course || !user) return;
       const ctx = { subject: course.subjects?.name ?? "", grade: gradeFromClassName(course.classes?.name), scale: teacherScale };
-      const byId = new Map(lessons.map((l) => [l.id, l]));
       await runQueue(
-        ids.map((id) => byId.get(id)!).filter(Boolean),
+        items.map((l) => ({ ...l, description: l.description ?? "" })),
         (lesson) =>
           generateLessonContent(lesson, ctx, {
             invoke: invokeAi,
             saveGoal: (lessonId, goal) =>
               saveLessonGoal(user.id, {
-                lesson: { ...lesson, id: lessonId, courses: { id: course.id, name: course.name, classes: course.classes ?? null, subjects: course.subjects ?? null } },
+                lesson: {
+                  id: lessonId,
+                  class_id: lesson.class_id ?? course.class_id ?? null,
+                  subject_id: course.subject_id ?? null,
+                  course_id: course.id,
+                  courses: { id: course.id, name: course.name, classes: course.classes ?? null, subjects: course.subjects ?? null },
+                },
                 goalId: null,
                 teacher: goal.teacher,
                 pupil: goal.pupil,
@@ -167,7 +172,14 @@ export default function PlanDetail() {
         (id, state, error) => setStatus((prev) => ({ ...prev, [id]: { state, error } })),
       );
     },
-    [course, user, lessons, queryClient, teacherScale],
+    [course, user, queryClient, teacherScale],
+  );
+  const generate = useCallback(
+    (ids: string[]) => {
+      const byId = new Map(lessons.map((l) => [l.id, l]));
+      return generateFor(ids.map((id) => byId.get(id)!).filter(Boolean));
+    },
+    [lessons, generateFor],
   );
 
   const create = async () => {
@@ -364,7 +376,15 @@ export default function PlanDetail() {
       <ReusePlanDialog plan={reuse} onOpenChange={(o) => !o && setReuse(null)} />
       <DeletePlanDialog plan={remove} onOpenChange={(o) => !o && setRemove(null)} onDeleted={() => navigate("/plany")} />
       {course && (
-        <PlanImportDialog open={importOpen} onOpenChange={setImportOpen} course={course} startPosition={lessons.length + 1} storedFiles={files} />
+        <PlanImportDialog
+          open={importOpen}
+          onOpenChange={setImportOpen}
+          course={course}
+          startPosition={lessons.length + 1}
+          storedFiles={files}
+          // Goals, criteria and three ideas for the learning context come with the lessons (teacher's decision 18. 12. 2026).
+          onImported={(added) => generateFor(added)}
+        />
       )}
       <GenerateLessonsDialog open={generateOpen} onOpenChange={setGenerateOpen} lessons={withoutGoal} onConfirm={generate} />
 

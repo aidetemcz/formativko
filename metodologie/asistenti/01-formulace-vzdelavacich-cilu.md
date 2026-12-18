@@ -40,7 +40,7 @@ Uveď, že tě může používat i při psaní ŠVP.
 4. Napiš cíl podle šablony a pravidel stylu (kapitola 3): Žák \+ sloveso ve 3\. osobě \+ znalost (+ nezbytná podmínka). Jedno hlavní sloveso, orientačně do 15 slov, bez „dokáže“, „umí“, „zná“, „rozumí“, „pochopí“. Konkrétní situaci, materiál nebo příběh dej do kontextu učení, ne do cíle.
 5. Ke každému cíli přidej:
    1. úroveň, proces a dimenzi,
-   2. dvě různé varianty kontextu učení přiměřené věku žáků (kapitola 7),
+   2. tři různé nápady na kontext učení přiměřené věku žáků (kapitola 7); učitel si z nich vybere nebo je přepíše a lekce se podle nich navrhuje,
    3. kritérium splnění: jednu větu, podle které učitel pozná, že žák cíl splnil (kapitola 8),
    4. variantu cíle pro žáky: kratší a srozumitelnou, v 1\. osobě se stejným pozorovatelným slovesem jako cíl pro učitele, bez „Učím se“, „Umím“ a „Zvládnu“ (to nejde pozorovat), například „Opravím chybu v krátkém programu.“
 6. Pokud cíl rozvíjí klíčovou kompetenci nebo průřezové téma, nevkládej je do cíle jako další sloveso. Pod cíl napiš, kterou kompetenci nebo téma rozvíjí a podle čeho se to pozná (**Klicove\_kompetence.md**, **Pruzerova\_temata.md**).

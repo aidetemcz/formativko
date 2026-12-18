@@ -39,6 +39,8 @@ interface PlanImportDialogProps {
   startPosition: number;
   /** Files already on the plan: one can be read without uploading it again. */
   storedFiles?: { name: string; path: string }[];
+  /** The lessons just added; the plan page writes their goals, criteria and contexts at once. */
+  onImported?: (lessons: { id: string; title: string; description: string | null; rvp_outcome: string | null; class_id: string | null }[]) => void;
 }
 
 const NO_MONTH = "–";
@@ -48,7 +50,7 @@ const NO_MONTH = "–";
  * paste the text or upload a PDF or photo, check the rows the AI read, keep
  * the ones that fit. Goals and criteria come afterwards, lesson by lesson.
  */
-export function PlanImportDialog({ open, onOpenChange, course, startPosition, storedFiles = [] }: PlanImportDialogProps) {
+export function PlanImportDialog({ open, onOpenChange, course, startPosition, storedFiles = [], onImported }: PlanImportDialogProps) {
   const { user } = useAuth();
   const { toast } = useToast();
   const addLessons = useAddPlanLessons();
@@ -108,7 +110,7 @@ export function PlanImportDialog({ open, onOpenChange, course, startPosition, st
 
   const add = async () => {
     try {
-      await addLessons.mutateAsync({
+      const added = await addLessons.mutateAsync({
         course,
         startPosition,
         sourceText: source === "text" ? text.trim() : undefined,
@@ -120,9 +122,10 @@ export function PlanImportDialog({ open, onOpenChange, course, startPosition, st
           rvp_outcome: r.rvp_outcome.trim() || null,
         })),
       });
-      toast({ title: `Přidáno ${kept.length} lekcí`, description: "Cíle a kritéria jim vytvoříte tlačítkem Vygenerovat lekce." });
+      toast({ title: `Přidáno ${kept.length} lekcí`, description: "Tiny jim teď píše cíle, kritéria hodnocení a nápady na kontext učení. Uvidíte to u každé lekce." });
       reset();
       onOpenChange(false);
+      onImported?.(added);
     } catch (e) {
       toast({ title: "Lekce se nepodařilo přidat", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
     }

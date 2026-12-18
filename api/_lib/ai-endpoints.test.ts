@@ -138,7 +138,7 @@ describe("formulate-goal", () => {
           level: 2,
           process: "integrace",
           dimension: "deklarativni-znalosti",
-          contexts: ["pokojová rostlina", "obilné pole", "třetí navíc"],
+          contexts: ["pokojová rostlina", "obilné pole", "školní zahrada", "čtvrtý navíc"],
           success_criterion: "Žák vlastními slovy vysvětlí…",
           competences: [{ name: "kompetence k učení", evidence: "propojuje poznatky" }],
           why: "",
@@ -147,7 +147,7 @@ describe("formulate-goal", () => {
       ],
     };
     const { body } = await call("formulate-goal", { context: "Fotosyntéza", subject: "Přírodopis", grade: "6. ročník", level: 2 });
-    expect(body.goals[0]).toMatchObject({ level: 2, process: "integrace", dimension: "deklarativni-znalosti", contexts: ["pokojová rostlina", "obilné pole"] });
+    expect(body.goals[0]).toMatchObject({ level: 2, process: "integrace", dimension: "deklarativni-znalosti", contexts: ["pokojová rostlina", "obilné pole", "školní zahrada"] });
     expect(body.goals[1]).toMatchObject({ level: 2, process: null, dimension: null });
     expect(sent[0].user).toContain("Požadovaná úroveň: 2");
   });
