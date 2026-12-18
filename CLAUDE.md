@@ -587,7 +587,15 @@ npm run test:watch   # Vitest watch mode
   (default) | Vybavování | Porozumění | … | Já-systém (`MK_LEVEL_LABELS`), then
   "Navrhnout cíl"; an empty outcome is picked by Tiny from RVP ZV 2025
   (`formulate-goal` `pickRvp: true`, the same `rvpPickPrompt` as mode
-  `lesson`), shown in the field and stored on `lessons.rvp_outcome`. The
+  `lesson`), shown in the field and stored on `lessons.rvp_outcome`. RVP and
+  ŠVP outcomes are kept apart (teacher's decision 18. 12. 2026,
+  `src/lib/outcomes.ts`, no imports): an RVP ZV 2025 outcome always starts
+  with its code ("MAT-MAT-001-ZV5-001 …", `isRvpOutcome`), anything else is
+  the school's ŠVP and belongs in `lessons.svp_outcome` (`lessonOutcomes`
+  reads older rows; plan import, `saveLessonRvp` and saving the goal move an
+  uncoded text there). The goal view shows "Výstup z RVP ZV 2025" (or
+  "Vybrat výstup z RVP", `formulate-goal` `mode: "rvp"`) and "Výstup ze ŠVP";
+  the form has both fields. The
   goal's `success_criterion` is shown as "Kritérium hodnocení"; there is no
   criteria editor and no map concepts on the page (teacher's decision
   18. 12. 2026): saving a goal of a lesson with no criterion writes its one
